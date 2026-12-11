@@ -35,6 +35,8 @@ const PORTED: Record<string, Ui> = {
   schema: dynamic(() => import('./schema/ui')),
   ats: dynamic(() => import('./ats/ui')),
   excel: dynamic(() => import('./excel/ui')),
+  csv: dynamic(() => import('./csv/ui')),
+  jsoncsv: dynamic(() => import('./jsoncsv/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

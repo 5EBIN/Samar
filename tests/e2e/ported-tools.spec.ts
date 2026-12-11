@@ -376,6 +376,35 @@ test.describe('ported tools', () => {
     expect((await dl2).suggestedFilename()).toBe('converted.xlsx');
     expect(errors).toEqual([]);
   });
+  test('CSV cleaner: the sample loses its blank and duplicate rows; saves CSV and JSON', async ({ page }) => {
+    await page.goto('/data/csv-viewer-and-cleaner');
+    const table = page.getByRole('region', { name: 'Cleaned table' });
+    await expect(table).toContainText('Designer, UX');
+    await expect(page.locator('.stat', { hasText: 'Removed' })).toContainText('2');
+    await page.getByLabel('Remove duplicate rows').uncheck();
+    await expect(page.locator('.stat', { hasText: 'Removed' })).toContainText('1');
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save JSON' }).click();
+    expect((await dl).suggestedFilename()).toBe('data.json');
+    await page.locator('input[type=file]').setInputFiles({ name: 'tabs.tsv', mimeType: 'text/tab-separated-values', buffer: Buffer.from('a\tb\n1\t2\n') });
+    await expect(page.getByRole('heading', { name: 'tabs.tsv' })).toBeVisible();
+    await expect(page.locator('.stat', { hasText: 'Columns' })).toContainText('2');
+  });
+  test('JSON ↔ CSV: nested JSON becomes dotted columns; CSV becomes typed JSON; bad JSON shows a message', async ({ page }) => {
+    await page.goto('/data/json-csv');
+    await expect(page.getByRole('region', { name: 'CSV result' })).toContainText('address.city');
+    await page.getByLabel('JSON', { exact: true }).fill('{"a":');
+    await expect(page.getByRole('alert')).toContainText('That is not valid JSON');
+    await page.getByRole('button', { name: 'CSV → JSON' }).click();
+    await page.getByLabel('CSV', { exact: true }).fill('id,zip\n1,007');
+    await expect(page.getByLabel('JSON result')).toContainText('"id": 1');
+    await expect(page.getByLabel('JSON result')).toContainText('"zip": "007"');
+    await page.getByLabel('Detect numbers').uncheck();
+    await expect(page.getByLabel('JSON result')).toContainText('"id": "1"');
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    expect((await dl).suggestedFilename()).toBe('data.json');
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

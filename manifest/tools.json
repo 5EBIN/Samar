@@ -688,7 +688,6 @@
       "categorySlug": "data",
       "slug": "csv-viewer-and-cleaner",
       "route": "/data/csv-viewer-and-cleaner",
-      "legacyId": "csv",
       "guides": [],
       "status": "live"
     },
@@ -708,7 +707,6 @@
       "categorySlug": "data",
       "slug": "json-csv",
       "route": "/data/json-csv",
-      "legacyId": "jsoncsv",
       "guides": [
         "nested-json-to-csv"
       ],
