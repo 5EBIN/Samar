@@ -16,6 +16,9 @@ const PAYLOADS = [
   '<math><mtext><table><mglyph><style><img src=x onerror=alert(1)>',
 ];
 const bad = (html: string) => /onerror|onload|javascript:|<script|<iframe|<form|evil\.example|<svg/i.test(html);
+// The legacy tools draw SVG, so the runtime policy may keep <svg>; it must still drop every event-handler attribute,
+// every script and javascript: URL, and every outside fetch (2026-12-11, docs/DECISIONS.md).
+const badAtRuntime = (html: string) => /\son[a-z]+\s*=|<script|javascript:|<iframe|<form|<object|<embed|evil\.example/i.test(html);
 
 describe('build-time content sanitiser', () => {
   it.each(PAYLOADS)('neutralises %s', p => {
@@ -36,7 +39,26 @@ describe('build-time content sanitiser', () => {
 describe('Trusted Types default policy: HTML', () => {
   const dom = windowWithPurify();
   const { rules } = loadTrustedTypesPolicy({ DOMPurify: (dom.window as unknown as { DOMPurify: unknown }).DOMPurify });
-  it.each(PAYLOADS)('sanitises %s', p => expect(bad(rules.createHTML(p))).toBe(false));
+  it.each(PAYLOADS)('sanitises %s', p => expect(badAtRuntime(rules.createHTML(p))).toBe(false));
+  it.each([
+    '<div style="color:red;background-image:url(https://evil.example/a)">x</div>',
+    '<div style="width:expression(alert(1))">x</div>',
+    '<div style="behavior:url(x.htc)">x</div>',
+    '<style>@import "https://evil.example/a.css"; .a{color:red;background:url(https://evil.example/b)}</style><p class="a">x</p>',
+  ])('removes CSS that can fetch or run code: %s', p => {
+    const out = rules.createHTML(p);
+    expect(out).not.toMatch(/url\s*\(|expression\s*\(|@import|[^\w-]behavior\s*:/i);
+  });
+  it('keeps harmless CSS', () => {
+    const out = rules.createHTML('<div style="color:red;scroll-behavior:smooth">x</div><style>.a{color:blue}</style>');
+    expect(out).toContain('color:red');
+    expect(out).toContain('scroll-behavior:smooth');
+    expect(out).toContain('.a{color:blue}');
+  });
+  it('drops form, object and embed', () => {
+    const out = rules.createHTML('<form action="/x"><input></form><object data="/x"></object><embed src="/x">');
+    expect(out).not.toMatch(/<form|<object|<embed/i);
+  });
   it('keeps the markup the tools need', () => {
     const html = rules.createHTML('<div class="msg err">x</div><canvas id="c"></canvas><a download="a.csv" href="blob:https://localkit.test/1">get</a><mark>m</mark>');
     expect(html).toContain('class="msg err"');

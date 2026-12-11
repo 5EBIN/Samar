@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { JSDOM } from 'jsdom';
 import { ROOT, read, readJson } from '../helpers';
 
 const manifest = readJson<{ tools: { id: string; route: string; guides: string[] }[] }>('manifest/tools.json');
@@ -24,6 +25,20 @@ describe('registry counts', () => {
   });
 });
 
+// A catalogue-size statement ("51 tools", "51 free browser tools"). A coverage fact about a subset
+// ("26 tools have no guide yet") is not one, so it is skipped; any other "N tools" must equal the registry count.
+const CATALOGUE = /\b(\d{2,3})\s+(?:free\s+)?(?:browser\s+)?tools\b(?!\s+(?:have|has|are|still|lack|need)\s+(?:no|not|yet|without|missing)\b|\s+(?:without|lacking|missing)\b)/gi;
+const catalogueCounts = (text: string) => [...text.matchAll(CATALOGUE)].map(m => Number(m[1]));
+
+describe('catalogue-count matcher', () => {
+  it('flags a wrong catalogue size and skips coverage facts', () => {
+    expect(catalogueCounts('Localkit has 50 tools.')).toEqual([50]);
+    expect(catalogueCounts('51 free browser tools · 26 guides')).toEqual([51]);
+    expect(catalogueCounts('26 tools have no guide yet')).toEqual([]);
+    expect(catalogueCounts('12 tools without a guide')).toEqual([]);
+  });
+});
+
 describe('no stale counts in text', () => {
   const files = [
     ...fs.readdirSync(path.join(ROOT, 'content/guides')).map(f => `content/guides/${f}`),
@@ -32,12 +47,16 @@ describe('no stale counts in text', () => {
     'README.md', 'kit/README.md', 'messages/en.json',
   ];
   it.each(files)('%s states only the registry tool count', f => {
-    const counts = [...read(f).matchAll(/\b(\d{2,3})\s+(?:free\s+)?(?:browser\s+)?tools\b/gi)].map(m => Number(m[1]));
+    const counts = catalogueCounts(read(f));
     for (const n of counts) expect(n, `${f} says ${n} tools`).toBe(manifest.tools.length);
   });
   it('the demo meta description matches the registry', () => {
-    const m = /<meta name="description" content="([^"]*)"/.exec(read('kit/demo/tools-demo.html'));
-    const n = /(\d+) (?:free )?(?:browser )?tools/.exec(m?.[1] ?? '');
-    expect(Number(n?.[1])).toBe(manifest.tools.length);
+    // Parse the document so strings inside <script> are not read as markup. The demo has no
+    // <meta name="description">; its description lives in <meta name="claude:search">, so both are read.
+    const doc = new JSDOM(read('kit/demo/tools-demo.html')).window.document;
+    const metas = [...doc.head.querySelectorAll('meta[name="description"], meta[name="claude:search"], meta[property="og:description"]')];
+    const counts = metas.flatMap(m => catalogueCounts(m.getAttribute('content') ?? ''));
+    expect(counts.length).toBeGreaterThan(0);
+    for (const n of counts) expect(n).toBe(manifest.tools.length);
   });
 });

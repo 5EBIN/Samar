@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-export const ALLOWED = new Set(['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD', 'ISC', 'OFL-1.1', 'CC0-1.0']);
+export const ALLOWED = new Set(['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', '0BSD', 'ISC', 'OFL-1.1', 'CC0-1.0', 'Zlib']);
 
 // Not shipped to visitors, or awaiting Sebin's decision. Name pattern -> reason.
 export const EXCEPTIONS = [
@@ -15,7 +15,6 @@ export const EXCEPTIONS = [
   [/^lightningcss(?:-|$)/, 'MPL-2.0 CSS compiler used by Tailwind at build time; not shipped'],
   [/^caniuse-lite$/, 'CC-BY-4.0 browser-support data read by browserslist at build time; not shipped'],
   [/^(?:@isaacs\/nonrecursive-glob-match|glob|graceful-fs|lru-cache|minimatch|minipass|path-scurry)$/, 'BlueOak-1.0.0 (permissive) build and test tooling; not shipped'],
-  [/^pako$/, 'MIT AND Zlib: ships inside pdf-lib. Zlib is permissive but not on the allow-list; needs Sebin\'s OK'],
 ];
 
 export function allowedExpr(expr) {

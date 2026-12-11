@@ -122,11 +122,16 @@ The ATS checker scores out of 100: keywords 35, requirement coverage 25, section
 ```bash
 npm ci --ignore-scripts      # install scripts are blocked; allowlisted engines run explicitly
 npm run dev
-npm run test                 # unit + Playwright sweep (390 / 720 / 1280, day and night)
-npm run build                # static export
+npm run build                # static export, then the output scan, service worker and ratchet
+npm test                     # unit and security tests (Vitest)
+npm run test:api             # headers, routes and page checks, no browser needed
+npm run check:all            # everything above plus lint and typecheck
+scripts/run-browser-checks.sh  # pre-launch gate: every check that needs Chromium
 ```
 
-Rules for contributors: one engine adapter per library; permissive licences only (MIT, Apache-2.0, BSD, ISC, OFL, CC0); every tool ships with at least one guide; never add code that sends user data off the device.
+Decisions are recorded with dates in [docs/DECISIONS.md](docs/DECISIONS.md). Checks that have not run yet, and how to run them, are in [SKIPPED-CHECKS.md](SKIPPED-CHECKS.md). The project is not done until the pre-launch gate passes.
+
+Rules for contributors: one engine adapter per library; permissive licences only (MIT, Apache-2.0, BSD, ISC, OFL, CC0, Zlib); every tool ships with at least one guide; never add code that sends user data off the device.
 
 ## Licence and trademarks
 

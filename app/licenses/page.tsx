@@ -17,8 +17,12 @@ export default function Licenses() {
       <p className="sub">Localkit is open source under Apache-2.0. Everything below runs in your browser and is served from this site.</p>
       <div className="prose" style={{ overflowX: 'auto' }}><table>
         <thead><tr><th>Component</th><th>Version</th><th>Licence</th><th>Used for</th></tr></thead>
-        <tbody>{licenses.map(l => <tr key={l.name}><td>{l.name}</td><td>{l.version}</td><td>{l.license}</td><td>{l.use}</td></tr>)}</tbody>
+        <tbody>{licenses.map(l => <tr key={l.name}><td>{l.name}</td><td>{l.version}</td><td>{l.license}</td><td>{l.use}{'bundledIn' in l && l.bundledIn ? ` (inside ${l.bundledIn})` : ''}</td></tr>)}</tbody>
       </table></div>
+      <h2>Licence texts</h2>
+      <div className="prose">{licenses.map(l => (
+        <details key={l.name}><summary>{l.name} {l.version} ({l.license})</summary><pre style={{ whiteSpace: 'pre-wrap' }}>{l.text}</pre></details>
+      ))}</div>
       <Footer />
     </div>
   );
