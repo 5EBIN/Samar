@@ -1,5 +1,5 @@
 // pdf-lib adapter: the only file that imports pdf-lib.
-import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
+import { PDFDocument, PDFName, StandardFonts, degrees, rgb } from 'pdf-lib';
 import { checkAbort, EngineError, type Engine } from '../types';
 
 export type PdfLibInput =
@@ -11,7 +11,11 @@ export type PdfLibInput =
   | { op: 'clean'; pdf: ArrayBuffer }
   | { op: 'compose'; pages: ImagePage[] }
   | { op: 'organize'; pdf: ArrayBuffer; pages: { n: number; rot: number }[]; perSheet: 1 | 2 | 4 }
-  | { op: 'stamp'; pdf: ArrayBuffer; page: number; png: ArrayBuffer; box: Box };
+  | { op: 'stamp'; pdf: ArrayBuffer; page: number; png: ArrayBuffer; box: Box }
+  | { op: 'letter' }
+  | { op: 'redact'; pdf: ArrayBuffer; flat: FlatPage[]; stripMeta: boolean };
+/** A page replaced by a picture of itself (already blacked out), [w, h] in points. */
+export type FlatPage = { n: number; png: ArrayBuffer; size: [number, number] };
 export type Box = { x: number; y: number; width: number; height: number };
 /** One output page of size [w, h] points with one image drawn in box. */
 export type ImagePage = { size: [number, number]; image: ArrayBuffer; kind: 'jpg' | 'png'; box: Box };
@@ -119,6 +123,59 @@ export const pdfLib: Engine<PdfLibInput, PdfLibOutput> = {
         const img = await d.embedPng(input.png);
         d.getPage(input.page - 1).drawImage(img, input.box);
         return { bytes: await d.save(), pageCount: d.getPageCount() };
+      }
+      case 'letter': {
+        // The demo's sample for Redact PDF: a two-page offer letter with made-up personal details.
+        const d = await PDFDocument.create();
+        const f = await d.embedFont(StandardFonts.Helvetica), fb = await d.embedFont(StandardFonts.HelveticaBold);
+        const pages: [string, string[]][] = [
+          ['Offer letter (sample)', ['Employee: Aisha Rahman', 'Email: aisha@example.com', 'Phone: +971 50 111 2233', 'Position: Frontend Engineer', 'Monthly salary: AED 18,500', 'Bank account: AE07 0000 1111 2222 3333 444', 'Start date: 1 February 2027']],
+          ['Page 2 (sample)', ['Benefits: medical insurance, annual flight', 'Notice period: 30 days', 'Manager: Omar Khan', 'Contact: omar@example.com']],
+        ];
+        for (const [t, ls] of pages) {
+          const p = d.addPage([595, 842]);
+          p.drawText(t, { x: 50, y: 770, size: 22, font: fb, color: rgb(0.04, 0.07, 0.13) });
+          ls.forEach((l, i) => p.drawText(l, { x: 50, y: 710 - i * 34, size: 14, font: f, color: rgb(0.15, 0.17, 0.2) }));
+        }
+        d.setAuthor('HR Department'); d.setTitle('Offer letter');
+        return { bytes: await d.save(), pageCount: 2 };
+      }
+      case 'redact': {
+        // Redacted pages are rebuilt from their (blacked-out) picture; the rest are copied unchanged into a new file.
+        const src = await open(input.pdf);
+        const N = src.getPageCount(), flat = new Map<number, FlatPage>();
+        for (const f of input.flat) {
+          if (!Number.isInteger(f.n) || f.n < 1 || f.n > N || flat.has(f.n) || !(f.size[0] > 0 && f.size[1] > 0)) throw new EngineError('Choose pages that are in the file.');
+          flat.set(f.n, f);
+        }
+        if (!flat.size) throw new EngineError('Mark at least one area to redact.');
+        // A copied page can point at a redacted one (a link's destination, an annotation's /P). Copying follows such
+        // pointers, so empty the redacted page objects in the source first: whatever is reached then holds no text.
+        for (const n of flat.keys()) {
+          const node = src.getPage(n - 1).node;
+          for (const k of ['Contents', 'Resources', 'Annots', 'Thumb', 'B', 'PieceInfo', 'Metadata', 'StructParents', 'AA']) node.delete(PDFName.of(k));
+        }
+        // With metadata removed, pdf-lib must not stamp its own producer, creator and dates on the file either.
+        const out = await PDFDocument.create({ updateMetadata: !input.stripMeta });
+        for (let n = 1; n <= N; n++) {
+          checkAbort(signal);
+          const f = flat.get(n);
+          if (f) {
+            const img = await out.embedPng(f.png);
+            out.addPage(f.size).drawImage(img, { x: 0, y: 0, width: f.size[0], height: f.size[1] });
+          } else {
+            const [cp] = await out.copyPages(src, [n - 1]);
+            out.addPage(cp!);
+          }
+          progress?.(n / N);
+        }
+        if (input.stripMeta) {
+          out.setTitle(''); out.setAuthor(''); out.setSubject(''); out.setKeywords([]); out.setProducer(''); out.setCreator('');
+        } else {
+          const t = src.getTitle(), a = src.getAuthor(), sj = src.getSubject(), kw = src.getKeywords();
+          if (t) out.setTitle(t); if (a) out.setAuthor(a); if (sj) out.setSubject(sj); if (kw) out.setKeywords([kw]);
+        }
+        return { bytes: await out.save(), pageCount: out.getPageCount() };
       }
       default: throw new EngineError('Unknown operation');
     }

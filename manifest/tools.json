@@ -319,7 +319,6 @@
       "categorySlug": "pdf",
       "slug": "pdf-to-text-or-markdown",
       "route": "/pdf/pdf-to-text-or-markdown",
-      "legacyId": "pdftext",
       "guides": [],
       "status": "live"
     },
@@ -344,7 +343,6 @@
       "categorySlug": "pdf",
       "slug": "redact-pdf",
       "route": "/pdf/redact-pdf",
-      "legacyId": "pdfredact",
       "guides": [
         "redact-pdf-properly"
       ],

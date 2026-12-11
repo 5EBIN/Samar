@@ -1,4 +1,5 @@
 // Runs tool pipelines in Node with engines called directly (no worker), so tool logic is tested without a browser.
+import { deflateSync as zlibDeflate, inflateSync as zlibInflate } from 'node:zlib';
 import { ENGINES } from '@/engines';
 import { DOM_ENGINES } from '@/engines/dom';
 import type { Ctx, InFile } from '@/tools/types';
@@ -42,3 +43,32 @@ export function fakeRenderCtx(pageSizes: [number, number][], seen: unknown[] = [
     }) as Ctx['run'],
   };
 }
+
+/** A real w×h RGBA PNG, all one grey, for pipelines that embed PNGs. */
+export function solidPng(w: number, h: number) {
+  const crc32 = (b: Uint8Array) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
+  const chunk = (type: string, data: Buffer) => {
+    const t = Buffer.from(type), len = Buffer.alloc(4), crc = Buffer.alloc(4);
+    len.writeUInt32BE(data.length); crc.writeUInt32BE(crc32(Buffer.concat([t, data])));
+    return Buffer.concat([len, t, data, crc]);
+  };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+  const raw = Buffer.concat(Array.from({ length: h }, () => Buffer.concat([Buffer.from([0]), Buffer.alloc(w * 4, 0x30)])));
+  return new Uint8Array(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlibDeflate(raw)), chunk('IEND', Buffer.alloc(0))]));
+}
+
+/** Everything in a PDF file as text: the raw bytes plus every stream inflated, so a search finds text however it is stored. */
+export function pdfAllText(bytes: Uint8Array) {
+  const s = Buffer.from(bytes).toString('latin1'), parts = [s];
+  for (const m of s.matchAll(/stream\r?\n/g)) {
+    const start = m.index + m[0].length, end = s.indexOf('endstream', start);
+    if (end < 0) continue;
+    try { parts.push(zlibInflate(Buffer.from(bytes.subarray(start, end))).toString('latin1')); } catch { /* not deflated */ }
+  }
+  return parts.join('\n');
+}
+/** True if the text appears in the file as plain bytes or in the hex strings pdf-lib writes for standard fonts. */
+export const pdfHasText = (bytes: Uint8Array, text: string) => {
+  const all = pdfAllText(bytes), hex = Buffer.from(text, 'latin1').toString('hex');
+  return all.toLowerCase().includes(text.toLowerCase()) || all.replace(/\s+/g, '').toLowerCase().includes(hex);
+};

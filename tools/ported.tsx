@@ -15,6 +15,8 @@ const PORTED: Record<string, Ui> = {
   uigen: dynamic(() => import('./uigen/ui')),
   imgpdf: dynamic(() => import('./imgpdf/ui')),
   pdfsign: dynamic(() => import('./pdfsign/ui')),
+  pdftext: dynamic(() => import('./pdftext/ui')),
+  pdfredact: dynamic(() => import('./pdfredact/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

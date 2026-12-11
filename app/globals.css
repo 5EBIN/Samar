@@ -51,3 +51,7 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .sig{width:100%;height:150px;border:1px solid var(--bd2);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair;display:block}
 .sigpv{width:100%;margin-top:12px;border:1px solid var(--bd);border-radius:10px;background:#fff}.g10{gap:10px}
 [hidden]{display:none!important}
+/* PDF to text, Redact PDF */
+.out.tall{min-height:260px}.mt10{margin-top:10px}.mb10{margin-bottom:10px}
+.rdw{position:relative;touch-action:none}
+.rdc{width:100%;display:block;border:1px solid var(--bd);border-radius:8px;background:#fff;cursor:crosshair}

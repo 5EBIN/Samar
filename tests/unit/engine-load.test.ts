@@ -1,0 +1,35 @@
+// Handoff §22: in the demo, Redact PDF and Excel↔CSV threw an unhandled "Engine failed to load" when a library could
+// not load. Here a load failure becomes one plain message the tool shows, and the next try loads again.
+import { describe, expect, it } from 'vitest';
+import { loadPdfjs } from '@/engines/pdfjs/load';
+import { EngineError, LOAD_FAILED, loadOnce } from '@/engines/types';
+
+describe('engine load failures', () => {
+  it('turn into one plain EngineError and are retried on the next call', async () => {
+    const loaded = new Set<string>();
+    let calls = 0, fail = true;
+    const load = async () => { calls++; if (fail) throw new TypeError('Failed to fetch dynamically imported module: /vendor/x.mjs'); };
+    const e = await loadOnce('x', loaded, load).catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(EngineError);
+    expect((e as Error).message).toBe(LOAD_FAILED);
+    expect(loaded.has('x')).toBe(false);
+    fail = false;
+    await loadOnce('x', loaded, load);
+    await loadOnce('x', loaded, load);
+    expect([calls, loaded.has('x')]).toEqual([2, true]);
+  });
+  it('pdf.js does not keep a failed load', async () => {
+    // In Vitest the /vendor path resolves from public/, so the failure path is checked in the source.
+    expect((await import('node:fs')).readFileSync('engines/pdfjs/load.ts', 'utf8')).toMatch(/\(e: unknown\) => \{ mod = null; throw e; \}/);
+    expect(typeof loadPdfjs).toBe('function');
+  });
+  it('both hosts load engines through loadOnce', async () => {
+    const fs = await import('node:fs');
+    for (const f of ['core/worker-host.ts', 'core/dom-host.ts']) {
+      const src = fs.readFileSync(f, 'utf8');
+      expect(src, f).toMatch(/await loadOnce\(engineId, loaded, \(\) => e\.load\(\)\)/);
+      expect(src, f).not.toMatch(/await e\.load\(\)/);
+    }
+    expect(fs.readFileSync('core/engine-client.ts', 'utf8')).toMatch(/Promise\.race\(\[h\.api\.run\(.*h\.dead\]\)/);
+  });
+});

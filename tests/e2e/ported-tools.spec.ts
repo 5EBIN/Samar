@@ -84,4 +84,55 @@ test.describe('ported tools', () => {
     expect((await dl).suggestedFilename()).toBe('Agreement-signed.pdf');
     await expect(page.getByText('Signed page 2.')).toBeVisible();
   });
+
+  test('PDF to text: the sample shows its text as Markdown, and Save .md downloads it', async ({ page }) => {
+    await page.goto('/pdf/pdf-to-text-or-markdown');
+    await page.getByRole('button', { name: 'Try a sample PDF' }).click();
+    await expect(page.locator('.out')).toContainText('## Page 2');
+    await expect(page.locator('.out')).toContainText('Lecture notes · page 1');
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save .md' }).click();
+    expect((await dl).suggestedFilename()).toBe('Lecture notes.md');
+    await page.getByRole('button', { name: 'Count tokens' }).click();
+    await expect(page).toHaveURL(/\/ai\/token-counter$/);
+  });
+
+  test('Redact PDF: the sample letter is marked, flattened, and the salary line is gone from the saved file', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.goto('/pdf/redact-pdf');
+    await page.getByRole('button', { name: 'Try a sample letter' }).click();
+    await expect(page.getByText('Marked 1 match. Check each page.')).toBeVisible();
+    await expect(page.getByText('Page 1 of 2')).toBeVisible();
+    // draw a second box by hand on page 2
+    await page.getByRole('button', { name: 'Next page' }).click();
+    const c = page.locator('canvas.rdc'), b = (await c.boundingBox())!;
+    await page.mouse.move(b.x + 40, b.y + 60); await page.mouse.down(); await page.mouse.move(b.x + 200, b.y + 90); await page.mouse.up();
+    await expect(page.locator('.stat').filter({ hasText: 'Pages affected' })).toContainText('2');
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Apply redactions and save' }).click();
+    const file = await dl;
+    expect(file.suggestedFilename()).toBe('offer-letter-sample-redacted.pdf');
+    const bytes = fs.readFileSync((await file.path())!);
+    const zlib = await import('node:zlib'), raw = bytes.toString('latin1'), parts = [raw];
+    for (const m of raw.matchAll(/stream\r?\n/g)) { const st = m.index + m[0].length, en = raw.indexOf('endstream', st); try { parts.push(zlib.inflateSync(bytes.subarray(st, en)).toString('latin1')); } catch { /* not deflated */ } }
+    const all = parts.join('').replace(/\s+/g, '').toLowerCase();
+    expect(all).not.toContain('salary');
+    expect(all).not.toContain(Buffer.from('salary').toString('hex'));
+    await expect(page.getByText('Redacted 2 pages.', { exact: false })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('Redact PDF: when the PDF engine cannot load, the tool says so instead of failing silently (handoff §22)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route('**/vendor/pdfjs-dist/**', r => r.abort());
+    await page.goto('/pdf/redact-pdf');
+    await page.getByRole('button', { name: 'Try a sample letter' }).click();
+    await expect(page.getByRole('alert')).toHaveText('This tool could not load its engine. Check your connection, then reload the page and try again.');
+    await page.unroute('**/vendor/pdfjs-dist/**');
+    await page.getByRole('button', { name: 'Try a sample letter' }).click();
+    await expect(page.getByText('Marked 1 match. Check each page.')).toBeVisible(); // the next try loads it
+    expect(errors).toEqual([]);
+  });
 });

@@ -3,13 +3,21 @@
 import * as Comlink from 'comlink';
 import { isEngineId } from '@/engines';
 import type { AnyEngineId, AnyInput, AnyOutput } from '@/engines/all';
-import { EngineError } from '@/engines/types';
+import { EngineError, LOAD_FAILED } from '@/engines/types';
 import { runInDom } from './dom-host';
 import type { HostApi } from './worker-host';
 
-let host: Comlink.Remote<HostApi> | null = null;
+let host: { api: Comlink.Remote<HostApi>; dead: Promise<never> } | null = null;
 function getHost() {
-  if (!host) host = Comlink.wrap<HostApi>(new Worker(new URL('./worker-host.ts', import.meta.url), { type: 'module', name: 'localkit-engines' }));
+  if (!host) {
+    const w = new Worker(new URL('./worker-host.ts', import.meta.url), { type: 'module', name: 'localkit-engines' });
+    // If the worker script itself cannot load, Comlink would wait for ever: fail the call instead, and start afresh next time.
+    const dead = new Promise<never>((_, no) => w.addEventListener('error', e => {
+      e.preventDefault(); w.terminate(); host = null; no(new EngineError(LOAD_FAILED));
+    }, { once: true }));
+    dead.catch(() => {});
+    host = { api: Comlink.wrap<HostApi>(w), dead };
+  }
   return host;
 }
 
@@ -25,5 +33,5 @@ export async function runEngine<K extends AnyEngineId>(id: K, input: AnyInput<K>
   if (typeof Worker === 'undefined') throw new EngineError('This browser cannot run workers.');
   const h = getHost();
   const cb = onProgress ? Comlink.proxy(onProgress) : undefined;
-  return (await h.run(id, Comlink.transfer(input, buffersIn(input)), {}, cb)) as AnyOutput<K>;
+  return (await Promise.race([h.api.run(id, Comlink.transfer(input, buffersIn(input)), {}, cb), h.dead])) as AnyOutput<K>;
 }

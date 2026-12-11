@@ -1,14 +1,14 @@
 // Worker host: exposes run(engineId, input, opts) and nothing else. Only engines in the static allow-list can run.
 import * as Comlink from 'comlink';
 import { ENGINES, isEngineId, type EngineId } from '@/engines';
-import { EngineError } from '@/engines/types';
+import { EngineError, loadOnce } from '@/engines/types';
 
 const loaded = new Set<string>();
 
 export async function runInHost(engineId: unknown, input: unknown, opts: unknown = {}, onProgress?: (p: number) => void) {
   if (!isEngineId(engineId)) throw new EngineError('Engine not allowed');
   const e = ENGINES[engineId as EngineId] as unknown as { load(): Promise<void>; run(i: unknown, o: unknown, s?: AbortSignal, p?: (n: number) => void): Promise<unknown> };
-  if (!loaded.has(engineId)) { await e.load(); loaded.add(engineId); }
+  await loadOnce(engineId, loaded, () => e.load());
   return e.run(input, opts, undefined, onProgress);
 }
 
