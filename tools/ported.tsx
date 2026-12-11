@@ -13,6 +13,8 @@ const PORTED: Record<string, Ui> = {
   imgkb: dynamic(() => import('./imgkb/ui')),
   rag: dynamic(() => import('./rag/ui')),
   uigen: dynamic(() => import('./uigen/ui')),
+  imgpdf: dynamic(() => import('./imgpdf/ui')),
+  pdfsign: dynamic(() => import('./pdfsign/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

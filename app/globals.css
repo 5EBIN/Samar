@@ -47,3 +47,7 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .ugcol{width:56px;height:44px;border:1px solid var(--bd2);border-radius:10px;background:var(--raised);padding:3px;cursor:pointer}
 .ugoff{position:fixed;left:-10000px;top:0;width:1280px}
 .inl{display:inline}.mt6{margin-top:6px}.ml10{margin-left:10px}
+/* Sign PDF */
+.sig{width:100%;height:150px;border:1px solid var(--bd2);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair;display:block}
+.sigpv{width:100%;margin-top:12px;border:1px solid var(--bd);border-radius:10px;background:#fff}.g10{gap:10px}
+[hidden]{display:none!important}

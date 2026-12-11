@@ -270,7 +270,6 @@
       "categorySlug": "pdf",
       "slug": "images-to-pdf",
       "route": "/pdf/images-to-pdf",
-      "legacyId": "imgpdf",
       "guides": [],
       "status": "live"
     },
@@ -295,7 +294,6 @@
       "categorySlug": "pdf",
       "slug": "sign-pdf",
       "route": "/pdf/sign-pdf",
-      "legacyId": "pdfsign",
       "guides": [],
       "status": "live"
     },

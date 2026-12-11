@@ -60,4 +60,28 @@ test.describe('ported tools', () => {
     expect(off).toEqual([]);
     expect(csp).toEqual([]);
   });
+
+  test('Images to PDF: the sample image becomes a one-page PDF', async ({ page }) => {
+    await page.goto('/pdf/images-to-pdf');
+    await page.getByRole('button', { name: 'Try with a sample image' }).click();
+    await expect(page.getByText('1. sample.png')).toBeVisible();
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Create PDF' }).click();
+    expect((await dl).suggestedFilename()).toBe('images.pdf');
+    await expect(page.getByText(/^1 pages · /)).toBeVisible();
+  });
+
+  test('Sign PDF: typed signature shows in the preview and the signed file downloads', async ({ page }) => {
+    await page.goto('/pdf/sign-pdf');
+    await page.getByRole('button', { name: 'Try a sample PDF' }).click();
+    await expect(page.getByText('2 pages · drop another to replace')).toBeVisible();
+    await page.getByRole('button', { name: 'Type' }).click();
+    await page.getByRole('textbox', { name: 'Your name' }).fill('Sam Lee');
+    await page.getByLabel('Page').fill('2');
+    await expect(page.locator('canvas.sigpv')).toBeVisible();
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Sign and save' }).click();
+    expect((await dl).suggestedFilename()).toBe('Agreement-signed.pdf');
+    await expect(page.getByText('Signed page 2.')).toBeVisible();
+  });
 });

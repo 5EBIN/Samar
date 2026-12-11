@@ -108,3 +108,10 @@ Adding `tests/fixtures/pdf/cve-2024-4367.pdf` (generated from the public PoC wit
 - Three demo bugs fixed: a set could show the same page twice (identical candidates are now dropped before the pick, so where the demo repeated a page the next most distinct page fills the set; the test checks the pages before the repeat still match); a CSV cell with a carriage return was not quoted, which split the row; and a re-imported CSV kept the apostrophe that guards formula cells.
 - Field lengths are capped (name 60, headline 140, description 300, feature title 80 and feature text 300 characters; at most 6 features, 12 questions and 12 logos) so a pasted document cannot make a huge page.
 - The content CSV reader moved from Search your files to `lib/csv.ts` so both tools use one reader.
+
+## 2026-12-11: Images to PDF and Sign PDF (M3, while the survey tools wait)
+
+- Sebin is checking his employer's IP terms before the Research & surveys tools are published (DUET M2 stop). Asked at the checkpoint; until he answers they stay on the legacy code and M3 starts with the two PDF tools drafted earlier.
+- Images to PDF keeps the demo's layout (A4 595×842 pt, Letter 612×792 pt, or the image at 0.75 pt per pixel; image scaled to fit inside the margins and centred). Every image is redrawn as a JPEG at 0.88 on white by the canvas engine, which also drops location and camera metadata; the PDF is built by the pdf-lib engine.
+- Sign PDF keeps the demo's placement (32% of the page width, 30 pt from the bottom and the side) and clamps the page number into the file. The signature reaches the tool only as a PNG (checked by its signature bytes, at most 5 MB). The page adds a line that this places a picture of a signature and is not a certificate signature.
+- `[hidden]{display:none!important}` is copied from legacy.css into globals.css, since ported pages rely on the hidden attribute over classes that set display.
