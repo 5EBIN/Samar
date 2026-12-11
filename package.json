@@ -22,7 +22,8 @@
     "test:api": "playwright test --project=api",
     "gate": "bash scripts/run-browser-checks.sh",
     "check:all": "npm run build && npm run lint && npm run typecheck && npm test && node scripts/check-all-browser.mjs",
-    "licenses": "node scripts/license-check.mjs"
+    "licenses": "node scripts/license-check.mjs",
+    "models": "node models/fetch-models.mjs"
   },
   "dependencies": {
     "comlink": "4.4.2",

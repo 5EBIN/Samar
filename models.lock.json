@@ -29,5 +29,25 @@
       "ara.traineddata.gz": "f4746c44b02342dd5b3d4f0198000f47d7c49f1a229e63e0f436c0592dcd9639",
       "hin.traineddata.gz": "f3b6a0d320df38d886178cdd727b90dbf9df3db053adb32bd9cf73f0463cda07"
     }
+  },
+  "phase4": {
+    "isnet": {
+      "repo": "onnx-community/ISNet-ONNX",
+      "revision": null,
+      "license": "apache-2.0",
+      "use": "Background remover (preview until Sebin enables it)",
+      "enabled": false,
+      "files": {},
+      "_note": "Not pinned: huggingface.co was not reachable when this was added. Run node models/fetch-models.mjs --pin isnet (confirm the repo with --repo). Not served or shipped."
+    },
+    "whisper-base": {
+      "repo": "onnx-community/whisper-base",
+      "revision": null,
+      "license": "mit",
+      "use": "Speech to text (preview until Sebin enables it)",
+      "enabled": false,
+      "files": {},
+      "_note": "Not pinned: huggingface.co was not reachable when this was added. Run node models/fetch-models.mjs --pin whisper-base. Not served or shipped."
+    }
   }
 }

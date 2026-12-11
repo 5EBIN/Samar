@@ -6,7 +6,7 @@ const PORT = Number(process.env.LK_PORT ?? 4173);
 
 export default defineConfig({
   testDir: 'tests',
-  testMatch: ['integration/**/*.spec.ts', 'e2e/**/*.spec.ts'],
+  testMatch: ['integration/**/*.spec.ts', 'e2e/**/*.spec.ts', 'gate/**/*.spec.ts'],
   outputDir: 'test-results/playwright',
   reporter: [['list'], ['json', { outputFile: 'test-results/playwright.json' }], ['html', { outputFolder: 'test-results/playwright-report', open: 'never' }]],
   use: { baseURL: `http://127.0.0.1:${PORT}`, serviceWorkers: 'block' },
@@ -20,6 +20,9 @@ export default defineConfig({
     // Needs no browser: uses Playwright's HTTP request fixture only.
     { name: 'api', testMatch: /\.api\.spec\.ts$/ },
     // Needs Chromium.
-    { name: 'chromium', testIgnore: /\.api\.spec\.ts$/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'chromium', testIgnore: [/\.api\.spec\.ts$/, /[\\/]gate[\\/]/], use: { ...devices['Desktop Chrome'] } },
+    // Pre-launch gate only (scripts/run-browser-checks.sh): real model runs with timings and memory. WebGPU is turned on
+    // where the machine has it.
+    { name: 'gate-models', testMatch: /[\\/]gate[\\/].*\.spec\.ts$/, workers: 1, use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--enable-unsafe-webgpu'] } } },
   ],
 });

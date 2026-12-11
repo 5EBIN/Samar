@@ -37,6 +37,10 @@ step "typecheck" npm run typecheck
 step "unit and security tests" npx vitest run
 step "licence check" node scripts/license-check.mjs
 step "npm audit signatures" npm audit signatures
+step "model files match models.lock.json" node models/fetch-models.mjs
+# Phase 4 (background remover, speech to text): download the pinned models into models/phase4/ (never public/).
+# Fails until they are pinned with --pin; see docs/DECISIONS.md, 2026-12-11.
+step "Phase 4 models fetched at their pinned revisions" node models/fetch-models.mjs --fetch --phase4
 
 # The pdf.js CVE-2024-4367 fixture must be present here: the browser test skips without it, and the gate must not.
 POC="tests/fixtures/pdf/cve-2024-4367.pdf"
@@ -55,6 +59,14 @@ for _ in $(seq 1 50); do curl -fsS "$BASE/" >/dev/null 2>&1 && break; sleep 0.2;
 export LK_PORT="$PORT"
 step "Playwright api project (headers, routes, pages)" npx playwright test --project=api
 step "Playwright chromium project (zero-network, Trusted Types, offline, PoC, screenshots)" npx playwright test --project=chromium
+# Real runs of OCR, the background remover and speech to text: speed on CPU and WebGPU, memory, output on samples.
+rm -f test-results/gate/models.json
+step "model tools: speed, memory and output (OCR, background remover, speech to text)" npx playwright test --project=gate-models
+[ -f test-results/gate/models.json ] && node -e '
+  const rows = require("./test-results/gate/models.json");
+  console.log("\nModel runs (seconds, peak MB above idle):");
+  for (const r of rows) console.log(`${r.ok ? "ok  " : "FAIL"}  ${r.tool.padEnd(8)} ${r.device.padEnd(6)} ${String(r.sample).padEnd(18)} ${r.seconds ?? "-"}s  ${r.peakMB ?? "-"} MB  ${r.note ?? ""}`);
+' | tee -a "$SUMMARY"
 step "kit check.mjs legacy" env LK_VENDOR=public/vendor node kit/check.mjs legacy .
 step "kit check.mjs site (390 and 1280)" node kit/check.mjs site . "$BASE"
 

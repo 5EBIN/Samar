@@ -11,3 +11,4 @@ test-results/
 next-env.d.ts
 .env*
 .cache/
+models/phase4/
