@@ -554,7 +554,6 @@
       "categorySlug": "ai",
       "slug": "pii-and-secret-redactor",
       "route": "/ai/pii-and-secret-redactor",
-      "legacyId": "pii",
       "guides": [],
       "status": "live"
     },
@@ -570,7 +569,6 @@
       "categorySlug": "ai",
       "slug": "llm-cost-calculator",
       "route": "/ai/llm-cost-calculator",
-      "legacyId": "cost",
       "guides": [],
       "status": "live"
     },

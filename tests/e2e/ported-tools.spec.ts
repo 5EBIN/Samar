@@ -268,4 +268,26 @@ test.describe('ported tools', () => {
     await page.getByLabel('Text to count').fill('function f(a){return a.map(x=>x*2);}');
     await expect(page.getByText('(code)')).toBeVisible();
   });
+
+  test('PII redactor: the sample redacted, a kind switched off, then handed to the token counter', async ({ page }) => {
+    await page.goto('/ai/pii-and-secret-redactor');
+    const out = page.getByLabel('Redacted text');
+    await expect(out).toContainText('[EMAIL_1]');
+    await expect(out).toContainText('[CARD_1]');
+    await expect(page.locator('.stat', { hasText: 'Hidden characters' })).toContainText('1');
+    await page.getByRole('button', { name: 'Emails' }).click();
+    await expect(out).toContainText('priya.nair@example.com');
+    await page.getByRole('button', { name: 'Count tokens' }).click();
+    await expect(page.getByLabel('Text to count')).toHaveValue(/\[CARD_1\]/);
+  });
+
+  test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
+    await page.goto('/ai/llm-cost-calculator');
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');
+    await page.getByLabel('Input price of option 2').fill('0.1');
+    await page.getByLabel('Output price of option 2').fill('0.1');
+    await expect(page.getByRole('heading', { level: 2 })).toContainText('Option B costs about $9.30 a month');
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 2 })).toContainText('Option B costs about $9.30 a month');
+  });
 });

@@ -29,6 +29,8 @@ const PORTED: Record<string, Ui> = {
   blurimg: dynamic(() => import('./blurimg/ui')),
   prompts: dynamic(() => import('./prompts/ui')),
   tokens: dynamic(() => import('./tokens/ui')),
+  pii: dynamic(() => import('./pii/ui')),
+  cost: dynamic(() => import('./cost/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {
