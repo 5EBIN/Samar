@@ -17,6 +17,13 @@ export const EXCEPTIONS = [
   [/^(?:@isaacs\/nonrecursive-glob-match|glob|graceful-fs|lru-cache|minimatch|minipass|path-scurry)$/, 'BlueOak-1.0.0 (permissive) build and test tooling; not shipped'],
 ];
 
+// Not npm packages, so not checked above: code compiled into files we serve. Sebin accepted each on 2026-12-11; the
+// texts and sources are in licenses/third-party (NOTICE and /licenses carry them).
+export const ACCEPTED_BUNDLED = [
+  ['tesseract.js-core 7.0.0', 'bundles Tesseract (Apache-2.0), Leptonica (BSD-2-Clause style), libjpeg (IJG), libpng (libpng), zlib (Zlib), libtiff (libtiff), giflib (MIT), libwebp (BSD-3-Clause) and OpenLibm (MIT/BSD/ISC; its LGPL test files are not built in)'],
+  ['onnxruntime-web 1.31.1', 'MIT (package ships no LICENSE; text copied from the repository at v1.31.1, with its ThirdPartyNotices). The notices cover the whole repository and name some licences outside the allow-list (Eigen: MPL-2.0; Intel MKL: Intel Simplified Software License; Mbed TLS: Apache-2.0 or GPL-2.0). Which of those are compiled into the web build is not yet checked; raised with Sebin. Dev-only until the two Phase 4 tools are enabled'],
+];
+
 export function allowedExpr(expr) {
   const e = expr.trim().replace(/^\((.*)\)$/, '$1');
   if (/ OR /.test(e)) return e.split(/ OR /).some(allowedExpr);
@@ -42,6 +49,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (ex) excepted.set(name, `${lic}: ${ex[1]}`); else fails.push(`${name}@${v.version}: ${lic}`);
   }
   for (const [k, why] of excepted) console.log('EXCEPTION', k, '-', why);
+  for (const [k, why] of ACCEPTED_BUNDLED) console.log('BUNDLED', k, '-', why);
   fails.forEach(f => console.log('FAIL', f));
   console.log(`licences: ${n} packages, ${excepted.size} listed exceptions, ${fails.length} failures`);
   process.exit(fails.length ? 1 : 0);

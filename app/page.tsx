@@ -3,6 +3,7 @@ import { alternatesFor } from '@/lib/site';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
 import { FeatureCard, GuideCard, ToolCard } from '@/components/Cards';
+import HomeDrop from '@/components/HomeDrop';
 import { categories, guides, promptCount, toolsIn, tools } from '@/lib/registry';
 
 export const metadata: Metadata = { alternates: alternatesFor('/') };
@@ -16,6 +17,7 @@ export default function Home() {
           <p className="sub">PDFs, images, spreadsheets, prompts, resumes, design files and developer data are processed in this tab with WebAssembly and your browser&apos;s own engines. Nothing is sent to a server.</p>
           <div className="facts"><div><b>{tools.length}</b>tools</div><div><b>0</b>uploads</div><div><b>{promptCount}</b>prompt templates</div><div><b>Free</b>no sign-up</div></div>
         </div>
+        <div id="hd"><HomeDrop tools={tools.map(t => ({ id: t.id, name: t.name, route: t.route }))} /></div>
       </div>
       {categories.map(({ name, slug }) => {
         const ts = toolsIn(name);

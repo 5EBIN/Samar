@@ -26,7 +26,9 @@ export default function Licenses() {
       </ul></div>
       <h2>Licence texts</h2>
       <div className="prose">{licenses.map(l => (
-        <details key={l.name}><summary>{l.name} {l.version} ({l.license})</summary><pre style={{ whiteSpace: 'pre-wrap' }}>{l.text}</pre></details>
+        <details key={l.name}><summary>{l.name} {l.version} ({l.license})</summary>{'href' in l && l.href
+          ? <p>This text is long, so it is a separate file: <a href={l.href}>{l.name} {l.version}</a>.</p>
+          : <pre style={{ whiteSpace: 'pre-wrap' }}>{l.text}</pre>}</details>
       ))}</div>
       <Footer />
     </div>

@@ -24,7 +24,8 @@ describe('gate scoring', () => {
 
 describe('gate server', () => {
   it('maps only its mounts and refuses paths outside them', () => {
-    expect(resolveGateFile('/gate-samples/product.jpg')).toMatch(/tests[\\/]fixtures[\\/]phase4[\\/]product\.jpg$/);
+    expect(resolveGateFile('/gate-samples/bg-busy.png')).toMatch(/tests[\\/]fixtures[\\/]phase4[\\/]bg-busy\.png$/);
+    expect(resolveGateFile('/gate-images/README.md')).toMatch(/tests[\\/]fixtures[\\/]images[\\/]README\.md$/);
     expect(resolveGateFile('/gate-samples/../../../package.json')).toBeNull();
     expect(resolveGateFile('/gate-samples/%2e%2e/%2e%2e/%2e%2e/package.json')).toBeNull();
     expect(resolveGateFile('/package.json')).toBeNull();
@@ -43,7 +44,8 @@ describe('gate server', () => {
     const get = (p: string) => new Promise<{ status: number; type: string }>((res, rej) =>
       http.get({ host: '127.0.0.1', port, path: p }, r => { r.resume(); res({ status: r.statusCode!, type: String(r.headers['content-type']) }); }).on('error', rej));
     try {
-      expect(await get('/gate-samples/product.jpg')).toEqual({ status: 200, type: 'image/jpeg' });
+      expect(await get('/gate-samples/bg-plain.png')).toEqual({ status: 200, type: 'image/png' });
+      expect((await get('/gate-images/missing.jpg')).status).toBe(404);
       expect((await get('/index.html')).status).toBe(404);
     } finally { server.close(); }
   });

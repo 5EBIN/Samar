@@ -1,0 +1,30 @@
+{
+  "_note": "Licence texts for code compiled into files we serve but not shipped as its own npm package with a licence file. Copied unchanged from the source URL. Each sha256 pins the copy (tests/unit/licenses.test.ts). Accepted by Sebin on 2026-12-11.",
+  "components": [
+    { "name": "Tesseract OCR engine", "version": "fork in tesseract.js-core 7.0.0", "license": "Apache-2.0", "bundledIn": "tesseract.js-core", "use": "The OCR engine itself", "files": ["tesseract-LICENSE.txt"], "source": "https://github.com/Balearica/tesseract/blob/main/LICENSE" },
+    { "name": "Leptonica", "version": "as built in tesseract.js-core 7.0.0", "license": "BSD-2-Clause (Leptonica licence)", "bundledIn": "tesseract.js-core", "use": "Image handling inside the OCR engine", "files": ["leptonica-license.txt"], "source": "https://github.com/DanBloomberg/leptonica/blob/master/leptonica-license.txt" },
+    { "name": "libjpeg (Independent JPEG Group)", "version": "as built in tesseract.js-core 7.0.0", "license": "IJG", "bundledIn": "tesseract.js-core", "use": "Reading JPEG images inside the OCR engine", "files": ["libjpeg-README-legal.txt"], "source": "https://github.com/LuaDist/libjpeg/blob/master/README (LEGAL ISSUES section)" },
+    { "name": "libpng", "version": "as built in tesseract.js-core 7.0.0", "license": "libpng-2.0", "bundledIn": "tesseract.js-core", "use": "Reading PNG images inside the OCR engine", "files": ["libpng-LICENSE.txt"], "source": "https://github.com/glennrp/libpng/blob/libpng16/LICENSE" },
+    { "name": "zlib", "version": "as built in tesseract.js-core 7.0.0", "license": "Zlib", "bundledIn": "tesseract.js-core", "use": "Compression inside the OCR engine", "files": ["zlib-LICENSE.txt"], "source": "https://github.com/madler/zlib/blob/master/LICENSE" },
+    { "name": "libtiff", "version": "as built in tesseract.js-core 7.0.0", "license": "libtiff", "bundledIn": "tesseract.js-core", "use": "Reading TIFF images inside the OCR engine", "files": ["libtiff-LICENSE.md"], "source": "https://gitlab.com/libtiff/libtiff/-/blob/master/LICENSE.md" },
+    { "name": "giflib", "version": "as built in tesseract.js-core 7.0.0", "license": "MIT", "bundledIn": "tesseract.js-core", "use": "Reading GIF images inside the OCR engine", "files": ["giflib-COPYING.txt"], "source": "https://github.com/mirrorer/giflib/blob/master/COPYING" },
+    { "name": "libwebp", "version": "as built in tesseract.js-core 7.0.0", "license": "BSD-3-Clause", "bundledIn": "tesseract.js-core", "use": "Reading WebP images inside the OCR engine", "files": ["libwebp-COPYING.txt", "libwebp-PATENTS.txt"], "source": "https://github.com/webmproject/libwebp/blob/main/COPYING and PATENTS" },
+    { "name": "OpenLibm", "version": "as built in tesseract.js-core 7.0.0", "license": "MIT, BSD, ISC (its LGPL test files are not built in)", "bundledIn": "tesseract.js-core", "use": "Maths functions, listed as a build dependency of the OCR engine", "files": ["openlibm-LICENSE.md"], "source": "https://github.com/JuliaMath/openlibm/blob/master/LICENSE.md" },
+    { "name": "onnxruntime-web", "version": "1.31.1", "license": "MIT", "use": "Runs the background-remover and speech models (switched off; files served under /vendor only for the pre-launch gate)", "files": ["onnxruntime-1.31.1-LICENSE.txt"], "source": "https://github.com/microsoft/onnxruntime/blob/v1.31.1/LICENSE" },
+    { "name": "onnxruntime third-party notices", "version": "1.31.1", "license": "various (see text)", "bundledIn": "onnxruntime-web", "use": "Notices for code inside onnxruntime, for the whole repository at v1.31.1", "files": ["onnxruntime-1.31.1-ThirdPartyNotices.txt"], "source": "https://github.com/microsoft/onnxruntime/blob/v1.31.1/ThirdPartyNotices.txt", "href": "/licenses/onnxruntime-1.31.1-ThirdPartyNotices.txt" }
+  ],
+  "sha256": {
+    "giflib-COPYING.txt": "0c9b7990ecdca88b676db232c226548ac408b279f550d424d996f0d83591dd8e",
+    "leptonica-license.txt": "87829abb5bbb00b55a107365da89e9a33f86c4250169e5a1e5588505be7d5806",
+    "libjpeg-README-legal.txt": "8bbf0e58ffd246af32f33a6f6e1a3dda17f05f86f3da9456d6e552848ab472c2",
+    "libpng-LICENSE.txt": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526",
+    "libtiff-LICENSE.md": "0e27c2382d7b8147972bbb746e04059a1152c8d0fda9d03ef1399d1a433c4ade",
+    "libwebp-COPYING.txt": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+    "libwebp-PATENTS.txt": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+    "onnxruntime-1.31.1-LICENSE.txt": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+    "onnxruntime-1.31.1-ThirdPartyNotices.txt": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3",
+    "openlibm-LICENSE.md": "b1843fbf5b03f519a5f0a44fce751bdd1022ae7148614923f9d6293e17a18b17",
+    "tesseract-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "zlib-LICENSE.txt": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2"
+  }
+}

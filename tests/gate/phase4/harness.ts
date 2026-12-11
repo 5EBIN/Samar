@@ -7,7 +7,11 @@ import { iou } from './score';
 
 declare const __DEVICE__: 'wasm' | 'webgpu';
 type Task = 'bgremove' | 'stt';
-export type HarnessResult = { device: string; loadSeconds: number; runSeconds: number; output: { iou?: number; text?: string } };
+export type HarnessResult = { device: string; loadSeconds: number; runSeconds: number; output: { iou?: number; coverage?: number; text?: string } };
+/** Background-remover samples: the synthetic ones (exact masks, made by tests/fixtures/phase4/make.py) and Sebin's real photo. */
+export const BG_SAMPLES = { 'bg-plain': '/gate-samples/bg-plain.png', 'bg-gradient': '/gate-samples/bg-gradient.png', 'bg-busy': '/gate-samples/bg-busy.png', person: '/gate-images/person.jpg' } as const;
+export type BgSample = keyof typeof BG_SAMPLES;
+const maskUrl = (img: string) => img.replace(/\.(png|jpg)$/, '.mask.png');
 
 env.allowRemoteModels = false;
 env.allowLocalModels = true;
@@ -28,20 +32,23 @@ async function decodeWav16k(url: string): Promise<Float32Array> {
   return (await off.startRendering()).getChannelData(0);
 }
 
-async function run(task: Task): Promise<HarnessResult> {
+async function run(task: Task, sample: BgSample = 'bg-plain', hasMask = true): Promise<HarnessResult> {
   const dtype = __DEVICE__ === 'wasm' ? 'q8' : 'fp32';
   let t0 = performance.now();
   if (task === 'bgremove') {
     const cut = await pipeline('background-removal', 'isnet', { device: __DEVICE__, dtype });
     const loadSeconds = secs(t0);
-    const img = await RawImage.fromURL('/gate-samples/product.jpg');
+    const img = await RawImage.fromURL(BG_SAMPLES[sample]);
     t0 = performance.now();
     const out = await cut(img) as unknown as RawImage | RawImage[];
     const runSeconds = secs(t0);
     const res = Array.isArray(out) ? out[0]! : out;
-    const alpha = res.channels === 4 ? res.data.filter((_, i) => i % 4 === 3) : res.data;
-    const truth = (await RawImage.fromURL('/gate-samples/product.mask.png')).grayscale();
-    return { device: __DEVICE__, loadSeconds, runSeconds, output: { iou: iou(alpha as Uint8Array, truth.data as Uint8Array) } };
+    const alpha = (res.channels === 4 ? res.data.filter((_, i) => i % 4 === 3) : res.data) as Uint8Array;
+    const coverage = Math.round(alpha.reduce((n, a) => n + (a > 127 ? 1 : 0), 0) / alpha.length * 1000) / 1000;
+    // A real photo may have no true mask (the spec checks the file): then only speed, memory and the share of pixels kept are reported.
+    if (!hasMask) return { device: __DEVICE__, loadSeconds, runSeconds, output: { coverage } };
+    const truth = (await RawImage.fromURL(maskUrl(BG_SAMPLES[sample]))).grayscale();
+    return { device: __DEVICE__, loadSeconds, runSeconds, output: { iou: iou(alpha, truth.data as Uint8Array), coverage } };
   }
   const asr = await pipeline('automatic-speech-recognition', 'whisper-base', { device: __DEVICE__, dtype });
   const loadSeconds = secs(t0);

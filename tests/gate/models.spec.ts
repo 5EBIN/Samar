@@ -84,16 +84,21 @@ test.describe('gate: Phase 4 model runs', () => {
   });
   test.afterAll(async () => { await new Promise(r => server?.close(r)); });
 
-  for (const [tool, model, samples] of [
-    ['bgremove', 'isnet', ['tests/fixtures/phase4/product.jpg', 'tests/fixtures/phase4/product.mask.png']],
-    ['stt', 'whisper-base', ['tests/fixtures/phase4/speech-en.wav', 'tests/fixtures/phase4/speech-en.txt']],
-  ] as const) {
+  // Background remover: three synthetic scenes with exact masks, and Sebin's real photo (scored only if it has a mask).
+  // Speech to text: Sebin's recording and its transcript.
+  const RUNS: { tool: 'bgremove' | 'stt'; model: string; sample: string; files: string[]; optional?: string }[] = [
+    ...(['bg-plain', 'bg-gradient', 'bg-busy'] as const).map(n => ({ tool: 'bgremove' as const, model: 'isnet', sample: n, files: [`tests/fixtures/phase4/${n}.png`, `tests/fixtures/phase4/${n}.mask.png`] })),
+    { tool: 'bgremove', model: 'isnet', sample: 'person', files: ['tests/fixtures/images/person.jpg'], optional: 'tests/fixtures/images/person.mask.png' },
+    { tool: 'stt', model: 'whisper-base', sample: 'speech-en', files: ['tests/fixtures/phase4/speech-en.wav', 'tests/fixtures/phase4/speech-en.txt'] },
+  ];
+  for (const { tool, model, sample, files, optional } of RUNS) {
     for (const device of ['cpu', 'webgpu'] as const) {
-      test(`${tool} (${model}) on ${device}: speed, memory and output`, async ({ page, browser }) => {
+      test(`${tool} (${model}) on ${sample}, ${device}: speed, memory and output`, async ({ page, browser }) => {
         test.setTimeout(600_000);
-        const m = missing(model, [...samples]);
-        if (m.length) record({ tool, sample: samples[0]!, device, ok: false, note: `not ready: ${m.join('; ')}` });
-        expect(m, `${tool} on ${device} cannot run yet`).toEqual([]);
+        const m = missing(model, files);
+        if (m.length) record({ tool, sample: files[0]!, device, ok: false, note: `not ready: ${m.join('; ')}` });
+        expect(m, `${tool} on ${sample}, ${device} cannot run yet`).toEqual([]);
+        const hasMask = !optional || fs.existsSync(optional);
 
         const errors: string[] = [];
         page.on('pageerror', e => errors.push(e.message));
@@ -104,22 +109,22 @@ test.describe('gate: Phase 4 model runs', () => {
             const g = (navigator as unknown as { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
             return !!g && !!(await g.requestAdapter());
           });
-          if (!gpu) record({ tool, sample: samples[0]!, device, ok: false, note: 'no WebGPU adapter in this browser: run the gate on a machine with a GPU' });
+          if (!gpu) record({ tool, sample: files[0]!, device, ok: false, note: 'no WebGPU adapter in this browser: run the gate on a machine with a GPU' });
           expect(gpu, 'WebGPU adapter').toBe(true);
         }
         await page.waitForFunction(() => (window as unknown as { __ready?: boolean }).__ready === true, null, { timeout: 30_000 });
         const { seconds, peakMB, value } = await measured(browser, () =>
-          page.evaluate(t => (window as unknown as { __run(t: string): Promise<HarnessResult> }).__run(t), tool));
+          page.evaluate(([t, s, k]) => (window as unknown as { __run(t: string, s: string, k: boolean): Promise<HarnessResult> }).__run(t, s, k), [tool, sample, hasMask] as const));
 
         let ok: boolean, score: string;
-        if (tool === 'bgremove') { ok = (value.output.iou ?? 0) >= PASS.bgremoveIou; score = `mask IoU ${value.output.iou}`; }
-        else {
-          const w = wer(fs.readFileSync(samples[1], 'utf8'), value.output.text ?? '');
+        if (tool === 'stt') {
+          const w = wer(fs.readFileSync(files[1]!, 'utf8'), value.output.text ?? '');
           ok = w <= PASS.sttWer; score = `WER ${w}`;
-        }
-        record({ tool, sample: samples[0]!, device, ok, seconds, peakMB, output: `${score}; load ${value.loadSeconds}s, run ${value.runSeconds}s${value.output.text ? `; ${value.output.text.slice(0, 160)}` : ''}` });
+        } else if (hasMask) { ok = (value.output.iou ?? 0) >= PASS.bgremoveIou; score = `mask IoU ${value.output.iou}, kept ${value.output.coverage}`; }
+        else { ok = true; score = `no true mask, so not scored: kept ${value.output.coverage} of the pixels; check the cut-out by eye`; }
+        record({ tool, sample: files[0]!, device, ok, seconds, peakMB, output: `${score}; load ${value.loadSeconds}s, run ${value.runSeconds}s${value.output.text ? `; ${value.output.text.slice(0, 160)}` : ''}` });
         expect(errors, 'page errors').toEqual([]);
-        expect(ok, `${tool} on ${device}: ${score}`).toBe(true);
+        expect(ok, `${tool} on ${sample}, ${device}: ${score}`).toBe(true);
       });
     }
   }

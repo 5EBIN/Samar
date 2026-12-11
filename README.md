@@ -22,9 +22,9 @@ Verify it yourself: open DevTools → Network, use any tool, and check that no r
 ## Tools
 
 Featured: **Search your files (local RAG)** · **Landing page generator** (brief → six designs, brand colour picker, HTML export).
-Also: PDF (compress, merge, split, organize, images to PDF, sign, to text/Markdown, secure redaction, OCR), images (compress, compress to KB, convert, resize, EXIF removal, blur, background removal), AI and prompts (prompt library with agent loops, token counter, PII redactor, prompt linter, schema to prompt), ATS and resume checker, data (Excel/CSV, JSON/CSV, join, split, merge, anonymise), developer (JSON, diff, regex, JWT/Base64, timestamps, Markdown, JSON to TypeScript), files (ZIP, AES-256 encryption), QR and passwords, design (portfolio PDF, sketch to SVG, sun path and climate), research and surveys for small businesses (NPS/CSAT/CES calculator, sample size calculator, feedback and review analyser with sentiment and themes).
+Also: PDF (compress, merge, split, organize, images to PDF, sign, to text/Markdown, secure redaction, OCR), images (compress, compress to KB, convert, resize, EXIF removal, blur), AI and prompts (prompt library with agent loops, token counter, PII redactor, prompt linter, schema to prompt), ATS and resume checker, data (Excel/CSV, JSON/CSV, join, split, merge, anonymise), developer (JSON, diff, regex, JWT/Base64, timestamps, Markdown, JSON to TypeScript), files (ZIP, AES-256 encryption), QR and passwords, design (portfolio PDF, sketch to SVG, sun path and climate), research and surveys for small businesses (NPS/CSAT/CES calculator, sample size calculator, feedback and review analyser with sentiment and themes).
 
-The tool count shown on the site is computed from the registry.
+The tool count shown on the site is computed from the registry. The background remover and speech to text are built but switched off until they pass the pre-launch browser gate.
 
 ## Architecture
 

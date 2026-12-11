@@ -3,6 +3,7 @@
 //   /gate/                     .cache/gate (built by scripts/build-gate-harness.mjs)
 //   /gate-models/<model>/...   models/phase4 (fetched at the revisions pinned in models.lock.json)
 //   /gate-samples/...          tests/fixtures/phase4
+//   /gate-images/...           tests/fixtures/images (Sebin's real photo, person.jpg)
 //   /vendor/onnxruntime-web/   public/vendor first (the CPU build the site would ship), then .cache/gate-vendor (WebGPU build)
 // cpu.html gets the site's script policy. webgpu.html adds 'unsafe-eval', because onnxruntime-web's WebGPU build
 // builds functions with new Function; that is why the WebGPU build is gate-only (see docs/DECISIONS.md).
@@ -20,6 +21,7 @@ export const MOUNTS = [
   ['/gate/', ['.cache/gate']],
   ['/gate-models/', ['models/phase4']],
   ['/gate-samples/', ['tests/fixtures/phase4']],
+  ['/gate-images/', ['tests/fixtures/images']],
   ['/vendor/onnxruntime-web/', ['public/vendor/onnxruntime-web', '.cache/gate-vendor/onnxruntime-web']],
 ];
 

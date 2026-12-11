@@ -38,3 +38,30 @@ describe('pako and the generated notices', () => {
     expect(fs.existsSync('node_modules/pako/PATCHED')).toBe(false);
   });
 });
+
+// Decision 2026-12-11: Sebin accepted the libraries inside tesseract.js-core and onnxruntime-web 1.31.1 (MIT).
+import crypto from 'node:crypto';
+describe('bundled libraries without their own package licence', () => {
+  const rows = readJson<{ name: string; version: string; license: string; text: string; bundledIn?: string; href?: string }[]>('.generated/licenses.json');
+  const idx = readJson<{ components: { name: string; files: string[]; source: string }[]; sha256: Record<string, string> }>('licenses/third-party/index.json');
+  it('every copied text matches its pinned sha256', () => {
+    for (const [f, h] of Object.entries(idx.sha256)) expect(crypto.createHash('sha256').update(fs.readFileSync(`licenses/third-party/${f}`)).digest('hex'), f).toBe(h);
+    expect(idx.components.flatMap(c => c.files).sort()).toEqual(Object.keys(idx.sha256).sort());
+  });
+  it('lists each library inside tesseract.js-core with its text and source', () => {
+    for (const n of ['Tesseract OCR engine', 'Leptonica', 'libjpeg (Independent JPEG Group)', 'libpng', 'zlib', 'libtiff', 'giflib', 'libwebp', 'OpenLibm']) {
+      const r = rows.find(x => x.name === n);
+      expect(r?.bundledIn, n).toBe('tesseract.js-core');
+      expect(r?.text, n).toMatch(/\n\nSource: https:\/\//);
+    }
+    expect(rows.find(r => r.name === 'libjpeg (Independent JPEG Group)')?.text).toMatch(/Independent JPEG Group/);
+  });
+  it('carries the onnxruntime MIT licence and the v1.31.1 third-party notices, served as a file', () => {
+    const ort = rows.find(r => r.name === 'onnxruntime-web');
+    expect(ort?.license).toBe('MIT');
+    expect(ort?.text).toMatch(/Copyright \(c\) Microsoft Corporation[\s\S]*Source: https:\/\/github.com\/microsoft\/onnxruntime\/blob\/v1\.31\.1\/LICENSE/);
+    const tpn = rows.find(r => r.name === 'onnxruntime third-party notices');
+    expect(tpn?.href).toBe('/licenses/onnxruntime-1.31.1-ThirdPartyNotices.txt');
+    expect(tpn?.text).toMatch(/^THIRD PARTY SOFTWARE NOTICES AND INFORMATION/);
+  });
+});

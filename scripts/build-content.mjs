@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Validates every content file with strict schemas, renders and sanitises the bodies,
 // and writes .generated/content.json for the pages. Fails the build on any invalid file.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ManifestSchema, RoutesSchema, GuideFrontmatter, BlogFrontmatter, LegalFrontmatter, PromptSchema, promptProblems, parseStrict, splitFrontmatter } from '../lib/content/schema.ts';
@@ -13,10 +14,17 @@ const json = p => JSON.parse(rd(p));
 const manifest = parseStrict(ManifestSchema, json('manifest/tools.json'), 'manifest/tools.json');
 const routes = parseStrict(RoutesSchema, json('manifest/routes.json'), 'manifest/routes.json');
 const toolIds = new Set(manifest.tools.map(t => t.id));
+// Tools switched off (status "off") are not public: content may not count, link or point a "Do it now" card at them.
+const offTools = manifest.tools.filter(t => t.status === 'off');
+/** The public tool count, from the registry's rule. Content writes {{toolCount}} instead of a number. */
+const toolCount = manifest.tools.length - offTools.length;
 
 const load = (dir, schema) => fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith('.mdx')).sort().map(f => {
   const where = `${dir}/${f}`;
-  const { data, body } = splitFrontmatter(rd(where), where);
+  const raw = rd(where);
+  // A catalogue-size statement must be {{toolCount}}; coverage facts ("26 tools have no guide yet") are allowed (tests/unit/content-counts.test.ts).
+  if (/\b\d{2,3}\s+(?:free\s+)?(?:browser\s+)?tools\b(?!\s+(?:have|has|are|still|lack|need)\s+(?:no|not|yet|without|missing)\b|\s+(?:without|lacking|missing)\b)/i.test(raw)) throw new Error(`${where}: write the tool count as {{toolCount}} so it comes from the registry`);
+  const { data, body } = splitFrontmatter(raw.replaceAll('{{toolCount}}', String(toolCount)), where);
   const fm = parseStrict(schema, { ...data }, where);
   if (fm.slug + '.mdx' !== f) throw new Error(`${where}: slug "${fm.slug}" does not match the file name`);
   return { ...fm, html: renderBody(body) };
@@ -27,6 +35,11 @@ const posts = load('content/blog', BlogFrontmatter);
 const legal = load('content/legal', LegalFrontmatter);
 for (const g of [...guides, ...posts]) {
   if (g.tool !== 'home' && !toolIds.has(g.tool)) throw new Error(`${g.slug}: unknown tool "${g.tool}"`);
+  if (offTools.some(t => t.id === g.tool)) throw new Error(`${g.slug}: tool "${g.tool}" is switched off`);
+}
+for (const c of [...guides, ...posts, ...legal]) {
+  const off = offTools.find(t => c.html.includes(`href="${t.route}"`));
+  if (off) throw new Error(`${c.slug}: links to ${off.route}, which is switched off`);
 }
 const prompts = fs.readdirSync(path.join(root, 'prompts')).filter(f => f.endsWith('.json')).sort()
   .map(f => parseStrict(PromptSchema, json(`prompts/${f}`), `prompts/${f}`));
@@ -34,7 +47,7 @@ for (const p of prompts) { const bad = promptProblems(p); if (bad.length) throw 
 
 fs.mkdirSync(path.join(root, '.generated'), { recursive: true });
 fs.writeFileSync(path.join(root, '.generated/content.json'), JSON.stringify({ guides, posts, legal, prompts: prompts.length }, null, 1) + '\n');
-console.log(`content: ${manifest.tools.length} tools · ${guides.length} guides · ${posts.length} posts · ${legal.length} legal · ${prompts.length} prompts · ${Object.keys(routes).length} routes`);
+console.log(`content: ${manifest.tools.length} tools (${toolCount} public) · ${guides.length} guides · ${posts.length} posts · ${legal.length} legal · ${prompts.length} prompts · ${Object.keys(routes).length} routes`);
 
 // Licences page data: every runtime package, the self-hosted fonts and bundled data, read from node_modules at build.
 const USES = {
@@ -89,6 +102,27 @@ licRows.push({ name: 'blink-8M embedding model (MinishLab)', version: lock['blin
 if (lock.tesseract?.license !== 'apache-2.0') throw new Error('licences: Tesseract data licence changed in models.lock.json');
 licRows.push({ name: 'Tesseract language data (eng, ara, hin, 4.0.0_best_int)', version: '4.0.0_best_int', license: 'Apache-2.0', use: 'OCR in English, Arabic and Hindi (served from /models/v1/tesseract, loaded only when OCR runs with that language)', text: fs.readFileSync(path.join(root, 'node_modules/tesseract.js-core/LICENSE'), 'utf8').trim() });
 licRows.push({ name: 'VADER sentiment lexicon', version: 'see engines/vader/LICENSE', license: 'MIT', use: 'Sentiment scores for survey comments (engines/vader)', text: fs.readFileSync(path.join(root, 'engines/vader/LICENSE'), 'utf8').trim() });
+// Code compiled into files we serve that has no npm package of its own with a licence file (tesseract.js-core's C
+// libraries, onnxruntime-web, whose package ships no LICENSE). Texts are copied unchanged into licenses/third-party,
+// pinned by sha256 in its index.json. A long text with an href is also served as a file and linked from /licenses.
+{
+  const dir = path.join(root, 'licenses/third-party');
+  const idx = json('licenses/third-party/index.json');
+  for (const c of idx.components) {
+    const parts = c.files.map(f => {
+      const buf = fs.readFileSync(path.join(dir, f));
+      if (crypto.createHash('sha256').update(buf).digest('hex') !== idx.sha256[f]) throw new Error(`licences: ${f} does not match its sha256 in licenses/third-party/index.json`);
+      return buf.toString('utf8').trim();
+    });
+    licRows.push({ name: c.name, version: c.version, license: c.license, use: c.use, ...(c.bundledIn ? { bundledIn: c.bundledIn } : {}),
+      ...(c.href ? { href: c.href } : {}), text: `${parts.join('\n\n')}\n\nSource: ${c.source}` });
+    if (c.href) {
+      const out = path.join(root, 'public', c.href);
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      fs.copyFileSync(path.join(dir, c.files[0]), out);
+    }
+  }
+}
 // NOTICE is generated from the same rows, so it can never drift from /licenses (a test checks it).
 const noticeText = rows => ['Localkit', 'Copyright the Localkit authors. Licensed under the Apache License, Version 2.0 (see LICENSE).', '',
   'This product ships the following third-party components. This file is generated by scripts/build-content.mjs; do not edit it by hand.', '',

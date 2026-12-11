@@ -1,0 +1,1 @@
+Localkit processes your files in the browser. Nothing is uploaded, and the tools work offline after the first visit.
