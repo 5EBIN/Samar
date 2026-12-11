@@ -210,4 +210,30 @@ test.describe('ported tools', () => {
     await page.getByRole('button', { name: '50%' }).click();
     await expect(page.getByLabel('Width')).toHaveValue('450');
   });
+
+  test('Remove EXIF: the sample shows no hidden data and the clean copy saves', async ({ page }) => {
+    await page.goto('/image/remove-exif-and-location');
+    await expect(page.getByText('No hidden data found.')).toBeVisible();
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save clean copy' }).click();
+    expect((await dl).suggestedFilename()).toBe('sample-clean.png');
+    await expect(page.getByText('No hidden data found. The copy is clean too.')).toBeVisible();
+  });
+
+  test('Blur and redact: the sample screenshot has two preset boxes; a box added by position saves as JPEG', async ({ page }) => {
+    await page.goto('/image/blur-and-redact-an-image');
+    await expect(page.locator('.stat', { hasText: 'Boxes' })).toContainText('2');
+    await page.getByRole('button', { name: 'Blur' }).click();
+    await page.getByText('Add a box by position').click();
+    await page.getByLabel('Left').fill('140'); await page.getByLabel('Top').fill('390');
+    await page.getByLabel('Width').fill('600'); await page.getByLabel('Height').fill('50');
+    await page.getByRole('button', { name: 'Add box' }).click();
+    await expect(page.locator('.stat', { hasText: 'Boxes' })).toContainText('3');
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save JPEG' }).click();
+    expect((await dl).suggestedFilename()).toBe('screenshot-sample-redacted.jpg');
+    await expect(page.getByText(/use solid boxes for text/)).toBeVisible();
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.locator('.stat', { hasText: 'Boxes' })).toContainText('2');
+  });
 });

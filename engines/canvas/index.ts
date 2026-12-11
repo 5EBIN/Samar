@@ -5,7 +5,13 @@ import { EngineError, type Engine } from '../types';
 export type CanvasInput =
   | { op: 'encode'; image: ArrayBuffer; type: EncodeType; quality?: number; width?: number; height?: number; maxSide?: number; background?: string; /** Source rectangle [x, y, w, h] in image pixels; default the whole image. */ crop?: [number, number, number, number] }
   | { op: 'size'; image: ArrayBuffer }
-  | { op: 'sampleImage' };
+  | { op: 'redact'; image: ArrayBuffer; boxes: Box[]; type: 'image/png' | 'image/jpeg'; quality?: number }
+  | { op: 'sampleImage' }
+  | { op: 'sampleShot' };
+/** A box to hide, in image pixels: x, y, width, height and how it is hidden. */
+export type Box = [number, number, number, number, BoxMode];
+export type BoxMode = 'black' | 'pix' | 'blur';
+export const MAX_BOXES = 500;
 export type EncodeType = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif';
 /** type is the format the browser actually wrote: a browser that cannot encode the one asked for writes PNG. */
 export type CanvasOutput = { bytes?: Uint8Array; width: number; height: number; type?: string };
@@ -33,6 +39,42 @@ export function clampCrop(W: number, H: number, r?: [number, number, number, num
 }
 async function decode(buf: ArrayBuffer): Promise<ImageBitmap> {
   try { return await createImageBitmap(new Blob([buf])); } catch { throw new EngineError('Could not read that image.'); }
+}
+
+/** Block size of a pixelated box, and the shrink factor of a blurred one: both grow with the box, so a large box is hidden as well as a small one. */
+export const pixBlock = (w: number, h: number) => Math.max(8, Math.round(Math.min(w, h) / 6));
+export const blurShrink = (w: number, h: number) => Math.max(12, Math.round(Math.min(w, h) / 4));
+
+/** Hides one box on a 2D context, reading the pixels already there. Blur shrinks the area and stretches it back with smoothing,
+ *  so it works where the context's filter property is ignored (older Safari drew such a box unblurred). */
+export function paintBox(x: CanvasRenderingContext2D, b: Box) {
+  const [bx, by, bw, bh, m] = b;
+  if (bw < 2 || bh < 2) return;
+  if (m === 'black') { x.fillStyle = '#000'; x.fillRect(bx, by, bw, bh); return; }
+  const k = m === 'pix' ? pixBlock(bw, bh) : blurShrink(bw, bh);
+  const t = document.createElement('canvas');
+  t.width = Math.max(1, Math.round(bw / k)); t.height = Math.max(1, Math.round(bh / k));
+  const tx = t.getContext('2d')!;
+  tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = 'high';
+  tx.drawImage(x.canvas, bx, by, bw, bh, 0, 0, t.width, t.height);
+  x.save();
+  x.beginPath(); x.rect(bx, by, bw, bh); x.clip();
+  x.imageSmoothingEnabled = m === 'blur'; x.imageSmoothingQuality = 'high';
+  x.drawImage(t, 0, 0, t.width, t.height, bx, by, bw, bh);
+  x.restore();
+}
+
+/** Keeps the boxes that are real numbers, clamped to the image; tiny boxes are dropped. */
+export function cleanBoxes(W: number, H: number, boxes: Box[]): Box[] {
+  if (boxes.length > MAX_BOXES) throw new EngineError(`At most ${MAX_BOXES} boxes.`);
+  const out: Box[] = [];
+  for (const b of boxes) {
+    if (!b.slice(0, 4).every(n => Number.isFinite(n)) || !['black', 'pix', 'blur'].includes(b[4])) throw new EngineError('A box is not valid.');
+    const x = Math.max(0, Math.min(W, b[0])), y = Math.max(0, Math.min(H, b[1]));
+    const w = Math.min(W - x, Math.max(0, b[2] - (x - b[0]))), h = Math.min(H - y, Math.max(0, b[3] - (y - b[1])));
+    if (w >= 2 && h >= 2) out.push([x, y, w, h, b[4]]);
+  }
+  return out;
 }
 
 /** Target size: explicit width/height win; otherwise fit inside maxSide; never upscale past the given size. */
@@ -65,6 +107,29 @@ export const canvasEngine: Engine<CanvasInput, CanvasOutput> = {
         x.drawImage(b, src[0], src[1], src[2], src[3], 0, 0, c.width, c.height); b.close();
         const blob = await toBlob(c, input.type, input.quality);
         return { bytes: new Uint8Array(await blob.arrayBuffer()), width: c.width, height: c.height, type: blob.type || input.type };
+      }
+      case 'redact': {
+        const b = await decode(input.image);
+        let c: HTMLCanvasElement, boxes: Box[];
+        try { boxes = cleanBoxes(b.width, b.height, input.boxes); c = canvas(b.width, b.height); } catch (e) { b.close(); throw e; }
+        const x = c.getContext('2d')!;
+        if (input.type === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+        x.drawImage(b, 0, 0); b.close();
+        for (const box of boxes) paintBox(x, box);
+        return { bytes: await toBytes(c, input.type, input.quality), width: c.width, height: c.height, type: input.type };
+      }
+      case 'sampleShot': {
+        // Same picture as the demo's sampleShot(): a screenshot with fake personal details.
+        const c = canvas(1200, 760), x = c.getContext('2d')!;
+        x.fillStyle = '#F1F5F9'; x.fillRect(0, 0, 1200, 760); x.fillStyle = '#fff'; x.fillRect(80, 70, 1040, 620);
+        x.fillStyle = '#2563EB'; x.beginPath(); x.arc(220, 220, 80, 0, 7); x.fill();
+        x.fillStyle = '#fff'; x.beginPath(); x.arc(195, 205, 11, 0, 7); x.arc(245, 205, 11, 0, 7); x.fill();
+        x.fillStyle = '#0B1220'; x.font = 'bold 44px sans-serif'; x.fillText('Aisha Rahman', 340, 200);
+        x.font = '30px sans-serif'; x.fillStyle = '#475569'; x.fillText('aisha@example.com', 340, 250); x.fillText('+971 50 111 2233', 340, 295);
+        x.fillStyle = '#0B1220'; x.font = '28px sans-serif';
+        ['Order #10482 · Delivered', 'Address: Villa 12, Street 4, Al Barsha', 'Card ending 4242'].forEach((t, i) => x.fillText(t, 140, 420 + i * 60));
+        x.font = '20px sans-serif'; x.fillStyle = '#64748B'; x.fillText('Sample screenshot with fake details', 140, 650);
+        return { bytes: await toBytes(c, 'image/png'), width: 1200, height: 760, type: 'image/png' };
       }
       case 'sampleImage': {
         // Same picture as the demo's sampleImage().

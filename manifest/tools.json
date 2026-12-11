@@ -478,7 +478,6 @@
       "categorySlug": "image",
       "slug": "remove-exif-and-location",
       "route": "/image/remove-exif-and-location",
-      "legacyId": "exif",
       "guides": [
         "remove-photo-location"
       ],
@@ -501,7 +500,6 @@
       "categorySlug": "image",
       "slug": "blur-and-redact-an-image",
       "route": "/image/blur-and-redact-an-image",
-      "legacyId": "blurimg",
       "guides": [
         "blur-image-safely"
       ],

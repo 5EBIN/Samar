@@ -7,9 +7,10 @@ import { errorText } from '@/core/run';
 import { kb } from '@/core/format';
 import { takeHandFile } from '@/core/handoff';
 
-export type LoadedImage = { file: File; width: number; height: number };
+export type LoadedImage = { file: File; width: number; height: number; sample?: boolean };
 
-export default function ImageInput({ onImage }: { onImage(img: LoadedImage): void }) {
+/** sample picks the picture loaded when nothing was handed over; compact leaves out the preview (for tools that draw the image themselves). */
+export default function ImageInput({ onImage, sample: which = 'image', compact = false }: { onImage(img: LoadedImage): void; sample?: 'image' | 'shot'; compact?: boolean }) {
   const [img, setImg] = useState<LoadedImage | null>(null);
   const [url, setUrl] = useState('');
   const [sample, setSample] = useState(false);
@@ -20,7 +21,7 @@ export default function ImageInput({ onImage }: { onImage(img: LoadedImage): voi
     setErr('');
     try {
       const s = await runEngine('canvas', { op: 'size', image: await f.arrayBuffer() });
-      const li = { file: f, width: s.width, height: s.height };
+      const li = { file: f, width: s.width, height: s.height, sample: isSample };
       setImg(li); setSample(isSample);
       setUrl(old => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(f); });
       cb.current(li);
@@ -29,14 +30,16 @@ export default function ImageInput({ onImage }: { onImage(img: LoadedImage): voi
   useEffect(() => {
     const f = takeHandFile(['image/']);
     if (f) void load(f);
-    else void runEngine('canvas', { op: 'sampleImage' }).then(r => load(new File([r.bytes! as BlobPart], 'sample.png', { type: 'image/png' }), true)).catch(e => setErr(errorText(e)));
+    else void runEngine('canvas', { op: which === 'shot' ? 'sampleShot' : 'sampleImage' })
+      .then(r => load(new File([r.bytes! as BlobPart], which === 'shot' ? 'screenshot-sample.png' : 'sample.png', { type: 'image/png' }), true))
+      .catch(e => setErr(errorText(e)));
   }, []);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
   return (
     <div className="card">
       {img
-        ? <Dropzone accept="image/*" title={img.file.name} hint={`${img.width}×${img.height} · ${kb(img.file.size)}`} onFiles={fs => void load(fs[0]!)} preview={url ? <img src={url} alt={`Preview of ${img.file.name}`} /> : null} />
+        ? <Dropzone accept="image/*" title={img.file.name} hint={`${img.width}×${img.height} · ${kb(img.file.size)}`} onFiles={fs => void load(fs[0]!)} preview={url && !compact ? <img src={url} alt={`Preview of ${img.file.name}`} /> : null} />
         : <Dropzone accept="image/*" title="Drop an image" hint="JPG, PNG, WebP or GIF" onFiles={fs => void load(fs[0]!)} />}
       {err && <div className="msg err" role="alert">{err}</div>}
       <p className="note mt8">{img ? (sample ? 'Sample image. Drop your own to replace it.' : 'Drop another image to replace it.') : ''}</p>
