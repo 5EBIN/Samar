@@ -38,7 +38,7 @@ describe('pdf.js engine safety flags', () => {
     expect(src.match(/\.getDocument\(/g)).toHaveLength(1);
     expect(src).toMatch(/Object\.assign\(\{\}, extra, \{[\s\S]*?\}, \{ isEvalSupported: false, enableScripting: false \}\)/);
     for (const f of fs.readdirSync('engines', { recursive: true }) as string[]) {
-      if (!/\.tsx?$/.test(f) || f === 'pdfjs/index.ts' || f.startsWith('embed')) continue;
+      if (!/\.tsx?$/.test(f) || f === 'pdfjs/index.ts') continue;
       expect(read('engines/' + f), f).not.toMatch(/\.getDocument\s*\(/);
     }
     acorn.parse('0', { ecmaVersion: 'latest' }); // acorn present for the shim test

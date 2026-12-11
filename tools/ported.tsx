@@ -11,6 +11,7 @@ const PORTED: Record<string, Ui> = {
   pdforg: dynamic(() => import('./pdforg/ui')),
   imgcompress: dynamic(() => import('./imgcompress/ui')),
   imgkb: dynamic(() => import('./imgkb/ui')),
+  rag: dynamic(() => import('./rag/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

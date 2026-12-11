@@ -1,9 +1,11 @@
 // The engine allow-list (HANDOFF §4.3, security check 1). Static imports only: the worker host runs nothing else.
 import { pdfLib } from './pdf-lib';
+import { staticEmbed } from './static-embed';
 import type { Engine } from './types';
 
 export const ENGINES = Object.freeze({
   'pdf-lib': pdfLib,
+  'static-embed': staticEmbed,
 } satisfies Record<string, Engine<never, unknown, never>>);
 export type EngineId = keyof typeof ENGINES;
 export type EngineInput<K extends EngineId> = Parameters<(typeof ENGINES)[K]['run']>[0];

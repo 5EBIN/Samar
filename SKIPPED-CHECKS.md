@@ -16,3 +16,4 @@ Each entry says why it was skipped and how to run it. No test was weakened or de
 | `npm audit signatures` (security check 11) | The network refused `tuf-repo-cdn.sigstore.dev` (HTTP 403). | `npm audit signatures` |
 | Per-tool behaviour tests (each tool's inputs and outputs) | They come with each tool's port in M2 and M3; M1 only proves the legacy bridge mounts every tool. | `npm test` once added |
 | ~~Engine allow-list for the worker host (security check 1)~~ | Done in M2 (2026-12-11): `tests/security/worker-host.test.ts`. | `npm test` |
+| Ported tools in a real browser (`tests/e2e/ported-tools.spec.ts`, starting with Search your files: the meaning model loads only when turned on, from `/models/v1`, with no off-origin request) | Needs Chromium. The same logic runs in Node: the golden test, the static-embed tests and the rag tests. | `npx playwright test tests/e2e/ported-tools.spec.ts` (part of `npm run gate`) |

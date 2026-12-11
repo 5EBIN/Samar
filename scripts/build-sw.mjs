@@ -15,7 +15,7 @@ const { count, size, warnings } = await injectManifest({
   swDest: path.join(out, 'sw.js'),
   globDirectory: out,
   globPatterns: ['**/*.{html,txt,js,mjs,css,woff2,woff,svg,json,wasm,webmanifest,bcmap,pfb,ttf,icc}'],
-  globIgnores: ['sw.js'],
+  globIgnores: ['sw.js', 'models/**'], // the meaning model loads only when asked for, then the runtime cache keeps it
   maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
   dontCacheBustURLsMatching: /^(?:_next\/static|_inline|vendor\/[^/]+\/\d)/,
 });

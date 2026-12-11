@@ -41,7 +41,6 @@
     "out",
     "kit",
     "public",
-    "engines/embed",
     ".lint-out",
     "tests",
     "vitest.config.ts",

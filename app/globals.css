@@ -39,3 +39,4 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .og-n{font-size:13px}.row.tight{gap:2px}.spread.tight{gap:4px}
 .h3{font-size:15px;margin:0 0 8px}
 .grow{flex:1}
+.row.nowrap{flex-wrap:nowrap}.fl.hit{display:block;padding:12px}.pre{white-space:pre-wrap}.out.short{max-height:360px}

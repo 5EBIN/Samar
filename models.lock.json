@@ -1,0 +1,18 @@
+{
+  "_note": "Self-hosted models served from /models/v1. sha256 of every served file; the engine refuses a file that does not match. Source: Sebin's models.lock.json (M0).",
+  "blink-8M": {
+    "repo": "minishlab/blink-8M",
+    "revision": "ba7762055430a762ddaa820f27ce1595a8832783",
+    "license": "mit",
+    "path": "/models/v1/blink-8M/",
+    "files": {
+      "config.json": "daa72b103b89a3fe0a5620710f518b5723347301a0142eef7b0413600382fa9a",
+      "model.safetensors": "9fb42e7cbc2991e70d8b0e617d5cd51a6f8acbef733a1c7ef86b458917ea870c",
+      "modules.json": "0858e4a5e4c99ece0f93eae7660195497a2667a7cfca3dc3223b68df19097056",
+      "tokenizer.json": "37cd76732f3877bd1863b9dbc209984ebd70f8361e4e322f8d06426848e0ced1"
+    },
+    "card": {
+      "README.md": "3e71ed2fcdfeec4deb185aa61ce73a07c673168f2af3b6c570bbbcb2f2b28322"
+    }
+  }
+}

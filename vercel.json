@@ -57,7 +57,7 @@
       ]
     },
     {
-      "source": "/(_next/static|_inline|vendor)/(.*)",
+      "source": "/(_next/static|_inline|vendor|models)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

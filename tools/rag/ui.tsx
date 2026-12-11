@@ -1,0 +1,138 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Bar from '@/components/ui/Bar';
+import Dropzone from '@/components/ui/Dropzone';
+import Msg, { type MsgState } from '@/components/ui/Msg';
+import ToolHead from '@/components/ui/ToolHead';
+import { kb } from '@/core/format';
+import { putHand, takeHandFile } from '@/core/handoff';
+import { browserCtx, errorText, readFiles } from '@/core/run';
+import { copyText } from '@/core/save';
+import { tok } from '@/lib/tokens';
+import routes from '@/manifest/routes.json';
+import { checkInput } from '../types';
+import { buildIndex, buildPrompt, markParts, SAMPLE, SAMPLE_QUESTION, type Dense, type Hit, type Index } from './search';
+import { chunkAll, embedChunks, find, rag, readSources } from './tool';
+
+const MODEL_MB = 31;
+
+export default function SearchYourFiles({ name }: { name: string }) {
+  const router = useRouter();
+  const [q, setQ] = useState(SAMPLE_QUESTION);
+  const [k, setK] = useState(4);
+  const [ix, setIx] = useState<Index | null>(null);
+  const [dense, setDense] = useState<Dense | null>(null);
+  const [semantic, setSemantic] = useState(false);
+  const [sources, setSources] = useState<{ name: string; size: number }[]>([]);
+  const [stats, setStats] = useState({ words: 0, ms: 0 });
+  const [hits, setHits] = useState<Hit[] | null>(null);
+  const [took, setTook] = useState('');
+  const [busy, setBusy] = useState('');
+  const [progress, setProgress] = useState(0);
+  const [msg, setMsg] = useState<MsgState>(null);
+  const seq = useRef(0);
+
+  const prompt = hits ? buildPrompt(q.trim(), hits) : '';
+
+  const run = async (index = ix, d = dense, question = q, count = k) => {
+    if (!index) return;
+    const my = ++seq.current, t0 = performance.now();
+    try {
+      const h = await find(browserCtx, index, d, question.trim().slice(0, 2000), count);
+      if (my !== seq.current) return;
+      setHits(h); setTook((performance.now() - t0).toFixed(1));
+    } catch (e) { if (my === seq.current) setMsg({ kind: 'err', text: errorText(e) }); }
+  };
+
+  const embed = async (index: Index) => {
+    setBusy(`Loading the meaning model (about ${MODEL_MB} MB, once) and reading ${index.N.toLocaleString()} passages…`); setProgress(0);
+    try { return await embedChunks(browserCtx, index.chunks, setProgress); }
+    catch (e) { setMsg({ kind: 'err', text: errorText(e) }); setSemantic(false); return null; }
+    finally { setBusy(''); }
+  };
+
+  const build = async (texts: [string, string][], sizes: { name: string; size: number }[]) => {
+    const t0 = performance.now();
+    const chunks = chunkAll(texts);
+    const index = buildIndex(chunks);
+    setIx(index); setSources(sizes); setHits(null);
+    setStats({ words: chunks.reduce((a, c) => a + c.text.split(/\s+/).length, 0), ms: Math.max(1, Math.round(performance.now() - t0)) });
+    if (!index.N) { setMsg({ kind: 'warn', text: 'No text was found in these files.' }); setDense(null); return; }
+    const d = semantic ? await embed(index) : null;
+    setDense(d);
+    await run(index, d);
+  };
+
+  const load = async (files: File[]) => {
+    setMsg(null);
+    try { checkInput(rag, files.map(f => ({ name: f.name, type: f.type, size: f.size, bytes: new ArrayBuffer(0) }))); }
+    catch (e) { setMsg({ kind: 'err', text: errorText(e) }); return; }
+    setBusy('Reading files…');
+    const { texts, failed } = await readSources(browserCtx, await readFiles(files));
+    setBusy('');
+    if (failed.length) setMsg({ kind: 'warn', text: `Could not read ${failed.join(', ')}.` });
+    if (texts.length) await build(texts, texts.map(([n, t]) => ({ name: n, size: files.find(f => f.name === n)?.size ?? t.length })));
+  };
+
+  const toggle = async (on: boolean) => {
+    setSemantic(on); setMsg(null);
+    if (!on) { setDense(null); await run(ix, null); return; }
+    if (!ix?.N) return;
+    const d = await embed(ix);
+    setDense(d);
+    await run(ix, d);
+  };
+
+  useEffect(() => {
+    const f = takeHandFile(rag.accepts);
+    if (f) void load([f]);
+    else void build(SAMPLE, SAMPLE.map(([n, t]) => ({ name: n, size: t.length })));
+  }, []);
+
+  return (
+    <div className="page">
+      <ToolHead name={name} sub="Drop documents or spreadsheets. They are split into passages and indexed in this tab. Search them, then copy a prompt that gives an AI model only the matching passages, numbered, so it answers with citations instead of guessing." />
+      <div className="work">
+        <div className="card stack">
+          <div className="row nowrap">
+            <input className="field grow" value={q} aria-label="Question" maxLength={2000} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') void run(); }} />
+            <button className="btn p" disabled={!ix || !!busy} onClick={() => void run()}>Search</button>
+          </div>
+          {hits == null ? null : hits.length ? <>
+            <p className="note m0">{hits.length} passages · {took} ms</p>
+            {hits.map((h, i) => (
+              <div className="fl hit" key={i}>
+                <div className="spread"><b>[{i + 1}] {h.src} · {h.loc}</b><span className="tag">{h.via === 'keywords' && !dense ? `score ${h.score.toFixed(2)}` : h.via === 'both' ? 'words + meaning' : h.via === 'meaning' ? 'meaning' : 'words'}</span></div>
+                <p className="sub pre mt8">{markParts(h.text.length > 600 ? h.text.slice(0, 600) + '…' : h.text, h.terms).map((p, j) => p.hit ? <mark key={j}>{p.text}</mark> : p.text)}</p>
+              </div>
+            ))}
+          </> : <Msg m={{ kind: 'warn', text: dense ? 'No passage matches that question. Try other words.' : 'No passage shares a word with that question. Try other words, or turn on meaning-based search to catch synonyms.' }} />}
+        </div>
+        <div className="card stack">
+          <Dropzone accept=".pdf,.csv,.tsv,.txt,.md,.json,.html,.htm" multiple title="Drop files to search" hint="PDF, CSV, text, Markdown or JSON. Several at once is fine." onFiles={fs => void load(fs)} />
+          <div className="files">{sources.map(s => <div className="fl" key={s.name}><span>{s.name}</span><em>{kb(s.size)}</em><em /></div>)}</div>
+          <div className="stats">
+            <div className="stat"><span>Passages</span><b>{(ix?.N ?? 0).toLocaleString()}</b></div>
+            <div className="stat"><span>Words</span><b>{stats.words.toLocaleString()}</b></div>
+            <div className="stat"><span>Indexed in</span><b>{ix ? `${stats.ms} ms` : '–'}</b></div>
+          </div>
+          <div><label htmlFor="rk">Passages to include</label>
+            <input type="range" id="rk" min={1} max={10} value={k} onChange={e => { const n = +e.target.value; setK(n); void run(ix, dense, q, n); }} />
+            <span className="note m0">{k}</span></div>
+          <label className="ck"><input type="checkbox" checked={semantic} disabled={!!busy} onChange={e => void toggle(e.target.checked)} /> Meaning-based search (blink-8M, about {MODEL_MB} MB the first time)</label>
+          <p className="note mt8">Keyword search (BM25) finds passages that share words with your question. Meaning-based search adds a small embedding model that runs in this tab and merges both rankings, so “send it back” also finds “returns”.</p>
+          {busy ? <div><p className="note m0">{busy}</p>{progress ? <Bar percent={progress * 100} label="Reading passages" /> : null}</div> : null}
+          <Msg m={msg} />
+        </div>
+      </div>
+      <div className="card sec">
+        <div className="spread"><h2 className="m0">Prompt with sources</h2>
+          <div className="row"><span className="tag">≈{tok(prompt).toLocaleString()} tokens</span>
+            <button className="btn sm" disabled={!prompt} onClick={() => { putHand({ text: prompt }); router.push(routes.tokens); }}>Count tokens</button>
+            <button className="btn sm p" disabled={!prompt} onClick={() => void copyText(prompt)}>Copy prompt</button></div></div>
+        <div className="out short mt12">{prompt}</div>
+      </div>
+    </div>
+  );
+}
