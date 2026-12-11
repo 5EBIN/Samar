@@ -235,3 +235,10 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - Resumes are read from PDF (pdf.js text layer), .txt or .md. Word files say "not supported yet" until mammoth is approved. The parse warnings are the demo's three.
 - "Rewrite bullets with a prompt" opens the prompt library on the Resume bullet rewrite template through the in-memory hand-off.
 - /licenses now has an "Ideas we adapted" section that credits Resume Matcher (Apache-2.0) for the weighting idea, as HANDOFF §8 asks. No code was taken from it.
+
+## 2026-12-11: Excel ↔ CSV, and the §22 load bug
+
+- HANDOFF §22 found that in the demo, Excel ↔ CSV threw an unhandled "Engine failed to load" when its library could not load. In the port, an engine that cannot load rejects with one plain message (`loadOnce` and the engine client, added in M2), and the Excel page catches every call (open, sample, save) and shows that message. A unit test breaks the zip engine and checks each step. An e2e test points the worker at a missing chunk and checks that the page shows the message, with no page error, and that the next try works.
+- The xlsx writer moved to `lib/xlsx.ts` next to the reader, so later data tools can share it. One change from the demo: a number with a leading zero, like 007 or a zero-padded ID, is now stored as text. The demo stored it as the number 7, which loses data. Other plain numbers under 16 characters are still stored as numbers. Everything else is an inline string, never a formula.
+- The CSV it saves uses the shared guarded writer, so a cell that starts with = + - or @ gets a leading apostrophe. That includes phone numbers like +971, which then show the apostrophe in a text editor. This matches the guard the generator's export already uses.
+- New shared pieces for the CSV tools that come next: `csvDelim`, `SAMPLE_CUST` (lib/csv.ts), `rowsOf` (lib/table.ts), and the `TablePreview` and `CsvBox` components.

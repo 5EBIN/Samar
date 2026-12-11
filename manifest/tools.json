@@ -666,7 +666,6 @@
       "categorySlug": "data",
       "slug": "excel-csv",
       "route": "/data/excel-csv",
-      "legacyId": "excel",
       "guides": [
         "excel-to-csv-without-uploading"
       ],

@@ -2,6 +2,7 @@
 // (.xlsx/.xlsm), JSON (a list of records or of strings) and text (one comment per line).
 import type { Ctx, InFile } from '@/tools/types';
 import { readXlsx } from './xlsx';
+import { csvDelim } from './csv';
 
 export type Table = { h: string[]; rows: string[][] };
 export const TABLE_ACCEPT = ['.csv', '.tsv', '.xlsx', '.xlsm', '.json', '.txt', '.md', 'text/csv', 'text/plain', 'application/json'];
@@ -71,3 +72,6 @@ export const findCol = (h: string[], re: RegExp) => h.findIndex(x => re.test(x))
 
 /** The demo's sample: 25 invented grocery-delivery responses. */
 export const SURVEY_SAMPLE = "respondent,region,nps,comment\nR115,Abu Dhabi,6,Helpful support but the wait was too long\nR123,Abu Dhabi,10,Great selection of local brands\nR119,Dubai,9,\"Good value, I will order again\"\nR122,Dubai,3,The fruit was not fresh\nR117,Sharjah,8,Prices are fair for the quality\nR116,Sharjah,9,Chat support was friendly and fast\nR101,Abu Dhabi,9,Delivery was fast and the driver was polite\nR120,Abu Dhabi,3,Delivery fee is ridiculous\nR102,Dubai,3,Order arrived two days late and nobody called\nR105,Dubai,1,Late again. Third time this month.\nR108,Abu Dhabi,2,App keeps crashing when I try to pay\nR114,Abu Dhabi,2,The agent was rude and unhelpful\nR118,Dubai,4,Too expensive compared to other shops\nR104,Sharjah,10,\"Quick delivery, everything in perfect condition\"\nR124,Abu Dhabi,8,Product quality is not bad at all\nR113,Dubai,1,Support never answers the phone\nR111,Dubai,8,App works fine\nR103,Abu Dhabi,2,\"Delivery took forever, very disappointed\"\nR112,Sharjah,10,\"Support solved my issue in five minutes, great team\"\nR121,Abu Dhabi,9,Fresh products and good packaging\nR110,Abu Dhabi,3,\"Search in the app is useless, can't find anything\"\nR106,Dubai,4,The delivery slot I picked was not respected\nR107,Abu Dhabi,9,The app is easy to use and checkout is quick\nR125,Sharjah,2,Items were damaged in the box\nR109,Abu Dhabi,10,Love the new app design!\n";
+
+/** The demo's rowsOf: CSV text with its delimiter guessed, the byte-order mark dropped and blank rows removed. */
+export const rowsOf = (t: string) => parseDelimited(t.replace(/^﻿/, ''), csvDelim(t)).filter(r => r.some(c => c.trim()));

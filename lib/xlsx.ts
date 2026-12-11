@@ -50,3 +50,36 @@ export async function readXlsx(ctx: Ctx, buf: ArrayBuffer): Promise<Workbook> {
   const r = await ctx.run('fflate', { op: 'unzip', zip: buf, ext: ['.xml', '.rels'], maxEntry: 150 * 1048576, maxTotal: 400 * 1048576 });
   return workbookFrom(r.files!);
 }
+
+const XML_HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+/** Text for an XML text node or attribute: control characters XML cannot hold are dropped, markup characters escaped. */
+export const xmlText = (s: unknown) => String(s ?? '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F￾￿]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+/** 0-based column index to letters: 0 → A, 25 → Z, 26 → AA. */
+export const colName = (i: number) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+/** A cell is stored as a number when it is a plain decimal under 16 characters with no leading zero (so IDs like 007 stay text). */
+export const isPlainNumber = (s: string) => s.length < 16 && /^-?(0|[1-9]\d*)(\.\d+)?$/.test(s);
+
+/** The parts of a one-sheet workbook (the demo's writer). Everything that is not a plain number is an inline string, never a formula. */
+export function xlsxParts(rows: string[][], sheetName = 'Sheet1'): Record<string, Uint8Array> {
+  if (rows.length > 1_048_576) throw new Error('More than 1,048,576 rows: Excel cannot open that many.');
+  if (rows.some(r => r.length > 16384)) throw new Error('More than 16,384 columns: Excel cannot open that many.');
+  const e = (s: string) => new TextEncoder().encode(s);
+  const sheet = XML_HEAD + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>' + rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => {
+    const ref = colName(ci) + (ri + 1), s = String(v ?? '').trim();
+    return isPlainNumber(s) ? `<c r="${ref}"><v>${s}</v></c>` : `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlText(v)}</t></is></c>`;
+  }).join('')}</row>`).join('') + '</sheetData></worksheet>';
+  return {
+    '[Content_Types].xml': e(XML_HEAD + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'),
+    '_rels/.rels': e(XML_HEAD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'),
+    'xl/workbook.xml': e(XML_HEAD + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xmlText(sheetName.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31) || 'Sheet1')}" sheetId="1" r:id="rId1"/></sheets></workbook>`),
+    'xl/_rels/workbook.xml.rels': e(XML_HEAD + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'),
+    'xl/worksheets/sheet1.xml': e(sheet),
+  };
+}
+
+export const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+/** Rows to .xlsx bytes, zipped by the fflate engine. */
+export async function writeXlsx(ctx: Ctx, rows: string[][], sheetName?: string): Promise<Uint8Array> {
+  const r = await ctx.run('fflate', { op: 'zip', files: xlsxParts(rows, sheetName), level: 6 });
+  return r.bytes!;
+}

@@ -34,6 +34,7 @@ const PORTED: Record<string, Ui> = {
   lint: dynamic(() => import('./lint/ui')),
   schema: dynamic(() => import('./schema/ui')),
   ats: dynamic(() => import('./ats/ui')),
+  excel: dynamic(() => import('./excel/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

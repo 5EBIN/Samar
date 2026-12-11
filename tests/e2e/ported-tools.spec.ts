@@ -349,6 +349,33 @@ test.describe('ported tools', () => {
     await expect(page).toHaveURL(/\/ai\/prompt-library/);
     await expect(page.getByText('Resume bullet rewrite').first()).toBeVisible();
   });
+  test('Excel ↔ CSV: the sample workbook opens as CSV; CSV saves as .xlsx; a worker that cannot load shows a message (handoff §22)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    // Until the flag is cleared, new workers point at a missing chunk (a path the Trusted Types policy allows), as when the engine code fails to download.
+    await page.addInitScript(() => {
+      const W = window.Worker;
+      (window as unknown as { __breakWorker: boolean }).__breakWorker = true;
+      window.Worker = class extends W { constructor(u: string | URL, o?: WorkerOptions) { super((window as unknown as { __breakWorker: boolean }).__breakWorker ? '/_next/static/chunks/missing-engine-worker.js' : u, o); } } as typeof Worker;
+    });
+    await page.goto('/data/excel-csv');
+    await expect(page.getByRole('alert')).toHaveText('This tool could not load its engine. Check your connection, then reload the page and try again.');
+    await page.evaluate(() => { (window as unknown as { __breakWorker: boolean }).__breakWorker = false; });
+    await page.getByRole('button', { name: 'Try a sample workbook' }).click();
+    await expect(page.getByText('customers-sample.xlsx: 1 sheet')).toBeVisible(); // the next try loads it
+    await expect(page.getByRole('region', { name: 'Sheet Sheet1' })).toContainText('Aisha Rahman');
+    await expect(page.getByText('5 rows')).toBeVisible();
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save CSV' }).click();
+    expect((await dl).suggestedFilename()).toBe('Sheet1.csv');
+    await page.getByRole('button', { name: 'CSV → Excel' }).click();
+    await page.getByLabel('CSV', { exact: true }).fill('id,n\n007,2\n008,3');
+    await expect(page.locator('.stat', { hasText: 'Rows' })).toContainText('2');
+    const dl2 = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save .xlsx' }).click();
+    expect((await dl2).suggestedFilename()).toBe('converted.xlsx');
+    expect(errors).toEqual([]);
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');
