@@ -309,6 +309,26 @@ test.describe('ported tools', () => {
     await expect(page.getByLabel('Text to count')).toHaveValue(/\[CARD_1\]/);
   });
 
+  test('Prompt linter: the sample scores 33 and vague; a better prompt scores higher; the structure copies', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/ai/prompt-linter');
+    await expect(page.locator('.big')).toHaveText('33');
+    await expect(page.locator('.pill.bad', { hasText: 'Vague' })).toBeVisible();
+    await page.getByLabel('Prompt').fill('You are a senior editor. Context: for our customers. Rewrite as 5 bullets, under 80 words. Example: "- Ships in 2 days".');
+    await expect(page.locator('.big')).toHaveText('100');
+    await page.getByRole('button', { name: 'Copy structure' }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Task: You are a senior editor.');
+  });
+  test('JSON schema to prompt: the sample, a bad edit shows an error, the prompt goes to the token counter', async ({ page }) => {
+    await page.goto('/ai/json-schema-to-prompt');
+    await expect(page.getByText('Valid schema: 7 fields')).toBeVisible();
+    await expect(page.getByLabel('Prompt')).toContainText('- experience[].years: number');
+    await page.getByLabel('JSON Schema').fill('{bad');
+    await expect(page.getByRole('alert')).toContainText('That is not valid JSON');
+    await page.getByLabel('JSON Schema').fill('{"title":"Lead","properties":{"email":{"type":"string"}}}');
+    await page.getByRole('button', { name: 'Count tokens' }).click();
+    await expect(page.getByLabel('Text to count')).toHaveValue(/ONLY valid JSON for "Lead"/);
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

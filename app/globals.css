@@ -70,3 +70,5 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .bic{width:100%;display:block;border-radius:8px;touch-action:none;cursor:crosshair}.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ta90{min-height:90px}.out.small{font-size:13px}.pc .pcb{border:0;background:none;padding:0;margin:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
 .mt16{margin-top:16px}.mb8{margin-bottom:8px}
+.mt14{margin-top:14px}.faint{font-size:20px;color:var(--faint)}.dim.small{font-size:13px;color:var(--dim)}.rules{list-style:none;margin:0;padding:0}.rules li{padding:9px 0;border-bottom:1px solid var(--bd)}.rules b{font-size:14px}
+.ta320{min-height:320px}

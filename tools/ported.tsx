@@ -31,6 +31,8 @@ const PORTED: Record<string, Ui> = {
   tokens: dynamic(() => import('./tokens/ui')),
   pii: dynamic(() => import('./pii/ui')),
   cost: dynamic(() => import('./cost/ui')),
+  lint: dynamic(() => import('./lint/ui')),
+  schema: dynamic(() => import('./schema/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

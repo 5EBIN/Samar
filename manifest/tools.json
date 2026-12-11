@@ -589,7 +589,6 @@
       "categorySlug": "ai",
       "slug": "prompt-linter",
       "route": "/ai/prompt-linter",
-      "legacyId": "lint",
       "guides": [],
       "status": "live"
     },
@@ -607,7 +606,6 @@
       "categorySlug": "ai",
       "slug": "json-schema-to-prompt",
       "route": "/ai/json-schema-to-prompt",
-      "legacyId": "schema",
       "guides": [],
       "status": "live"
     },
