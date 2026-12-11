@@ -1,0 +1,36 @@
+---
+slug: "prompt-structure-that-works"
+title: "A prompt structure that works: role, task, context, constraints, format"
+description: "Why vague prompts give vague answers, a five-part skeleton, and when to use a loop prompt instead."
+type: "Guide"
+pillar: "AI prompts"
+tool: "prompts"
+updated: "2026-12-10"
+mins: 6
+related: ["how-ats-reads-your-resume","local-vs-upload-tools"]
+---
+<div class="answer"><b>Quick answer</b><p>Give the model a <b>role</b>, one clear <b>task</b>, the <b>context</b> it cannot guess, <b>constraints</b> such as length, and the <b>format</b> you want back. Check any prompt against these with the prompt linter, then save the good ones as templates.</p></div>
+
+## The five parts
+
+<div class="scroll"><table><thead><tr><th>Part</th><th>Weak</th><th>Strong</th></tr></thead><tbody><tr><td>Role</td><td>(none)</td><td>You are a senior editor</td></tr><tr><td>Task</td><td>Write something good</td><td>Rewrite this post for LinkedIn</td></tr><tr><td>Context</td><td>(none)</td><td>Audience: hiring managers in Dubai</td></tr><tr><td>Constraints</td><td>make it interesting etc.</td><td>Under 120 words, no hashtags</td></tr><tr><td>Format</td><td>(none)</td><td>One paragraph, then 3 bullet takeaways</td></tr></tbody></table></div>
+
+
+## Fill-in-the-blank templates
+
+<p>Once a prompt works, turn the changing parts into <code>{{variables}}</code>. The library's templates do this: fill the blanks, see the token count and how much of each model's context it uses, then copy or open it in ChatGPT or Claude.</p>
+
+
+## When one prompt is not enough: loops
+
+<p>For long jobs (building a feature, researching a question, polishing a draft) a <b>loop prompt</b> is run repeatedly, with progress kept in a file. Each run does one step and checks a testable stop condition. The pattern is known as the Ralph loop for coding and Self-Refine for writing; the library has original loop templates for both, with a “How to run” panel.</p>
+
+
+## Before you paste
+
+<p>Remove emails, phone numbers and keys with the PII redactor. Prompts often carry more private data than people notice.</p>
+
+
+### Do longer prompts work better?
+
+Only when the extra words add context or constraints. The linter flags vague words that add length without meaning.

@@ -1,0 +1,36 @@
+---
+slug: "redact-pdf-properly"
+title: "How to redact a PDF properly, so the text is really gone"
+description: "Why black boxes often fail, and how to remove names, salaries and account numbers for good."
+type: "How-to"
+pillar: "PDF"
+tool: "pdfredact"
+updated: "2026-12-11"
+mins: 5
+related: ["organize-pdf-pages","blur-image-safely"]
+---
+<div class="answer"><b>Quick answer</b><p>Open <b>Redact PDF (secure)</b>, search for the words to hide or drag boxes by hand, then press <b>Apply redactions and save</b>. Redacted pages are rebuilt as images, so the hidden text no longer exists in the file and cannot be copied or searched.</p></div>
+
+## Why black boxes fail
+
+<p>Drawing a black rectangle in a PDF editor or covering text with a highlighter adds a shape <b>on top</b> of the text. The words are still in the file: select and copy them, or search, and they come back. Court filings and company documents have leaked this way. Real redaction removes the content itself.</p>
+
+
+## Steps
+
+<ol class="steps"><li><b>Drop the PDF.</b></li><li><b>Find and mark</b> names, emails, amounts or ID numbers; every match on every page gets a box.</li><li><b>Add boxes by hand</b> for signatures, photos or scanned pages, and tap a box to remove it.</li><li><b>Keep “Remove document metadata” on</b>: author and title fields can identify people too.</li><li><b>Apply and save</b>, then check the result by trying to select text under a box.</li></ol>
+
+
+## What changes in the file
+
+<div class="scroll"><table><thead><tr><th>Page</th><th>After saving</th></tr></thead><tbody><tr><td>Pages with boxes</td><td>Become images: text under boxes is gone; other text on that page is no longer selectable</td></tr><tr><td>Pages without boxes</td><td>Copied unchanged, still searchable</td></tr><tr><td>Document properties</td><td>Cleared if the option is on</td></tr></tbody></table></div>
+
+
+### Can I undo a redaction after saving?
+
+No, which is the point. Keep the original somewhere safe.
+
+
+### Does search find text in scanned pages?
+
+No. Scans have no text layer; draw boxes by hand.

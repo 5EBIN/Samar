@@ -1,0 +1,36 @@
+---
+slug: "excel-to-csv-without-uploading"
+title: "How to convert Excel to CSV without uploading your spreadsheet"
+description: "Pick the right sheet, keep leading zeros and non-English text intact, and avoid the usual CSV surprises."
+type: "How-to"
+pillar: "Data"
+tool: "excel"
+updated: "2026-12-11"
+mins: 4
+related: ["csv-too-large-split","merge-csv-files"]
+---
+<div class="answer"><b>Quick answer</b><p>Open <b>Excel ↔ CSV</b>, drop your .xlsx file, choose the sheet and press <b>Save CSV</b>. The workbook is unzipped and read in your browser, so salary sheets, customer lists and grades never leave your device.</p></div>
+
+## Why convert at all
+
+<p>Most import screens (CRMs, email tools, databases, payroll portals) want CSV, not .xlsx. CSV holds one sheet of plain values: no formatting, formulas or charts. That is what makes it portable, and also why some things change on the way.</p>
+
+
+## Steps
+
+<ol class="steps"><li><b>Drop the .xlsx file.</b> Every sheet is listed.</li><li><b>Pick the sheet</b> you need and check the preview.</li><li><b>Save CSV</b> or copy it.</li><li><b>Going the other way:</b> switch to CSV → Excel, paste or load a CSV, and save an .xlsx with numbers stored as numbers.</li></ol>
+
+
+## Common surprises and fixes
+
+<div class="scroll"><table><thead><tr><th>What you see</th><th>Why</th><th>Fix</th></tr></thead><tbody><tr><td>Dates become numbers like 46012</td><td>Excel stores dates as day counts</td><td>Format the column as text in Excel before exporting, or convert in your target system</td></tr><tr><td>Leading zeros vanish when the CSV is reopened in Excel</td><td>Excel reads 00123 as a number</td><td>Import with Data → From Text/CSV and set the column to Text</td></tr><tr><td>Arabic or Hindi text looks garbled in Excel</td><td>Excel guessed the wrong encoding</td><td>Use Data → From Text/CSV and choose UTF-8</td></tr><tr><td>Formulas are gone</td><td>CSV stores values only</td><td>Keep the .xlsx as your master copy</td></tr></tbody></table></div>
+
+
+### Does it support old .xls files?
+
+Not yet. Open them in Excel, Google Sheets or LibreOffice and save as .xlsx first.
+
+
+### Is there a size limit?
+
+Files up to about 50 MB work on most laptops.

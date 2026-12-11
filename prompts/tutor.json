@@ -1,0 +1,22 @@
+{
+  "id": "tutor",
+  "title": "Explain like a tutor",
+  "category": "Study",
+  "role": "student",
+  "models": [
+    "Any"
+  ],
+  "tags": [
+    "explain",
+    "learn",
+    "exam"
+  ],
+  "variables": [
+    "topic",
+    "level"
+  ],
+  "body": "Explain {{topic}} to a {{level}} student.\nUse one analogy, one worked example, then three check questions with answers at the end.",
+  "example_output": "Think of recursion like Russian dolls: each doll opens to a smaller one until the last…",
+  "loop": null,
+  "source": "original"
+}

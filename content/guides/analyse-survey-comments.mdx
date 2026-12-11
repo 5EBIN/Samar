@@ -1,0 +1,26 @@
+---
+slug: "analyse-survey-comments"
+title: "How to analyse customer feedback and reviews for free (no data analyst needed)"
+description: "Find what customers praise and complain about in survey comments or exported reviews, with reasons, themes and an AI summary that quotes them."
+type: "How-to"
+pillar: "Surveys"
+tool: "survtext"
+updated: "2026-12-11"
+mins: 5
+related: ["rag-prompt-with-sources","calculate-nps-from-survey-csv"]
+---
+<div class="answer"><b>Quick answer</b><p>Drop your comments CSV into the Survey comments analyser. Each comment gets a sentiment score with the words behind it, comments are grouped into themes, and the theme table shows where the negative comments cluster. Click Ask with sources to give an AI only the comments you filtered, numbered so its summary cites them.</p></div>
+
+## How sentiment is scored
+
+<p>It uses VADER, a published rule-based method that handles negation (“not bad”), intensifiers (“very”), contrast (“but”) and emphasis (“!!”). Scores between −0.3 and +0.3 are marked <b>Unsure</b> rather than guessed. No rule-based method reliably detects sarcasm, so read the Unsure and surprising ones.</p>
+
+
+## Steps
+
+<ol class="steps"><li><b>Drop</b> the CSV and pick the comment column.</li><li><b>Pick a segment</b> such as region.</li><li><b>Click a theme</b> to see its comments; filter by sentiment.</li><li><b>Export</b> the labelled comments, or <b>Ask with sources</b> to build a prompt from them.</li></ol>
+
+
+## Limits
+
+<p>English only for sentiment in this version. Themes here come from shared words; the live site groups by meaning, so “late” and “took ages” land together.</p>

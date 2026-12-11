@@ -1,0 +1,22 @@
+{
+  "id": "sql",
+  "title": "SQL from plain English",
+  "category": "Data",
+  "role": "developer",
+  "models": [
+    "Any"
+  ],
+  "tags": [
+    "sql",
+    "query",
+    "postgres"
+  ],
+  "variables": [
+    "schema",
+    "question"
+  ],
+  "body": "Given this schema:\n{{schema}}\n\nWrite one PostgreSQL query that answers: {{question}}\nExplain each join in one line.",
+  "example_output": "SELECT c.name, SUM(o.total) FROM customers c JOIN orders o ON o.customer_id = c.id GROUP BY c.name ORDER BY 2 DESC LIMIT 5;",
+  "loop": null,
+  "source": "original"
+}

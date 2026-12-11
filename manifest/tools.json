@@ -1,0 +1,1198 @@
+{
+  "generatedFrom": "tools-demo.html",
+  "categories": [
+    {
+      "name": "Featured",
+      "slug": "featured"
+    },
+    {
+      "name": "PDF",
+      "slug": "pdf"
+    },
+    {
+      "name": "Images",
+      "slug": "image"
+    },
+    {
+      "name": "AI & prompts",
+      "slug": "ai"
+    },
+    {
+      "name": "Career",
+      "slug": "career"
+    },
+    {
+      "name": "Data",
+      "slug": "data"
+    },
+    {
+      "name": "Research & surveys",
+      "slug": "research"
+    },
+    {
+      "name": "Developer",
+      "slug": "dev"
+    },
+    {
+      "name": "Text",
+      "slug": "text"
+    },
+    {
+      "name": "Files",
+      "slug": "files"
+    },
+    {
+      "name": "Security & utility",
+      "slug": "utility"
+    },
+    {
+      "name": "Design",
+      "slug": "design"
+    }
+  ],
+  "order": [
+    "rag",
+    "uigen",
+    "pdfcompress",
+    "pdfmerge",
+    "pdfsplit",
+    "pdforg",
+    "imgpdf",
+    "pdfsign",
+    "pdftext",
+    "pdfredact",
+    "ocr",
+    "imgcompress",
+    "imgkb",
+    "imgconvert",
+    "imgresize",
+    "bgremove",
+    "exif",
+    "blurimg",
+    "prompts",
+    "tokens",
+    "pii",
+    "cost",
+    "lint",
+    "schema",
+    "stt",
+    "ats",
+    "excel",
+    "csv",
+    "jsoncsv",
+    "csvmerge",
+    "csvsplit",
+    "csvjoin",
+    "csvanon",
+    "nps",
+    "survtext",
+    "samplesize",
+    "json",
+    "diff",
+    "regex",
+    "decode",
+    "json2ts",
+    "time",
+    "markdown",
+    "words",
+    "zip",
+    "encrypt",
+    "qr",
+    "pass",
+    "portfolio",
+    "sketch",
+    "climate"
+  ],
+  "tools": [
+    {
+      "id": "rag",
+      "category": "Featured",
+      "name": "Search your files (local RAG)",
+      "description": "Search PDFs, CSVs and notes privately, then build a grounded prompt with sources",
+      "keywords": "rag retrieval semantic search documents csv knowledge base chat with files prompt sources bm25 embeddings",
+      "preview": false,
+      "engines": [
+        "pdfjs-dist"
+      ],
+      "helpers": [
+        "pdfDoc",
+        "dropzone",
+        "copy",
+        "takeHand",
+        "RG."
+      ],
+      "categorySlug": "featured",
+      "slug": "search-your-files",
+      "route": "/featured/search-your-files",
+      "legacyId": "rag",
+      "guides": [
+        "rag-prompt-with-sources"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "uigen",
+      "category": "Featured",
+      "name": "Landing page generator",
+      "description": "Pick a brief, get six distinct, valid page designs to export",
+      "keywords": "landing page generator ui website builder sections template no ai",
+      "preview": false,
+      "engines": [
+        "html-to-image"
+      ],
+      "helpers": [
+        "save",
+        "copy",
+        "UG."
+      ],
+      "categorySlug": "featured",
+      "slug": "landing-page-generator",
+      "route": "/featured/landing-page-generator",
+      "legacyId": "uigen",
+      "guides": [
+        "make-landing-page-without-ai"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "pdfcompress",
+      "category": "PDF",
+      "name": "Compress PDF",
+      "description": "Shrink scans and image-heavy PDFs to fit upload limits",
+      "keywords": "compress reduce shrink pdf size",
+      "preview": false,
+      "engines": [
+        "pdf-lib",
+        "pdfjs-dist"
+      ],
+      "helpers": [
+        "pdfDoc",
+        "sampleImage",
+        "dropzone",
+        "save",
+        "takeHand"
+      ],
+      "categorySlug": "pdf",
+      "slug": "compress-pdf",
+      "route": "/pdf/compress-pdf",
+      "legacyId": "pdfcompress",
+      "guides": [
+        "compress-pdf-for-upload"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "pdfmerge",
+      "category": "PDF",
+      "name": "Merge PDF",
+      "description": "Combine PDFs in the order you choose",
+      "keywords": "merge combine join pdf",
+      "preview": false,
+      "engines": [
+        "pdf-lib"
+      ],
+      "helpers": [
+        "samplePdf",
+        "dropzone",
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "pdf",
+      "slug": "merge-pdf",
+      "route": "/pdf/merge-pdf",
+      "legacyId": "pdfmerge",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "pdfsplit",
+      "category": "PDF",
+      "name": "Split or extract pages",
+      "description": "Pull out page ranges into a new PDF",
+      "keywords": "split extract pages pdf range",
+      "preview": false,
+      "engines": [
+        "pdf-lib"
+      ],
+      "helpers": [
+        "samplePdf",
+        "dropzone",
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "pdf",
+      "slug": "split-or-extract-pages",
+      "route": "/pdf/split-or-extract-pages",
+      "legacyId": "pdfsplit",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "pdforg",
+      "category": "PDF",
+      "name": "Organize PDF pages",
+      "description": "Delete, reorder and rotate pages, or print several pages per sheet",
+      "keywords": "organize pdf pages delete reorder rotate move pages per sheet n-up",
+      "preview": false,
+      "engines": [
+        "pdf-lib",
+        "pdfjs-dist"
+      ],
+      "helpers": [
+        "pdfDoc",
+        "samplePdf",
+        "dropzone",
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "pdf",
+      "slug": "organize-pdf-pages",
+      "route": "/pdf/organize-pdf-pages",
+      "legacyId": "pdforg",
+      "guides": [
+        "organize-pdf-pages"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "imgpdf",
+      "category": "PDF",
+      "name": "Images to PDF",
+      "description": "Turn photos of notes or receipts into one PDF",
+      "keywords": "images photos jpg png to pdf scan",
+      "preview": false,
+      "engines": [
+        "pdf-lib"
+      ],
+      "helpers": [
+        "sampleImage",
+        "dropzone",
+        "save",
+        "takeHand"
+      ],
+      "categorySlug": "pdf",
+      "slug": "images-to-pdf",
+      "route": "/pdf/images-to-pdf",
+      "legacyId": "imgpdf",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "pdfsign",
+      "category": "PDF",
+      "name": "Sign PDF",
+      "description": "Draw or type a signature and place it on a page",
+      "keywords": "sign signature pdf esign",
+      "preview": false,
+      "engines": [
+        "pdf-lib",
+        "pdfjs-dist"
+      ],
+      "helpers": [
+        "pdfDoc",
+        "samplePdf",
+        "dropzone",
+        "save",
+        "takeHand"
+      ],
+      "categorySlug": "pdf",
+      "slug": "sign-pdf",
+      "route": "/pdf/sign-pdf",
+      "legacyId": "pdfsign",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "pdftext",
+      "category": "PDF",
+      "name": "PDF to text or Markdown",
+      "description": "Extract text to paste into an AI or edit",
+      "keywords": "pdf to text markdown extract copy",
+      "preview": false,
+      "engines": [
+        "pdfjs-dist",
+        "pdf-lib"
+      ],
+      "helpers": [
+        "pdfDoc",
+        "samplePdf",
+        "dropzone",
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "pdf",
+      "slug": "pdf-to-text-or-markdown",
+      "route": "/pdf/pdf-to-text-or-markdown",
+      "legacyId": "pdftext",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "pdfredact",
+      "category": "PDF",
+      "name": "Redact PDF (secure)",
+      "description": "Black out text so it is really removed, not just covered",
+      "keywords": "redact pdf black out hide text secure remove sensitive information",
+      "preview": false,
+      "engines": [
+        "pdf-lib",
+        "pdfjs-dist"
+      ],
+      "helpers": [
+        "pdfDoc",
+        "dropzone",
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "pdf",
+      "slug": "redact-pdf",
+      "route": "/pdf/redact-pdf",
+      "legacyId": "pdfredact",
+      "guides": [
+        "redact-pdf-properly"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "ocr",
+      "category": "PDF",
+      "name": "OCR: image or scan to text",
+      "description": "Read text from photos and scanned PDFs",
+      "keywords": "ocr scan image to text tesseract",
+      "preview": true,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "takeHand"
+      ],
+      "categorySlug": "pdf",
+      "slug": "ocr-image-or-scan-to-text",
+      "route": "/pdf/ocr-image-or-scan-to-text",
+      "legacyId": "ocr",
+      "guides": [],
+      "status": "preview"
+    },
+    {
+      "id": "imgcompress",
+      "category": "Images",
+      "name": "Image compressor",
+      "description": "Re-encode JPG, PNG or WebP smaller",
+      "keywords": "compress image reduce size jpg png webp",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "sampleImage",
+        "dropzone",
+        "takeHand"
+      ],
+      "categorySlug": "image",
+      "slug": "image-compressor",
+      "route": "/image/image-compressor",
+      "legacyId": "imgcompress",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "imgkb",
+      "category": "Images",
+      "name": "Compress image to KB",
+      "description": "Hit an exact size limit like 50 KB for forms",
+      "keywords": "compress image to kb 20kb 50kb 100kb form upload size limit",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "sampleImage",
+        "dropzone",
+        "takeHand"
+      ],
+      "categorySlug": "image",
+      "slug": "compress-image-to-kb",
+      "route": "/image/compress-image-to-kb",
+      "legacyId": "imgkb",
+      "guides": [
+        "photo-under-50kb"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "imgconvert",
+      "category": "Images",
+      "name": "Image converter",
+      "description": "PNG, JPG, WebP and AVIF, with sizes compared",
+      "keywords": "convert image png jpg jpeg webp avif heic format",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "sampleImage",
+        "dropzone",
+        "takeHand"
+      ],
+      "categorySlug": "image",
+      "slug": "image-converter",
+      "route": "/image/image-converter",
+      "legacyId": "imgconvert",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "imgresize",
+      "category": "Images",
+      "name": "Resize and crop",
+      "description": "Exact pixels or a social aspect ratio",
+      "keywords": "resize crop image dimensions pixels instagram aspect ratio",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "sampleImage",
+        "dropzone",
+        "takeHand"
+      ],
+      "categorySlug": "image",
+      "slug": "resize-and-crop",
+      "route": "/image/resize-and-crop",
+      "legacyId": "imgresize",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "bgremove",
+      "category": "Images",
+      "name": "Background remover",
+      "description": "Cut out the subject on your GPU",
+      "keywords": "remove background transparent cutout png",
+      "preview": true,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "takeHand"
+      ],
+      "categorySlug": "image",
+      "slug": "background-remover",
+      "route": "/image/background-remover",
+      "legacyId": "bgremove",
+      "guides": [],
+      "status": "preview"
+    },
+    {
+      "id": "exif",
+      "category": "Images",
+      "name": "Remove EXIF and location",
+      "description": "See hidden camera and GPS data, then strip it",
+      "keywords": "exif metadata gps location remove strip photo privacy",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "sampleImage",
+        "dropzone",
+        "takeHand"
+      ],
+      "categorySlug": "image",
+      "slug": "remove-exif-and-location",
+      "route": "/image/remove-exif-and-location",
+      "legacyId": "exif",
+      "guides": [
+        "remove-photo-location"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "blurimg",
+      "category": "Images",
+      "name": "Blur and redact an image",
+      "description": "Hide faces, names and numbers in photos and screenshots",
+      "keywords": "blur face redact screenshot hide personal information pixelate censor image",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "image",
+      "slug": "blur-and-redact-an-image",
+      "route": "/image/blur-and-redact-an-image",
+      "legacyId": "blurimg",
+      "guides": [
+        "blur-image-safely"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "prompts",
+      "category": "AI & prompts",
+      "name": "Prompt library",
+      "description": "15 tested templates incl. agent loops; fill blanks, check fit, copy",
+      "keywords": "prompt templates chatgpt claude loop ralph",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "copy"
+      ],
+      "categorySlug": "ai",
+      "slug": "prompt-library",
+      "route": "/ai/prompt-library",
+      "legacyId": "prompts",
+      "guides": [
+        "prompt-structure-that-works"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "tokens",
+      "category": "AI & prompts",
+      "name": "Token counter",
+      "description": "Exact counts for open models, a generic estimate for the rest",
+      "keywords": "token count tokens llm context open models qwen mistral deepseek",
+      "preview": false,
+      "engines": [],
+      "helpers": [],
+      "categorySlug": "ai",
+      "slug": "token-counter",
+      "route": "/ai/token-counter",
+      "legacyId": "tokens",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "pii",
+      "category": "AI & prompts",
+      "name": "PII and secret redactor",
+      "description": "Strip emails, phones, keys and card numbers before pasting into AI",
+      "keywords": "redact pii privacy secrets api key chatgpt",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "copy",
+        "PII"
+      ],
+      "categorySlug": "ai",
+      "slug": "pii-and-secret-redactor",
+      "route": "/ai/pii-and-secret-redactor",
+      "legacyId": "pii",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "cost",
+      "category": "AI & prompts",
+      "name": "LLM cost calculator",
+      "description": "Monthly API cost from your own prices, tokens and calls",
+      "keywords": "llm api cost price calculator tokens monthly budget",
+      "preview": false,
+      "engines": [],
+      "helpers": [],
+      "categorySlug": "ai",
+      "slug": "llm-cost-calculator",
+      "route": "/ai/llm-cost-calculator",
+      "legacyId": "cost",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "lint",
+      "category": "AI & prompts",
+      "name": "Prompt linter",
+      "description": "Score a prompt on role, format, limits and clarity, with fixes",
+      "keywords": "prompt improve optimize lint check",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "copy"
+      ],
+      "categorySlug": "ai",
+      "slug": "prompt-linter",
+      "route": "/ai/prompt-linter",
+      "legacyId": "lint",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "schema",
+      "category": "AI & prompts",
+      "name": "JSON schema to prompt",
+      "description": "Turn a JSON schema into a structured-output prompt",
+      "keywords": "json schema structured output llm prompt",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "copy"
+      ],
+      "categorySlug": "ai",
+      "slug": "json-schema-to-prompt",
+      "route": "/ai/json-schema-to-prompt",
+      "legacyId": "schema",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "stt",
+      "category": "AI & prompts",
+      "name": "Speech to text",
+      "description": "Transcribe audio locally with Whisper",
+      "keywords": "transcribe audio speech whisper voice",
+      "preview": true,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "takeHand"
+      ],
+      "categorySlug": "ai",
+      "slug": "speech-to-text",
+      "route": "/ai/speech-to-text",
+      "legacyId": "stt",
+      "guides": [],
+      "status": "preview"
+    },
+    {
+      "id": "ats",
+      "category": "Career",
+      "name": "ATS and resume checker",
+      "description": "See what an ATS reads, then match your resume to a job by keyword and meaning",
+      "keywords": "ats resume cv job description match score keywords",
+      "preview": false,
+      "engines": [
+        "pdfjs-dist"
+      ],
+      "helpers": [
+        "pdfDoc",
+        "takeHand"
+      ],
+      "categorySlug": "career",
+      "slug": "ats-and-resume-checker",
+      "route": "/career/ats-and-resume-checker",
+      "legacyId": "ats",
+      "guides": [
+        "how-ats-reads-your-resume"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "excel",
+      "category": "Data",
+      "name": "Excel ↔ CSV",
+      "description": "Open .xlsx sheets as CSV, or turn a CSV into an .xlsx file",
+      "keywords": "excel xlsx csv convert spreadsheet sheet",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "data",
+      "slug": "excel-csv",
+      "route": "/data/excel-csv",
+      "legacyId": "excel",
+      "guides": [
+        "excel-to-csv-without-uploading"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "csv",
+      "category": "Data",
+      "name": "CSV viewer and cleaner",
+      "description": "Preview, trim, dedupe and convert CSV to JSON",
+      "keywords": "csv viewer clean dedupe convert csv to json excel",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "data",
+      "slug": "csv-viewer-and-cleaner",
+      "route": "/data/csv-viewer-and-cleaner",
+      "legacyId": "csv",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "jsoncsv",
+      "category": "Data",
+      "name": "JSON ↔ CSV",
+      "description": "Flatten nested JSON into a table, or turn CSV rows into JSON",
+      "keywords": "json to csv csv to json flatten nested convert",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "data",
+      "slug": "json-csv",
+      "route": "/data/json-csv",
+      "legacyId": "jsoncsv",
+      "guides": [
+        "nested-json-to-csv"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "csvmerge",
+      "category": "Data",
+      "name": "Merge CSV files",
+      "description": "Stack many files into one, matching columns by name",
+      "keywords": "merge combine stack append csv files",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "save",
+        "takeHand"
+      ],
+      "categorySlug": "data",
+      "slug": "merge-csv-files",
+      "route": "/data/merge-csv-files",
+      "legacyId": "csvmerge",
+      "guides": [
+        "merge-csv-files"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "csvsplit",
+      "category": "Data",
+      "name": "Split a large CSV",
+      "description": "By row count or by column value; the header goes into every part",
+      "keywords": "split csv large file rows chunks too large upload limit",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "save",
+        "takeHand"
+      ],
+      "categorySlug": "data",
+      "slug": "split-a-large-csv",
+      "route": "/data/split-a-large-csv",
+      "legacyId": "csvsplit",
+      "guides": [
+        "csv-too-large-split"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "csvjoin",
+      "category": "Data",
+      "name": "Join two CSVs",
+      "description": "Match rows on a key column, like VLOOKUP, without Excel",
+      "keywords": "join merge csv vlookup lookup match key column",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "save",
+        "copy"
+      ],
+      "categorySlug": "data",
+      "slug": "join-two-csvs",
+      "route": "/data/join-two-csvs",
+      "legacyId": "csvjoin",
+      "guides": [
+        "vlookup-without-excel"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "csvanon",
+      "category": "Data",
+      "name": "Anonymise a CSV",
+      "description": "Mask, hash or pseudonymise columns before sharing data",
+      "keywords": "anonymise anonymize pseudonymise mask hash csv privacy gdpr share data",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "data",
+      "slug": "anonymise-a-csv",
+      "route": "/data/anonymise-a-csv",
+      "legacyId": "csvanon",
+      "guides": [
+        "anonymise-csv-before-sharing"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "nps",
+      "category": "Research & surveys",
+      "name": "NPS, CSAT and CES calculator",
+      "description": "Free customer score for shops and small teams: drop your survey export, no sign-up",
+      "keywords": "nps net promoter score calculator free small business shop cafe restaurant csat ces customer satisfaction effort survey csv",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "takeHand"
+      ],
+      "categorySlug": "research",
+      "slug": "nps-csat-and-ces-calculator",
+      "route": "/research/nps-csat-and-ces-calculator",
+      "legacyId": "nps",
+      "guides": [
+        "calculate-nps-from-survey-csv"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "survtext",
+      "category": "Research & surveys",
+      "name": "Feedback and review analyser",
+      "description": "See what customers love and complain about in survey comments or exported reviews",
+      "keywords": "customer feedback analysis free small business reviews analyser google reviews export sentiment themes survey comments open text vader",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "save",
+        "takeHand",
+        "RG.",
+        "UG."
+      ],
+      "categorySlug": "research",
+      "slug": "feedback-and-review-analyser",
+      "route": "/research/feedback-and-review-analyser",
+      "legacyId": "survtext",
+      "guides": [
+        "analyse-survey-comments"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "samplesize",
+      "category": "Research & surveys",
+      "name": "Sample size calculator",
+      "description": "How many customers to ask before the result means something",
+      "keywords": "sample size calculator survey how many responses small business margin of error confidence level population",
+      "preview": false,
+      "engines": [],
+      "helpers": [],
+      "categorySlug": "research",
+      "slug": "sample-size-calculator",
+      "route": "/research/sample-size-calculator",
+      "legacyId": "samplesize",
+      "guides": [
+        "how-many-survey-responses"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "json",
+      "category": "Developer",
+      "name": "JSON formatter",
+      "description": "Validate, pretty-print or minify with exact errors",
+      "keywords": "json format validate pretty minify beautify",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "dev",
+      "slug": "json-formatter",
+      "route": "/dev/json-formatter",
+      "legacyId": "json",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "diff",
+      "category": "Developer",
+      "name": "Diff checker",
+      "description": "Compare two texts line by line",
+      "keywords": "diff compare text difference changes",
+      "preview": false,
+      "engines": [],
+      "helpers": [],
+      "categorySlug": "dev",
+      "slug": "diff-checker",
+      "route": "/dev/diff-checker",
+      "legacyId": "diff",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "regex",
+      "category": "Developer",
+      "name": "Regex tester",
+      "description": "Test patterns with live highlights and groups",
+      "keywords": "regex regular expression test match",
+      "preview": false,
+      "engines": [],
+      "helpers": [],
+      "categorySlug": "dev",
+      "slug": "regex-tester",
+      "route": "/dev/regex-tester",
+      "legacyId": "regex",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "decode",
+      "category": "Developer",
+      "name": "JWT, Base64 and URL decoder",
+      "description": "Decode tokens and encodings without pasting them online",
+      "keywords": "jwt decode base64 encode url encode decode token",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "copy"
+      ],
+      "categorySlug": "dev",
+      "slug": "jwt-base64-and-url-decoder",
+      "route": "/dev/jwt-base64-and-url-decoder",
+      "legacyId": "decode",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "json2ts",
+      "category": "Developer",
+      "name": "JSON to TypeScript",
+      "description": "Generate TypeScript interfaces, a zod schema or JSON Schema from sample JSON",
+      "keywords": "json to typescript interface type generator zod json schema",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "dev",
+      "slug": "json-to-typescript",
+      "route": "/dev/json-to-typescript",
+      "legacyId": "json2ts",
+      "guides": [
+        "json-to-typescript-types"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "time",
+      "category": "Developer",
+      "name": "Timestamp and time zones",
+      "description": "Unix time to dates across Dubai, India, London and more",
+      "keywords": "unix timestamp epoch convert date timezone",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "copy"
+      ],
+      "categorySlug": "dev",
+      "slug": "timestamp-and-time-zones",
+      "route": "/dev/timestamp-and-time-zones",
+      "legacyId": "time",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "markdown",
+      "category": "Developer",
+      "name": "Markdown to HTML",
+      "description": "Clean up AI output into HTML, with a safe preview",
+      "keywords": "markdown to html convert preview md",
+      "preview": false,
+      "engines": [
+        "marked",
+        "dompurify"
+      ],
+      "helpers": [
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "dev",
+      "slug": "markdown-to-html",
+      "route": "/dev/markdown-to-html",
+      "legacyId": "markdown",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "words",
+      "category": "Text",
+      "name": "Word and character counter",
+      "description": "Words, characters, sentences, reading and speaking time",
+      "keywords": "word count character count reading time",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "takeHand"
+      ],
+      "categorySlug": "text",
+      "slug": "word-and-character-counter",
+      "route": "/text/word-and-character-counter",
+      "legacyId": "words",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "zip",
+      "category": "Files",
+      "name": "ZIP create and extract",
+      "description": "Bundle files into a .zip or open one, without installing anything",
+      "keywords": "zip unzip extract compress files archive open zip",
+      "preview": false,
+      "engines": [
+        "fflate",
+        "pdf-lib"
+      ],
+      "helpers": [
+        "samplePdf",
+        "sampleImage",
+        "dropzone",
+        "save",
+        "takeHand"
+      ],
+      "categorySlug": "files",
+      "slug": "zip-create-and-extract",
+      "route": "/files/zip-create-and-extract",
+      "legacyId": "zip",
+      "guides": [
+        "zip-files-in-browser"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "encrypt",
+      "category": "Files",
+      "name": "Encrypt a file or text",
+      "description": "Lock a file with a password before emailing or uploading it",
+      "keywords": "encrypt file password protect aes lock decrypt secure email attachment",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "save",
+        "copy",
+        "takeHand"
+      ],
+      "categorySlug": "files",
+      "slug": "encrypt-a-file-or-text",
+      "route": "/files/encrypt-a-file-or-text",
+      "legacyId": "encrypt",
+      "guides": [
+        "encrypt-file-before-email"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "qr",
+      "category": "Security & utility",
+      "name": "QR code generator",
+      "description": "Links, Wi-Fi or text as a crisp QR code",
+      "keywords": "qr code generator link wifi",
+      "preview": false,
+      "engines": [
+        "qrcode-generator"
+      ],
+      "helpers": [
+        "save"
+      ],
+      "categorySlug": "utility",
+      "slug": "qr-code-generator",
+      "route": "/utility/qr-code-generator",
+      "legacyId": "qr",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "pass",
+      "category": "Security & utility",
+      "name": "Password generator",
+      "description": "Strong random passwords from your browser's secure generator",
+      "keywords": "password generator strong random secure passphrase",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "copy"
+      ],
+      "categorySlug": "utility",
+      "slug": "password-generator",
+      "route": "/utility/password-generator",
+      "legacyId": "pass",
+      "guides": [],
+      "status": "live"
+    },
+    {
+      "id": "portfolio",
+      "category": "Design",
+      "name": "Portfolio PDF maker",
+      "description": "Turn project images into an A3 or A4 portfolio PDF that fits an upload size limit",
+      "keywords": "architecture design portfolio pdf maker size limit 10mb compress layout university application",
+      "preview": false,
+      "engines": [
+        "pdf-lib"
+      ],
+      "helpers": [
+        "dropzone",
+        "save",
+        "takeHand"
+      ],
+      "categorySlug": "design",
+      "slug": "portfolio-pdf-maker",
+      "route": "/design/portfolio-pdf-maker",
+      "legacyId": "portfolio",
+      "guides": [
+        "portfolio-under-10mb"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "sketch",
+      "category": "Design",
+      "name": "Sketch to clean line art",
+      "description": "Clean a photo of a hand sketch, then trace it to SVG",
+      "keywords": "sketch scan clean line drawing vectorize vectorise svg trace architecture",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "save",
+        "takeHand"
+      ],
+      "categorySlug": "design",
+      "slug": "sketch-to-clean-line-art",
+      "route": "/design/sketch-to-clean-line-art",
+      "legacyId": "sketch",
+      "guides": [
+        "sketch-to-svg"
+      ],
+      "status": "live"
+    },
+    {
+      "id": "climate",
+      "category": "Design",
+      "name": "Sun path and climate",
+      "description": "Sun path for any city; drop an EPW weather file for temperature, wind rose and comfort",
+      "keywords": "sun path diagram solar angle shadow length epw climate analysis wind rose architecture",
+      "preview": false,
+      "engines": [],
+      "helpers": [
+        "dropzone",
+        "takeHand"
+      ],
+      "categorySlug": "design",
+      "slug": "sun-path-and-climate",
+      "route": "/design/sun-path-and-climate",
+      "legacyId": "climate",
+      "guides": [
+        "how-to-read-a-sun-path-diagram"
+      ],
+      "status": "live"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "essay",
+  "title": "Essay outline",
+  "category": "Study",
+  "role": "student",
+  "models": [
+    "Any"
+  ],
+  "tags": [
+    "essay",
+    "writing",
+    "outline"
+  ],
+  "variables": [
+    "question",
+    "words"
+  ],
+  "body": "Create a {{words}}-word essay outline for: {{question}}\nThesis, three sections with evidence to find, and a conclusion.",
+  "example_output": "Thesis: Remote work raises output for focused tasks but hurts mentoring…",
+  "loop": null,
+  "source": "original"
+}

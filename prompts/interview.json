@@ -1,0 +1,22 @@
+{
+  "id": "interview",
+  "title": "Mock interview",
+  "category": "Career",
+  "role": "student",
+  "models": [
+    "Claude",
+    "GPT"
+  ],
+  "tags": [
+    "interview",
+    "practice"
+  ],
+  "variables": [
+    "role",
+    "company"
+  ],
+  "body": "Act as an interviewer for a {{role}} role at {{company}}. Ask one question at a time, wait for my answer, then score it 1 to 5 with one tip.",
+  "example_output": "Question 1: Tell me about a time you disagreed with a technical decision.",
+  "loop": null,
+  "source": "original"
+}

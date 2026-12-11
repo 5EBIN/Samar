@@ -1,0 +1,31 @@
+---
+slug: "json-to-typescript-types"
+title: "How to generate TypeScript types from JSON"
+description: "Turn an API response into interfaces, a zod schema or JSON Schema, with optional fields detected."
+type: "How-to"
+pillar: "Developer"
+tool: "json2ts"
+updated: "2026-12-11"
+mins: 4
+related: ["nested-json-to-csv","local-vs-upload-tools"]
+---
+<div class="answer"><b>Quick answer</b><p>Paste a sample response into <b>JSON to TypeScript</b>, set the root name (for example User) and copy the interfaces. Paste an array of several items for better results: fields missing from some items become optional, and mixed values become unions.</p></div>
+
+## What you get
+
+<div class="scroll"><table><thead><tr><th>Output</th><th>Use it for</th></tr></thead><tbody><tr><td>TypeScript interfaces</td><td>Editor autocomplete and compile-time checks</td></tr><tr><td>zod schema</td><td>Validating data at runtime, with the type inferred from it</td></tr><tr><td>JSON Schema</td><td>API docs, form validation, structured output from LLMs</td></tr></tbody></table></div>
+
+
+## Steps
+
+<ol class="steps"><li><b>Copy a real response</b> from your browser's Network tab or API client.</li><li><b>Paste it</b> and set the root name.</li><li><b>Check optional fields</b> (marked with ?); include more sample items if a field is wrongly required.</li><li><b>Copy or save</b> types.ts.</li></ol>
+
+
+## Why do it locally
+
+<p>Real responses often contain customer data, emails or tokens. Generating types in your own browser keeps that out of third-party sites.</p>
+
+
+### Can it detect dates?
+
+Dates arrive in JSON as strings, so they are typed as string. Change them to Date after parsing if you convert them.

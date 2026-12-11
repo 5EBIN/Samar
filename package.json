@@ -1,0 +1,59 @@
+{
+  "name": "localkit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "prepare-content": "node scripts/vendor.mjs && node scripts/build-content.mjs",
+    "dev": "npm run prepare-content && next dev",
+    "build": "npm run prepare-content && next build && node scripts/externalize-inline-scripts.mjs && serwist build && node scripts/postbuild-check.mjs",
+    "serve": "node scripts/serve-with-headers.mjs out",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit tests/security tests/content",
+    "test:e2e": "playwright test",
+    "check:legacy": "LK_VENDOR=public/vendor node kit/check.mjs legacy kit",
+    "check:site": "node kit/check.mjs site kit",
+    "ratchet": "node scripts/legacy-ratchet.mjs"
+  },
+  "dependencies": {
+    "comlink": "4.4.2",
+    "dompurify": "3.5.1",
+    "fflate": "0.8.3",
+    "html-to-image": "1.11.13",
+    "marked": "18.4.0",
+    "next": "16.5.0",
+    "next-intl": "4.16.3",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "qrcode-generator": "2.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "serwist": "9.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource/dm-sans": "5.3.0",
+    "@fontsource/dm-serif-display": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/space-grotesk": "5.3.0",
+    "@next/eslint-plugin-next": "16.5.0",
+    "@playwright/test": "1.65.2",
+    "@serwist/cli": "9.6.0",
+    "@serwist/next": "9.6.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.16.0",
+    "jsdom": "31.0.1",
+    "playwright": "1.65.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

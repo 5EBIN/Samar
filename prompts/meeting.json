@@ -1,0 +1,21 @@
+{
+  "id": "meeting",
+  "title": "Meeting notes to actions",
+  "category": "Work",
+  "role": "manager",
+  "models": [
+    "Any"
+  ],
+  "tags": [
+    "meeting",
+    "actions",
+    "tasks"
+  ],
+  "variables": [
+    "notes"
+  ],
+  "body": "Turn these notes into a table of action, owner and due date. Flag anything without an owner.\n\n{{notes}}",
+  "example_output": "| Action | Owner | Due |\n| Send pricing deck | Divya | Fri |\n| Fix login bug | (no owner) | ? |",
+  "loop": null,
+  "source": "original"
+}

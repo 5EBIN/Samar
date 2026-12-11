@@ -1,0 +1,23 @@
+{
+  "id": "resume",
+  "title": "Resume bullet rewrite",
+  "category": "Career",
+  "role": "student",
+  "models": [
+    "Any"
+  ],
+  "tags": [
+    "resume",
+    "cv",
+    "job",
+    "ats"
+  ],
+  "variables": [
+    "bullet",
+    "role"
+  ],
+  "body": "Rewrite this resume bullet for a {{role}} role using action, metric, result. One line. Do not invent numbers; mark missing ones as [X].\n\n{{bullet}}",
+  "example_output": "Cut API latency [X]% by adding Redis caching to the order service.",
+  "loop": null,
+  "source": "original"
+}

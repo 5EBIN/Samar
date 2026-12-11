@@ -1,0 +1,21 @@
+{
+  "id": "follow-up",
+  "title": "Polite follow-up",
+  "category": "Email",
+  "role": "marketer",
+  "models": [
+    "Any"
+  ],
+  "tags": [
+    "follow up",
+    "reply"
+  ],
+  "variables": [
+    "topic",
+    "days"
+  ],
+  "body": "Write a short, friendly follow-up about {{topic}}. It has been {{days}} days with no reply. Offer an easy yes or no.",
+  "example_output": "Hi Omar, checking on last week's proposal. Is a quick yes or no possible by Friday?",
+  "loop": null,
+  "source": "original"
+}

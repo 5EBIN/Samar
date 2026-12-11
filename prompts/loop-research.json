@@ -1,0 +1,24 @@
+{
+  "id": "loop-research",
+  "title": "Research loop with sources",
+  "category": "Loops",
+  "role": "student",
+  "models": [
+    "Claude",
+    "GPT"
+  ],
+  "tags": [
+    "agent",
+    "loop",
+    "research",
+    "sources"
+  ],
+  "variables": [
+    "research_question",
+    "max_iterations"
+  ],
+  "body": "# GOAL\nAnswer: {{research_question}}\n\n# STATE: NOTES.md\nOpen questions | Findings (claim -> URL) | Contradictions | Draft answer\n\n# EVERY ITERATION\n1. Read NOTES.md. If missing, split the goal into 3-7 open questions.\n2. Research the top open question; prefer primary sources.\n3. Log each finding as claim -> URL. Log disagreements.\n4. Close answered questions; add new ones (max 10 open).\n5. Rewrite Draft answer using only Findings.\n\n# DONE WHEN\nNo open questions and every sentence maps to a finding. Put the final answer with sources in NOTES.md, add the line \"STATUS: COMPLETE\" to the end of NOTES.md, and stop.\n\n# RULES\n- No claim without a URL.\n- Max {{max_iterations}} iterations.",
+  "example_output": "Draft answer: WASM image codecs run 2-4x slower than native… [3 sources]\nSTATUS: COMPLETE",
+  "loop": "NOTES.md",
+  "source": "original"
+}

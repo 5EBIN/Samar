@@ -1,0 +1,31 @@
+/* Tailwind for new components (no preflight: legacy.css owns the base styles while tools are on the legacy bridge). */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Self-hosted fonts (OFL), registered under their real family names because legacy.css and the
+   landing page generator's previews refer to them by name. Latin subset only. */
+@import "@fontsource/dm-sans/latin-400.css";
+@import "@fontsource/dm-sans/latin-500.css";
+@import "@fontsource/dm-sans/latin-600.css";
+@import "@fontsource/dm-sans/latin-700.css";
+@import "@fontsource/dm-serif-display/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/space-grotesk/latin-500.css";
+@import "@fontsource/space-grotesk/latin-700.css";
+
+/* Shell additions for links (the demo used buttons) and the search results list. */
+a.ni, a.head, a.mbrand { text-decoration: none; }
+.crumb a { color: inherit; text-decoration: none; }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 100; background: var(--raised); color: var(--ink); padding: 8px 12px; border-radius: 8px; }
+.skip:focus { left: 8px; }
+.lk-main:focus { outline: none; }
+.lk-results { position: absolute; top: calc(100% - 4px); right: 20px; width: 340px; max-width: calc(100vw - 32px); margin: 0; padding: 6px; list-style: none;
+  background: var(--raised); border: 1px solid var(--bd); border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.15); z-index: 30; }
+.lk-results a { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+.lk-results li[aria-selected="true"] a, .lk-results a:hover { background: var(--s2); }
+.lk-results span { color: var(--dim); font-size: 13px; overflow-wrap: anywhere; }
+.lk-none { padding: 8px 10px; color: var(--dim); }
+.lk-sheet-head { padding: 4px 6px 8px; }
+@media (max-width: 780px) { .lk-results { left: 16px; right: 16px; width: auto; } }

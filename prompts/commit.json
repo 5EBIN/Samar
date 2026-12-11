@@ -1,0 +1,20 @@
+{
+  "id": "commit",
+  "title": "Commit message from a diff",
+  "category": "Coding",
+  "role": "developer",
+  "models": [
+    "Any"
+  ],
+  "tags": [
+    "git",
+    "commit"
+  ],
+  "variables": [
+    "diff"
+  ],
+  "body": "Write a conventional commit message (type(scope): summary, then a short body) for this diff. Summary under 60 characters.\n\n{{diff}}",
+  "example_output": "fix(auth): refresh token before expiry\n\nTokens were refreshed after the 401, causing one failed request per session.",
+  "loop": null,
+  "source": "original"
+}

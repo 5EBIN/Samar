@@ -1,0 +1,24 @@
+{
+  "id": "code-review",
+  "title": "Code review checklist",
+  "category": "Coding",
+  "role": "developer",
+  "models": [
+    "Claude",
+    "GPT"
+  ],
+  "tags": [
+    "review",
+    "bugs",
+    "security"
+  ],
+  "variables": [
+    "language",
+    "focus",
+    "code"
+  ],
+  "body": "You are a senior {{language}} reviewer.\nReview the code below. Focus on {{focus}}.\n1. Bugs, with line numbers\n2. Security issues\n3. One simplification\nKeep each point under 25 words.\n\n{{code}}",
+  "example_output": "1. Line 14: off-by-one skips the last item.\n2. Line 22: SQL built by string concat; use parameters.\n3. Replace the nested ifs with an early return.",
+  "loop": null,
+  "source": "original"
+}

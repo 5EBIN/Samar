@@ -1,0 +1,31 @@
+---
+slug: "encrypt-file-before-email"
+title: "How to password-protect a file before emailing it"
+description: "Lock a payslip, contract or scan with strong encryption, and share the password the right way."
+type: "How-to"
+pillar: "Files"
+tool: "encrypt"
+updated: "2026-12-11"
+mins: 4
+related: ["zip-files-in-browser","anonymise-csv-before-sharing"]
+---
+<div class="answer"><b>Quick answer</b><p>Open <b>Encrypt a file or text</b>, drop the file, type a long passphrase twice and press Encrypt. Send the .lkenc file by email and the password by a different channel, such as a phone call or a messaging app. The recipient decrypts it on the same page.</p></div>
+
+## How strong is it?
+
+<p>The file is encrypted with AES-256-GCM. The key is derived from your password with PBKDF2 (SHA-256, 600,000 rounds), which makes guessing passwords slow. The weak point is always the password, so use four or more random words.</p>
+
+
+## Steps
+
+<ol class="steps"><li><b>Drop the file</b> or paste text.</li><li><b>Type a passphrase twice</b>; the bar shows its strength.</li><li><b>Encrypt and save</b> the .lkenc file.</li><li><b>Send the password separately.</b> Never in the same email.</li><li><b>To open:</b> Decrypt, drop the file, enter the password.</li></ol>
+
+
+## When to use something else
+
+<div class="scroll"><table><thead><tr><th>Need</th><th>Better choice</th></tr></thead><tbody><tr><td>Recipient must open it in Adobe Reader</td><td>A password-protected PDF</td></tr><tr><td>Recipient uses Windows only, no browser access</td><td>A ZIP with AES encryption from 7-Zip</td></tr><tr><td>Ongoing sharing with a team</td><td>An encrypted file-sharing service</td></tr></tbody></table></div>
+
+
+### What if I forget the password?
+
+The file cannot be recovered by anyone. Store the password in a password manager.

@@ -1,0 +1,31 @@
+---
+slug: "merge-csv-files"
+title: "How to combine multiple CSV files into one"
+description: "Stack monthly or per-branch exports, even when their columns are in a different order."
+type: "How-to"
+pillar: "Data"
+tool: "csvmerge"
+updated: "2026-12-11"
+mins: 3
+related: ["csv-too-large-split","vlookup-without-excel"]
+---
+<div class="answer"><b>Quick answer</b><p>Drop all the files into <b>Merge CSV files</b>. Columns are matched by name, so a file with an extra column or a different order still lines up. Tick <b>Add a source file column</b> to keep track of where each row came from, and <b>Remove duplicate rows</b> if exports overlap.</p></div>
+
+## Steps
+
+<ol class="steps"><li><b>Drop the files</b> and order them with the arrows.</li><li><b>Check the counts:</b> files, columns, rows, duplicates removed.</li><li><b>Save the merged CSV.</b></li></ol>
+
+
+## Matching by name, not position
+
+<p>Copy-pasting files together breaks when one export has its columns in a different order or an extra “notes” column. Matching by header name avoids that; columns missing from a file stay empty for its rows.</p>
+
+
+## Before merging
+
+<p>Make header names consistent (“Email” and “email address” count as different columns). Rename in the source files or in the <a href="/data/csv-viewer-and-cleaner" data-go="csv">CSV cleaner</a> first.</p>
+
+
+### Can I merge Excel files?
+
+Convert each sheet with Excel ↔ CSV first, then merge.

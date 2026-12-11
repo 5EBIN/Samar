@@ -1,0 +1,31 @@
+---
+slug: "remove-photo-location"
+title: "How to remove location data from a photo before you share it"
+description: "Phone photos can carry GPS coordinates, the camera model and the exact time. Check and strip them."
+type: "How-to"
+pillar: "Images"
+tool: "exif"
+updated: "2026-12-08"
+mins: 3
+related: ["photo-under-50kb","local-vs-upload-tools"]
+---
+<div class="answer"><b>Quick answer</b><p>Open <b>Remove EXIF and location</b>, drop the photo in, and look for a <b>GPS location</b> row. Press <b>Save clean copy</b> to get the same picture with every metadata block removed.</p></div>
+
+## What hides in a photo
+
+<p>JPEG files from phones usually include an EXIF block: camera make and model, date taken, software and, if location was on, GPS coordinates precise enough to find a home. Many messaging apps strip it, but email attachments, cloud links and marketplaces often keep it.</p>
+
+
+## Steps
+
+<ol class="steps"><li><b>Drop the photo</b> into the EXIF tool.</li><li><b>Read the table.</b> A red “Reveals where” tag means GPS is present.</li><li><b>Save clean copy.</b> The image is re-encoded at 92% quality, which drops all metadata.</li><li><b>Share the clean copy</b>, not the original.</li></ol>
+
+
+## Stop it at the source
+
+<p>On iPhone and Android you can turn off location for the camera app, or remove location in the share sheet before sending. The tool is the safety net for photos already taken.</p>
+
+
+### Does it change how the photo looks?
+
+Barely: it is re-saved at high quality. PNGs stay lossless.

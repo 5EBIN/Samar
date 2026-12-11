@@ -1,0 +1,26 @@
+{
+  "id": "loop-code",
+  "title": "Coding loop until tests pass",
+  "category": "Loops",
+  "role": "developer",
+  "models": [
+    "Claude Code",
+    "Codex"
+  ],
+  "tags": [
+    "agent",
+    "loop",
+    "ralph",
+    "tests"
+  ],
+  "variables": [
+    "feature",
+    "test_command",
+    "spec_file",
+    "max_iterations"
+  ],
+  "body": "# GOAL\nImplement {{feature}} in this repo.\n\n# DONE WHEN\n- `{{test_command}}` exits 0\n- No TODO or placeholder code added\n- PROGRESS.md \"Remaining\" is empty\n\n# EVERY ITERATION\n1. Read PROGRESS.md and {{spec_file}}.\n2. Search the code before assuming anything is missing.\n3. Pick the ONE most important remaining item. Implement it fully.\n4. Run `{{test_command}}`.\n5. Update PROGRESS.md: Done, Remaining, Learnings.\n6. If DONE WHEN is met, add the line \"STATUS: COMPLETE\" to the end of PROGRESS.md and stop.\n\n# RULES\n- Never delete or weaken a test.\n- Blocked twice on one item: add \"STATUS: BLOCKED - reason\" to the end of PROGRESS.md and stop.\n- Max {{max_iterations}} iterations.",
+  "example_output": "PROGRESS.md\nDone: auth/token.ts refresh before expiry\nRemaining: (empty)\nSTATUS: COMPLETE",
+  "loop": "PROGRESS.md",
+  "source": "original"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "loop-write",
+  "title": "Writing loop: critique and revise",
+  "category": "Loops",
+  "role": "marketer",
+  "models": [
+    "Any"
+  ],
+  "tags": [
+    "agent",
+    "loop",
+    "self-refine",
+    "rubric",
+    "writing"
+  ],
+  "variables": [
+    "piece",
+    "audience",
+    "length",
+    "max_iterations"
+  ],
+  "body": "# GOAL\nWrite {{piece}} for {{audience}}, about {{length}} words.\n\n# RUBRIC (1-5 each)\nClarity | Specific examples | Structure | Tone | Length within 10%\n\n# EVERY ITERATION\n1. Read DRAFT.md (write v1 if missing).\n2. Score it as a strict editor. Write scores and the 3 weakest points to REVIEW.md.\n3. Revise DRAFT.md to fix only those 3 points.\n4. Append version, scores and changes to REVIEW.md.\n\n# DONE WHEN\nEvery score is 4+, or two versions with no change. Add the line \"STATUS: COMPLETE\" to the end of REVIEW.md and stop.\n\n# RULES\n- Never invent facts, quotes or numbers.\n- Max {{max_iterations}} iterations.",
+  "example_output": "REVIEW.md\nv3: Clarity 5 | Examples 4 | Structure 5 | Tone 4 | Length 5\nSTATUS: COMPLETE",
+  "loop": "REVIEW.md + DRAFT.md",
+  "source": "original"
+}

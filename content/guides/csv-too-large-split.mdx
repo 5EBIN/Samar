@@ -1,0 +1,31 @@
+---
+slug: "csv-too-large-split"
+title: "CSV too large to open or import? Split it into smaller files"
+description: "Excel stops at 1,048,576 rows and many import tools cap file size. Split by row count or by a column."
+type: "How-to"
+pillar: "Data"
+tool: "csvsplit"
+updated: "2026-12-11"
+mins: 4
+related: ["merge-csv-files","excel-to-csv-without-uploading"]
+---
+<div class="answer"><b>Quick answer</b><p>Open <b>Split a large CSV</b>, drop the file and choose <b>Every N rows</b> (for example 100,000) or <b>By column value</b> (one file per region, month or customer). Each part keeps the header row, so every file imports on its own.</p></div>
+
+## Limits you are hitting
+
+<div class="scroll"><table><thead><tr><th>Program</th><th>Limit</th></tr></thead><tbody><tr><td>Microsoft Excel</td><td>1,048,576 rows and 16,384 columns per sheet</td></tr><tr><td>Google Sheets</td><td>10 million cells per spreadsheet</td></tr><tr><td>Upload forms and CRMs</td><td>Often a few MB or a row cap; check the import page</td></tr></tbody></table></div>
+
+
+## Steps
+
+<ol class="steps"><li><b>Drop the CSV.</b> The row and column count appear.</li><li><b>Choose how to split.</b> By rows for import limits; by column to send each team its own file.</li><li><b>Save each part.</b> File names include the part number or the column value.</li></ol>
+
+
+## Putting parts back together
+
+<p>Use <a href="/data/merge-csv-files" data-go="csvmerge">Merge CSV files</a>; it matches columns by name, so parts edited separately still line up.</p>
+
+
+### How big a file can it handle?
+
+The demo reads the file into memory, which suits files of tens of MB. The production version streams the file, so multi-gigabyte CSVs split without loading fully.

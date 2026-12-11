@@ -1,0 +1,31 @@
+---
+slug: "nested-json-to-csv"
+title: "How to convert nested JSON to CSV (and CSV back to JSON)"
+description: "Turn API responses into a spreadsheet: how nested objects and lists become columns."
+type: "How-to"
+pillar: "Data"
+tool: "jsoncsv"
+updated: "2026-12-11"
+mins: 4
+related: ["excel-to-csv-without-uploading","vlookup-without-excel"]
+---
+<div class="answer"><b>Quick answer</b><p>Paste the JSON into <b>JSON ↔ CSV</b>. Nested objects become dotted columns such as <code>address.city</code>, lists of values are joined with semicolons, and lists of objects get numbered columns like <code>items.0.name</code>. Save the CSV and open it in any spreadsheet.</p></div>
+
+## How flattening works
+
+<div class="scroll"><table><thead><tr><th>JSON</th><th>CSV column</th><th>Value</th></tr></thead><tbody><tr><td>{"address":{"city":"Dubai"}}</td><td>address.city</td><td>Dubai</td></tr><tr><td>{"tags":["pdf","ats"]}</td><td>tags</td><td>pdf; ats</td></tr><tr><td>{"items":[{"name":"A"}]}</td><td>items.0.name</td><td>A</td></tr></tbody></table></div><p>Records with different fields are fine: every key found becomes a column, and missing values stay empty.</p>
+
+
+## Steps
+
+<ol class="steps"><li><b>Paste JSON</b> (an array of objects, or one object).</li><li><b>Check the preview</b> for columns you do not need.</li><li><b>Save CSV.</b></li><li><b>CSV to JSON:</b> switch modes; keep “Detect numbers” on so 42 becomes a number, not "42".</li></ol>
+
+
+## When CSV is the wrong format
+
+<p>Deeply nested data with long lists of objects produces very wide tables. If you only need a few fields, remove the rest from the JSON first, or keep the data as JSON.</p>
+
+
+### Is my API data uploaded?
+
+No. Parsing and flattening happen in your browser, which matters when responses contain customer data or tokens.

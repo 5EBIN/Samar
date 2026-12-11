@@ -1,0 +1,27 @@
+---
+slug: "pdf-compression-benchmark"
+kind: "blog"
+title: "Lossless vs Strong: what our PDF compressor did to a scanned file"
+description: "One scanned sample, two modes, real numbers, and what they mean for your uploads."
+type: "Benchmarks"
+pillar: "Benchmarks"
+tool: "pdfcompress"
+updated: "2026-12-10"
+mins: 4
+related: ["compress-pdf-for-upload","introducing-localkit"]
+---
+<div class="answer"><b>Quick answer</b><p>On a 3-page scanned sample of 502.2 KB, <b>Lossless</b> found nothing to remove and left it at 502.2 KB. <b>Strong</b> mode at 110 dpi and 60% quality produced 99.3 KB, 80% smaller. For scans, Strong is the mode that matters.</p></div>
+
+## The test
+
+<p>We generated a 3-page PDF where each page carries one large image, the way phone scans do, and ran both modes in Chromium. The result is from one file; we will add real-world documents to this page as we test them.</p><div class="scroll"><table><thead><tr><th>Mode</th><th>Settings</th><th>Size</th><th>Change</th></tr></thead><tbody><tr><td>Original</td><td>–</td><td>502.2 KB</td><td>–</td></tr><tr><td>Lossless</td><td>object streams, metadata removed</td><td>502.2 KB</td><td>0%</td></tr><tr><td>Strong</td><td>110 dpi, 60% JPEG</td><td>99.3 KB</td><td>−80%</td></tr></tbody></table></div>
+
+
+## Why Lossless did nothing here
+
+<p>Lossless removes structural overhead. This sample had almost none: nearly all of its bytes were the page images, which Lossless does not touch. Documents exported from office apps with many fonts and objects tend to gain more from it.</p>
+
+
+## The trade-off
+
+<p>Strong mode turns every page into a picture. The file is smaller, but text can no longer be selected or searched. Keep the original and use Strong for the copy you upload.</p>

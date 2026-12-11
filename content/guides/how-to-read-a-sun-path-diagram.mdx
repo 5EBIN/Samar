@@ -1,0 +1,41 @@
+---
+slug: "how-to-read-a-sun-path-diagram"
+title: "How to read a sun path diagram, with Dubai and Mumbai examples"
+description: "Rings, curves and hour lines explained, plus how to get sun angles and shadow lengths for any site."
+type: "Guide"
+pillar: "Design"
+tool: "climate"
+updated: "2026-12-11"
+mins: 6
+related: ["portfolio-under-10mb","sketch-to-svg"]
+---
+<div class="answer"><b>Quick answer</b><p>A sun path diagram is the sky seen from above. Rings show the sun's <b>height</b> (altitude), spokes show its <b>direction</b> (azimuth), each curve is the sun's track on one date, and dots mark the hours. Read where a date curve crosses an hour to get the sun's position, then shadow length = object height ÷ tan(altitude).</p></div>
+
+## The parts of the diagram
+
+<div class="scroll"><table><thead><tr><th>Part</th><th>Meaning</th></tr></thead><tbody><tr><td>Outer circle</td><td>The horizon (0°)</td></tr><tr><td>Inner rings</td><td>Altitude: 15°, 30°, 45°… up to the centre at 90°</td></tr><tr><td>Spokes and N, E, S, W</td><td>Azimuth: compass direction of the sun</td></tr><tr><td>Curves</td><td>The sun's path on 21 June, the equinox and 21 December, plus your chosen date</td></tr><tr><td>Hour dots</td><td>Where the sun is at each hour on the summer curve</td></tr></tbody></table></div>
+
+
+## Worked example: Dubai
+
+<p>Dubai is at about 25.2° N. At noon on 21 June the sun is about 88° high, almost overhead, and rises and sets north of east and west. At noon on 21 December it is about 41° high, low in the south. A 10 m wall at noon in December therefore casts a shadow of 10 ÷ tan(41.4°) ≈ 11.3 m, while in June it is barely 0.3 m.</p>
+
+
+## Worked example: Mumbai
+
+<p>Mumbai, at about 19° N, is south of the Tropic of Cancer, so for a few weeks around June the noon sun is slightly to the <b>north</b>. North-facing façades there get direct sun in the monsoon months, which surprises many students.</p>
+
+
+## Using a weather file
+
+<p>Drop an EnergyPlus (.epw) file for your site to add monthly temperatures, the wind rose and the share of comfortable hours. Free files for thousands of locations are published by climate.onebuilding.org.</p>
+
+
+### How accurate are the angles?
+
+About ±0.5°, enough for design studies and shading sketches. Check critical decisions with your project's climate software.
+
+
+### Why is my sunrise an hour off?
+
+Daylight saving. Times use standard time; change the UTC offset for summer time.

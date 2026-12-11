@@ -1,0 +1,26 @@
+---
+slug: "rag-prompt-with-sources"
+title: "How to ask AI about your documents without uploading them"
+description: "Search your PDFs and spreadsheets on your device, then give the AI only the passages it needs, with numbered sources."
+type: "How-to"
+pillar: "AI prompts"
+tool: "rag"
+updated: "2026-12-11"
+mins: 5
+related: ["make-landing-page-without-ai"]
+---
+<div class="answer"><b>Quick answer</b><p>Open <b>Search your files</b>, drop your PDFs, CSVs or notes, and type your question. The tool finds the matching passages on your device and builds a prompt that contains only those passages, numbered [1], [2] and so on, with an instruction to cite them and to say when the answer is not there. Paste that prompt into any AI chat.</p></div>
+
+## Why this beats pasting the whole file
+
+<p>Pasting a whole document costs tokens, can exceed the model's context, and shares everything in it. Sending only the passages that match your question is called retrieval-augmented generation (RAG). It keeps the prompt short, shares less, and lets you check every claim against a numbered source.</p>
+
+
+## Steps
+
+<ol class="steps"><li><b>Drop your files.</b> PDFs are read page by page; CSV rows and JSON items become one passage each; text is split at headings and into passages of about 120 words.</li><li><b>Ask a question.</b> Results are ranked by BM25, the keyword ranking used by most search engines.</li><li><b>Choose how many passages</b> to include. Four is a good start; more passages cost more tokens.</li><li><b>Copy the prompt</b> and paste it into ChatGPT, Claude or any model.</li><li><b>Check the citations.</b> Each [n] maps back to a file and a page, row or paragraph.</li></ol>
+
+
+## Limits
+
+<p>Keyword ranking misses synonyms: “send it back” will not match “returns”. The live site adds a small on-device embedding model so meaning-based matches are found too. Scanned PDFs without a text layer need OCR first.</p>

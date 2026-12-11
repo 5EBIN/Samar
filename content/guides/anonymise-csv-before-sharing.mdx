@@ -1,0 +1,36 @@
+---
+slug: "anonymise-csv-before-sharing"
+title: "How to anonymise a spreadsheet before sharing it"
+description: "Masking, pseudonyms and hashing explained, and why “anonymised” data can still be personal data."
+type: "Guide"
+pillar: "Data"
+tool: "csvanon"
+updated: "2026-12-11"
+mins: 5
+related: ["local-vs-upload-tools","vlookup-without-excel"]
+---
+<div class="answer"><b>Quick answer</b><p>Open <b>Anonymise a CSV</b>, and for each column choose Keep, Pseudonym, Hash, Mask or Remove. Remove what the recipient does not need, pseudonymise identifiers you must keep linkable, and mask what people only need to recognise. Everything runs in your browser, so the original never leaves your device.</p></div>
+
+## Pick a method per column
+
+<div class="scroll"><table><thead><tr><th>Method</th><th>Example</th><th>Use when</th></tr></thead><tbody><tr><td>Remove</td><td>column deleted</td><td>The recipient does not need it: the safest option</td></tr><tr><td>Pseudonym</td><td>aisha@… → user001@example.invalid</td><td>Rows must stay linkable within the file</td></tr><tr><td>Hash (salted)</td><td>C001 → 747d10d0658c</td><td>IDs must stay unique but unreadable</td></tr><tr><td>Mask</td><td>+971 50 111 2233 → +••• •• ••• ••33</td><td>People need a hint, not the value</td></tr><tr><td>Keep</td><td>Dubai</td><td>Not identifying on its own</td></tr></tbody></table></div>
+
+
+## Pseudonymised is not anonymous
+
+<p>Under the GDPR, pseudonymised data is still personal data, because it could be linked back to a person with extra information. Only data that can no longer identify anyone falls outside the law. Combinations matter: a rare job title plus a small town plus an age can identify one person even with names removed.</p>
+
+
+## A safe routine
+
+<ol class="steps"><li><b>Start by removing</b> every column the recipient does not need.</li><li><b>Pseudonymise or hash</b> the identifiers that must stay.</li><li><b>Generalise</b> precise values (age 37 → 30–39) in the CSV cleaner if needed.</li><li><b>Check the result</b> as if you were trying to identify someone.</li></ol>
+
+
+### Can hashes be reversed?
+
+Each visit uses a fresh random salt that is never stored, so the hashes cannot be looked up or matched with another visit.
+
+
+### Is this legal advice?
+
+No. For regulated data, follow your organisation's data protection guidance.

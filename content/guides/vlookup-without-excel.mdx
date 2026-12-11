@@ -1,0 +1,31 @@
+---
+slug: "vlookup-without-excel"
+title: "How to do a VLOOKUP without Excel: join two CSV files"
+description: "Bring columns from one file into another by a shared ID, with matched and unmatched counts."
+type: "How-to"
+pillar: "Data"
+tool: "csvjoin"
+updated: "2026-12-11"
+mins: 4
+related: ["how-ats-reads-your-resume","local-vs-upload-tools"]
+---
+<div class="answer"><b>Quick answer</b><p>Open <b>Join two CSVs</b>, put your main file on the left and the lookup file on the right, pick the shared key column in each, and choose <b>Keep all main rows</b>. That is the same result as VLOOKUP, for every column at once.</p></div>
+
+## What a join does
+
+<p>VLOOKUP finds a value in another table by a key and copies one column across. A join does the same for every column of the lookup file, and also tells you which rows found no match, which VLOOKUP shows only as #N/A.</p><div class="scroll"><table><thead><tr><th>Option</th><th>Same as</th><th>Use it to</th></tr></thead><tbody><tr><td>Keep all main rows</td><td>VLOOKUP, left join</td><td>Enrich a list, keeping rows with no match</td></tr><tr><td>Only matches</td><td>Inner join</td><td>Keep only rows present in both files</td></tr><tr><td>Only unmatched</td><td>Anti join</td><td>Find missing or orphaned records</td></tr></tbody></table></div>
+
+
+## Steps
+
+<ol class="steps"><li><b>Load both files</b> or paste them.</li><li><b>Check the key columns.</b> The tool picks a column name the two files share; change it if needed.</li><li><b>Choose the join type.</b></li><li><b>Read the counts.</b> Unmatched rows often reveal typos or trailing spaces in IDs; keys are trimmed automatically.</li><li><b>Save the result</b> as CSV, or turn it into .xlsx with Excel ↔ CSV.</li></ol>
+
+
+## When a key repeats
+
+<p>If the lookup file has the same key more than once, every match is kept, so the result can have more rows than the main file. That differs from VLOOKUP, which silently takes the first match.</p>
+
+
+### Is my data uploaded?
+
+No. Both files are read and joined in your browser.

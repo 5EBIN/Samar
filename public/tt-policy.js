@@ -1,0 +1,35 @@
+// Localkit Trusted Types default policy (temporary, approved for the legacy phase; remove when the last tool is ported).
+// - HTML sinks: everything goes through DOMPurify (loaded just before this file).
+// - Script URLs: only same-origin /vendor/*.js|.mjs, /legacy/legacy-runtime.js, Next's own /_next/static chunks and /sw.js.
+// - Script text (eval-like sinks): always refused.
+(function () {
+  'use strict';
+  var tt = window.trustedTypes;
+  if (!tt || !tt.createPolicy) return;
+  var SCRIPT_PATHS = [
+    /^\/vendor\/[a-z0-9.-]+\/\d+\.\d+\.\d+(?:[\w.-]*)\/[\w.\/-]+\.m?js$/,
+    /^\/legacy\/legacy-runtime\.js$/,
+    /^\/_next\/static\/[\w.\/~-]+\.js$/,
+    /^\/sw\.js$/
+  ];
+  var URI_OK = /^(?:(?:https?|mailto|tel|blob|data):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i;
+  function scriptUrl(input) {
+    var s = String(input);
+    var u;
+    try { u = new URL(s, location.href); } catch (e) { u = null; }
+    if (!u || u.origin !== location.origin || u.search || u.hash || s.indexOf('..') >= 0 || u.pathname.indexOf('..') >= 0) throw new TypeError('Blocked script URL: ' + s);
+    for (var i = 0; i < SCRIPT_PATHS.length; i++) if (SCRIPT_PATHS[i].test(u.pathname)) return s;
+    throw new TypeError('Blocked script URL: ' + s);
+  }
+  function html(input) {
+    var P = window.DOMPurify;
+    if (!P || !P.sanitize) return '';
+    return P.sanitize(String(input), { ALLOWED_URI_REGEXP: URI_OK, ADD_TAGS: ['canvas'], ADD_ATTR: ['download', 'target'] });
+  }
+  var policy = tt.createPolicy('default', {
+    createHTML: html,
+    createScriptURL: scriptUrl,
+    createScript: function () { throw new TypeError('Blocked: script text is never allowed'); }
+  });
+  Object.defineProperty(window, '__lkTT', { value: Object.freeze({ policy: policy, scriptUrl: scriptUrl }), writable: false, configurable: false });
+})();

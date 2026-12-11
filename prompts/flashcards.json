@@ -1,0 +1,21 @@
+{
+  "id": "flashcards",
+  "title": "Notes to flashcards",
+  "category": "Study",
+  "role": "student",
+  "models": [
+    "Any"
+  ],
+  "tags": [
+    "revision",
+    "flashcards",
+    "exam"
+  ],
+  "variables": [
+    "notes"
+  ],
+  "body": "Turn these notes into 10 question and answer flashcards. One fact per card. Questions under 15 words.\n\n{{notes}}",
+  "example_output": "Q: What does TCP guarantee that UDP does not?\nA: Ordered, reliable delivery.",
+  "loop": null,
+  "source": "original"
+}

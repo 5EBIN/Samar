@@ -1,0 +1,31 @@
+---
+slug: "local-vs-upload-tools"
+title: "Local tools vs upload tools: what actually happens to your files"
+description: "How cloud converters and in-browser tools differ, what each is better at, and how to check a site yourself."
+type: "Comparison"
+pillar: "Privacy"
+tool: "home"
+updated: "2026-12-09"
+mins: 6
+related: ["compress-pdf-for-upload","remove-photo-location"]
+---
+<div class="answer"><b>Quick answer</b><p>Upload tools send your file to their server, process it there and send it back. Local tools download the processing code to your browser and run it on your device, so the file never travels. Cloud tools still win for very heavy jobs; local tools win on privacy and speed for everyday files.</p></div>
+
+## Side by side
+
+<div class="scroll"><table><thead><tr><th></th><th>Upload tools</th><th>Local tools (this site)</th></tr></thead><tbody><tr><td>Where the file goes</td><td>Their server</td><td>Nowhere</td></tr><tr><td>Retention policy needed</td><td>Yes</td><td>No: nothing is received</td></tr><tr><td>Works offline</td><td>No</td><td>After first load, yes</td></tr><tr><td>Very large or heavy jobs</td><td>Better: server hardware</td><td>Limited by your device</td></tr><tr><td>Sign-up and daily limits</td><td>Common</td><td>None</td></tr></tbody></table></div>
+
+
+## How to check any site in 30 seconds
+
+<ol class="steps"><li><b>Open developer tools</b> (F12, or right-click and Inspect) and choose the <b>Network</b> tab.</li><li><b>Clear the list</b>, then process a file.</li><li><b>Look for a request</b> whose size is close to your file. On an upload tool you will see it; on a local tool you will not.</li></ol>
+
+
+## What local tools are not good at
+
+<p>Video conversion of long files, very large scans on phones, and some AI tasks are heavier in the browser. We mark tools that download a model as <b>Preview</b> in this demo and say how big the download is.</p>
+
+
+### Do you use analytics?
+
+The live site plans consent-based analytics only, with no session recording. Files are never part of it.

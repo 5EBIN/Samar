@@ -1,0 +1,22 @@
+{
+  "id": "cold-email",
+  "title": "Cold email to a founder",
+  "category": "Email",
+  "role": "marketer",
+  "models": [
+    "Any"
+  ],
+  "tags": [
+    "outreach",
+    "sales",
+    "email"
+  ],
+  "variables": [
+    "company",
+    "offer"
+  ],
+  "body": "Write a 90-word cold email to the founder of {{company}} offering {{offer}}.\nOne clear ask. No buzzwords. Subject line under 6 words.",
+  "example_output": "Subject: Faster onboarding for Acme\n\nHi Sara, Acme's signup takes 7 steps…",
+  "loop": null,
+  "source": "original"
+}

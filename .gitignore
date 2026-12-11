@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.generated/
+public/vendor/
+public/legacy/
+playwright-report/
+test-results/
+.lint-out/
+*.tsbuildinfo
+next-env.d.ts
+.env*

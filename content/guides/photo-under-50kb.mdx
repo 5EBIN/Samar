@@ -1,0 +1,36 @@
+---
+slug: "photo-under-50kb"
+title: "How to make a photo under 50 KB for online forms"
+description: "Exam, visa and job portals often cap photos at 20 to 100 KB. Hit the exact size in one step."
+type: "How-to"
+pillar: "Images"
+tool: "imgkb"
+updated: "2026-12-08"
+mins: 4
+related: ["remove-photo-location","compress-pdf-for-upload"]
+---
+<div class="answer"><b>Quick answer</b><p>Open <b>Compress image to KB</b>, type the limit the form gives (for example 50 KB), choose JPEG and press Compress. It lowers quality first and only shrinks the dimensions if quality alone cannot reach the target.</p></div>
+
+## Read the form's rules first
+
+<p>Most portals state three things: a maximum file size, a format (usually JPEG) and sometimes pixel dimensions. Do the dimensions first with <a href="/image/resize-and-crop" data-go="imgresize">Resize and crop</a> if they are specified, then compress to the size.</p>
+
+
+## Steps
+
+<ol class="steps"><li><b>Crop to the required shape.</b> Passport-style photos are often square or 4:5; use the crop presets.</li><li><b>Open Compress image to KB.</b> Pick the preset (20, 50, 100 KB) or type the exact limit.</li><li><b>Keep JPEG.</b> Almost every form accepts it; WebP is smaller but often rejected.</li><li><b>Check the face.</b> If the result looks blocky, the target is too small for those dimensions; resize smaller first.</li><li><b>Save and upload.</b></li></ol>
+
+
+## Why targets below 20 KB look bad
+
+<p>A JPEG needs a minimum number of bytes per pixel to stay sharp. At very small targets the tool must also reduce dimensions, which the result message tells you.</p>
+
+
+### Why does the portal still reject my photo?
+
+Check the format and dimensions too, not only size. Some portals also reject images with metadata; remove it with the EXIF tool.
+
+
+### Does it reduce quality more than needed?
+
+No. It searches for the highest quality that fits under the limit.

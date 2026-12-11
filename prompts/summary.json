@@ -1,0 +1,23 @@
+{
+  "id": "summary",
+  "title": "Summarise a long document",
+  "category": "Work",
+  "role": "manager",
+  "models": [
+    "Claude",
+    "Gemini"
+  ],
+  "tags": [
+    "summary",
+    "tl;dr",
+    "report"
+  ],
+  "variables": [
+    "audience",
+    "text"
+  ],
+  "body": "Summarise the text for {{audience}} in 5 bullets, then one line on what they should decide.\n\n{{text}}",
+  "example_output": "• Revenue up 12% on Q2\n• Churn flat\nDecision: approve the hiring plan.",
+  "loop": null,
+  "source": "original"
+}
