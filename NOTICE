@@ -1387,7 +1387,7 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 
 == blink-8M embedding model (MinishLab) ba77620554 (MIT)
-Used for: Meaning-based search in Search your files (served from /models/v1, loaded only when turned on)
+Used for: Meaning-based search in Search your files and the meaning check in the feedback analyser (served from /models/v1, loaded only when turned on)
 
 MIT License
 

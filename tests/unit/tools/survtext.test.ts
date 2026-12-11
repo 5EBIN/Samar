@@ -1,0 +1,131 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import { strFromU8 } from 'fflate';
+import { buildStaticModel } from '@/engines/static-embed';
+import { vader } from '@/engines/vader';
+import { parseTable, SURVEY_SAMPLE } from '@/lib/table';
+import {
+  analyse, applyFixes, combine, counts, forRag, meaningThemes, survtext, themeTable, themeWords, toCsv, vaderLabel, voteLabel, words, wordThemes,
+} from '@/tools/survtext/tool';
+import { NEGATIVE, POSITIVE } from '@/tools/survtext/anchors';
+import { fakeCtx, inFile, nodeCtx } from '../../helpers-tools';
+
+const DIR = 'public/models/v1/blink-8M';
+const w = fs.readFileSync(`${DIR}/model.safetensors`);
+const model = buildStaticModel(w.buffer.slice(w.byteOffset, w.byteOffset + w.length) as ArrayBuffer, JSON.parse(fs.readFileSync(`${DIR}/tokenizer.json`, 'utf8')));
+/** nodeCtx with blink-8M built from the self-hosted files (Node cannot fetch /models). */
+const embedCtx = (seen: unknown[] = []) => fakeCtx({ 'static-embed:embed': i => ({ vectors: model.embed(i.texts as string[]), dim: model.dim }) }, seen);
+const sample = () => parseTable(SURVEY_SAMPLE);
+const OPTS = { col: 3, seg: 1, meaning: false, fixes: {} };
+
+describe('vader engine', () => {
+  it('scores with the reasons and looks up valences', async () => {
+    const r = await vader.run({ op: 'score', texts: ['The agent was rude and unhelpful', 'App works fine'] }, {});
+    expect(r.scores!.map(s => s.compound)).toEqual([-0.4588, 0.2023]);
+    expect(r.scores![0]!.why).toEqual([['rude', -2]]);
+    expect((await vader.run({ op: 'valence', words: ['love', 'app', 'constructor', '__proto__'] }, {})).vals).toEqual([3.2, 0, 0, 0]);
+    await expect(vader.run({ op: 'nope' } as never, {})).rejects.toThrow('Unknown operation');
+  });
+});
+
+describe('labels', () => {
+  it('uses ±0.3 for VADER and ±0.02 for the meaning vote', () => {
+    expect([0.3, 0.29, -0.3, -0.29].map(vaderLabel)).toEqual(['Positive', 'Unsure', 'Negative', 'Unsure']);
+    expect([0.02, 0.019, -0.02].map(voteLabel)).toEqual(['Positive', 'Unsure', 'Negative']);
+  });
+  it('labels a side only when both methods agree', () => {
+    expect(combine(0.6, null)).toBe('Positive'); // meaning check off: VADER alone
+    expect(combine(0.6, 0.1)).toBe('Positive');
+    expect(combine(0.6, -0.1)).toBe('Unsure');
+    expect(combine(0.6, 0.01)).toBe('Unsure');
+    expect(combine(-0.6, -0.1)).toBe('Negative');
+    expect(combine(0.1, 0.1)).toBe('Unsure');
+  });
+  it('has 20–50 hand-written anchors on each side, none repeated', () => {
+    for (const A of [POSITIVE, NEGATIVE]) { expect(A.length).toBeGreaterThanOrEqual(20); expect(A.length).toBeLessThanOrEqual(50); }
+    expect(new Set([...POSITIVE, ...NEGATIVE]).size).toBe(POSITIVE.length + NEGATIVE.length);
+  });
+});
+
+describe('themes', () => {
+  it('takes shared content words, without stop words or numbers', () => {
+    expect(words('The App crashes, the app CRASHES 42 times!')).toEqual(['app', 'crashes', 'times']);
+    const t = [['app', 'slow'], ['app'], ['delivery', 'slow'], ['delivery'], ['box']];
+    expect(themeWords(t)).toEqual(['app', 'delivery', 'slow']);
+    expect(wordThemes(t)).toEqual(['app', 'app', 'delivery', 'delivery', 'Other']);
+  });
+  it('by meaning, a comment joins the nearest theme it mentions, or a close theme', () => {
+    const v = (...x: number[]) => { const a = Float32Array.from(x); const q = Math.hypot(...a); return a.map(y => y / q); };
+    const V = [v(1, 0, 0), v(1, 0.1, 0), v(0, 1, 0), v(0, 1, 0.1), v(0.2, 1, 0), v(0.95, 0, 0.3), v(0, 0, 1)];
+    const T = [['app'], ['app'], ['delivery'], ['delivery'], ['app', 'delivery'], [], []];
+    expect(meaningThemes(V, T)).toEqual(['app', 'app', 'delivery', 'delivery', 'delivery', 'app', 'Other']);
+    expect(meaningThemes(V, T.map(() => []))).toEqual(V.map(() => 'Other'));
+  });
+});
+
+describe('analyse', () => {
+  it('reads the sample with VADER alone, as the demo does', async () => {
+    const a = await analyse(nodeCtx, sample(), OPTS);
+    expect(a.meaning).toBe(false);
+    expect(counts(a.comments)).toEqual({ n: 25, p: 12, ng: 6, u: 7 });
+    const t = themeTable(a.comments);
+    expect(t[0]).toEqual({ t: 'app', n: 5, p: 2, ng: 1, u: 2 });
+    expect(t.at(-1)!.t).toBe('Other');
+    expect(a.comments.find(x => x.t.startsWith('Support never'))!.label).toBe('Positive'); // VADER's known miss
+  });
+  it('with the meaning check, labels only what both methods agree on', async () => {
+    const a = await analyse(embedCtx(), sample(), { ...OPTS, meaning: true });
+    expect(a.meaning).toBe(true);
+    expect(counts(a.comments)).toEqual({ n: 25, p: 8, ng: 5, u: 12 });
+    const by = (s: string) => a.comments.find(x => x.t.startsWith(s))!;
+    expect(by('Support never').label).toBe('Unsure');                 // VADER alone called this positive
+    expect(by('Helpful support but').label).toBe('Unsure');
+    expect(by('Items were damaged').label).toBe('Negative');
+    expect(by('Quick delivery').label).toBe('Positive');
+    expect(by('Items were damaged').m).toBeLessThan(-0.1);
+  });
+  it('skips blank comments, keeps row numbers and splits by segment', async () => {
+    const t = parseTable('who,comment\nA,Love it\nB,\nC,Hate it\n');
+    const a = await analyse(nodeCtx, t, { col: 1, seg: 0, meaning: false });
+    expect(a.comments.map(x => [x.i, x.seg, x.label])).toEqual([[0, 'A', 'Positive'], [2, 'C', 'Negative']]);
+    await expect(analyse(nodeCtx, t, { col: 0, seg: 5, meaning: false })).rejects.toThrow('Pick a column');
+    await expect(analyse(nodeCtx, parseTable('a,b\n1,\n'), { col: 1, seg: -1, meaning: false })).rejects.toThrow('no comments');
+  });
+  it('lets the user fix labels; the fix shows in the export', async () => {
+    const a = await analyse(nodeCtx, sample(), OPTS);
+    const i = a.comments.find(x => x.t.startsWith('Support never'))!.i;
+    const cs = applyFixes(a.comments, { [String(i)]: 'Negative' });
+    const x = cs.find(y => y.i === i)!;
+    expect([x.label, x.auto, x.fixed]).toEqual(['Negative', 'Positive', true]);
+    expect(applyFixes(cs, {}).find(y => y.i === i)!.fixed).toBe(false);
+    const csv = toCsv(cs);
+    expect(csv.startsWith('﻿row,segment,theme,sentiment,changed by hand,vader score,meaning score,comment\n')).toBe(true);
+    expect(csv).toContain(`${i + 2},Dubai,support,Negative,yes,0.4019,,Support never answers the phone\n`);
+  });
+  it('guards spreadsheet formulas in the export and the handoff', async () => {
+    const t = parseTable('comment\n"=HYPERLINK(""http://x"",""great"")"\n+1 love it\n');
+    const cs = applyFixes((await analyse(nodeCtx, t, { col: 0, seg: -1, meaning: false })).comments, {});
+    for (const s of [toCsv(cs), forRag(cs)]) {
+      expect(s).toContain(`"'=HYPERLINK(""http://x"",""great"")"`);
+      expect(s).toContain("'+1 love it");
+      expect(s).not.toMatch(/(^|\n|,)[=+@]/);
+    }
+  });
+});
+
+describe('pipeline', () => {
+  it('exports comments-analysed.csv with the fixes', async () => {
+    const f = inFile('survey.csv', new TextEncoder().encode(SURVEY_SAMPLE), 'text/csv');
+    const r = await survtext.pipeline(nodeCtx, [f], { ...OPTS, fixes: { '0': 'Negative' } });
+    expect(r.files[0]!.name).toBe('comments-analysed.csv');
+    expect(r.message).toBe('25 comments: 11 positive, 7 negative, 7 unsure.');
+    expect(strFromU8(r.files[0]!.bytes)).toContain('2,Abu Dhabi,support,Negative,yes,');
+    expect(() => survtext.optionsSchema.parse({ ...OPTS, fixes: { x: 'Negative' } })).toThrow();
+    expect(() => survtext.optionsSchema.parse({ ...OPTS, fixes: { '1': 'Great' } })).toThrow();
+  });
+  it('reads a text file as one comment per line', async () => {
+    const f = inFile('c.txt', new TextEncoder().encode('Great service\n\nAwful wait\n'), 'text/plain');
+    const r = await survtext.pipeline(nodeCtx, [f], { col: 0, seg: -1, meaning: false, fixes: {} });
+    expect(r.stats).toMatchObject({ comments: 2, positive: 1, negative: 1, meaning: 0 });
+  });
+});

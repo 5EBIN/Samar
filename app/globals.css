@@ -59,3 +59,5 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--s2)}.sbar i{display:block;height:100%}
 .sbar i.ok{background:var(--ok)}.sbar i.mid{background:var(--bd2)}.sbar i.bad{background:var(--rd)}
 .f1{flex:1}.mt4{margin-top:4px}.mt0{margin-top:0}.ptr{cursor:pointer}.minw120{min-width:120px}
+.fl.cmt{display:block;padding:10px 12px}.mb0{margin-bottom:0}.lsel{width:auto;min-height:34px;padding:4px 8px;font-size:13px}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

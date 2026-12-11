@@ -2,12 +2,14 @@
 import { fflate } from './fflate';
 import { pdfLib } from './pdf-lib';
 import { staticEmbed } from './static-embed';
+import { vader } from './vader';
 import type { Engine } from './types';
 
 export const ENGINES = Object.freeze({
   fflate,
   'pdf-lib': pdfLib,
   'static-embed': staticEmbed,
+  vader,
 } satisfies Record<string, Engine<never, unknown, never>>);
 export type EngineId = keyof typeof ENGINES;
 export type EngineInput<K extends EngineId> = Parameters<(typeof ENGINES)[K]['run']>[0];

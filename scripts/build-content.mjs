@@ -83,7 +83,7 @@ const licRows = [
 ];
 const lock = json('models.lock.json');
 if (lock['blink-8M'].license !== 'mit') throw new Error('licences: blink-8M licence changed in models.lock.json');
-licRows.push({ name: 'blink-8M embedding model (MinishLab)', version: lock['blink-8M'].revision.slice(0, 10), license: 'MIT', use: 'Meaning-based search in Search your files (served from /models/v1, loaded only when turned on)', text: fs.readFileSync(path.join(root, 'models/blink-8M.LICENSE'), 'utf8').trim() });
+licRows.push({ name: 'blink-8M embedding model (MinishLab)', version: lock['blink-8M'].revision.slice(0, 10), license: 'MIT', use: 'Meaning-based search in Search your files and the meaning check in the feedback analyser (served from /models/v1, loaded only when turned on)', text: fs.readFileSync(path.join(root, 'models/blink-8M.LICENSE'), 'utf8').trim() });
 licRows.push({ name: 'VADER sentiment lexicon', version: 'see engines/vader/LICENSE', license: 'MIT', use: 'Sentiment scores for survey comments (engines/vader)', text: fs.readFileSync(path.join(root, 'engines/vader/LICENSE'), 'utf8').trim() });
 // NOTICE is generated from the same rows, so it can never drift from /licenses (a test checks it).
 const noticeText = rows => ['Localkit', 'Copyright the Localkit authors. Licensed under the Apache License, Version 2.0 (see LICENSE).', '',

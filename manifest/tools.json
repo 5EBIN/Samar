@@ -842,7 +842,9 @@
       "description": "See what customers love and complain about in survey comments or exported reviews",
       "keywords": "customer feedback analysis free small business reviews analyser google reviews export sentiment themes survey comments open text vader",
       "preview": false,
-      "engines": [],
+      "engines": [
+        "fflate"
+      ],
       "helpers": [
         "dropzone",
         "save",
@@ -853,7 +855,6 @@
       "categorySlug": "research",
       "slug": "feedback-and-review-analyser",
       "route": "/research/feedback-and-review-analyser",
-      "legacyId": "survtext",
       "guides": [
         "analyse-survey-comments"
       ],

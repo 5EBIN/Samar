@@ -19,6 +19,7 @@ const PORTED: Record<string, Ui> = {
   pdfredact: dynamic(() => import('./pdfredact/ui')),
   nps: dynamic(() => import('./nps/ui')),
   samplesize: dynamic(() => import('./samplesize/ui')),
+  survtext: dynamic(() => import('./survtext/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

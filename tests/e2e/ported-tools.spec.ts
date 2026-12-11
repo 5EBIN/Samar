@@ -156,4 +156,26 @@ test.describe('ported tools', () => {
     await expect(page.locator('.stat').filter({ hasText: 'Responses needed' })).toContainText('351');
     await expect(page.locator('.stat').filter({ hasText: 'People to invite' })).toContainText('1,755');
   });
+  test('Feedback analyser: the sample with VADER, a fixed label in the export, the meaning check, and Ask with sources', async ({ page }) => {
+    await page.goto('/research/feedback-and-review-analyser');
+    const stat = (k: string) => page.locator('.stat').filter({ hasText: k });
+    await expect(stat('Comments')).toContainText('25');
+    await expect(stat('Positive')).toContainText('12');
+    await page.getByRole('button', { name: 'App', exact: true }).click();
+    await expect(page.locator('.fl.cmt')).toHaveCount(5);
+    await page.getByRole('button', { name: 'Theme: app ×' }).click();
+    await page.getByLabel('Label for row 17').selectOption('Negative');
+    await expect(stat('Negative')).toContainText('7');
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export CSV' }).click();
+    const csv = await (await (await dl).createReadStream()).toArray();
+    expect(Buffer.concat(csv).toString()).toContain('17,Dubai,support,Negative,yes,');
+    await page.getByLabel(/Meaning check/).check();
+    await expect(stat('Unsure')).toContainText('12', { timeout: 30_000 });
+    await expect(page.getByText(/Meaning vote/).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Negative', exact: true }).click();
+    await page.getByRole('button', { name: 'Ask with sources' }).click();
+    await expect(page).toHaveURL(/\/featured\/search-your-files/);
+    await expect(page.getByText('survey-comments.csv')).toBeVisible();
+  });
 });
