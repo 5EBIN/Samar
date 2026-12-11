@@ -99,11 +99,13 @@ describe('static model', () => {
   it('refuses a weights or tokenizer file that does not match its hash', async () => {
     const w = fs.readFileSync(`${DIR}/model.safetensors`), t = fs.readFileSync(`${DIR}/tokenizer.json`);
     const real = globalThis.fetch;
-    globalThis.fetch = (async (u: string) => ({ arrayBuffer: async () => ab(u === 'w' ? w : t), json: async () => JSON.parse(t.toString()) })) as never;
+    // Model files load through core/model-store.ts, which takes only same-origin /models/ URLs and real Responses.
+    const W = '/models/v1/test/w', T = '/models/v1/test/t';
+    globalThis.fetch = (async (u: string) => new Response(new Uint8Array(u === W ? w : t))) as never;
     try {
-      await expect(loadStaticModel({ weightsUrl: 'w', tokenizerUrl: 't', sha256: '0'.repeat(64) })).rejects.toThrow('integrity');
-      await expect(loadStaticModel({ weightsUrl: 'w', tokenizerUrl: 't', sha256: sha(w), tokenizerSha256: '0'.repeat(64) })).rejects.toThrow('integrity');
-      const m = await loadStaticModel({ weightsUrl: 'w', tokenizerUrl: 't', sha256: sha(w), tokenizerSha256: sha(t) });
+      await expect(loadStaticModel({ weightsUrl: W, tokenizerUrl: T, sha256: '0'.repeat(64) })).rejects.toThrow('integrity');
+      await expect(loadStaticModel({ weightsUrl: W, tokenizerUrl: T, sha256: sha(w), tokenizerSha256: '0'.repeat(64) })).rejects.toThrow('integrity');
+      const m = await loadStaticModel({ weightsUrl: W, tokenizerUrl: T, sha256: sha(w), tokenizerSha256: sha(t) });
       const [x, y, z] = m.embed(['How do refunds work?', 'Refunds go back to the original card.', 'Book a table for two']);
       expect(cosine(x!, y!)).toBeGreaterThan(cosine(x!, z!));
     } finally { globalThis.fetch = real; }

@@ -1,7 +1,9 @@
-// Worker host: exposes run(engineId, input, opts) and nothing else. Only engines in the static allow-list can run.
+// Worker host: exposes run(engineId, input, opts), plus resources(), the same-origin file URLs this worker has fetched
+// (read-only, for the offline status; core/offline.ts). Nothing else. Only engines in the static allow-list can run.
 import * as Comlink from 'comlink';
 import { ENGINES, isEngineId, type EngineId } from '@/engines';
 import { EngineError, loadOnce } from '@/engines/types';
+import { usedModelUrls } from './model-store';
 
 const loaded = new Set<string>();
 
@@ -12,7 +14,13 @@ export async function runInHost(engineId: unknown, input: unknown, opts: unknown
   return e.run(input, opts, undefined, onProgress);
 }
 
-export const hostApi = { run: runInHost };
+export function workerResources(): string[] {
+  const seen = typeof performance === 'undefined' ? [] : performance.getEntriesByType('resource').map(e => e.name);
+  const here = (globalThis as { location?: { href: string } }).location?.href;
+  return [...(here ? [here] : []), ...seen, ...usedModelUrls];
+}
+
+export const hostApi = { run: runInHost, resources: workerResources };
 export type HostApi = typeof hostApi;
 
 // Only in a worker scope (not when unit tests import this file).

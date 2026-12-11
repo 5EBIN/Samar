@@ -2,6 +2,8 @@
 // A static model is a tokenizer plus one embedding table. An embedding is the mean of the token rows, then L2-normalised.
 // The model files are self-hosted under /models/v1 and checked against models.lock.json before use.
 // Golden-tested against Python model2vec 0.12.1 (tests/unit/static-embed-golden.test.ts, models/golden/).
+import MODELS from '../../.generated/models.json';
+import { fetchModel, ModelError } from '@/core/model-store';
 import lock from '../../models.lock.json';
 import { checkAbort, EngineError, type Engine } from '../types';
 import { makeTokenizer, specFromTokenizerJson } from './tokenizer';
@@ -83,15 +85,15 @@ export function buildStaticModel(weights: ArrayBuffer, tokenizerJson: unknown, o
 }
 
 export async function loadStaticModel(f: StaticModelFiles): Promise<StaticEmbedder> {
-  const buf = await (await fetch(f.weightsUrl)).arrayBuffer();
-  if ((await sha256Hex(buf)) !== f.sha256) throw new Error('Model file failed its integrity check');
+  // From the Cache API when already downloaded (core/model-store.ts), which checks each sha256 before use.
+  const size = (url: string) => (MODELS as Record<string, { size: number }>)[new URL(url, 'http://x').pathname]?.size;
+  const get = (url: string, sha256: string) => fetchModel({ url, sha256, size: size(url) })
+    .catch(e => { throw new Error(e instanceof ModelError && /integrity/.test(e.message) ? 'Model file failed its integrity check' : 'The search model could not be loaded.'); });
+  const buf = await get(f.weightsUrl, f.sha256);
   let tj: unknown;
-  if (f.tokenizerSha256) {
-    const tb = new Uint8Array(await (await fetch(f.tokenizerUrl)).arrayBuffer());
-    if ((await sha256Hex(tb)) !== f.tokenizerSha256) throw new Error('Model file failed its integrity check');
-    tj = JSON.parse(new TextDecoder().decode(tb));
-  } else tj = await (await fetch(f.tokenizerUrl)).json();
-  return buildStaticModel(buf, tj, f);
+  if (f.tokenizerSha256) tj = JSON.parse(new TextDecoder().decode(await get(f.tokenizerUrl, f.tokenizerSha256)));
+  else tj = await (await fetch(f.tokenizerUrl)).json();
+  return buildStaticModel(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer, tj, f);
 }
 
 // Binary codes for fast search (sign bit per dimension), then rescore the top hits with the float vectors.

@@ -6,6 +6,7 @@ import LegacyTool from '@/legacy/LegacyTool';
 import PortedTool from '@/tools/ported';
 import { PORTED_IDS } from '@/tools/ported-ids';
 import Footer from '@/components/Footer';
+import OfflineStatus from '@/components/OfflineStatus';
 import { GuideCard } from '@/components/Cards';
 import { guidesForTool, toolByRoute, tools } from '@/lib/registry';
 
@@ -32,6 +33,7 @@ export default async function ToolPage({ params }: Params) {
     <>
       {PORTED_IDS.includes(t.id) || !t.legacyId ? <PortedTool id={t.id} name={t.name} /> : <LegacyTool id={t.legacyId} name={t.name} description={t.description} />}
       <div className="page lk-after">
+        <OfflineStatus needsEngine={t.engines.length > 0} />
         {gs.length ? (
           <section className="sec"><h2>Guides for this tool</h2>
             <div className="cards gcards">{gs.map(g => <GuideCard key={g.slug} g={g} href={`/guides/${g.slug}`} />)}</div></section>

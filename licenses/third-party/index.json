@@ -128,12 +128,17 @@
    "version": "commit 1d8b82b07408, as pinned by onnxruntime 1.31.1 (cmake/deps.txt)",
    "license": "MPL-2.0",
    "bundledIn": "onnxruntime-web",
-   "use": "Thread pool inside onnxruntime. Localkit never changes Eigen files. Note: the onnxruntime build itself applies two IBM s390x patches to Eigen (cmake/patches/eigen); raised with Sebin",
+   "use": "Thread pool inside onnxruntime. Localkit never changes Eigen files. The onnxruntime 1.31.1 build applies two public Microsoft patches to Eigen (accepted by Sebin on 2026-12-11), linked below",
    "files": [
     "eigen-COPYING.MPL2.txt",
     "eigen-COPYING.README.txt"
    ],
-   "source": "https://github.com/eigen-mirror/eigen/archive/1d8b82b0740839c0de7f1242a3585e3390ff5f33/eigen-1d8b82b0740839c0de7f1242a3585e3390ff5f33.zip"
+   "source": "https://github.com/eigen-mirror/eigen/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33 (archive: https://github.com/eigen-mirror/eigen/archive/1d8b82b0740839c0de7f1242a3585e3390ff5f33/eigen-1d8b82b0740839c0de7f1242a3585e3390ff5f33.zip)",
+   "patches": [
+    "https://github.com/microsoft/onnxruntime/blob/v1.31.1/cmake/patches/eigen/s390x-build.patch",
+    "https://github.com/microsoft/onnxruntime/blob/v1.31.1/cmake/patches/eigen/s390x-build-werror.patch",
+    "https://github.com/microsoft/onnxruntime/blob/v1.31.1/cmake/external/eigen.cmake (where they are applied)"
+   ]
   },
   {
    "name": "Mbed TLS",

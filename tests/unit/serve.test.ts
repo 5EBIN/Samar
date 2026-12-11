@@ -22,3 +22,25 @@ describe('serve-with-headers', () => {
     expect(resolveFile(dir, '/tt-policy.js')).toBe(path.join(dir, 'tt-policy.js'));
   });
 });
+
+describe('serve-with-headers byte ranges', () => {
+  it('answers a Range request with 206 and the exact bytes, and a bad range with 416', async () => {
+    const { createServer } = await import('../../scripts/serve-with-headers.mjs');
+    const fsm = await import('node:fs'); const os = await import('node:os');
+    const dir = fsm.mkdtempSync(path.join(os.tmpdir(), 'lk-range-'));
+    fsm.mkdirSync(path.join(dir, 'models'), { recursive: true });
+    fsm.writeFileSync(path.join(dir, 'models', 'm.bin'), Buffer.from('0123456789'));
+    const srv = createServer(dir, { headers: [] });
+    await new Promise<void>(ok => srv.listen(0, '127.0.0.1', ok));
+    const base = `http://127.0.0.1:${(srv.address() as { port: number }).port}`;
+    try {
+      const r = await fetch(base + '/models/m.bin', { headers: { Range: 'bytes=2-5' } });
+      expect(r.status).toBe(206);
+      expect(r.headers.get('content-range')).toBe('bytes 2-5/10');
+      expect(await r.text()).toBe('2345');
+      expect((await fetch(base + '/models/m.bin', { headers: { Range: 'bytes=20-30' } })).status).toBe(416);
+      const whole = await fetch(base + '/models/m.bin');
+      expect([whole.status, await whole.text()]).toEqual([200, '0123456789']);
+    } finally { srv.close(); fsm.rmSync(dir, { recursive: true, force: true }); }
+  });
+});

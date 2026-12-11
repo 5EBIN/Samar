@@ -115,13 +115,26 @@ licRows.push({ name: 'VADER sentiment lexicon', version: 'see engines/vader/LICE
       return buf.toString('utf8').trim();
     });
     licRows.push({ name: c.name, version: c.version, license: c.license, use: c.use, ...(c.bundledIn ? { bundledIn: c.bundledIn } : {}),
-      ...(c.href ? { href: c.href } : {}), text: `${parts.join('\n\n')}\n\nSource: ${c.source}` });
+      ...(c.href ? { href: c.href } : {}), text: `${parts.join('\n\n')}\n\nSource: ${c.source}${c.patches ? `\nChanges applied by the ${c.bundledIn} build, not by Localkit:\n${c.patches.map(u => `- ${u}`).join('\n')}` : ''}` });
     if (c.href) {
       const out = path.join(root, 'public', c.href);
       fs.mkdirSync(path.dirname(out), { recursive: true });
       fs.copyFileSync(path.join(dir, c.files[0]), out);
     }
   }
+}
+// Every model file the site serves, with its sha256 and size: core/model-store.ts uses the size to download large files
+// in parallel ranges and to show the size first; the settings and offline pages read it too.
+{
+  const models = {};
+  const add = (dir, files) => { for (const [f, sha256] of Object.entries(files)) {
+    const url = dir + f, disk = path.join(root, 'public', url);
+    if (!fs.existsSync(disk)) throw new Error(`models: ${url} is in models.lock.json but not in public/`);
+    models[url] = { sha256, size: fs.statSync(disk).size };
+  } };
+  add(lock['blink-8M'].path, lock['blink-8M'].files);
+  add(lock.tesseract.path, lock.tesseract.files);
+  fs.writeFileSync(path.join(root, '.generated/models.json'), JSON.stringify(models, null, 1) + '\n');
 }
 // NOTICE is generated from the same rows, so it can never drift from /licenses (a test checks it).
 const noticeText = rows => ['Localkit', 'Copyright the Localkit authors. Licensed under the Apache License, Version 2.0 (see LICENSE).', '',

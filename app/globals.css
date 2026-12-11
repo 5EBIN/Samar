@@ -79,3 +79,6 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 /* Data tools: CSV boxes and table previews */
 .ta170{min-height:170px}.ta300{min-height:300px}.tp{max-height:420px;overflow:auto}
 .mb14{margin-bottom:14px}
+/* Offline status, offline page and settings */
+.lk-off{margin:8px 0 0}.lk-off .pill:not(.ok){background:var(--gs);color:var(--dim)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;font-size:14px}.kv dt{color:var(--dim)}.kv dd{margin:0}

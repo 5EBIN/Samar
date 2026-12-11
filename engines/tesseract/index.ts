@@ -6,6 +6,8 @@
 // so the worker never downloads anything on its own (no CDN, no IndexedDB cache).
 // The worker is the patched copy from scripts/tesseract-patch.mjs (upstream bug with { code, data } languages).
 import lock from '../../models.lock.json';
+import MODELS from '../../.generated/models.json';
+import { fetchModel, ModelError } from '@/core/model-store';
 import { checkAbort, EngineError, LOAD_FAILED, type Engine } from '../types';
 
 export const TESSERACT_VERSION = '7.0.0';
@@ -32,10 +34,10 @@ export type TesseractConfig = {
 const browserConfig = (): TesseractConfig => ({
   workerPath: `/vendor/tesseract.js/${TESSERACT_VERSION}/localkit-worker.js`,
   corePath: `/vendor/tesseract.js-core/${TESSERACT_VERSION}/`,
-  async fetchData(lang) {
-    const r = await fetch(`${DATA_PATH}${lang}.traineddata`, { credentials: 'same-origin' });
-    if (!r.ok) throw new EngineError(LOAD_FAILED);
-    return new Uint8Array(await r.arrayBuffer());
+  // From the Cache API when already downloaded (core/model-store.ts), which also checks the sha256.
+  fetchData(lang) {
+    const url = `${DATA_PATH}${lang}.traineddata`;
+    return fetchModel({ url, sha256: HASHES[`${lang}.traineddata`] ?? '', size: (MODELS as Record<string, { size: number }>)[url]?.size });
   },
   startTimeout: 120_000,
 });
@@ -52,7 +54,10 @@ export async function checkedData(lang: Lang): Promise<Uint8Array> {
   const want = HASHES[`${lang}.traineddata`];
   if (!want) throw new EngineError('That language is not available.');
   let bytes: Uint8Array;
-  try { bytes = await config.fetchData(lang); } catch { throw new EngineError(LOAD_FAILED); }
+  try { bytes = await config.fetchData(lang); } catch (e) {
+    if (e instanceof ModelError && /integrity/.test(e.message)) throw new EngineError('The language data did not pass its integrity check, so OCR did not run. Reload the page and try again.');
+    throw new EngineError(LOAD_FAILED);
+  }
   if ((await sha256Hex(bytes)) !== want) throw new EngineError('The language data did not pass its integrity check, so OCR did not run. Reload the page and try again.');
   return bytes;
 }

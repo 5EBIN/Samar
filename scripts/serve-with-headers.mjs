@@ -59,6 +59,18 @@ export function createServer(dir, config) {
     const file = f ?? path.join(dir, '404.html');
     res.statusCode = f ? 200 : 404;
     res.setHeader('Content-Type', TYPES[path.extname(file)] ?? 'application/octet-stream');
+    // Byte ranges, as Vercel serves them: the model store downloads large files in parallel parts.
+    const size = fs.statSync(file).size;
+    res.setHeader('Accept-Ranges', 'bytes');
+    const m = f ? /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '') : null;
+    if (m) {
+      const a = Number(m[1]), b = m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+      if (a > b || a >= size) { res.writeHead(416, { 'Content-Range': `bytes */${size}` }); return res.end(); }
+      res.writeHead(206, { 'Content-Range': `bytes ${a}-${b}/${size}`, 'Content-Length': b - a + 1 });
+      if (req.method === 'HEAD') return res.end();
+      return fs.createReadStream(file, { start: a, end: b }).pipe(res);
+    }
+    res.setHeader('Content-Length', size);
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
   });

@@ -4,6 +4,7 @@
 import path from 'node:path';
 import { build } from 'rolldown';
 import { injectManifest } from '@serwist/build';
+import { shellFiles } from './sw-shell.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const out = path.resolve(process.argv[2] || path.join(root, 'out'));
@@ -14,9 +15,11 @@ const { count, size, warnings } = await injectManifest({
   swSrc: tmp,
   swDest: path.join(out, 'sw.js'),
   globDirectory: out,
-  globPatterns: ['**/*.{html,txt,js,mjs,css,woff2,woff,svg,json,wasm,webmanifest,bcmap,pfb,ttf,icc}'],
-  globIgnores: ['sw.js', 'models/**', 'vendor/tesseract.js/**', 'vendor/tesseract.js-core/**', 'vendor/onnxruntime-web/**', 'licenses/*.txt'], // the meaning model, OCR and the Phase 4 runtime load only when used, then the runtime cache keeps them
-  maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
+  // Only the app shell (scripts/sw-shell.mjs); pages, engines and models are cached on first use (sw/rules.ts).
+  globPatterns: shellFiles(out).map(f => f.replace(/[[\]{}()*?!+@]/g, '\\$&')),
+  // The allow-list above already leaves these out; the ignores keep them out if it ever widens.
+  globIgnores: ['sw.js', 'models/**', 'vendor/onnxruntime-web/**', 'vendor/transformers/**'],
+  maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
   dontCacheBustURLsMatching: /^(?:_next\/static|_inline|vendor\/[^/]+\/\d)/,
 });
 warnings.forEach(w => console.warn('sw:', w));

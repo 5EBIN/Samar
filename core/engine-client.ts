@@ -5,6 +5,7 @@ import { isEngineId } from '@/engines';
 import type { AnyEngineId, AnyInput, AnyOutput } from '@/engines/all';
 import { EngineError, LOAD_FAILED } from '@/engines/types';
 import { runInDom } from './dom-host';
+import { noteEngineUse } from './offline';
 import type { HostApi } from './worker-host';
 
 let host: { api: Comlink.Remote<HostApi>; dead: Promise<never> } | null = null;
@@ -29,9 +30,12 @@ const buffersIn = (v: unknown, out: Transferable[] = []): Transferable[] => {
 };
 
 export async function runEngine<K extends AnyEngineId>(id: K, input: AnyInput<K>, onProgress?: (p: number) => void): Promise<AnyOutput<K>> {
-  if (!isEngineId(id)) return (await runInDom(id, input, onProgress)) as AnyOutput<K>;
+  if (!isEngineId(id)) { const out = (await runInDom(id, input, onProgress)) as AnyOutput<K>; noteEngineUse(); return out; }
   if (typeof Worker === 'undefined') throw new EngineError('This browser cannot run workers.');
   const h = getHost();
   const cb = onProgress ? Comlink.proxy(onProgress) : undefined;
-  return (await Promise.race([h.api.run(id, Comlink.transfer(input, buffersIn(input)), {}, cb), h.dead])) as AnyOutput<K>;
+  const out = (await Promise.race([h.api.run(id, Comlink.transfer(input, buffersIn(input)), {}, cb), h.dead])) as AnyOutput<K>;
+  // Remember what this page and the worker fetched, for "Works offline" (core/offline.ts). Never fails the run.
+  h.api.resources().then(noteEngineUse, () => noteEngineUse());
+  return out;
 }
