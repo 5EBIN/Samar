@@ -3,20 +3,34 @@
 import { EngineError, type Engine } from '../types';
 
 export type CanvasInput =
-  | { op: 'encode'; image: ArrayBuffer; type: 'image/jpeg' | 'image/png' | 'image/webp'; quality?: number; width?: number; height?: number; maxSide?: number; background?: string }
+  | { op: 'encode'; image: ArrayBuffer; type: EncodeType; quality?: number; width?: number; height?: number; maxSide?: number; background?: string; /** Source rectangle [x, y, w, h] in image pixels; default the whole image. */ crop?: [number, number, number, number] }
   | { op: 'size'; image: ArrayBuffer }
   | { op: 'sampleImage' };
+export type EncodeType = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif';
+/** type is the format the browser actually wrote: a browser that cannot encode the one asked for writes PNG. */
 export type CanvasOutput = { bytes?: Uint8Array; width: number; height: number; type?: string };
 
 export const MAX_SIDE = 16384;
+/** Largest canvas area drawn (about 160 MB of pixels); a larger target is refused instead of crashing the tab. */
+export const MAX_AREA = 40_000_000;
 
 const canvas = (w: number, h: number) => {
   w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
-  if (w > MAX_SIDE || h > MAX_SIDE) throw new EngineError('That image is too large for this tab.');
+  if (w > MAX_SIDE || h > MAX_SIDE || w * h > MAX_AREA) throw new EngineError('That image is too large for this tab.');
   return Object.assign(document.createElement('canvas'), { width: w, height: h });
 };
-const toBytes = (c: HTMLCanvasElement, type: string, q?: number) => new Promise<Uint8Array>((ok, no) =>
-  c.toBlob(b => (b ? b.arrayBuffer().then(a => ok(new Uint8Array(a)), no) : no(new EngineError('Could not save the image.'))), type, q));
+const toBlob = (c: HTMLCanvasElement, type: string, q?: number) => new Promise<Blob>((ok, no) =>
+  c.toBlob(b => (b ? ok(b) : no(new EngineError('Could not save the image.'))), type, q));
+const toBytes = async (c: HTMLCanvasElement, type: string, q?: number) => new Uint8Array(await (await toBlob(c, type, q)).arrayBuffer());
+
+/** Clamps a source rectangle to the image; a rectangle with no area is refused. */
+export function clampCrop(W: number, H: number, r?: [number, number, number, number]): [number, number, number, number] {
+  if (!r) return [0, 0, W, H];
+  const x = Math.max(0, Math.min(W, r[0])), y = Math.max(0, Math.min(H, r[1]));
+  const w = Math.min(W - x, Math.max(0, r[2])), h = Math.min(H - y, Math.max(0, r[3]));
+  if (!(w >= 1 && h >= 1)) throw new EngineError('That crop is outside the image.');
+  return [x, y, w, h];
+}
 async function decode(buf: ArrayBuffer): Promise<ImageBitmap> {
   try { return await createImageBitmap(new Blob([buf])); } catch { throw new EngineError('Could not read that image.'); }
 }
@@ -40,12 +54,17 @@ export const canvasEngine: Engine<CanvasInput, CanvasOutput> = {
       case 'size': { const b = await decode(input.image); const r = { width: b.width, height: b.height }; b.close(); return r; }
       case 'encode': {
         const b = await decode(input.image);
-        const [w, h] = fitSize(b.width, b.height, input);
-        const c = canvas(w, h), x = c.getContext('2d')!;
+        let src: [number, number, number, number];
+        try { src = clampCrop(b.width, b.height, input.crop); } catch (e) { b.close(); throw e; }
+        const [w, h] = fitSize(src[2], src[3], input);
+        let c: HTMLCanvasElement;
+        try { c = canvas(w, h); } catch (e) { b.close(); throw e; }
+        const x = c.getContext('2d')!;
         const bg = input.background ?? (input.type === 'image/jpeg' ? '#fff' : '');
         if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); }
-        x.drawImage(b, 0, 0, c.width, c.height); b.close();
-        return { bytes: await toBytes(c, input.type, input.quality), width: c.width, height: c.height, type: input.type };
+        x.drawImage(b, src[0], src[1], src[2], src[3], 0, 0, c.width, c.height); b.close();
+        const blob = await toBlob(c, input.type, input.quality);
+        return { bytes: new Uint8Array(await blob.arrayBuffer()), width: c.width, height: c.height, type: blob.type || input.type };
       }
       case 'sampleImage': {
         // Same picture as the demo's sampleImage().

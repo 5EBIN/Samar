@@ -156,3 +156,9 @@ Adding `tests/fixtures/pdf/cve-2024-4367.pdf` (generated from the public PoC wit
 - The demo has these three as previews with no engine, and HANDOFF §15 puts the heavy models in Phase 4. They are ported as previews: one shared page (`components/ui/PreviewTool.tsx`) with the demo's text and example output, and a pipeline that refuses to run. A dropped file is only named; nothing reads it. The demo's line "In production this runs …" became "this tool is a preview, so the file is not read", since the site is the production one.
 - Making them real needs packages that are not installed (tesseract.js with its language data, onnxruntime-web with an ISNet model, a Whisper runtime). Those wait for Sebin's yes, per the rule on installs.
 - `.checker` and `.preview` are copied from legacy.css into globals.css, as they are needed after legacy/ goes.
+
+## 2026-12-11: Image converter, resize and crop
+
+- Image converter keeps the demo: WebP, JPEG, PNG and AVIF encoded at once with the browser's own encoder, the smallest marked, each savable. The canvas engine now reports the format the browser actually wrote, and AVIF is dropped when that is not AVIF (the demo tested a 2×2 data URL first).
+- Resize and crop keeps the demo's centred crop to Original, 1:1, 4:5, 16:9 or 9:16, linked width and height, the 25/50/75% and 1080-wide shortcuts, PNG kept as PNG and everything else saved as JPEG at 90%. The demo drew its preview on a canvas capped at 4,000 px and saved that canvas, so a larger size was silently saved at 4,000. Here the saved file is the size asked for, up to 8,192 px a side; the canvas engine refuses more than 40 million pixels with a plain message.
+- The canvas engine's encode takes an optional source rectangle (clamped to the image; tested).

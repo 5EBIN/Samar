@@ -422,7 +422,6 @@
       "categorySlug": "image",
       "slug": "image-converter",
       "route": "/image/image-converter",
-      "legacyId": "imgconvert",
       "guides": [],
       "status": "live"
     },
@@ -442,7 +441,6 @@
       "categorySlug": "image",
       "slug": "resize-and-crop",
       "route": "/image/resize-and-crop",
-      "legacyId": "imgresize",
       "guides": [],
       "status": "live"
     },

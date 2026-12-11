@@ -187,4 +187,27 @@ test.describe('ported tools', () => {
       await expect(page.getByText(file)).toBeVisible();
     }
   });
+  test('Image converter: the sample in every format the browser writes, the smallest marked, each savable', async ({ page }) => {
+    await page.goto('/image/image-converter');
+    await expect(page.locator('tbody tr')).toHaveCount(4); // Chromium writes WebP, JPEG, PNG and AVIF
+    await expect(page.locator('.pill.ok', { hasText: 'Smallest' })).toHaveCount(1);
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save as PNG' }).click();
+    expect((await dl).suggestedFilename()).toBe('sample.png');
+  });
+
+  test('Resize and crop: 1:1 from the centre at 1080 wide, then 50%', async ({ page }) => {
+    await page.goto('/image/resize-and-crop');
+    await expect(page.getByLabel('Width')).toHaveValue('1400');
+    await page.getByRole('button', { name: '1:1' }).click();
+    await expect(page.getByLabel('Height')).toHaveValue('900');
+    await page.getByRole('button', { name: '1080 wide' }).click();
+    await expect(page.getByLabel('Height')).toHaveValue('1080');
+    await expect(page.locator('.tag', { hasText: '1080×1080px' })).toBeVisible();
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    expect((await dl).suggestedFilename()).toBe('sample-1080x1080.png');
+    await page.getByRole('button', { name: '50%' }).click();
+    await expect(page.getByLabel('Width')).toHaveValue('450');
+  });
 });

@@ -64,3 +64,6 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .bgx{width:100%;height:auto;display:block}
 .checker{background:repeating-conic-gradient(#d9dee7 0 25%,#fff 0 50%) 0 0/18px 18px;border-radius:10px}
 .preview{border:1px solid var(--gl);background:var(--gs);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px}
+/* Images */
+.mono{font-family:var(--m)}.okc{color:var(--ok)}.badc{color:var(--rd)}
+.rprev{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--bd)}.g10{gap:10px}.lbl{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
