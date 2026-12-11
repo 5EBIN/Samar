@@ -4,6 +4,7 @@ import { checkAbort, EngineError, type Engine } from '../types';
 
 export type PdfLibInput =
   | { op: 'count'; pdf: ArrayBuffer }
+  | { op: 'info'; pdf: ArrayBuffer }
   | { op: 'merge'; pdfs: ArrayBuffer[] }
   | { op: 'extract'; pdf: ArrayBuffer; pages: number[] }
   | { op: 'sample'; title: string; pages: number; hue: [number, number, number] }
@@ -14,7 +15,7 @@ export type PdfLibInput =
 export type Box = { x: number; y: number; width: number; height: number };
 /** One output page of size [w, h] points with one image drawn in box. */
 export type ImagePage = { size: [number, number]; image: ArrayBuffer; kind: 'jpg' | 'png'; box: Box };
-export type PdfLibOutput = { bytes?: Uint8Array; pageCount: number };
+export type PdfLibOutput = { bytes?: Uint8Array; pageCount: number; sizes?: [number, number][] };
 
 const MAX_PAGES = 5000;
 
@@ -31,6 +32,7 @@ export const pdfLib: Engine<PdfLibInput, PdfLibOutput> = {
   async run(input, _opts, signal, progress) {
     switch (input.op) {
       case 'count': return { pageCount: (await open(input.pdf)).getPageCount() };
+      case 'info': { const d = await open(input.pdf); return { pageCount: d.getPageCount(), sizes: d.getPages().map(p => { const s = p.getSize(); return [s.width, s.height] as [number, number]; }) }; }
       case 'merge': {
         const out = await PDFDocument.create();
         for (let i = 0; i < input.pdfs.length; i++) {

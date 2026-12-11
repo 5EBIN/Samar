@@ -175,7 +175,6 @@
       "categorySlug": "pdf",
       "slug": "compress-pdf",
       "route": "/pdf/compress-pdf",
-      "legacyId": "pdfcompress",
       "guides": [
         "compress-pdf-for-upload"
       ],
@@ -201,7 +200,6 @@
       "categorySlug": "pdf",
       "slug": "merge-pdf",
       "route": "/pdf/merge-pdf",
-      "legacyId": "pdfmerge",
       "guides": [],
       "status": "live"
     },
@@ -225,7 +223,6 @@
       "categorySlug": "pdf",
       "slug": "split-or-extract-pages",
       "route": "/pdf/split-or-extract-pages",
-      "legacyId": "pdfsplit",
       "guides": [],
       "status": "live"
     },
@@ -251,7 +248,6 @@
       "categorySlug": "pdf",
       "slug": "organize-pdf-pages",
       "route": "/pdf/organize-pdf-pages",
-      "legacyId": "pdforg",
       "guides": [
         "organize-pdf-pages"
       ],
@@ -393,7 +389,6 @@
       "categorySlug": "image",
       "slug": "image-compressor",
       "route": "/image/image-compressor",
-      "legacyId": "imgcompress",
       "guides": [],
       "status": "live"
     },
@@ -413,7 +408,6 @@
       "categorySlug": "image",
       "slug": "compress-image-to-kb",
       "route": "/image/compress-image-to-kb",
-      "legacyId": "imgkb",
       "guides": [
         "photo-under-50kb"
       ],

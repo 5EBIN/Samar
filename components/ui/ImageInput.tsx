@@ -1,0 +1,45 @@
+'use client';
+// The demo's imgTool shell: a drop zone that shows the chosen image, loads the sample image when nothing was handed over.
+import { useEffect, useRef, useState } from 'react';
+import Dropzone from './Dropzone';
+import { runEngine } from '@/core/engine-client';
+import { errorText } from '@/core/run';
+import { kb } from '@/core/format';
+import { takeHandFile } from '@/core/handoff';
+
+export type LoadedImage = { file: File; width: number; height: number };
+
+export default function ImageInput({ onImage }: { onImage(img: LoadedImage): void }) {
+  const [img, setImg] = useState<LoadedImage | null>(null);
+  const [url, setUrl] = useState('');
+  const [sample, setSample] = useState(false);
+  const [err, setErr] = useState('');
+  const cb = useRef(onImage); cb.current = onImage;
+
+  const load = async (f: File, isSample = false) => {
+    setErr('');
+    try {
+      const s = await runEngine('canvas', { op: 'size', image: await f.arrayBuffer() });
+      const li = { file: f, width: s.width, height: s.height };
+      setImg(li); setSample(isSample);
+      setUrl(old => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(f); });
+      cb.current(li);
+    } catch (e) { setErr(errorText(e)); }
+  };
+  useEffect(() => {
+    const f = takeHandFile(['image/']);
+    if (f) void load(f);
+    else void runEngine('canvas', { op: 'sampleImage' }).then(r => load(new File([r.bytes! as BlobPart], 'sample.png', { type: 'image/png' }), true)).catch(e => setErr(errorText(e)));
+  }, []);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+
+  return (
+    <div className="card">
+      {img
+        ? <Dropzone accept="image/*" title={img.file.name} hint={`${img.width}×${img.height} · ${kb(img.file.size)}`} onFiles={fs => void load(fs[0]!)} preview={url ? <img src={url} alt={`Preview of ${img.file.name}`} /> : null} />
+        : <Dropzone accept="image/*" title="Drop an image" hint="JPG, PNG, WebP or GIF" onFiles={fs => void load(fs[0]!)} />}
+      {err && <div className="msg err" role="alert">{err}</div>}
+      <p className="note mt8">{img ? (sample ? 'Sample image. Drop your own to replace it.' : 'Drop another image to replace it.') : ''}</p>
+    </div>
+  );
+}

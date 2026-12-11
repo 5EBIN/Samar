@@ -18,6 +18,18 @@ export async function samplePdf(title: string, pages: number) {
 /** A valid 1×1 JPEG (a common minimal test image), for pipelines that embed JPEGs. */
 export const TINY_JPEG = Uint8Array.from(atob('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA='), c => c.charCodeAt(0));
 
+type Fake = (input: { op: string } & Record<string, unknown>) => unknown;
+/** nodeCtx with some canvas-bound operations replaced (Node has no canvas). Keys are "engine:op". Calls are recorded in seen. */
+export function fakeCtx(fakes: Record<string, Fake>, seen: unknown[] = []): Ctx {
+  return {
+    run: (async (id: string, input: { op: string } & Record<string, unknown>, onProgress?: (p: number) => void) => {
+      const f = fakes[`${id}:${input.op}`];
+      if (f) { seen.push(input); return f(input); }
+      return nodeCtx.run(id as never, input as never, onProgress);
+    }) as Ctx['run'],
+  };
+}
+
 /** nodeCtx, except that the canvas-bound pdf.js render returns TINY_JPEG for each page (Node has no canvas). */
 export function fakeRenderCtx(pageSizes: [number, number][], seen: unknown[] = []): Ctx {
   return {

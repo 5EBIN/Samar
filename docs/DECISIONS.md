@@ -80,3 +80,9 @@ Adding `tests/fixtures/pdf/cve-2024-4367.pdf` (generated from the public PoC wit
 - pdf.js loads from the self-hosted `/vendor/pdfjs-dist/6.5.438/` copy, not bundled, so there is one pdf.js in the build. `openPdf` is the only caller of getDocument and puts `isEvalSupported:false, enableScripting:false` last.
 - The build-output scan now also accepts `getDocument(x)` when `x` was assigned just before from `Object.assign(…, {isEvalSupported:false, enableScripting:false})` with the flags last. Anything else still fails (tests cover the wrong order, a missing flag and a reassigned variable).
 - Bug found while porting Organize PDF pages, present in the demo too: putting several pages per sheet failed on a blank page. Blank pages now leave an empty cell.
+
+## 2026-12-11: Port order and legacyId
+
+- Ports follow the DUET_PROMPT M2 order: compress PDF, merge, split, organize, image compress, compress to KB, Search your files, landing page generator, then Research & surveys (stop and ask first). Images to PDF and Sign PDF wait for M3.
+- Each ported tool loses its `legacyId` in `manifest/tools.json`; a test checks that the tools without one are exactly the ported tools. `kit/extract.mjs` still writes `legacyId` for every tool, so re-running the extractor would need this repeated.
+- Compress to KB names the file after the target as typed with its unit (`photo-2mb.jpg`); the demo wrote `photo-2kb.jpg` for a 2 MB target.

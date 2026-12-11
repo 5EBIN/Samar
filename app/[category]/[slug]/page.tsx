@@ -30,7 +30,7 @@ export default async function ToolPage({ params }: Params) {
   const gs = guidesForTool(t.id);
   return (
     <>
-      {PORTED_IDS.includes(t.id) ? <PortedTool id={t.id} name={t.name} /> : <LegacyTool id={t.legacyId} name={t.name} description={t.description} />}
+      {PORTED_IDS.includes(t.id) || !t.legacyId ? <PortedTool id={t.id} name={t.name} /> : <LegacyTool id={t.legacyId} name={t.name} description={t.description} />}
       <div className="page lk-after">
         {gs.length ? (
           <section className="sec"><h2>Guides for this tool</h2>

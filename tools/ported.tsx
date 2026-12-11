@@ -9,6 +9,8 @@ const PORTED: Record<string, Ui> = {
   pdfsplit: dynamic(() => import('./pdfsplit/ui')),
   pdfcompress: dynamic(() => import('./pdfcompress/ui')),
   pdforg: dynamic(() => import('./pdforg/ui')),
+  imgcompress: dynamic(() => import('./imgcompress/ui')),
+  imgkb: dynamic(() => import('./imgkb/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {
