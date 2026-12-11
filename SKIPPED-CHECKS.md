@@ -15,4 +15,4 @@ Each entry says why it was skipped and how to run it. No test was weakened or de
 | pdf.js CVE-2024-4367 proof of concept | Needs Chromium, and the fixture PDF could not be added from the build sandbox (refused). `tests/fixtures/pdf/README.md` says how to make it; the pre-launch gate fails until it exists. | `bash scripts/run-browser-checks.sh` |
 | `npm audit signatures` (security check 11) | The network refused `tuf-repo-cdn.sigstore.dev` (HTTP 403). | `npm audit signatures` |
 | Per-tool behaviour tests (each tool's inputs and outputs) | They come with each tool's port in M2 and M3; M1 only proves the legacy bridge mounts every tool. | `npm test` once added |
-| Engine allow-list for the worker host (security check 1) | The worker host is built in M2. | `npm test` once added |
+| ~~Engine allow-list for the worker host (security check 1)~~ | Done in M2 (2026-12-11): `tests/security/worker-host.test.ts`. | `npm test` |

@@ -29,3 +29,8 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .lk-none { padding: 8px 10px; color: var(--dim); }
 .lk-sheet-head { padding: 4px 6px 8px; }
 @media (max-width: 780px) { .lk-results { left: 16px; right: 16px; width: auto; } }
+
+/* Ported tools (replacing inline styles from the demo) */
+.btn.wide { width: 100%; }
+.dz-hint { margin: 6px auto 0; }
+.fl-actions { gap: 4px; }

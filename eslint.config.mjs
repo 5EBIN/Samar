@@ -9,10 +9,15 @@ const NO_DYNAMIC_CODE = {
   'no-restricted-syntax': ['error',
     { selector: 'ImportExpression[source.type!="Literal"]', message: 'import() only with a literal path (no dynamic imports).' },
     { selector: 'CallExpression[callee.name="Function"]', message: 'Function() builds code from a string.' },
-    { selector: 'NewExpression[callee.name="Worker"][arguments.0.type!="Literal"]', message: 'Workers only from a literal same-origin path.' },
+    { selector: 'NewExpression[callee.name="Worker"]:not([arguments.0.type="Literal"]):not([arguments.0.type="NewExpression"][arguments.0.callee.name="URL"][arguments.0.arguments.0.type="Literal"][arguments.0.arguments.1.object.type="MetaProperty"])', message: 'Workers only from a literal same-origin path or new URL(literal, import.meta.url).' },
     { selector: 'CallExpression[callee.property.name="createContextualFragment"]', message: 'createContextualFragment runs scripts.' },
   ],
 };
+
+// I2: a library is imported only by its engine adapter (engines/<id>/index.ts).
+const LIBRARIES = ['pdf-lib', 'pdfjs-dist', 'fflate', 'marked', 'dompurify', 'qrcode-generator', 'html-to-image'];
+const ONLY_IN_ENGINES = { 'no-restricted-imports': ['error', { paths: LIBRARIES.map(name => ({ name, message: 'Import libraries only in their engine adapter (engines/).' })),
+  patterns: LIBRARIES.map(l => ({ group: [`${l}/*`], message: 'Import libraries only in their engine adapter (engines/).' })) }] };
 
 export default [
   { ignores: ['node_modules/**', '.next/**', 'out/**', 'public/vendor/**', 'public/legacy/**', '.generated/**', 'kit/demo/**', 'test-results/**', 'playwright-report/**', '**/*.ts', '**/*.tsx'] },
@@ -27,6 +32,7 @@ export default [
     },
     rules: NO_DYNAMIC_CODE,
   },
+  { files: ['.lint-out/**/*.js', '.lint-out/**/*.jsx'], ignores: ['.lint-out/engines/**', '.lint-out/lib/content/**'], rules: ONLY_IN_ENGINES },
   // The legacy runtime and the public boot scripts are classic scripts, not modules.
   { files: ['legacy/**/*.js', 'public/*.js', 'engines/**/*.cjs'], languageOptions: { sourceType: 'script' } },
 ];

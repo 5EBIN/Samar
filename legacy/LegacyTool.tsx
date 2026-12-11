@@ -6,11 +6,12 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import assets from '@/legacy/assets.json';
 import routes from '@/manifest/routes.json';
+import { drainHand, putHand } from '@/core/handoff';
 
 declare global {
   interface Window {
     __LK_ASSETS?: Record<string, string>;
-    LocalkitLegacy?: { ids: string[]; mount(id: string, el: HTMLElement, o?: { navigate?: (id: string) => void }): () => void; handoff(v: unknown): void };
+    LocalkitLegacy?: { ids: string[]; mount(id: string, el: HTMLElement, o?: { navigate?: (id: string) => void }): () => void; handoff(v: unknown): void; takeHandoff?(): { file?: File; text?: string } | null };
   }
 }
 
@@ -38,8 +39,11 @@ export default function LegacyTool({ id, name, description }: { id: string; name
     let dead = false;
     loadRuntime().then(() => {
       if (dead || !ref.current || !window.LocalkitLegacy) return;
-      unmount = window.LocalkitLegacy.mount(id, ref.current, {
-        navigate: to => router.push((routes as Record<string, string>)[to] ?? '/'),
+      const L = window.LocalkitLegacy;
+      const pending = drainHand();
+      if (pending) L.handoff(pending);
+      unmount = L.mount(id, ref.current, {
+        navigate: to => { const h = L.takeHandoff?.(); if (h) putHand(h); router.push((routes as Record<string, string>)[to] ?? '/'); },
       });
     }).catch(() => { if (ref.current) ref.current.textContent = 'This tool could not load. Reload the page to try again.'; });
     return () => { dead = true; unmount?.(); };

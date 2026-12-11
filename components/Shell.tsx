@@ -143,6 +143,7 @@ export default function Shell({ tools, categories, guideCount, postCount, childr
           <nav id="nav2" aria-label={t('tools')}><NavList {...nav} onGo={() => setSheet(false)} /></nav>
         </div>
       </div>
+      <div id="toast" className="toast" role="status" aria-live="polite" />
     </>
   );
 }

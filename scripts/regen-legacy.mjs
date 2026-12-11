@@ -43,6 +43,11 @@ else if (rt.includes("URL.createObjectURL(new Blob([code],{type:'text/javascript
   for (const [a, b] of swaps) if (cur.includes(a)) cur = cur.replace(a, b);
   wr('legacy/legacy-runtime.js', cur);
 }
+// Handoff between legacy tools and ported tools goes both ways (2026-12-11).
+{
+  const cur = rd('legacy/legacy-runtime.js');
+  if (!cur.includes('takeHandoff()')) wr('legacy/legacy-runtime.js', cur.replace('  handoff(v) { HAND = v; }\n', '  handoff(v) { HAND = v; },\n  takeHandoff() { const h = HAND; HAND = null; return h; }\n'));
+}
 wr('legacy/legacy.css', '/* GENERATED from the demo by extract.mjs. The Next shell reuses the .shell/.rail/.top rules. */\n' + extractCss(demo));
 for (const dir of ['content/guides', 'content/blog', 'content/legal'])
   for (const f of fs.readdirSync(path.join(root, dir))) wr(`${dir}/${f}`, mapHashLinks(rd(`${dir}/${f}`), routes));

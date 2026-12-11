@@ -55,3 +55,21 @@ Also: the Trusted Types policy now removes `<form>`, `<object>` and `<embed>` (a
 - Before publishing the Research & surveys tools: stop and ask Sebin (IP check).
 - No public repo, deploy, DNS or payments without asking Sebin.
 - Checkpoint after every 2 ported tools with a short test report, then continue without waiting unless something needs Sebin's decision.
+
+## 2026-12-11: Links to other hosts removed from the legacy runtime
+
+With the runtime host allow-list empty, three things in the demo's tools changed:
+- The landing page generator's downloaded HTML no longer links Google Fonts. It keeps the brief's font names with system fallbacks; the M2 port of the generator embeds the self-hosted fonts in the download instead.
+- The prompt library's "Open ChatGPT" and "Open Claude" buttons are gone. "Open ChatGPT" put up to 1,500 characters of the user's prompt into a chatgpt.com address, which sends user data off the device on click (rule 3). Copy prompt stays.
+- The climate tool's link to climate.onebuilding.org is now plain text.
+The build-output scan (`scripts/postbuild-check.mjs`) fails on any src, href, fetch, import or CSS url() to another host.
+
+## 2026-12-11: pdf.js PoC fixture not added from the sandbox
+
+Adding `tests/fixtures/pdf/cve-2024-4367.pdf` (generated from the public PoC with a harmless payload) was refused in the build sandbox. `tests/fixtures/pdf/README.md` gives the source and the steps; the pre-launch gate fails until the file is present.
+
+## 2026-12-11: M2 engine boundary and one build-time exception
+
+- Libraries are imported only in `engines/<id>/index.ts`. Tools run engines through `core/worker-host.ts`, which refuses any engine id that is not in the frozen `ENGINES` map. ESLint enforces the import rule on the compiled output.
+- One exception: `lib/content/render.ts` imports marked and DOMPurify to turn guide and blog Markdown into HTML at build time. It never ships to the browser and handles only files in this repo, so it is not an engine. The ESLint rule allows `lib/content/**` for that reason alone.
+- Turbopack emits the worker as its own chunk (`turbopack-worker-*.js`) loaded from the same origin; the build-output scan covers it.

@@ -1577,7 +1577,8 @@ window.LocalkitLegacy = {
     tool.run();
     return () => { el.innerHTML = ''; el.removeAttribute('id'); };
   },
-  handoff(v) { HAND = v; }
+  handoff(v) { HAND = v; },
+  takeHandoff() { const h = HAND; HAND = null; return h; }
 };
 Object.freeze(window.LocalkitLegacy);
 Object.defineProperty(window, 'LocalkitLegacy', { value: window.LocalkitLegacy, writable: false, configurable: false });

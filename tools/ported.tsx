@@ -1,0 +1,15 @@
+'use client';
+// Tools that no longer use the legacy bridge. Static imports only (I3); each UI is its own chunk.
+import dynamic from 'next/dynamic';
+import type { ComponentType } from 'react';
+
+type Ui = ComponentType<{ name: string }>;
+const PORTED: Record<string, Ui> = {
+  pdfmerge: dynamic(() => import('./pdfmerge/ui')),
+  pdfsplit: dynamic(() => import('./pdfsplit/ui')),
+};
+
+export default function PortedTool({ id, name }: { id: string; name: string }) {
+  const Ui = PORTED[id];
+  return Ui ? <Ui name={name} /> : null;
+}
