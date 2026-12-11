@@ -21,7 +21,7 @@ export const EXCEPTIONS = [
 // texts and sources are in licenses/third-party (NOTICE and /licenses carry them).
 export const ACCEPTED_BUNDLED = [
   ['tesseract.js-core 7.0.0', 'bundles Tesseract (Apache-2.0), Leptonica (BSD-2-Clause style), libjpeg (IJG), libpng (libpng), zlib (Zlib), libtiff (libtiff), giflib (MIT), libwebp (BSD-3-Clause) and OpenLibm (MIT/BSD/ISC; its LGPL test files are not built in)'],
-  ['onnxruntime-web 1.31.1', 'MIT (package ships no LICENSE; text copied from the repository at v1.31.1, with its ThirdPartyNotices). The notices cover the whole repository and name some licences outside the allow-list (Eigen: MPL-2.0; Intel MKL: Intel Simplified Software License; Mbed TLS: Apache-2.0 or GPL-2.0). Which of those are compiled into the web build is not yet checked; raised with Sebin. Dev-only until the two Phase 4 tools are enabled'],
+  ['onnxruntime-web 1.31.1', 'MIT (package ships no LICENSE; text copied from the repository at v1.31.1, with its ThirdPartyNotices). Sebin 2026-12-11: Mbed TLS taken under Apache-2.0; Eigen accepted under MPL-2.0, unmodified by us, with its text and a link to the exact source; Intel MKL must be absent (a string scan of all four 1.31.1 .wasm files finds no MKL, libiomp or Intel strings). Before either Phase 4 tool is enabled, the components compiled in are confirmed and /licenses lists only those. Dev-only until then'],
 ];
 
 export function allowedExpr(expr) {
