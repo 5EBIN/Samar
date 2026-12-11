@@ -206,14 +206,13 @@ test.describe('ported tools', () => {
     expect(off).toEqual([]);
     expect(errors.filter(e => /Trusted Type|Content Security Policy|Refused/i.test(e))).toEqual([]);
   });
-  test('Previews (background remover, speech to text): the page says nothing runs yet and names a dropped file', async ({ page }) => {
-    for (const [route, file, type] of [['/image/background-remover', 'me.jpg', 'image/jpeg'], ['/ai/speech-to-text', 'note.mp3', 'audio/mpeg']] as const) {
-      await page.goto(route);
-      await expect(page.getByText('Preview', { exact: true })).toBeVisible();
-      await expect(page.locator('.preview')).toContainText('nothing happens to your file');
-      await page.locator('input[type=file]').setInputFiles({ name: file, mimeType: type, buffer: Buffer.from('x') });
-      await expect(page.getByText(file)).toBeVisible();
-    }
+  test('Background remover and speech to text are switched off: no page, no nav entry, no search hit', async ({ page }) => {
+    // Sebin, 2026-12-11: off and out of routes, sitemap and nav until the browser gate passes and he enables them.
+    for (const route of ['/image/background-remover', '/ai/speech-to-text']) expect((await page.goto(route))!.status()).toBe(404);
+    await page.goto('/');
+    await expect(page.locator('nav a[href="/image/background-remover"], nav a[href="/ai/speech-to-text"]')).toHaveCount(0);
+    await expect(page.getByText('Background remover', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('Speech to text', { exact: true })).toHaveCount(0);
   });
   test('Image converter: the sample in every format the browser writes, the smallest marked, each savable', async ({ page }) => {
     await page.goto('/image/image-converter');

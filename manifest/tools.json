@@ -463,7 +463,7 @@
       "slug": "background-remover",
       "route": "/image/background-remover",
       "guides": [],
-      "status": "preview"
+      "status": "off"
     },
     {
       "id": "exif",
@@ -625,7 +625,7 @@
       "slug": "speech-to-text",
       "route": "/ai/speech-to-text",
       "guides": [],
-      "status": "preview"
+      "status": "off"
     },
     {
       "id": "ats",

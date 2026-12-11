@@ -5,7 +5,8 @@ import { JSDOM } from 'jsdom';
 import { INLINE_SCRIPT_HASHES } from '../../scripts/postbuild-check.mjs';
 
 // Stands in for check.mjs site until the pre-launch gate: parse every built page.
-const tools = JSON.parse(fs.readFileSync('manifest/tools.json', 'utf8')).tools as { name: string; route: string }[];
+// Switched-off tools (status "off") have no page, so they are left out.
+const tools = (JSON.parse(fs.readFileSync('manifest/tools.json', 'utf8')).tools as { name: string; route: string; status: string }[]).filter(t => t.status !== 'off');
 const toolByRoute = new Map(tools.map(t => [t.route, t]));
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:4173').replace(/\/$/, '');
 

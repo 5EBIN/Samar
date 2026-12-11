@@ -9,6 +9,9 @@
     "/vendor/html-to-image/1.11.13/LICENSE": "9fe73723f7a9e91057f73aafc9b6a3c3b2174db2b3ddc0a3a6a8ddf2bad68e37",
     "/vendor/marked/18.4.0/LICENSE": "8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c",
     "/vendor/marked/18.4.0/marked.umd.js": "ab94b9fb8f0be18b3f0e3e25982653014149e36edde6a16367e327f10e273bdc",
+    "/vendor/onnxruntime-web/1.31.1/ort-wasm-simd-threaded.mjs": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3",
+    "/vendor/onnxruntime-web/1.31.1/ort-wasm-simd-threaded.wasm": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
+    "/vendor/onnxruntime-web/1.31.1/ort.wasm.min.mjs": "d2660d8fa03cc5e17dc9f77a27e622c109d46716305f3885ab3491d1d7358120",
     "/vendor/pdf-lib/1.17.1/LICENSE.md": "f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb",
     "/vendor/pdf-lib/1.17.1/pdf-lib.min.js": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f",
     "/vendor/pdfjs-dist/6.5.438/cmaps/78-EUC-H.bcmap": "d92a261336dc18b8c03a46eb4d462382d33f4338fa195d303256b2031434c874",
@@ -221,5 +224,10 @@
     "/vendor/tesseract.js/7.0.0/tesseract.esm.min.js": "6389fcff68602b8b676795d364f8e208a9d9531f8ff2964005d1843772770de3",
     "/vendor/tesseract.js/7.0.0/worker.min.js": "2ee59db4bab3a6d70256313e59278f22e09500f808f8f9206393fced8e18a01a",
     "/vendor/tesseract.js/7.0.0/worker.min.js.LICENSE.txt": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac"
+  },
+  "gateOnly": {
+    "/vendor/onnxruntime-web/1.31.1/ort-wasm-simd-threaded.asyncify.mjs": "59cf781530e1a16df2a291d78798e3ec1152467edaec402d6f9599d85047c302",
+    "/vendor/onnxruntime-web/1.31.1/ort-wasm-simd-threaded.asyncify.wasm": "ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec",
+    "/vendor/onnxruntime-web/1.31.1/ort.webgpu.min.mjs": "6a79ae5777fa80ebc8ca0321461fc46e8b7764dc620a5ab049ce1da08e2dacbb"
   }
 }

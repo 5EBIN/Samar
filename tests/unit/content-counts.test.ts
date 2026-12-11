@@ -1,11 +1,13 @@
-// Decision 7 (2026-12-11): every count comes from the registry. 51 tools and 26 guides today.
+// Decision 7 (2026-12-11): every count comes from the registry. 51 tools in the manifest, 49 shown (the background
+// remover and speech to text are switched off until the browser gate passes and Sebin enables them), 26 guides.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
 import { ROOT, read, readJson } from '../helpers';
 
-const manifest = readJson<{ tools: { id: string; route: string; guides: string[] }[] }>('manifest/tools.json');
+const manifest = readJson<{ tools: { id: string; route: string; guides: string[]; status: string }[] }>('manifest/tools.json');
+const shown = manifest.tools.filter(t => t.status !== 'off');
 const routes = readJson<Record<string, string>>('manifest/routes.json');
 const content = readJson<{ guides: unknown[]; posts: unknown[]; legal: unknown[]; prompts: number }>('.generated/content.json');
 
@@ -17,11 +19,19 @@ describe('registry counts', () => {
     expect(content.legal).toHaveLength(2);
     expect(content.prompts).toBe(15);
   });
-  it('gives every tool exactly one route, and every route is unique', () => {
-    for (const t of manifest.tools) expect(routes[t.id]).toBe(t.route);
+  it('shows 49 tools: the background remover and speech to text are off', () => {
+    expect(manifest.tools.filter(t => t.status === 'off').map(t => t.id).sort()).toEqual(['bgremove', 'stt']);
+    expect(shown).toHaveLength(49);
+  });
+  it('gives every shown tool exactly one route, an off tool none, and every route is unique', () => {
+    for (const t of shown) expect(routes[t.id]).toBe(t.route);
+    for (const t of manifest.tools.filter(x => x.status === 'off')) {
+      expect(routes[t.id]).toBeUndefined();
+      expect(Object.values(routes)).not.toContain(t.route);
+    }
     const values = Object.values(routes);
     expect(new Set(values).size).toBe(values.length);
-    expect(values).toHaveLength(85);
+    expect(values).toHaveLength(83);
   });
 });
 
@@ -44,11 +54,14 @@ describe('no stale counts in text', () => {
     ...fs.readdirSync(path.join(ROOT, 'content/guides')).map(f => `content/guides/${f}`),
     ...fs.readdirSync(path.join(ROOT, 'content/blog')).map(f => `content/blog/${f}`),
     ...fs.readdirSync(path.join(ROOT, 'content/legal')).map(f => `content/legal/${f}`),
-    'README.md', 'kit/README.md', 'messages/en.json',
+    'README.md', 'messages/en.json',
   ];
   it.each(files)('%s states only the registry tool count', f => {
     const counts = catalogueCounts(read(f));
-    for (const n of counts) expect(n, `${f} says ${n} tools`).toBe(manifest.tools.length);
+    for (const n of counts) expect(n, `${f} says ${n} tools`).toBe(shown.length);
+  });
+  it('kit/README.md, about the demo extract, states the manifest total', () => {
+    for (const n of catalogueCounts(read('kit/README.md'))) expect(n).toBe(manifest.tools.length);
   });
   it('the demo meta description matches the registry', () => {
     // Parse the document so strings inside <script> are not read as markup. The demo has no

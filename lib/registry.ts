@@ -9,7 +9,10 @@ export type Post = (typeof contentJson.posts)[number];
 export type Legal = (typeof contentJson.legal)[number];
 
 const rank = (id: string) => { const i = manifestJson.order.indexOf(id); return i < 0 ? 999 : i; };
-export const tools: Tool[] = [...manifestJson.tools].sort((a, b) => rank(a.id) - rank(b.id));
+/** Every tool in the manifest, including those switched off. */
+export const allTools: Tool[] = [...manifestJson.tools].sort((a, b) => rank(a.id) - rank(b.id));
+/** The tools the site shows: a tool with status "off" has no page, nav entry, count or sitemap line (Sebin, 2026-12-11). */
+export const tools: Tool[] = allTools.filter(t => t.status !== 'off');
 export const categories = manifestJson.categories;
 export const routes: Record<string, string> = routesJson;
 export const guides: Guide[] = contentJson.guides;

@@ -78,17 +78,45 @@ assets.pdfjsWorker = `/vendor/pdfjs-dist/${pdfjsV}/pdf.worker.min.mjs`;
   }
 }
 
+// Phase 4 runtime (Sebin, 2026-12-11: dev-only, WASM self-hosted under /vendor, sha256 in vendor.lock.json; the background
+// remover and speech to text stay off). Served: the CPU build of onnxruntime-web, whose glue has no eval. Gate only: the
+// WebGPU build, whose Emscripten glue calls new Function, which the site's CSP and the postbuild scan refuse; it is copied
+// to .cache/gate-vendor/ (never public/) and served only by the gate harness. Hashed under "gateOnly" in the lock.
+const gateHashes = {};
+{
+  const ov = ver('onnxruntime-web');
+  const src = f => fs.readFileSync(nm(`onnxruntime-web/dist/${f}`));
+  const noMap = buf => Buffer.from(buf.toString('utf8').replace(/\n?\/\/# sourceMappingURL=\S+\s*$/, '\n'));
+  const served = { 'ort.wasm.min.mjs': noMap(src('ort.wasm.min.mjs')), 'ort-wasm-simd-threaded.mjs': src('ort-wasm-simd-threaded.mjs'), 'ort-wasm-simd-threaded.wasm': src('ort-wasm-simd-threaded.wasm') };
+  for (const [f, buf] of Object.entries(served)) {
+    const rel = `onnxruntime-web/${ov}/${f}`, to = path.join(outRoot, rel);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.writeFileSync(to, buf);
+    hashes['/vendor/' + rel] = sha(buf);
+  }
+  const gateRoot = path.join(root, '.cache/gate-vendor');
+  fs.rmSync(gateRoot, { recursive: true, force: true });
+  const gate = { 'ort.webgpu.min.mjs': noMap(src('ort.webgpu.min.mjs')), 'ort-wasm-simd-threaded.asyncify.mjs': src('ort-wasm-simd-threaded.asyncify.mjs'), 'ort-wasm-simd-threaded.asyncify.wasm': src('ort-wasm-simd-threaded.asyncify.wasm') };
+  for (const [f, buf] of Object.entries(gate)) {
+    const rel = `onnxruntime-web/${ov}/${f}`, to = path.join(gateRoot, rel);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.writeFileSync(to, buf);
+    gateHashes['/vendor/' + rel] = sha(buf);
+  }
+}
+
 const lockPath = path.join(root, 'vendor.lock.json');
 const sorted = Object.fromEntries(Object.entries(hashes).sort(([a], [b]) => a.localeCompare(b)));
 if (update || !fs.existsSync(lockPath)) {
-  fs.writeFileSync(lockPath, JSON.stringify({ comment: 'sha256 of every file served from /vendor. Regenerate only with `node scripts/vendor.mjs --update` after a reviewed upgrade.', files: sorted }, null, 2) + '\n');
+  fs.writeFileSync(lockPath, JSON.stringify({ comment: 'sha256 of every file served from /vendor. Regenerate only with `node scripts/vendor.mjs --update` after a reviewed upgrade.', files: sorted, gateOnly: Object.fromEntries(Object.entries(gateHashes).sort(([a], [b]) => a.localeCompare(b))) }, null, 2) + '\n');
 } else {
-  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8')).files;
-  const bad = [...new Set([...Object.keys(lock), ...Object.keys(sorted)])].filter(k => lock[k] !== sorted[k]);
+  const full = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+  const diff = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => a[k] !== b[k]);
+  const bad = [...diff(full.files, sorted), ...diff(full.gateOnly ?? {}, gateHashes).map(k => 'gate only: ' + k)];
   if (bad.length) { console.error('vendor: files differ from vendor.lock.json:\n  ' + bad.join('\n  ')); process.exit(1); }
 }
 fs.writeFileSync(path.join(root, 'legacy/assets.json'), JSON.stringify(assets, null, 2) + '\n');
 // The legacy runtime and stylesheet are served from /legacy/.
 fs.mkdirSync(path.join(root, 'public/legacy'), { recursive: true });
 for (const f of ['legacy-runtime.js', 'legacy.css', 'regex-worker.js']) fs.copyFileSync(path.join(root, 'legacy', f), path.join(root, 'public/legacy', f));
-console.log(`vendor: ${Object.keys(sorted).length} files verified for ${Object.keys(ENGINES).length} engines`);
+console.log(`vendor: ${Object.keys(sorted).length} files verified for ${Object.keys(ENGINES).length} engines, ${Object.keys(gateHashes).length} gate-only`);

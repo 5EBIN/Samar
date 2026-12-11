@@ -1,11 +1,19 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 
-const tools = JSON.parse(fs.readFileSync('manifest/tools.json', 'utf8')).tools as { name: string; route: string }[];
+const all = JSON.parse(fs.readFileSync('manifest/tools.json', 'utf8')).tools as { name: string; route: string; status: string }[];
+const tools = all.filter(t => t.status !== 'off');
+const off = all.filter(t => t.status === 'off');
 const routes = JSON.parse(fs.readFileSync('manifest/routes.json', 'utf8')) as Record<string, string>;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 
-test('the registry has 51 tools', () => { expect(tools.length).toBe(51); });
+test('the registry has 51 tools and shows 49', () => { expect(all.length).toBe(51); expect(tools.length).toBe(49); });
+
+for (const t of off) {
+  test(`switched-off tool ${t.route} has no page`, async ({ request }) => {
+    expect((await request.get(t.route)).status()).toBe(404);
+  });
+}
 
 for (const t of tools) {
   test(`tool page ${t.route} renders its name in an h1`, async ({ request }) => {
@@ -28,6 +36,7 @@ test('every #hash route in routes.json resolves', async ({ request }) => {
 test('sitemap lists every tool and no legacy file', async ({ request }) => {
   const xml = await (await request.get('/sitemap.xml')).text();
   for (const t of tools) expect(xml).toContain(t.route);
+  for (const t of off) expect(xml).not.toContain(t.route);
   expect(xml).not.toContain('/legacy/');
   expect(xml).not.toContain('/vendor/');
 });
@@ -37,7 +46,7 @@ test('robots.txt and llms.txt are served', async ({ request }) => {
   expect(robots).toMatch(/Disallow: \/legacy\//);
   const llms = await request.get('/llms.txt');
   expect(llms.status()).toBe(200);
-  expect(await llms.text()).toContain('51');
+  expect(await llms.text()).toContain('49 free browser tools');
 });
 
 test('unknown pages return 404', async ({ request }) => {
