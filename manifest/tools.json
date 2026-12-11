@@ -820,7 +820,9 @@
       "description": "Free customer score for shops and small teams: drop your survey export, no sign-up",
       "keywords": "nps net promoter score calculator free small business shop cafe restaurant csat ces customer satisfaction effort survey csv",
       "preview": false,
-      "engines": [],
+      "engines": [
+        "fflate"
+      ],
       "helpers": [
         "dropzone",
         "takeHand"
@@ -828,7 +830,6 @@
       "categorySlug": "research",
       "slug": "nps-csat-and-ces-calculator",
       "route": "/research/nps-csat-and-ces-calculator",
-      "legacyId": "nps",
       "guides": [
         "calculate-nps-from-survey-csv"
       ],
@@ -870,7 +871,6 @@
       "categorySlug": "research",
       "slug": "sample-size-calculator",
       "route": "/research/sample-size-calculator",
-      "legacyId": "samplesize",
       "guides": [
         "how-many-survey-responses"
       ],

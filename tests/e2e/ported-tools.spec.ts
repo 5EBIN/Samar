@@ -135,4 +135,25 @@ test.describe('ported tools', () => {
     await expect(page.getByText('Marked 1 match. Check each page.')).toBeVisible(); // the next try loads it
     expect(errors).toEqual([]);
   });
+
+  test('NPS calculator: the sample scores -16 with the textbook interval, split by region, and CSAT needs a 1–5 column', async ({ page }) => {
+    await page.goto('/research/nps-csat-and-ces-calculator');
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText('NPS -16');
+    await expect(page.getByText('25 responses')).toBeVisible();
+    await expect(page.locator('.stat').filter({ hasText: '95% interval' })).toContainText('-52 to +20');
+    await expect(page.locator('tbody tr')).toHaveCount(3);
+    await page.getByLabel('Metric').selectOption('csat');
+    await expect(page.getByText('No values between 1 and 5', { exact: false })).toBeVisible();
+    await page.locator('input[type=file]').setInputFiles({ name: 'cafe.tsv', mimeType: 'text/tab-separated-values', buffer: Buffer.from('rating\tbranch\n5\tNorth, upper\n4\tSouth\n2\tSouth\n') });
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText('CSAT 67%');
+    await expect(page.locator('tbody')).toContainText('North, upper');
+  });
+
+  test('Sample size: 385 at 95% ±5%, and 351 for a population of 4,000', async ({ page }) => {
+    await page.goto('/research/sample-size-calculator');
+    await expect(page.locator('.stat').filter({ hasText: 'Responses needed' })).toContainText('385');
+    await page.getByLabel(/Population size/).fill('4000');
+    await expect(page.locator('.stat').filter({ hasText: 'Responses needed' })).toContainText('351');
+    await expect(page.locator('.stat').filter({ hasText: 'People to invite' })).toContainText('1,755');
+  });
 });

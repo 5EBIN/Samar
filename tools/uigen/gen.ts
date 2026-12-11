@@ -2,6 +2,7 @@
 // candidate pages are assembled from a hand-made section library by a grammar, filtered by hard rules,
 // ranked by a rule score, and the six most distinct are kept (MMR). Candidates are compared only with each other
 // (patent watch, HANDOFF §21): no import of an existing page, and no trained quality model.
+import { csvCell } from '@/lib/csv';
 import { h, toHtml, escAttr, escText, type VNode } from './vdom';
 
 export type Content = {
@@ -262,7 +263,7 @@ export function exportDoc(c: Content, p: Page, fontFaces = ''): string {
 
 /** A CSV cell. Cells that a spreadsheet would run as a formula get a leading apostrophe. A carriage return is
  * quoted too (the demo left it bare, which split the row). */
-export const csvCell = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+export { csvCell };
 export function toCsv(c: Content): string {
   const r: string[][] = [['section', 'field', 'text'], ['brand', 'name', c.name], ['hero', 'headline', c.tag], ['hero', 'description', c.sub], ['cta', 'button', c.cta]];
   c.feats.forEach((x, i) => r.push([`feature ${i + 1}`, 'title', x[0]], [`feature ${i + 1}`, 'description', x[1]]));

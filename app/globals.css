@@ -55,3 +55,7 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .out.tall{min-height:260px}.mt10{margin-top:10px}.mb10{margin-bottom:10px}
 .rdw{position:relative;touch-action:none}
 .rdc{width:100%;display:block;border:1px solid var(--bd);border-radius:8px;background:#fff;cursor:crosshair}
+/* Research & surveys */
+.sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--s2)}.sbar i{display:block;height:100%}
+.sbar i.ok{background:var(--ok)}.sbar i.mid{background:var(--bd2)}.sbar i.bad{background:var(--rd)}
+.f1{flex:1}.mt4{margin-top:4px}.mt0{margin-top:0}.ptr{cursor:pointer}.minw120{min-width:120px}

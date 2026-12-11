@@ -14,3 +14,8 @@ export function parseCsv(t: string): string[][] {
   if (f || row.length) { row.push(f); R.push(row); }
   return R;
 }
+
+/** One CSV cell, guarded against formula injection: a cell starting with = + - @ tab or CR gets a leading apostrophe. */
+export const csvCell = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+/** Rows to CSV text with every cell guarded, ending in a newline. */
+export const rowsToCsv = (rows: unknown[][]) => rows.map(r => r.map(csvCell).join(',')).join('\n') + '\n';
