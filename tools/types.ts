@@ -1,13 +1,13 @@
 // Tool contract (HANDOFF §4.2): a manifest plus a pipeline of engine calls. A tool never imports a library.
 import { z } from 'zod';
-import type { EngineId, EngineInput, EngineOutput } from '@/engines';
+import type { AnyEngineId, AnyInput, AnyOutput } from '@/engines/all';
 
 export type Ctx = {
-  run<K extends EngineId>(id: K, input: EngineInput<K>, onProgress?: (p: number) => void): Promise<EngineOutput<K>>;
+  run<K extends AnyEngineId>(id: K, input: AnyInput<K>, onProgress?: (p: number) => void): Promise<AnyOutput<K>>;
 };
 export type InFile = { name: string; type: string; size: number; bytes: ArrayBuffer };
 export type OutFile = { name: string; type: string; bytes: Uint8Array };
-export type ToolResult = { files: OutFile[]; message: string };
+export type ToolResult = { files: OutFile[]; message: string; kind?: 'ok' | 'warn'; stats?: Record<string, number> };
 
 export const ToolMeta = z.object({
   id: z.string().regex(/^[a-z0-9]+$/),
@@ -19,7 +19,7 @@ export type ToolMeta = z.infer<typeof ToolMeta>;
 
 export interface ToolDef<Opts> extends ToolMeta {
   optionsSchema: z.ZodType<Opts>;
-  pipeline(ctx: Ctx, input: InFile[], opts: Opts): Promise<ToolResult>;
+  pipeline(ctx: Ctx, input: InFile[], opts: Opts, onProgress?: (p: number) => void): Promise<ToolResult>;
 }
 
 export class ToolError extends Error { constructor(m: string) { super(m); this.name = 'ToolError'; } }

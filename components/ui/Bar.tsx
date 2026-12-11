@@ -1,0 +1,9 @@
+'use client';
+import { useLayoutEffect, useRef } from 'react';
+/** Progress bar (the demo's .bar). Width is set through the DOM, not a style attribute, so no inline style is rendered. */
+export default function Bar({ percent, label }: { percent: number; label: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const p = Math.max(0, Math.min(100, Math.round(percent)));
+  useLayoutEffect(() => { if (ref.current) ref.current.style.width = p + '%'; }, [p]);
+  return <div className="bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={p}><i ref={ref} /></div>;
+}

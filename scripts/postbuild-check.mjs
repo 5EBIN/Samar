@@ -49,13 +49,27 @@ export function foreignHosts(r, text, own = siteHost()) {
   return [...new Set(res)];
 }
 /** Every getDocument call outside pdf.js itself must force isEvalSupported:false (or go through the shim's merged params). */
+/**
+ * getDocument(x) where x was built just before as Object.assign(..., {isEvalSupported:false, enableScripting:false}),
+ * with the flags as the last argument (the engines/pdfjs openPdf pattern, also when minified).
+ */
+function builtSafely(text, at, arg) {
+  const id = arg.match(/^([A-Za-z_$][\w$]*)\s*\)/)?.[1];
+  if (!id) return false;
+  const before = text.slice(Math.max(0, at - 800), at);
+  const esc = id.replace(/\$/g, '\\$');
+  const assigns = [...before.matchAll(new RegExp(`(?:^|[^\\w$.])${esc}\\s*=\\s*([^;]*)`, 'g'))];
+  const last = assigns.at(-1)?.[1] ?? '';
+  return /^Object\.assign\(/.test(last) && /,\s*\{\s*isEvalSupported\s*:\s*(?:false|!1)\s*,\s*enableScripting\s*:\s*(?:false|!1)\s*\}\s*\)/.test(last);
+}
+
 export function unsafePdfCalls(r, text) {
   if (r.startsWith('/vendor/pdfjs-dist/')) return [];
   const bad = [];
   if (/isEvalSupported\s*:\s*(?:!0|true|1\b)/.test(text)) bad.push('isEvalSupported set to true');
   for (const m of text.matchAll(/\bgetDocument\s*\(/g)) {
     const arg = text.slice(m.index + m[0].length, m.index + m[0].length + 300);
-    if (!/^params\b/.test(arg) && !/isEvalSupported\s*:\s*(?:false|!1)/.test(arg.split(')')[0] ?? '')) bad.push('getDocument without isEvalSupported:false');
+    if (!/^params\b/.test(arg) && !/isEvalSupported\s*:\s*(?:false|!1)/.test(arg.split(')')[0] ?? '') && !builtSafely(text, m.index, arg)) bad.push('getDocument without isEvalSupported:false');
   }
   return bad;
 }

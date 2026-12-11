@@ -20,8 +20,10 @@ describe('worker host engine allow-list', () => {
     expect(src).not.toMatch(/import\s*\(/);
     expect(read('core/worker-host.ts')).not.toMatch(/import\s*\(/);
   });
-  it('every engine folder is in the allow-list and nothing else is', () => {
+  it('every engine folder is in the worker allow-list or the main-thread allow-list, and nothing else is', async () => {
+    // Since M2 some engines need a canvas and run on the main thread (engines/dom.ts); dom-host.test.ts checks that list the same way.
+    const { DOM_ENGINES } = await import('@/engines/dom');
     const dirs = fs.readdirSync('engines', { withFileTypes: true }).filter(d => d.isDirectory() && fs.existsSync(`engines/${d.name}/index.ts`)).map(d => d.name);
-    expect(Object.keys(ENGINES).sort()).toEqual(dirs.sort());
+    expect([...Object.keys(ENGINES), ...Object.values(DOM_ENGINES).map(e => e.id)].sort()).toEqual(dirs.sort());
   });
 });

@@ -7,6 +7,8 @@ type Ui = ComponentType<{ name: string }>;
 const PORTED: Record<string, Ui> = {
   pdfmerge: dynamic(() => import('./pdfmerge/ui')),
   pdfsplit: dynamic(() => import('./pdfsplit/ui')),
+  pdfcompress: dynamic(() => import('./pdfcompress/ui')),
+  pdforg: dynamic(() => import('./pdforg/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

@@ -34,3 +34,7 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .btn.wide { width: 100%; }
 .dz-hint { margin: 6px auto 0; }
 .fl-actions { gap: 4px; }
+.mt8{margin-top:8px}.mt12{margin-top:12px}.m0{margin:0}
+.ogt img.r90{transform:rotate(90deg)}.ogt img.r180{transform:rotate(180deg)}.ogt img.r270{transform:rotate(270deg)}
+.og-n{font-size:13px}.row.tight{gap:2px}.spread.tight{gap:4px}
+.h3{font-size:15px;margin:0 0 8px}

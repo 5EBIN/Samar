@@ -23,6 +23,14 @@ describe('build-output scan', () => {
     expect(unsafePdfCalls('/a.js', 'lib.getDocument({data:b})')).toHaveLength(1);
     expect(unsafePdfCalls('/a.js', 'x({isEvalSupported:!0})')).toContain('isEvalSupported set to true');
   });
+  it('accepts getDocument(x) only when x was just built with the forced flags as the last Object.assign argument', () => {
+    const ok = 'let c=await j(),e=Object.assign({},b,{data:a,cMapPacked:!0},{isEvalSupported:!1,enableScripting:!1}),f=c.getDocument(e);';
+    expect(unsafePdfCalls('/a.js', ok)).toEqual([]);
+    expect(unsafePdfCalls('/a.js', ok.replace('getDocument(e)', 'getDocument(b)'))).toHaveLength(1);
+    expect(unsafePdfCalls('/a.js', 'e=Object.assign({},{isEvalSupported:!1,enableScripting:!1},b),f=c.getDocument(e);')).toHaveLength(1);
+    expect(unsafePdfCalls('/a.js', 'e=Object.assign({},b,{isEvalSupported:!1,enableScripting:!1});e=b;c.getDocument(e);')).toHaveLength(1);
+    expect(unsafePdfCalls('/a.js', 'e=Object.assign({},b,{isEvalSupported:!1}),f=c.getDocument(e);')).toHaveLength(1);
+  });
   it('rejects inline scripts and dynamic code', () => {
     const files = ['/out/a.html', '/out/b.js'];
     const text: Record<string, string> = { '/out/a.html': '<script>alert(1)</script>', '/out/b.js': 'eval("1")' };

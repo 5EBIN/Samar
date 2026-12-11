@@ -1,7 +1,10 @@
 'use client';
 // Main-thread side of the worker host. Engines never load on page load (I6): the worker starts on first use.
 import * as Comlink from 'comlink';
-import type { EngineId, EngineInput, EngineOutput } from '@/engines';
+import { isEngineId } from '@/engines';
+import type { AnyEngineId, AnyInput, AnyOutput } from '@/engines/all';
+import { EngineError } from '@/engines/types';
+import { runInDom } from './dom-host';
 import type { HostApi } from './worker-host';
 
 let host: Comlink.Remote<HostApi> | null = null;
@@ -17,8 +20,10 @@ const buffersIn = (v: unknown, out: Transferable[] = []): Transferable[] => {
   return out;
 };
 
-export async function runEngine<K extends EngineId>(id: K, input: EngineInput<K>, onProgress?: (p: number) => void): Promise<EngineOutput<K>> {
+export async function runEngine<K extends AnyEngineId>(id: K, input: AnyInput<K>, onProgress?: (p: number) => void): Promise<AnyOutput<K>> {
+  if (!isEngineId(id)) return (await runInDom(id, input, onProgress)) as AnyOutput<K>;
+  if (typeof Worker === 'undefined') throw new EngineError('This browser cannot run workers.');
   const h = getHost();
   const cb = onProgress ? Comlink.proxy(onProgress) : undefined;
-  return (await h.run(id, Comlink.transfer(input, buffersIn(input)), {}, cb)) as EngineOutput<K>;
+  return (await h.run(id, Comlink.transfer(input, buffersIn(input)), {}, cb)) as AnyOutput<K>;
 }

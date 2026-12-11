@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { PORTED_IDS } from '@/tools/ported-ids';
 import { ToolMeta } from '@/tools/types';
 import { ENGINES } from '@/engines';
+import { DOM_ENGINES } from '@/engines/dom';
 import { read, readJson } from '../helpers';
 
 const manifest = readJson<{ tools: { id: string }[] }>('manifest/tools.json');
@@ -21,6 +22,6 @@ describe('ported tools', () => {
     const def = mod[id] as { id: string; engines: string[] };
     expect(def.id).toBe(id);
     ToolMeta.parse({ id: def.id, engines: def.engines, accepts: (def as never as { accepts: string[] }).accepts, limits: (def as never as { limits: unknown }).limits });
-    for (const e of def.engines) expect(Object.keys(ENGINES)).toContain(e);
+    for (const e of def.engines) expect([...Object.keys(ENGINES), ...Object.keys(DOM_ENGINES)]).toContain(e);
   });
 });

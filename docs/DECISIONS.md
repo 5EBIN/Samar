@@ -73,3 +73,10 @@ Adding `tests/fixtures/pdf/cve-2024-4367.pdf` (generated from the public PoC wit
 - Libraries are imported only in `engines/<id>/index.ts`. Tools run engines through `core/worker-host.ts`, which refuses any engine id that is not in the frozen `ENGINES` map. ESLint enforces the import rule on the compiled output.
 - One exception: `lib/content/render.ts` imports marked and DOMPurify to turn guide and blog Markdown into HTML at build time. It never ships to the browser and handles only files in this repo, so it is not an engine. The ESLint rule allows `lib/content/**` for that reason alone.
 - Turbopack emits the worker as its own chunk (`turbopack-worker-*.js`) loaded from the same origin; the build-output scan covers it.
+
+## 2026-12-11: Main-thread engines for canvas work
+
+- pdf.js page rendering and image encoding need a canvas, so the `pdfjs` and `canvas` engines run on the main thread through `core/dom-host.ts`, which has its own frozen allow-list (`engines/dom.ts`). pdf.js still parses in its own worker. Each engine folder must be in exactly one of the two allow-lists (tested).
+- pdf.js loads from the self-hosted `/vendor/pdfjs-dist/6.5.438/` copy, not bundled, so there is one pdf.js in the build. `openPdf` is the only caller of getDocument and puts `isEvalSupported:false, enableScripting:false` last.
+- The build-output scan now also accepts `getDocument(x)` when `x` was assigned just before from `Object.assign(…, {isEvalSupported:false, enableScripting:false})` with the flags last. Anything else still fails (tests cover the wrong order, a missing flag and a reassigned variable).
+- Bug found while porting Organize PDF pages, present in the demo too: putting several pages per sheet failed on a blank page. Blank pages now leave an empty cell.

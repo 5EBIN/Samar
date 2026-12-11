@@ -1,0 +1,97 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import Dropzone from '@/components/ui/Dropzone';
+import Msg, { type MsgState } from '@/components/ui/Msg';
+import ToolHead from '@/components/ui/ToolHead';
+import { runEngine } from '@/core/engine-client';
+import { takeHandFile } from '@/core/handoff';
+import { errorText, runTool } from '@/core/run';
+import { saveFile } from '@/core/save';
+import { initPages, move, pdforg, reset, rotate, toggle, type OrgPage } from './tool';
+
+const THUMBS = 80;
+
+export default function OrganizePdf({ name }: { name: string }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [pages, setPages] = useState<OrgPage[]>([]);
+  const [thumbs, setThumbs] = useState<Record<number, string>>({});
+  const [perSheet, setPerSheet] = useState<1 | 2 | 4>(1);
+  const [busy, setBusy] = useState('');
+  const [msg, setMsg] = useState<MsgState>(null);
+  const urls = useRef<string[]>([]);
+  const clearUrls = () => { urls.current.forEach(u => URL.revokeObjectURL(u)); urls.current = []; };
+  useEffect(() => clearUrls, []);
+
+  const load = async (f: File) => {
+    setBusy('Rendering pages…'); setMsg(null);
+    try {
+      const r = await runEngine('pdfjs', { op: 'render', pdf: await f.arrayBuffer(), scale: 0.3, type: 'image/jpeg', quality: 0.7, maxPages: THUMBS });
+      clearUrls();
+      const t: Record<number, string> = {};
+      for (const p of r.pages!) { const u = URL.createObjectURL(new Blob([p.bytes as BlobPart], { type: 'image/jpeg' })); urls.current.push(u); t[p.n] = u; }
+      setFile(f); setThumbs(t); setPages(initPages(Math.min(r.numPages, THUMBS)));
+      if (r.numPages > THUMBS) setMsg({ kind: 'warn', text: `Showing the first ${THUMBS} pages.` });
+    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
+    setBusy('');
+  };
+  const sample = async () => {
+    setBusy('Making sample…');
+    try {
+      const r = await runEngine('pdf-lib', { op: 'sample', title: 'Handout', pages: 6, hue: [0.4, 0.2, 0.7] });
+      await load(new File([r.bytes! as BlobPart], 'Handout.pdf', { type: 'application/pdf' }));
+    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); setBusy(''); }
+  };
+  useEffect(() => { const f = takeHandFile(pdforg.accepts); if (f) void load(f); else void sample(); }, []);
+
+  const kept = pages.filter(p => !p.del).length;
+  const save = async () => {
+    if (!file) return;
+    setBusy('Saving…'); setMsg(null);
+    try {
+      const r = await runTool(pdforg, [file], { pages, perSheet });
+      setMsg({ kind: 'ok', text: r.message });
+      for (const o of r.files) saveFile(o.name, o.bytes, o.type);
+    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
+    setBusy('');
+  };
+
+  return (
+    <div className="page">
+      <ToolHead name={name} sub="Delete, move and rotate pages, then save. Optional: several pages per sheet for printing handouts." />
+      <div className="work">
+        <div className="card">
+          <div className="spread"><h2 className="h3 m0">{pages.length} pages</h2><span className="note m0">Use the buttons under each page.</span></div>
+          <div className="oggrid mt12">
+            {busy === 'Rendering pages…' && <p className="sub">Rendering pages…</p>}
+            {pages.map((p, i) => (
+              <div key={p.n} className={p.del ? 'ogp del' : 'ogp'}>
+                <div className="ogt">{thumbs[p.n] && <img src={thumbs[p.n]} alt={`Page ${p.n}`} className={p.rot ? 'r' + p.rot : undefined} />}</div>
+                <div className="spread tight">
+                  <b className="og-n">{p.n}{p.del ? ' · deleted' : ''}</b>
+                  <span className="row tight">
+                    <button className="btn sm" aria-label={`Move page ${p.n} left`} disabled={!i} onClick={() => setPages(move(pages, i, -1))}>←</button>
+                    <button className="btn sm" aria-label={`Move page ${p.n} right`} disabled={i === pages.length - 1} onClick={() => setPages(move(pages, i, 1))}>→</button>
+                    <button className="btn sm" aria-label={`Rotate page ${p.n}`} onClick={() => setPages(rotate(pages, i))}>↻</button>
+                    <button className="btn sm" aria-label={`${p.del ? 'Restore' : 'Delete'} page ${p.n}`} onClick={() => setPages(toggle(pages, i))}>{p.del ? '↩' : '✕'}</button>
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="card stack">
+          <Dropzone accept=".pdf,application/pdf" title={file ? file.name : 'Drop a PDF'} hint={file ? 'drop another to replace' : 'or tap to choose'} onFiles={fs => void load(fs[0]!)} />
+          <div><label htmlFor="ogn">Pages per sheet</label>
+            <select id="ogn" className="field" value={perSheet} onChange={e => setPerSheet(+e.target.value as 1 | 2 | 4)}>
+              <option value={1}>1 (normal)</option><option value={2}>2 per A4 sheet</option><option value={4}>4 per A4 sheet</option>
+            </select></div>
+          <div className="stats"><div className="stat"><span>Kept</span><b>{kept}</b></div><div className="stat"><span>Deleted</span><b>{pages.length - kept}</b></div></div>
+          <button className="btn p wide" disabled={!kept || !!busy} onClick={save}>{busy === 'Saving…' ? busy : 'Save PDF'}</button>
+          <button className="btn wide" onClick={() => setPages(reset(pages))}>Reset</button>
+          <button className="btn wide" disabled={!!busy} onClick={sample}>{busy === 'Making sample…' ? busy : 'Try a sample PDF'}</button>
+          <Msg m={msg} />
+        </div>
+      </div>
+    </div>
+  );
+}
