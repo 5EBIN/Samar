@@ -277,3 +277,8 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - Tests: unit tests for the routing rules, the precache list (and its size on the real build), the model store (ranges, fallback, integrity, damaged cache, cancel, clear) and ranges in the local server. Browser gate (`tests/integration/offline.spec.ts`, chromium project): offline after one visit, the fallback page, a tool before and after first use, and `persist()` requested.
 - Two existing tests (`static-embed.test.ts`, `static-embed-golden.test.ts`) had their fetch stubs changed from bare names (`'w'`, `'tok'`) to `/models/v1/test/...` URLs returning real `Response` objects, because model files now load through the model store, which takes only same-origin `/models/` URLs. Their assertions are unchanged.
 - Sources: [Strategies for service worker caching (Chrome for Developers)](https://developer.chrome.com/docs/workbox/caching-strategies-overview), [Common techniques to build offline applications (web.dev)](https://web.dev/articles/offline-cookbook), [Persistent storage (web.dev)](https://web.dev/articles/persistent-storage).
+
+## 2026-12-11: Merge CSV files
+- Ported as the demo has it: columns are the union of every header in first-seen order, a `source_file` column is on by default, and duplicate removal ignores that column. The demo's generated order list is now `sampleOrders` in lib/csv.ts, shared with Split.
+- The demo's March sample adds a row that repeats an order but with "dup" in its notes column, so duplicate removal does not remove it. I kept the sample as it is; the browser test drops two identical files to show duplicates being removed.
+- Saved cells that start with = + - @ are neutralised, as in every CSV export here (`rowsToCsv`).

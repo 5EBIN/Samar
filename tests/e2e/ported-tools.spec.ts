@@ -405,6 +405,22 @@ test.describe('ported tools', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     expect((await dl).suggestedFilename()).toBe('data.json');
   });
+  test('Merge CSV files: the three samples line up by column name; duplicates removed; saved as merged.csv', async ({ page }) => {
+    await page.goto('/data/merge-csv-files');
+    await expect(page.locator('.stat', { hasText: 'Files' })).toContainText('3');
+    await expect(page.locator('.stat', { hasText: 'Rows' })).toContainText('31');
+    await expect(page.getByRole('region', { name: 'Merged table' })).toContainText('source_file');
+    await page.getByLabel('Remove duplicate rows').check();
+    await expect(page.locator('.stat', { hasText: 'Duplicates removed' })).toContainText('0'); // the demo's March "dup" row differs in its notes
+    const twin = { mimeType: 'text/csv', buffer: Buffer.from('order_id,amount\nX-1,5\n') };
+    await page.locator('input[type=file]').setInputFiles([{ name: 'x1.csv', ...twin }, { name: 'x2.csv', ...twin }]);
+    await expect(page.locator('.stat', { hasText: 'Duplicates removed' })).toContainText('1');
+    await page.getByRole('button', { name: 'Remove mar.csv' }).click();
+    await expect(page.getByRole('region', { name: 'Merged table' })).not.toContainText('notes');
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save merged CSV' }).click();
+    expect((await dl).suggestedFilename()).toBe('merged.csv');
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

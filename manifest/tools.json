@@ -728,7 +728,6 @@
       "categorySlug": "data",
       "slug": "merge-csv-files",
       "route": "/data/merge-csv-files",
-      "legacyId": "csvmerge",
       "guides": [
         "merge-csv-files"
       ],
