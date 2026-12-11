@@ -519,7 +519,6 @@
       "categorySlug": "ai",
       "slug": "prompt-library",
       "route": "/ai/prompt-library",
-      "legacyId": "prompts",
       "guides": [
         "prompt-structure-that-works"
       ],
@@ -537,7 +536,6 @@
       "categorySlug": "ai",
       "slug": "token-counter",
       "route": "/ai/token-counter",
-      "legacyId": "tokens",
       "guides": [],
       "status": "live"
     },

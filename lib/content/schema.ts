@@ -70,6 +70,25 @@ export const PromptSchema = z.strictObject({
   loop: z.string().max(80).nullable(), source: z.enum(['original']),
 });
 
+export type Prompt = z.infer<typeof PromptSchema>;
+/** Hidden or direction-changing characters (zero-width, bidi controls, word joiners, BOM). */
+export const HIDDEN_CHARS = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/;
+/** HANDOFF §7: a template must not smuggle hidden characters, override phrases, hidden links or Markdown images. */
+export function promptProblems(p: Prompt): string[] {
+  const out: string[] = [];
+  for (const [k, v] of Object.entries(p)) {
+    const texts = Array.isArray(v) ? v : [v];
+    if (texts.some(t => typeof t === 'string' && HIDDEN_CHARS.test(t))) out.push(`${k}: hidden characters`);
+  }
+  const all = [p.title, p.body, p.example_output].join('\n');
+  if (/\b(ignore|disregard|forget)\b[^.\n]{0,40}\b(previous|prior|above|earlier)\b[^.\n]{0,20}\b(instructions?|prompts?|rules?)\b/i.test(all)) out.push('override phrase');
+  if (/!\[[^\]]*\]\(/.test(all)) out.push('Markdown image');
+  if (/\]\(\s*[a-z][a-z0-9+.-]*:/i.test(all) || /<a\s/i.test(all)) out.push('hidden link');
+  for (const m of p.body.matchAll(/\{\{([^}]*)\}\}/g)) if (!p.variables.includes(m[1]!)) out.push(`body uses {{${m[1]}}}, which is not a variable`);
+  for (const v of p.variables) if (!p.body.includes(`{{${v}}}`)) out.push(`variable ${v} is not in the body`);
+  return out;
+}
+
 /**
  * MDX frontmatter in this repo is one `key: <JSON value>` per line between `---` fences.
  * Returns the raw object (null prototype) and the body. Throws on anything else.

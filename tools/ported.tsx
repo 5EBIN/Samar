@@ -27,6 +27,8 @@ const PORTED: Record<string, Ui> = {
   imgresize: dynamic(() => import('./imgresize/ui')),
   exif: dynamic(() => import('./exif/ui')),
   blurimg: dynamic(() => import('./blurimg/ui')),
+  prompts: dynamic(() => import('./prompts/ui')),
+  tokens: dynamic(() => import('./tokens/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

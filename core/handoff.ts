@@ -2,7 +2,8 @@
 // Cross-tool handoff (HANDOFF §4.4): in memory only, never in the URL.
 import { accepts } from '@/tools/types';
 
-type Hand = { file?: File; text?: string };
+/** prompt opens the prompt library on a template (id) or a search (q), as the demo's ATS and home search did. */
+type Hand = { file?: File; text?: string; prompt?: { id?: string; q?: string } };
 let hand: Hand | null = null;
 
 export const putHand = (h: Hand) => { hand = h; };
@@ -13,6 +14,10 @@ export function takeHandFile(accept: string[]): File | null {
 }
 export function takeHandText(): string | null {
   if (hand?.text != null) { const t = hand.text; hand = null; return t; }
+  return null;
+}
+export function takeHandPrompt(): { id?: string; q?: string } | null {
+  if (hand?.prompt) { const p = hand.prompt; hand = null; return p; }
   return null;
 }
 /** For the legacy bridge: hands whatever is pending to the legacy runtime. */

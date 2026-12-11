@@ -236,4 +236,36 @@ test.describe('ported tools', () => {
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(page.locator('.stat', { hasText: 'Boxes' })).toContainText('2');
   });
+
+  test('Prompt library: filter, fill a blank, star, copy and hand the prompt to the token counter', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/ai/prompt-library');
+    await expect(page.locator('.pc')).toHaveCount(15);
+    await page.getByRole('button', { name: 'Managers' }).click();
+    await expect(page.locator('.pc')).toHaveCount(2);
+    await page.getByRole('button', { name: 'Managers' }).click();
+    await page.getByLabel('Search templates').fill('sql');
+    await page.getByRole('button', { name: 'SQL from plain English' }).click();
+    await expect(page.locator('.out mark')).toHaveCount(2);
+    await page.getByLabel('question').fill('top 5 customers by revenue');
+    await expect(page.locator('.out mark')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Star SQL from plain English' }).click();
+    await page.reload();
+    await page.getByRole('button', { name: '★ Starred' }).click();
+    await expect(page.locator('.pc')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Copy prompt' }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('{{schema}}');
+    await page.getByRole('button', { name: 'Count tokens' }).click();
+    await expect(page).toHaveURL(/\/ai\/token-counter/);
+    await expect(page.getByLabel('Text to count')).toHaveValue(/Given this schema/);
+  });
+
+  test('Token counter: the sample, then cleared, then code counted as code', async ({ page }) => {
+    await page.goto('/ai/token-counter');
+    await expect(page.locator('.stat', { hasText: 'Words' })).toContainText('32');
+    await page.getByRole('button', { name: 'Clear' }).click();
+    await expect(page.locator('.stat', { hasText: 'Characters' })).toContainText('0');
+    await page.getByLabel('Text to count').fill('function f(a){return a.map(x=>x*2);}');
+    await expect(page.getByText('(code)')).toBeVisible();
+  });
 });

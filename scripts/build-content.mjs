@@ -3,7 +3,7 @@
 // and writes .generated/content.json for the pages. Fails the build on any invalid file.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ManifestSchema, RoutesSchema, GuideFrontmatter, BlogFrontmatter, LegalFrontmatter, PromptSchema, parseStrict, splitFrontmatter } from '../lib/content/schema.ts';
+import { ManifestSchema, RoutesSchema, GuideFrontmatter, BlogFrontmatter, LegalFrontmatter, PromptSchema, promptProblems, parseStrict, splitFrontmatter } from '../lib/content/schema.ts';
 import { renderBody } from '../lib/content/render.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -30,6 +30,7 @@ for (const g of [...guides, ...posts]) {
 }
 const prompts = fs.readdirSync(path.join(root, 'prompts')).filter(f => f.endsWith('.json')).sort()
   .map(f => parseStrict(PromptSchema, json(`prompts/${f}`), `prompts/${f}`));
+for (const p of prompts) { const bad = promptProblems(p); if (bad.length) throw new Error(`prompts/${p.id}.json: ${bad.join('; ')}`); }
 
 fs.mkdirSync(path.join(root, '.generated'), { recursive: true });
 fs.writeFileSync(path.join(root, '.generated/content.json'), JSON.stringify({ guides, posts, legal, prompts: prompts.length }, null, 1) + '\n');
