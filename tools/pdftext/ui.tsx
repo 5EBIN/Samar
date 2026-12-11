@@ -64,6 +64,7 @@ export default function PdfToText({ name }: { name: string }) {
           </div>
           <button className="btn wide" disabled={!!busy} onClick={sample}>{busy === 'Making sample…' ? busy : 'Try a sample PDF'}</button>
           <Msg m={msg} />
+          {out && !out.hasText && file && <button className="btn wide" onClick={() => { putHand({ file }); router.push(routes.ocr); }}>Read it with OCR</button>}
         </div>
       </div>
     </div>

@@ -34,7 +34,7 @@ export const ToolSchema = z.strictObject({
   description: text(200),
   keywords: z.string().max(400),
   preview: z.boolean(),
-  engines: z.array(z.enum(['pdf-lib', 'pdfjs-dist', 'qrcode-generator', 'marked', 'dompurify', 'fflate', 'html-to-image'])),
+  engines: z.array(z.enum(['pdf-lib', 'pdfjs-dist', 'qrcode-generator', 'marked', 'dompurify', 'fflate', 'html-to-image', 'tesseract.js'])),
   helpers: z.array(z.string().max(20)),
   categorySlug: slug,
   slug,

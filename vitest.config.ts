@@ -7,6 +7,8 @@ export default defineConfig({
       { find: '@', replacement: path.resolve(import.meta.dirname) },
       // The browser loads pdf.js from /vendor; in Node the same version comes from its Node build.
       { find: /^\/vendor\/pdfjs-dist\/6\.5\.438\/pdf\.min\.mjs$/, replacement: 'pdfjs-dist/legacy/build/pdf.mjs' },
+      // Same for tesseract.js: the browser loads the patched ESM build from /vendor; Node uses the package's Node build.
+      { find: /^\/vendor\/tesseract\.js\/7\.0\.0\/tesseract\.esm\.min\.js$/, replacement: 'tesseract.js' },
     ],
   },
   publicDir: false,

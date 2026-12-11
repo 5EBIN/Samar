@@ -42,12 +42,13 @@ const USES = {
   'zod': 'Checking tool manifests and inputs', 'comlink': 'Talking to background workers', 'serwist': 'Offline support',
   'pdf-lib': 'Editing PDFs', 'pdfjs-dist': 'Reading and rendering PDFs', 'qrcode-generator': 'QR codes', 'marked': 'Markdown',
   'dompurify': 'Cleaning HTML and SVG', 'fflate': 'ZIP files', 'html-to-image': 'Exporting previews as images',
+  'tesseract.js': 'OCR: reading text from images and scans (loaded only when the OCR tool runs)',
   '@fontsource/dm-sans': 'Font', '@fontsource/dm-serif-display': 'Font', '@fontsource/ibm-plex-mono': 'Font', '@fontsource/space-grotesk': 'Font',
 };
 const pkgJson = json('package.json');
 // Packages that ship inside another package's vendored build (pdf-lib's bundle carries these).
-const BUNDLED = { 'pako': 'pdf-lib', '@pdf-lib/standard-fonts': 'pdf-lib', '@pdf-lib/upng': 'pdf-lib', 'tslib': 'pdf-lib' };
-const BUNDLED_USES = { 'pako': 'Compression inside pdf-lib', '@pdf-lib/standard-fonts': 'Standard PDF font metrics inside pdf-lib', '@pdf-lib/upng': 'PNG decoding inside pdf-lib', 'tslib': 'TypeScript helpers inside pdf-lib' };
+const BUNDLED = { 'tesseract.js-core': 'tesseract.js', 'pako': 'pdf-lib', '@pdf-lib/standard-fonts': 'pdf-lib', '@pdf-lib/upng': 'pdf-lib', 'tslib': 'pdf-lib' };
+const BUNDLED_USES = { 'tesseract.js-core': 'The Tesseract OCR engine compiled to WebAssembly, served beside tesseract.js', 'pako': 'Compression inside pdf-lib', '@pdf-lib/standard-fonts': 'Standard PDF font metrics inside pdf-lib', '@pdf-lib/upng': 'PNG decoding inside pdf-lib', 'tslib': 'TypeScript helpers inside pdf-lib' };
 const HEADER_NOTICE = { 'qrcode-generator': 'dist/qrcode.js' };
 const pkgDir = name => path.join(root, 'node_modules', name);
 const licenceText = name => {
@@ -85,6 +86,8 @@ const licRows = [
 const lock = json('models.lock.json');
 if (lock['blink-8M'].license !== 'mit') throw new Error('licences: blink-8M licence changed in models.lock.json');
 licRows.push({ name: 'blink-8M embedding model (MinishLab)', version: lock['blink-8M'].revision.slice(0, 10), license: 'MIT', use: 'Meaning-based search in Search your files and the meaning check in the feedback analyser (served from /models/v1, loaded only when turned on)', text: fs.readFileSync(path.join(root, 'models/blink-8M.LICENSE'), 'utf8').trim() });
+if (lock.tesseract?.license !== 'apache-2.0') throw new Error('licences: Tesseract data licence changed in models.lock.json');
+licRows.push({ name: 'Tesseract language data (eng, ara, hin, 4.0.0_best_int)', version: '4.0.0_best_int', license: 'Apache-2.0', use: 'OCR in English, Arabic and Hindi (served from /models/v1/tesseract, loaded only when OCR runs with that language)', text: fs.readFileSync(path.join(root, 'node_modules/tesseract.js-core/LICENSE'), 'utf8').trim() });
 licRows.push({ name: 'VADER sentiment lexicon', version: 'see engines/vader/LICENSE', license: 'MIT', use: 'Sentiment scores for survey comments (engines/vader)', text: fs.readFileSync(path.join(root, 'engines/vader/LICENSE'), 'utf8').trim() });
 // NOTICE is generated from the same rows, so it can never drift from /licenses (a test checks it).
 const noticeText = rows => ['Localkit', 'Copyright the Localkit authors. Licensed under the Apache License, Version 2.0 (see LICENSE).', '',

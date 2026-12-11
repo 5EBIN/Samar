@@ -354,8 +354,11 @@
       "name": "OCR: image or scan to text",
       "description": "Read text from photos and scanned PDFs",
       "keywords": "ocr scan image to text tesseract",
-      "preview": true,
-      "engines": [],
+      "preview": false,
+      "engines": [
+        "tesseract.js",
+        "pdfjs-dist"
+      ],
       "helpers": [
         "dropzone",
         "takeHand"
@@ -364,7 +367,7 @@
       "slug": "ocr-image-or-scan-to-text",
       "route": "/pdf/ocr-image-or-scan-to-text",
       "guides": [],
-      "status": "preview"
+      "status": "live"
     },
     {
       "id": "imgcompress",

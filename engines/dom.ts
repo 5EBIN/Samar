@@ -3,12 +3,14 @@
 import { canvasEngine } from './canvas';
 import { htmlToImage } from './html-to-image';
 import { pdfjs } from './pdfjs';
+import { tesseract } from './tesseract';
 import type { Engine } from './types';
 
 export const DOM_ENGINES = Object.freeze({
   pdfjs,
   canvas: canvasEngine,
   'html-to-image': htmlToImage,
+  tesseract,
 } satisfies Record<string, Engine<never, unknown, never>>);
 export type DomEngineId = keyof typeof DOM_ENGINES;
 export type DomEngineInput<K extends DomEngineId> = Parameters<(typeof DOM_ENGINES)[K]['run']>[0];

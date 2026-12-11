@@ -178,8 +178,36 @@ test.describe('ported tools', () => {
     await expect(page).toHaveURL(/\/featured\/search-your-files/);
     await expect(page.getByText('survey-comments.csv')).toBeVisible();
   });
-  test('Previews (OCR, background remover, speech to text): the page says nothing runs yet and names a dropped file', async ({ page }) => {
-    for (const [route, file, type] of [['/pdf/ocr-image-or-scan-to-text', 'scan.png', 'image/png'], ['/image/background-remover', 'me.jpg', 'image/jpeg'], ['/ai/speech-to-text', 'note.mp3', 'audio/mpeg']] as const) {
+  test('OCR: nothing loads until a file is read; English, then Arabic, read in the page with self-hosted, locked files only', async ({ page, baseURL }) => {
+    test.setTimeout(180_000);
+    const off: string[] = [], loaded: string[] = [], errors: string[] = [];
+    page.on('request', r => {
+      const u = new URL(r.url());
+      if (u.origin !== new URL(baseURL!).origin && u.protocol !== 'blob:' && u.protocol !== 'data:') off.push(r.url());
+      if (/^\/(?:models\/v1\/tesseract|vendor\/tesseract)/.test(u.pathname)) loaded.push(u.pathname);
+    });
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.goto('/pdf/ocr-image-or-scan-to-text');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('OCR: image or scan to text');
+    expect(loaded).toEqual([]); // nothing until the first read
+    await page.locator('input[type=file]').setInputFiles('tests/fixtures/ocr/english.png');
+    await expect(page.locator('.out')).toContainText('INVOICE 1042', { timeout: 120_000 });
+    await expect(page.locator('.stat', { hasText: 'Words' })).not.toContainText('–');
+    expect(loaded).toContain('/models/v1/tesseract/4.0.0_best_int/eng.traineddata');
+    expect(loaded.some(p => /^\/vendor\/tesseract\.js-core\/7\.0\.0\/tesseract-core-(?:relaxedsimd-|simd-)?lstm\.wasm\.js$/.test(p))).toBe(true);
+    expect(loaded).not.toContain('/models/v1/tesseract/4.0.0_best_int/ara.traineddata');
+    await page.getByRole('button', { name: 'Arabic' }).click();
+    await page.getByRole('button', { name: 'English' }).click();
+    await page.locator('input[type=file]').setInputFiles('tests/fixtures/ocr/arabic.png');
+    await expect(page.locator('.out')).toContainText('شكرا', { timeout: 120_000 });
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save .txt' }).click();
+    expect((await dl).suggestedFilename()).toBe('arabic-text.txt');
+    expect(off).toEqual([]);
+    expect(errors.filter(e => /Trusted Type|Content Security Policy|Refused/i.test(e))).toEqual([]);
+  });
+  test('Previews (background remover, speech to text): the page says nothing runs yet and names a dropped file', async ({ page }) => {
+    for (const [route, file, type] of [['/image/background-remover', 'me.jpg', 'image/jpeg'], ['/ai/speech-to-text', 'note.mp3', 'audio/mpeg']] as const) {
       await page.goto(route);
       await expect(page.getByText('Preview', { exact: true })).toBeVisible();
       await expect(page.locator('.preview')).toContainText('nothing happens to your file');

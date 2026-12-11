@@ -3,7 +3,7 @@
 import { EngineError, type Engine } from '../types';
 
 export type CanvasInput =
-  | { op: 'encode'; image: ArrayBuffer; type: EncodeType; quality?: number; width?: number; height?: number; maxSide?: number; background?: string; /** Source rectangle [x, y, w, h] in image pixels; default the whole image. */ crop?: [number, number, number, number] }
+  | { op: 'encode'; image: ArrayBuffer; type: EncodeType; quality?: number; width?: number; height?: number; maxSide?: number; background?: string; /** Source rectangle [x, y, w, h] in image pixels; default the whole image. */ crop?: [number, number, number, number]; /** Quarter turns clockwise after scaling (OCR tries a page that was scanned sideways). */ turn?: 0 | 1 | 2 | 3 }
   | { op: 'size'; image: ArrayBuffer }
   | { op: 'redact'; image: ArrayBuffer; boxes: Box[]; type: 'image/png' | 'image/jpeg'; quality?: number }
   | { op: 'sampleImage' }
@@ -99,12 +99,15 @@ export const canvasEngine: Engine<CanvasInput, CanvasOutput> = {
         let src: [number, number, number, number];
         try { src = clampCrop(b.width, b.height, input.crop); } catch (e) { b.close(); throw e; }
         const [w, h] = fitSize(src[2], src[3], input);
+        const turn = input.turn ?? 0;
+        if (![0, 1, 2, 3].includes(turn)) { b.close(); throw new EngineError('That turn is not valid.'); }
         let c: HTMLCanvasElement;
-        try { c = canvas(w, h); } catch (e) { b.close(); throw e; }
+        try { c = turn % 2 ? canvas(h, w) : canvas(w, h); } catch (e) { b.close(); throw e; }
         const x = c.getContext('2d')!;
         const bg = input.background ?? (input.type === 'image/jpeg' ? '#fff' : '');
         if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); }
-        x.drawImage(b, src[0], src[1], src[2], src[3], 0, 0, c.width, c.height); b.close();
+        x.translate(c.width / 2, c.height / 2); x.rotate(turn * Math.PI / 2);
+        x.drawImage(b, src[0], src[1], src[2], src[3], -w / 2, -h / 2, w, h); b.close();
         const blob = await toBlob(c, input.type, input.quality);
         return { bytes: new Uint8Array(await blob.arrayBuffer()), width: c.width, height: c.height, type: blob.type || input.type };
       }

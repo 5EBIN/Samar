@@ -57,6 +57,27 @@ for (const [id, e] of Object.entries(ENGINES)) {
 }
 assets.pdfjsWorker = `/vendor/pdfjs-dist/${pdfjsV}/pdf.worker.min.mjs`;
 
+// OCR (tesseract.js): the patched library and worker (see scripts/tesseract-patch.mjs), Localkit's worker entry and the three
+// LSTM cores (plain, SIMD, relaxed SIMD; the worker picks one). Not legacy engines, so they stay out of legacy/assets.json.
+{
+  const { patchTesseract } = await import('./tesseract-patch.mjs');
+  const tv = ver('tesseract.js'), cv = ver('tesseract.js-core');
+  const put = (rel, buf) => {
+    const to = path.join(outRoot, rel);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.writeFileSync(to, buf);
+    hashes['/vendor/' + rel] = sha(buf);
+  };
+  for (const f of ['worker.min.js', 'tesseract.esm.min.js']) put(`tesseract.js/${tv}/${f}`, Buffer.from(patchTesseract(fs.readFileSync(nm(`tesseract.js/dist/${f}`), 'utf8'), f)));
+  put(`tesseract.js/${tv}/worker.min.js.LICENSE.txt`, fs.readFileSync(nm('tesseract.js/dist/worker.min.js.LICENSE.txt')));
+  put(`tesseract.js/${tv}/LICENSE.md`, fs.readFileSync(nm('tesseract.js/LICENSE.md')));
+  const shim = fs.readFileSync(path.join(root, 'scripts/vendor-shims/tesseract-worker.js'), 'utf8');
+  put(`tesseract.js/${tv}/localkit-worker.js`, Buffer.from(shim.replaceAll('__VERSION__', tv).replaceAll('__CORE__', cv)));
+  for (const f of ['tesseract-core-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js', 'tesseract-core-relaxedsimd-lstm.wasm.js', 'LICENSE']) {
+    put(`tesseract.js-core/${cv}/${f}`, fs.readFileSync(nm(`tesseract.js-core/${f}`)));
+  }
+}
+
 const lockPath = path.join(root, 'vendor.lock.json');
 const sorted = Object.fromEntries(Object.entries(hashes).sort(([a], [b]) => a.localeCompare(b)));
 if (update || !fs.existsSync(lockPath)) {

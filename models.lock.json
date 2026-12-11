@@ -14,5 +14,20 @@
     "card": {
       "README.md": "3e71ed2fcdfeec4deb185aa61ce73a07c673168f2af3b6c570bbbcb2f2b28322"
     }
+  },
+  "tesseract": {
+    "source": "Sebin's uploads of Tesseract 4.0.0_best_int eng, ara and hin. The same bytes as npm @tesseract.js-data/{eng,ara,hin}@1.0.0 after gunzip.",
+    "license": "apache-2.0",
+    "path": "/models/v1/tesseract/4.0.0_best_int/",
+    "files": {
+      "eng.traineddata": "5dc5d8d640a212c9d6184921ba103b186f50e0fed9ee716c53e6b312b400d747",
+      "ara.traineddata": "e7d6494e2ef249ee97ad151eb01e0e6ae3aaf429256442ad6af534862a2a8c0f",
+      "hin.traineddata": "187d00e09ac523b0e7c8c3edf93050ffc1caa8083674fd637f6a493178c5caff"
+    },
+    "gz": {
+      "eng.traineddata.gz": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91",
+      "ara.traineddata.gz": "f4746c44b02342dd5b3d4f0198000f47d7c49f1a229e63e0f436c0592dcd9639",
+      "hin.traineddata.gz": "f3b6a0d320df38d886178cdd727b90dbf9df3db053adb32bd9cf73f0463cda07"
+    }
   }
 }
