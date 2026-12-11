@@ -227,3 +227,11 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - Transformers loads models only from `/gate-models/` with remote models off. CPU uses the quantized (q8) files and WebGPU the fp32 files, matching what `fetch-models.mjs` keeps. One thread, because the site is not cross-origin isolated.
 - Scoring: mask IoU against `product.mask.png` (pass at 0.9) and word error rate against `speech-en.txt` (pass at 0.15). I chose these marks only to catch a broken run. Sebin decides whether to enable the tools from the recorded seconds, memory and scores.
 - Nothing here has run in a browser yet (see SKIPPED-CHECKS.md). Unit tests cover the scoring, the server's mounts and headers, and that the CPU bundle builds with no eval and only the ORT import.
+
+## 2026-12-11: ATS and resume checker
+
+- I ported the scorer from the demo line by line. On the sample it gives 77 (keywords 25, coverage 21, sections 15, bullets 9, title 7), which matches what the demo's own code gives when I run it in Node. A test pins those numbers. The requirement-line rule strips a leading "2+" with the bullet mark, as the demo does.
+- Requirement coverage uses the demo's word overlap with skill synonyms. When the person ticks "Match requirements by meaning too", it also uses blink-8M embeddings, and the better of the two scores counts. So the meaning match can only add matches the words missed, and the sample's score stays 77 either way. Cosines map onto the overlap scale from 0.2 (counts nothing) to 0.5 (counts fully). I set those ends from the sample, so they are not yet checked on labelled pairs (SKIPPED-CHECKS.md). The model loads only when the box is ticked, as in the feedback analyser.
+- Resumes are read from PDF (pdf.js text layer), .txt or .md. Word files say "not supported yet" until mammoth is approved. The parse warnings are the demo's three.
+- "Rewrite bullets with a prompt" opens the prompt library on the Resume bullet rewrite template through the in-memory hand-off.
+- /licenses now has an "Ideas we adapted" section that credits Resume Matcher (Apache-2.0) for the weighting idea, as HANDOFF §8 asks. No code was taken from it.

@@ -644,7 +644,6 @@
       "categorySlug": "career",
       "slug": "ats-and-resume-checker",
       "route": "/career/ats-and-resume-checker",
-      "legacyId": "ats",
       "guides": [
         "how-ats-reads-your-resume"
       ],

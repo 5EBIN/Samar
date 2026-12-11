@@ -1,0 +1,26 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ATS scoring (the demo's method) > scores the demo sample the way the demo did, with every part shown 1`] = `
+{
+  "parts": [
+    "8 of 11 job keywords found",
+    "5 strong, 0 partial of 6",
+    "5 of 5 standard sections",
+    "2 of 4 bullets have a strong verb and a number",
+    "Title words from “Frontend Engineer (React)”",
+  ],
+  "score": 77,
+  "verdict": "Strong fit",
+}
+`;
+
+exports[`ATS scoring (the demo's method) > scores the demo sample the way the demo did, with every part shown 2`] = `
+[
+  "Strong",
+  "Strong",
+  "Strong",
+  "Strong",
+  "Strong",
+  "Missing",
+]
+`;
