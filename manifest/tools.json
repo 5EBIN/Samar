@@ -363,7 +363,6 @@
       "categorySlug": "pdf",
       "slug": "ocr-image-or-scan-to-text",
       "route": "/pdf/ocr-image-or-scan-to-text",
-      "legacyId": "ocr",
       "guides": [],
       "status": "preview"
     },
@@ -462,7 +461,6 @@
       "categorySlug": "image",
       "slug": "background-remover",
       "route": "/image/background-remover",
-      "legacyId": "bgremove",
       "guides": [],
       "status": "preview"
     },
@@ -633,7 +631,6 @@
       "categorySlug": "ai",
       "slug": "speech-to-text",
       "route": "/ai/speech-to-text",
-      "legacyId": "stt",
       "guides": [],
       "status": "preview"
     },

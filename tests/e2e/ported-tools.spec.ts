@@ -178,4 +178,13 @@ test.describe('ported tools', () => {
     await expect(page).toHaveURL(/\/featured\/search-your-files/);
     await expect(page.getByText('survey-comments.csv')).toBeVisible();
   });
+  test('Previews (OCR, background remover, speech to text): the page says nothing runs yet and names a dropped file', async ({ page }) => {
+    for (const [route, file, type] of [['/pdf/ocr-image-or-scan-to-text', 'scan.png', 'image/png'], ['/image/background-remover', 'me.jpg', 'image/jpeg'], ['/ai/speech-to-text', 'note.mp3', 'audio/mpeg']] as const) {
+      await page.goto(route);
+      await expect(page.getByText('Preview', { exact: true })).toBeVisible();
+      await expect(page.locator('.preview')).toContainText('nothing happens to your file');
+      await page.locator('input[type=file]').setInputFiles({ name: file, mimeType: type, buffer: Buffer.from('x') });
+      await expect(page.getByText(file)).toBeVisible();
+    }
+  });
 });

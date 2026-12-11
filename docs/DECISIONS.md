@@ -150,3 +150,9 @@ Adding `tests/fixtures/pdf/cve-2024-4367.pdf` (generated from the public PoC wit
 - Themes: the demo's shared non-sentiment words (|valence| < 1.9), at most 8. With the meaning check on, each comment joins the theme whose centre (mean embedding of the comments using that word) is nearest, among the themes it mentions, or any theme at cosine ≥ 0.5 if it mentions none. Plain k-means over the embeddings, which I tried first, gave mixed groups on the sample (late deliveries next to rude agents) with misleading names, so the groups are seeded by the words. Deviation from "embeddings + clustering" in HANDOFF §6; noted here.
 - Users can change any label before exporting; the export has a "changed by hand" column, the VADER score and the meaning score. Every cell goes through the formula guard, so negative scores read '-0.44 in a spreadsheet, as in the NPS export.
 - The manifest's `engines` field lists npm packages only (zod enum), so it stays `fflate` (the Excel reader); the tool definition names vader, static-embed and fflate.
+
+## 2026-12-11: OCR, background remover and speech to text stay previews
+
+- The demo has these three as previews with no engine, and HANDOFF §15 puts the heavy models in Phase 4. They are ported as previews: one shared page (`components/ui/PreviewTool.tsx`) with the demo's text and example output, and a pipeline that refuses to run. A dropped file is only named; nothing reads it. The demo's line "In production this runs …" became "this tool is a preview, so the file is not read", since the site is the production one.
+- Making them real needs packages that are not installed (tesseract.js with its language data, onnxruntime-web with an ISNet model, a Whisper runtime). Those wait for Sebin's yes, per the rule on installs.
+- `.checker` and `.preview` are copied from legacy.css into globals.css, as they are needed after legacy/ goes.

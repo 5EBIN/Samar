@@ -20,6 +20,9 @@ const PORTED: Record<string, Ui> = {
   nps: dynamic(() => import('./nps/ui')),
   samplesize: dynamic(() => import('./samplesize/ui')),
   survtext: dynamic(() => import('./survtext/ui')),
+  ocr: dynamic(() => import('./ocr/ui')),
+  bgremove: dynamic(() => import('./bgremove/ui')),
+  stt: dynamic(() => import('./stt/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {
