@@ -12,6 +12,7 @@ const PORTED: Record<string, Ui> = {
   imgcompress: dynamic(() => import('./imgcompress/ui')),
   imgkb: dynamic(() => import('./imgkb/ui')),
   rag: dynamic(() => import('./rag/ui')),
+  uigen: dynamic(() => import('./uigen/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

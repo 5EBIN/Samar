@@ -1,0 +1,1000 @@
+{
+ "source": "Demo UG (legacy/legacy-runtime.js), sample brief, hue 250",
+ "cases": [
+  {
+   "fam": "clean",
+   "goal": "sell",
+   "seed": 7,
+   "pages": [
+    {
+     "key": "nav:bar hero:split logos:row feat:grid quote:big price:cards faq:acc cta:band foot:cols",
+     "e": 13.15,
+     "html": [
+      "5a0d172e40f014c69bdfb3afab98f2a6980a0b04ce00be4272121ce0e59922c4",
+      "5a0d172e40f014c69bdfb3afab98f2a6980a0b04ce00be4272121ce0e59922c4"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center logos:row quote:grid stats:row feat:grid price:cards cta:band foot:cols",
+     "e": 11.15,
+     "html": [
+      "401dc9dc944486512bddb7b240caf92bc1faef5465daa029583cac5920fa6417",
+      "401dc9dc944486512bddb7b240caf92bc1faef5465daa029583cac5920fa6417"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center logos:row feat:steps feat:grid quote:big price:cards faq:acc cta:band foot:cols",
+     "e": 11.2,
+     "html": [
+      "67ecfb25b26e6aaba3ffe89f167d19a0460b5cddcae3f6e0b1e24338769b27a9",
+      "67ecfb25b26e6aaba3ffe89f167d19a0460b5cddcae3f6e0b1e24338769b27a9"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:row quote:grid stats:row feat:grid feat:rows price:cards cta:band foot:cols",
+     "e": 11.2,
+     "html": [
+      "66f446d232e0f90409694bf3801cc65ba7ab5ba770bd1152daf95801d13ee692",
+      "66f446d232e0f90409694bf3801cc65ba7ab5ba770bd1152daf95801d13ee692"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split stats:row feat:steps feat:grid quote:big price:cards cta:band foot:cols",
+     "e": 11.85,
+     "html": [
+      "94e0797e8e99359c37816b24f67cd3271f05037e1f4094c75785effb051fceb6",
+      "94e0797e8e99359c37816b24f67cd3271f05037e1f4094c75785effb051fceb6"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:row feat:grid feat:rows quote:big price:cards cta:band foot:cols",
+     "e": 12.65,
+     "html": [
+      "9efe8f867fd975fb2dc085613bd9acac816d0fcfc1e499de45dbc8ccf6d39e6d",
+      "9efe8f867fd975fb2dc085613bd9acac816d0fcfc1e499de45dbc8ccf6d39e6d"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "clean",
+   "goal": "sell",
+   "seed": 337897,
+   "pages": [
+    {
+     "key": "nav:bar hero:split logos:row feat:grid quote:big price:cards faq:acc cta:band foot:cols",
+     "e": 13.15,
+     "html": [
+      "5a0d172e40f014c69bdfb3afab98f2a6980a0b04ce00be4272121ce0e59922c4",
+      "5a0d172e40f014c69bdfb3afab98f2a6980a0b04ce00be4272121ce0e59922c4"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center quote:grid stats:row feat:grid feat:rows price:cards cta:band foot:cols",
+     "e": 10.6,
+     "html": [
+      "66e8a2b2820052290fd545db55146a8f55d2bffc79cf8474434cbe66d96201ae",
+      "66e8a2b2820052290fd545db55146a8f55d2bffc79cf8474434cbe66d96201ae"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:row quote:grid stats:row feat:grid price:cards cta:band foot:cols",
+     "e": 12.15,
+     "html": [
+      "7ba605ee16929e7d2f980bc4613bb07b40f93a96e49ddb8adeaf30c1ff465cf8",
+      "7ba605ee16929e7d2f980bc4613bb07b40f93a96e49ddb8adeaf30c1ff465cf8"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split stats:row feat:rows feat:grid quote:big price:cards cta:band foot:cols",
+     "e": 11.85,
+     "html": [
+      "6127b6cd49cf564abcae8d86c2a72e97951b7bcb0e26be816df93f2e39582cc0",
+      "6127b6cd49cf564abcae8d86c2a72e97951b7bcb0e26be816df93f2e39582cc0"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center logos:row feat:grid feat:rows quote:big price:cards cta:band foot:cols",
+     "e": 11.65,
+     "html": [
+      "24a777e283b9db66db7e40cbd9a980db82dbb1fb2a0ab1d2912b25945700280c",
+      "24a777e283b9db66db7e40cbd9a980db82dbb1fb2a0ab1d2912b25945700280c"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split stats:row feat:grid quote:big price:cards faq:acc cta:band foot:cols",
+     "e": 12.35,
+     "html": [
+      "1d43efc9834a189519ae900f52365515f2a328eac4ca1fed941177bafdc2d994",
+      "1d43efc9834a189519ae900f52365515f2a328eac4ca1fed941177bafdc2d994"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "clean",
+   "goal": "sell",
+   "seed": 123456,
+   "pages": [
+    {
+     "key": "nav:bar hero:split logos:row feat:rows feat:grid quote:big price:cards cta:band foot:cols",
+     "e": 12.65,
+     "html": [
+      "302566d9c0c53521594b4d25c78b38e9f08855473f6085660484c07168399a7b",
+      "302566d9c0c53521594b4d25c78b38e9f08855473f6085660484c07168399a7b"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center feat:steps feat:grid quote:big price:cards faq:acc cta:band foot:cols",
+     "e": 11.35,
+     "html": [
+      "1abe87a4711bd15e03ef21680e6bda84794fdbc970a2efd8ccd2ce924ab43ca5",
+      "1abe87a4711bd15e03ef21680e6bda84794fdbc970a2efd8ccd2ce924ab43ca5"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center logos:row quote:grid stats:row feat:grid price:cards cta:band foot:cols",
+     "e": 11.15,
+     "html": [
+      "401dc9dc944486512bddb7b240caf92bc1faef5465daa029583cac5920fa6417",
+      "401dc9dc944486512bddb7b240caf92bc1faef5465daa029583cac5920fa6417"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:row quote:grid stats:row feat:steps feat:grid price:cards faq:acc cta:band foot:cols",
+     "e": 10.75,
+     "html": [
+      "cf0bef564625a203d4f0664a78f0686d6d15d3b43e126912707841a91fb349f8",
+      "cf0bef564625a203d4f0664a78f0686d6d15d3b43e126912707841a91fb349f8"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center logos:row feat:rows feat:grid quote:big price:cards cta:band foot:cols",
+     "e": 11.65,
+     "html": [
+      "a2d642955eb9378d072e65fc64c04cc03c4f07c83ad3ff502b0343d301c2a625",
+      "a2d642955eb9378d072e65fc64c04cc03c4f07c83ad3ff502b0343d301c2a625"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:row stats:row feat:grid quote:big price:cards cta:band foot:cols",
+     "e": 12.4,
+     "html": [
+      "1165597dceac1c9a04270184aad81dd06de9ccf7c6af1f15c75f1f92f6ee1c72",
+      "1165597dceac1c9a04270184aad81dd06de9ccf7c6af1f15c75f1f92f6ee1c72"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "clean",
+   "goal": "lead",
+   "seed": 7,
+   "pages": [
+    {
+     "key": "nav:bar hero:split logos:row feat:grid feat:rows quote:big faq:acc cta:band foot:cols",
+     "e": 13.15,
+     "html": [
+      "6c2080de8ae7a65dcf8cbdaf1c87880a41f93a7433e65ad7fe8bc5dcea288a36",
+      "6c2080de8ae7a65dcf8cbdaf1c87880a41f93a7433e65ad7fe8bc5dcea288a36"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center logos:row quote:grid stats:row feat:steps feat:grid cta:band foot:cols",
+     "e": 11.15,
+     "html": [
+      "12e4124605b01c40b6620d624133b5003cde756449227404b117e5e849502cae",
+      "12e4124605b01c40b6620d624133b5003cde756449227404b117e5e849502cae"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:row quote:grid stats:row feat:grid faq:acc cta:band foot:cols",
+     "e": 12.65,
+     "html": [
+      "b4daaff69782a510312e0f24556fdcc8c896b16264e27ca0c0b598a15d2c87dd",
+      "b4daaff69782a510312e0f24556fdcc8c896b16264e27ca0c0b598a15d2c87dd"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split stats:row feat:steps feat:grid quote:big faq:acc cta:band foot:cols",
+     "e": 12.35,
+     "html": [
+      "e421d1ba23334765c38053c7b6e134729c6d58cbbfff6c618e34593eb238dc72",
+      "e421d1ba23334765c38053c7b6e134729c6d58cbbfff6c618e34593eb238dc72"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center stats:row feat:grid feat:rows quote:big faq:acc cta:band foot:cols",
+     "e": 11.35,
+     "html": [
+      "4ed9833b976a0f8acd3b7e06270e93e5b46a66242d8fe7ac4531c43702f43864",
+      "4ed9833b976a0f8acd3b7e06270e93e5b46a66242d8fe7ac4531c43702f43864"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center logos:row feat:steps feat:grid quote:big faq:acc cta:band foot:cols",
+     "e": 12.15,
+     "html": [
+      "d2190d43361b6ae27140321323b082505c252221601448e2ac93cb1b4833eaa4",
+      "d2190d43361b6ae27140321323b082505c252221601448e2ac93cb1b4833eaa4"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "clean",
+   "goal": "lead",
+   "seed": 337897,
+   "pages": [
+    {
+     "key": "nav:bar hero:split logos:row feat:steps feat:grid quote:big faq:acc cta:band foot:cols",
+     "e": 13.15,
+     "html": [
+      "f271c4288f1cf7a1a0a6def0a0771f8a3188d87b8ec48be78537200708918535",
+      "f271c4288f1cf7a1a0a6def0a0771f8a3188d87b8ec48be78537200708918535"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center stats:row feat:grid feat:rows quote:big faq:acc cta:band foot:cols",
+     "e": 11.35,
+     "html": [
+      "4ed9833b976a0f8acd3b7e06270e93e5b46a66242d8fe7ac4531c43702f43864",
+      "4ed9833b976a0f8acd3b7e06270e93e5b46a66242d8fe7ac4531c43702f43864"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:row quote:grid stats:row feat:rows feat:grid cta:band foot:cols",
+     "e": 12.15,
+     "html": [
+      "5c4b224dd59dabbd80565be895e32ffe0cf41a71efd81de7c14f6ada661fdb02",
+      "5c4b224dd59dabbd80565be895e32ffe0cf41a71efd81de7c14f6ada661fdb02"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split stats:row feat:grid feat:rows quote:big faq:acc cta:band foot:cols",
+     "e": 12.35,
+     "html": [
+      "3edb9211a9bd0df1c7ee1ad5d2292f7debbc47f7aab7c8c079c3484656650452",
+      "3edb9211a9bd0df1c7ee1ad5d2292f7debbc47f7aab7c8c079c3484656650452"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split stats:row feat:steps feat:grid quote:big faq:acc cta:band foot:cols",
+     "e": 12.35,
+     "html": [
+      "e421d1ba23334765c38053c7b6e134729c6d58cbbfff6c618e34593eb238dc72",
+      "e421d1ba23334765c38053c7b6e134729c6d58cbbfff6c618e34593eb238dc72"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:row feat:steps feat:grid quote:big faq:acc cta:band foot:cols",
+     "e": 13.15,
+     "html": [
+      "f271c4288f1cf7a1a0a6def0a0771f8a3188d87b8ec48be78537200708918535",
+      "f271c4288f1cf7a1a0a6def0a0771f8a3188d87b8ec48be78537200708918535"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "clean",
+   "goal": "lead",
+   "seed": 123456,
+   "pages": [
+    {
+     "key": "nav:bar hero:split logos:row stats:row feat:rows feat:grid quote:big faq:acc cta:band foot:cols",
+     "e": 11.95,
+     "html": [
+      "c812a3868e5b7fecc985f0cd0a40b2e42495927f90ceafcc382fce4d942c353d",
+      "c812a3868e5b7fecc985f0cd0a40b2e42495927f90ceafcc382fce4d942c353d"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center logos:row quote:grid stats:row feat:grid feat:steps cta:band foot:cols",
+     "e": 11.15,
+     "html": [
+      "9fdb4b3f1ef620412b9f0a0ccd99d75fbe528513bd960968f8e67972683544b9",
+      "9fdb4b3f1ef620412b9f0a0ccd99d75fbe528513bd960968f8e67972683544b9"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center logos:row stats:row feat:grid quote:big faq:acc cta:band foot:cols",
+     "e": 11.9,
+     "html": [
+      "06dbe2e501534dbc72ded960d97d7f37b6a3327e4656a0e32162843236ee8f94",
+      "06dbe2e501534dbc72ded960d97d7f37b6a3327e4656a0e32162843236ee8f94"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:row quote:grid feat:grid feat:steps faq:acc cta:band foot:cols",
+     "e": 10.9,
+     "html": [
+      "c1f9011fc99c332609bb7e52d0b7279120016d323f3c058a8fe262f3ab378c06",
+      "c1f9011fc99c332609bb7e52d0b7279120016d323f3c058a8fe262f3ab378c06"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center logos:row quote:grid stats:row feat:grid feat:rows cta:band foot:cols",
+     "e": 11.15,
+     "html": [
+      "d430667dd868a9fb25adcaa7e020b3317255f4106eb2ed60212940ac60f28d39",
+      "d430667dd868a9fb25adcaa7e020b3317255f4106eb2ed60212940ac60f28d39"
+     ]
+    },
+    {
+     "key": "nav:bar hero:center quote:grid stats:row feat:grid feat:steps faq:acc cta:band foot:cols",
+     "e": 11.1,
+     "html": [
+      "302bcb77b5cb4833bcca73f53c1f5daec76d0a070b74319e7fc7c2142911430c",
+      "302bcb77b5cb4833bcca73f53c1f5daec76d0a070b74319e7fc7c2142911430c"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "editorial",
+   "goal": "sell",
+   "seed": 7,
+   "pages": [
+    {
+     "key": "nav:bar hero:framed logos:row feat:list quote:pull price:table faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "228c9008670df76fb84a5838399f1d52a71a5aba920d15d97ea9abc24d0ff7c4",
+      "228c9008670df76fb84a5838399f1d52a71a5aba920d15d97ea9abc24d0ff7c4"
+     ]
+    },
+    {
+     "key": "nav:split hero:type stats:ruled feat:rows quote:big price:table faq:acc cta:quiet foot:cols",
+     "e": 8.75,
+     "html": [
+      "b611b6574d3bd414e36544c9bb6c4f5254fbe780da0bf049b4d7db278a277985",
+      "b611b6574d3bd414e36544c9bb6c4f5254fbe780da0bf049b4d7db278a277985"
+     ]
+    },
+    {
+     "key": "nav:split hero:framed logos:row stats:ruled feat:rows quote:big price:table faq:acc cta:quiet foot:cols",
+     "e": 10.2,
+     "html": [
+      "1085b21da20926796f0bc51b8385105b0af9410a54e94c538a4106b8944afb5a",
+      "1085b21da20926796f0bc51b8385105b0af9410a54e94c538a4106b8944afb5a"
+     ]
+    },
+    {
+     "key": "nav:bar hero:type logos:row feat:list feat:rows quote:pull price:table cta:quiet foot:cols",
+     "e": 9.05,
+     "html": [
+      "f0f3e2a34a6e38411385990695e7e071f7e0309a56aeeb2a19afc8b9f8750706",
+      "f0f3e2a34a6e38411385990695e7e071f7e0309a56aeeb2a19afc8b9f8750706"
+     ]
+    },
+    {
+     "key": "nav:split hero:framed logos:row feat:rows feat:list quote:pull price:table cta:quiet foot:cols",
+     "e": 10.65,
+     "html": [
+      "e5d2ad53d2edabad3cff8deb2acb3ab6881c5a5d0c41049fa159f21e84e37f0e",
+      "e5d2ad53d2edabad3cff8deb2acb3ab6881c5a5d0c41049fa159f21e84e37f0e"
+     ]
+    },
+    {
+     "key": "nav:bar hero:framed logos:row feat:list feat:rows quote:big price:table cta:quiet foot:cols",
+     "e": 10.65,
+     "html": [
+      "959d769be83df7c0d37eacba7b0d2366959820441a9b8deacdb7277f2d03d652",
+      "959d769be83df7c0d37eacba7b0d2366959820441a9b8deacdb7277f2d03d652"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "editorial",
+   "goal": "sell",
+   "seed": 337897,
+   "pages": [
+    {
+     "key": "nav:bar hero:framed logos:row feat:rows quote:pull price:table faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "f075cddf4783ad2ad74f6b2ba7867c7504db781d39cfc73214dc2aee8ab96c9a",
+      "f075cddf4783ad2ad74f6b2ba7867c7504db781d39cfc73214dc2aee8ab96c9a"
+     ]
+    },
+    {
+     "key": "nav:split hero:type logos:row stats:ruled feat:list quote:big price:table cta:quiet foot:cols",
+     "e": 9.05,
+     "html": [
+      "f3d54ceb779d7570f569965d2af8fccc2f8d60453fbc35f8371d3d59f57297b2",
+      "f3d54ceb779d7570f569965d2af8fccc2f8d60453fbc35f8371d3d59f57297b2"
+     ]
+    },
+    {
+     "key": "nav:split hero:framed stats:ruled feat:list quote:big price:table faq:acc cta:quiet foot:cols",
+     "e": 10.35,
+     "html": [
+      "686a4a78b2d923d4369d6b58a7dc83a073104ec135b0ef70ad9de4964e74e6a8",
+      "686a4a78b2d923d4369d6b58a7dc83a073104ec135b0ef70ad9de4964e74e6a8"
+     ]
+    },
+    {
+     "key": "nav:split hero:framed logos:row feat:rows feat:list quote:big price:table cta:quiet foot:cols",
+     "e": 10.65,
+     "html": [
+      "f98e3de7d24a34e61356ce31b60b13a0c1284a8f1a94a98ae9fb1e8033aa15ad",
+      "f98e3de7d24a34e61356ce31b60b13a0c1284a8f1a94a98ae9fb1e8033aa15ad"
+     ]
+    },
+    {
+     "key": "nav:bar hero:framed logos:row stats:ruled feat:list quote:pull price:table cta:quiet foot:cols",
+     "e": 10.65,
+     "html": [
+      "79f13fa27a8606f9be707dc82a40241802a35b94e22d967ef30cee8278a0d7c1",
+      "79f13fa27a8606f9be707dc82a40241802a35b94e22d967ef30cee8278a0d7c1"
+     ]
+    },
+    {
+     "key": "nav:split hero:framed logos:row stats:ruled feat:rows quote:pull price:table cta:quiet foot:cols",
+     "e": 10.65,
+     "html": [
+      "57f9f9fa4f6ebf88c91033bfe4573187d226f315fbe15205321babeb3f52c895",
+      "57f9f9fa4f6ebf88c91033bfe4573187d226f315fbe15205321babeb3f52c895"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "editorial",
+   "goal": "sell",
+   "seed": 123456,
+   "pages": [
+    {
+     "key": "nav:split hero:framed logos:row feat:rows quote:big price:table faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "362e5ac61e71d30e907c68ecc8146169c4d8c78e1109d8d85213bc73926f7bc5",
+      "362e5ac61e71d30e907c68ecc8146169c4d8c78e1109d8d85213bc73926f7bc5"
+     ]
+    },
+    {
+     "key": "nav:bar hero:type logos:row feat:list feat:rows quote:pull price:table cta:quiet foot:cols",
+     "e": 9.05,
+     "html": [
+      "f0f3e2a34a6e38411385990695e7e071f7e0309a56aeeb2a19afc8b9f8750706",
+      "f0f3e2a34a6e38411385990695e7e071f7e0309a56aeeb2a19afc8b9f8750706"
+     ]
+    },
+    {
+     "key": "nav:bar hero:framed logos:row stats:ruled feat:list quote:pull price:table cta:quiet foot:cols",
+     "e": 10.65,
+     "html": [
+      "79f13fa27a8606f9be707dc82a40241802a35b94e22d967ef30cee8278a0d7c1",
+      "79f13fa27a8606f9be707dc82a40241802a35b94e22d967ef30cee8278a0d7c1"
+     ]
+    },
+    {
+     "key": "nav:split hero:framed logos:row feat:list quote:pull price:table faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "2c6f0fee6028280414c785d0bda868d8839bb487551cecf9a0c2cc2cd788a537",
+      "2c6f0fee6028280414c785d0bda868d8839bb487551cecf9a0c2cc2cd788a537"
+     ]
+    },
+    {
+     "key": "nav:bar hero:framed logos:row feat:list feat:rows quote:big price:table cta:quiet foot:cols",
+     "e": 10.65,
+     "html": [
+      "959d769be83df7c0d37eacba7b0d2366959820441a9b8deacdb7277f2d03d652",
+      "959d769be83df7c0d37eacba7b0d2366959820441a9b8deacdb7277f2d03d652"
+     ]
+    },
+    {
+     "key": "nav:split hero:type stats:ruled feat:list quote:big price:table faq:acc cta:quiet foot:cols",
+     "e": 8.75,
+     "html": [
+      "2c5b35be68589cab072b03adbbd892bbcb9c168f9bc0a6020bface7d6685a75a",
+      "2c5b35be68589cab072b03adbbd892bbcb9c168f9bc0a6020bface7d6685a75a"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "editorial",
+   "goal": "lead",
+   "seed": 7,
+   "pages": [
+    {
+     "key": "nav:split hero:framed logos:row feat:rows feat:list quote:big faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "738bf81fc8e88a72e29c1accc1cd9e41ce67f898729182f37f8856a3012e8821",
+      "738bf81fc8e88a72e29c1accc1cd9e41ce67f898729182f37f8856a3012e8821"
+     ]
+    },
+    {
+     "key": "nav:bar hero:type logos:row stats:ruled feat:rows quote:pull faq:acc cta:quiet foot:cols",
+     "e": 9.55,
+     "html": [
+      "76d42582f551154d75539ef2678efdf70994d55550c40c8bf100740de2101499",
+      "76d42582f551154d75539ef2678efdf70994d55550c40c8bf100740de2101499"
+     ]
+    },
+    {
+     "key": "nav:bar hero:framed logos:row stats:ruled feat:list quote:pull faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "52388808ea07c9a44bb8887ea74bcbad500b6c48e33e1d8a915a97893daabe4a",
+      "52388808ea07c9a44bb8887ea74bcbad500b6c48e33e1d8a915a97893daabe4a"
+     ]
+    },
+    {
+     "key": "nav:bar hero:framed logos:row stats:ruled feat:rows quote:big faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "4f8c448f120978290fd10420a716768cc76a8417d65a0015a3ba1be5a5886782",
+      "4f8c448f120978290fd10420a716768cc76a8417d65a0015a3ba1be5a5886782"
+     ]
+    },
+    {
+     "key": "nav:split hero:type logos:row feat:rows feat:list quote:big faq:acc cta:quiet foot:cols",
+     "e": 9.55,
+     "html": [
+      "7df3d5ee3a116d62b66c28e9504788e441471dcabf37f89c6d2e4cc594126fb0",
+      "7df3d5ee3a116d62b66c28e9504788e441471dcabf37f89c6d2e4cc594126fb0"
+     ]
+    },
+    {
+     "key": "nav:split hero:framed stats:ruled feat:list feat:rows quote:pull faq:acc cta:quiet foot:cols",
+     "e": 10.35,
+     "html": [
+      "e56dd52dfee9cd035deaf3ad25fd0da7bbf968996185832e0999dc45bbcacc34",
+      "e56dd52dfee9cd035deaf3ad25fd0da7bbf968996185832e0999dc45bbcacc34"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "editorial",
+   "goal": "lead",
+   "seed": 337897,
+   "pages": [
+    {
+     "key": "nav:split hero:framed logos:row feat:rows feat:list quote:big faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "738bf81fc8e88a72e29c1accc1cd9e41ce67f898729182f37f8856a3012e8821",
+      "738bf81fc8e88a72e29c1accc1cd9e41ce67f898729182f37f8856a3012e8821"
+     ]
+    },
+    {
+     "key": "nav:bar hero:type logos:row stats:ruled feat:rows quote:pull faq:acc cta:quiet foot:cols",
+     "e": 9.55,
+     "html": [
+      "76d42582f551154d75539ef2678efdf70994d55550c40c8bf100740de2101499",
+      "76d42582f551154d75539ef2678efdf70994d55550c40c8bf100740de2101499"
+     ]
+    },
+    {
+     "key": "nav:bar hero:framed logos:row stats:ruled feat:rows quote:pull faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "d44397033c6e39e88516c0e4bab9905a4cc99b010fa4988844fd45f677c57bb2",
+      "d44397033c6e39e88516c0e4bab9905a4cc99b010fa4988844fd45f677c57bb2"
+     ]
+    },
+    {
+     "key": "nav:split hero:type logos:row feat:list feat:rows quote:big faq:acc cta:quiet foot:cols",
+     "e": 9.55,
+     "html": [
+      "46d7436b33ee39022cf558e1b965c0d6518d2c3b30096ffb4d4a234d781e13c4",
+      "46d7436b33ee39022cf558e1b965c0d6518d2c3b30096ffb4d4a234d781e13c4"
+     ]
+    },
+    {
+     "key": "nav:split hero:framed stats:ruled feat:rows feat:list quote:pull faq:acc cta:quiet foot:cols",
+     "e": 10.35,
+     "html": [
+      "91cbe86ef637234fac8cd36e293ee58abe70221d3ab0857634795680b13a0333",
+      "91cbe86ef637234fac8cd36e293ee58abe70221d3ab0857634795680b13a0333"
+     ]
+    },
+    {
+     "key": "nav:bar hero:framed stats:ruled feat:rows feat:list quote:big faq:acc cta:quiet foot:cols",
+     "e": 10.35,
+     "html": [
+      "d990cb530f15781ca807de8549c2f49555349af08dce5723539a1bf6be31bb7d",
+      "d990cb530f15781ca807de8549c2f49555349af08dce5723539a1bf6be31bb7d"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "editorial",
+   "goal": "lead",
+   "seed": 123456,
+   "pages": [
+    {
+     "key": "nav:split hero:framed logos:row feat:rows feat:list quote:pull faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "30c270eaf9a94ab82b391def6e52fe773cf366d49bab93fb251663fb8ff698b0",
+      "30c270eaf9a94ab82b391def6e52fe773cf366d49bab93fb251663fb8ff698b0"
+     ]
+    },
+    {
+     "key": "nav:bar hero:type logos:row stats:ruled feat:list quote:pull faq:acc cta:quiet foot:cols",
+     "e": 9.55,
+     "html": [
+      "120236dd21d8bc51ce1a7af56935d50f9029657852c3f928d0793ce69de89337",
+      "120236dd21d8bc51ce1a7af56935d50f9029657852c3f928d0793ce69de89337"
+     ]
+    },
+    {
+     "key": "nav:bar hero:framed logos:row stats:ruled feat:rows quote:big faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "4f8c448f120978290fd10420a716768cc76a8417d65a0015a3ba1be5a5886782",
+      "4f8c448f120978290fd10420a716768cc76a8417d65a0015a3ba1be5a5886782"
+     ]
+    },
+    {
+     "key": "nav:bar hero:framed logos:row stats:ruled feat:list quote:pull faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "52388808ea07c9a44bb8887ea74bcbad500b6c48e33e1d8a915a97893daabe4a",
+      "52388808ea07c9a44bb8887ea74bcbad500b6c48e33e1d8a915a97893daabe4a"
+     ]
+    },
+    {
+     "key": "nav:bar hero:framed logos:row feat:list feat:rows quote:big faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "fba828c217090b1916ea2b6bf2677792aea6802d4c58d39504b8d2a529a41352",
+      "fba828c217090b1916ea2b6bf2677792aea6802d4c58d39504b8d2a529a41352"
+     ]
+    },
+    {
+     "key": "nav:split hero:framed logos:row stats:ruled feat:rows quote:pull faq:acc cta:quiet foot:cols",
+     "e": 11.15,
+     "html": [
+      "f11e9556adf51e7897cdcabbee73fef8c28a42ef7016156e51ed7aea0ca2e68d",
+      "f11e9556adf51e7897cdcabbee73fef8c28a42ef7016156e51ed7aea0ca2e68d"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "bold",
+   "goal": "sell",
+   "seed": 7,
+   "pages": [
+    {
+     "key": "nav:pill hero:bento logos:marquee feat:grid quote:big price:cards faq:grid cta:dark foot:cols",
+     "e": 13.9,
+     "html": [
+      "8a6e80ffd9a583fc1618ade03243684c7fd359009aec5d447a016504bd27f41d",
+      "8a6e80ffd9a583fc1618ade03243684c7fd359009aec5d447a016504bd27f41d"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split stats:row feat:steps feat:grid quote:big price:cards cta:band foot:cols",
+     "e": 11.85,
+     "html": [
+      "94e0797e8e99359c37816b24f67cd3271f05037e1f4094c75785effb051fceb6",
+      "94e0797e8e99359c37816b24f67cd3271f05037e1f4094c75785effb051fceb6"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:marquee feat:bento quote:big price:cards faq:grid cta:dark foot:cols",
+     "e": 13.15,
+     "html": [
+      "3ea70ab9c8346a3f9c0c78decc5b98922ce434cd8c95ceed12032af62f9cfab5",
+      "3ea70ab9c8346a3f9c0c78decc5b98922ce434cd8c95ceed12032af62f9cfab5"
+     ]
+    },
+    {
+     "key": "nav:bar hero:bento stats:row feat:bento quote:big price:cards faq:grid cta:band foot:cols",
+     "e": 13.1,
+     "html": [
+      "27e8dca147478b7ef5500ba77a0eee992ad7432bdb102a9300e94ae578534ca3",
+      "27e8dca147478b7ef5500ba77a0eee992ad7432bdb102a9300e94ae578534ca3"
+     ]
+    },
+    {
+     "key": "nav:pill hero:band quote:grid stats:row feat:bento price:cards faq:grid cta:dark foot:cols",
+     "e": 10.5,
+     "html": [
+      "7f7f470ac057885214193ae61b8e3891957f4a773ef79501ab0b1c0eb1bc357f",
+      "7f7f470ac057885214193ae61b8e3891957f4a773ef79501ab0b1c0eb1bc357f"
+     ]
+    },
+    {
+     "key": "nav:bar hero:bento logos:marquee quote:grid stats:row feat:steps feat:grid price:cards cta:band foot:cols",
+     "e": 12.45,
+     "html": [
+      "a311e48b8709ff38e200ca33babed64f2063c47a7f2b8409b50e2a8bf49c1aa0",
+      "a311e48b8709ff38e200ca33babed64f2063c47a7f2b8409b50e2a8bf49c1aa0"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "bold",
+   "goal": "sell",
+   "seed": 337897,
+   "pages": [
+    {
+     "key": "nav:bar hero:bento logos:marquee feat:bento quote:big price:cards faq:grid cta:dark foot:cols",
+     "e": 13.9,
+     "html": [
+      "443c3ace9f4b93813bfceff2bf267554f55e6cd3cc8d7fec83adff7c6cb8c362",
+      "443c3ace9f4b93813bfceff2bf267554f55e6cd3cc8d7fec83adff7c6cb8c362"
+     ]
+    },
+    {
+     "key": "nav:pill hero:split logos:marquee quote:grid stats:row feat:steps feat:grid price:cards cta:band foot:cols",
+     "e": 11.45,
+     "html": [
+      "8975ecbabe94fe7dbde6b409a6fc4c63b5383cff702c76d22112f2728dae508c",
+      "8975ecbabe94fe7dbde6b409a6fc4c63b5383cff702c76d22112f2728dae508c"
+     ]
+    },
+    {
+     "key": "nav:pill hero:bento stats:row feat:steps feat:grid quote:big price:cards cta:band foot:cols",
+     "e": 12.85,
+     "html": [
+      "68ae6f330e7e9d8f03f42c59f7edf2060741ad1bab75fc7eaac26c0c76bb2272",
+      "68ae6f330e7e9d8f03f42c59f7edf2060741ad1bab75fc7eaac26c0c76bb2272"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:marquee stats:row feat:bento quote:big price:cards cta:dark foot:cols",
+     "e": 12.65,
+     "html": [
+      "01c08d7d7eebfc75ae5c14c34afd3c36bc37c11e61aab9a61a3b805c78eec877",
+      "01c08d7d7eebfc75ae5c14c34afd3c36bc37c11e61aab9a61a3b805c78eec877"
+     ]
+    },
+    {
+     "key": "nav:pill hero:bento logos:marquee quote:grid stats:row feat:bento feat:steps price:cards cta:dark foot:cols",
+     "e": 12.45,
+     "html": [
+      "c76312926c1712b465a351122b5749fb5a699ec7a209db3ed72bee2c495621e1",
+      "c76312926c1712b465a351122b5749fb5a699ec7a209db3ed72bee2c495621e1"
+     ]
+    },
+    {
+     "key": "nav:pill hero:band logos:marquee feat:bento feat:steps quote:big price:cards faq:grid cta:band foot:cols",
+     "e": 10.35,
+     "html": [
+      "f16b993190f55c3c01676d6afc251f606730ee1d51c63fa408507396b6c9c709",
+      "f16b993190f55c3c01676d6afc251f606730ee1d51c63fa408507396b6c9c709"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "bold",
+   "goal": "sell",
+   "seed": 123456,
+   "pages": [
+    {
+     "key": "nav:bar hero:bento logos:marquee stats:row feat:grid quote:big price:cards cta:band foot:cols",
+     "e": 13.65,
+     "html": [
+      "b912661593e94ac4559ef43ee706485389cbe55c51a9e29c48dec3e55a1e4c0c",
+      "b912661593e94ac4559ef43ee706485389cbe55c51a9e29c48dec3e55a1e4c0c"
+     ]
+    },
+    {
+     "key": "nav:pill hero:split logos:marquee quote:grid stats:row feat:bento feat:steps price:cards cta:dark foot:cols",
+     "e": 11.7,
+     "html": [
+      "6fcecaeae2a622f32009285d8dcf58f453283c4a0f7907e4ed321a314bfa9744",
+      "6fcecaeae2a622f32009285d8dcf58f453283c4a0f7907e4ed321a314bfa9744"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:marquee feat:grid feat:bento quote:big price:cards faq:grid cta:band foot:cols",
+     "e": 11.95,
+     "html": [
+      "1364785a37a1958ea31a4ff8614c6575d67e6450665b8bf738530341977e3ed0",
+      "1364785a37a1958ea31a4ff8614c6575d67e6450665b8bf738530341977e3ed0"
+     ]
+    },
+    {
+     "key": "nav:pill hero:bento logos:marquee quote:grid stats:row feat:bento feat:steps price:cards cta:band foot:cols",
+     "e": 12.45,
+     "html": [
+      "99390cb79c14f711cab4b2042eb58f0a1e67e92e618792a69b85c96657127e44",
+      "99390cb79c14f711cab4b2042eb58f0a1e67e92e618792a69b85c96657127e44"
+     ]
+    },
+    {
+     "key": "nav:pill hero:band logos:marquee feat:steps feat:grid quote:big price:cards cta:dark foot:cols",
+     "e": 11.05,
+     "html": [
+      "63b2f4d10cfebe7add52bae7203d0521268e48b2bf609a90eae5c5d03cf1493d",
+      "63b2f4d10cfebe7add52bae7203d0521268e48b2bf609a90eae5c5d03cf1493d"
+     ]
+    },
+    {
+     "key": "nav:pill hero:bento stats:row feat:steps feat:grid quote:big price:cards cta:dark foot:cols",
+     "e": 12.85,
+     "html": [
+      "f7c3ee62e534046f1ae6edd42b507f9a13b2f6a181eb4dbc0b45783eca6b47ea",
+      "f7c3ee62e534046f1ae6edd42b507f9a13b2f6a181eb4dbc0b45783eca6b47ea"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "bold",
+   "goal": "lead",
+   "seed": 7,
+   "pages": [
+    {
+     "key": "nav:bar hero:bento logos:marquee quote:grid stats:row feat:grid faq:grid cta:band foot:cols",
+     "e": 13.65,
+     "html": [
+      "a7ae4bd6c2d5567e70517f33149ef970497930104072bc0deff49653eabb8d1e",
+      "a7ae4bd6c2d5567e70517f33149ef970497930104072bc0deff49653eabb8d1e"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:marquee feat:bento feat:steps quote:big faq:grid cta:dark foot:cols",
+     "e": 13.15,
+     "html": [
+      "ac95b8066fa05958bb2a7fd3604067ab2f11a43e178ff90e9b1b991b2c483420",
+      "ac95b8066fa05958bb2a7fd3604067ab2f11a43e178ff90e9b1b991b2c483420"
+     ]
+    },
+    {
+     "key": "nav:pill hero:bento stats:row feat:bento feat:steps quote:big faq:grid cta:dark foot:cols",
+     "e": 13.1,
+     "html": [
+      "bcdb1f80850270d79fe97924587340282da1a810f73000a918ec5bed1b02c9a3",
+      "bcdb1f80850270d79fe97924587340282da1a810f73000a918ec5bed1b02c9a3"
+     ]
+    },
+    {
+     "key": "nav:pill hero:split logos:marquee quote:grid stats:row feat:grid faq:grid cta:band foot:cols",
+     "e": 12.65,
+     "html": [
+      "611a5a250e9e82218f6ced27c42d038d152c715a068de9bed4c70b90bfbf9df7",
+      "611a5a250e9e82218f6ced27c42d038d152c715a068de9bed4c70b90bfbf9df7"
+     ]
+    },
+    {
+     "key": "nav:bar hero:bento logos:marquee stats:row feat:steps feat:bento quote:big faq:grid cta:band foot:cols",
+     "e": 12.95,
+     "html": [
+      "4117bc10e2c348983e3e9bc586892b6cd305fc61df1f2b18102cff01e3544eae",
+      "4117bc10e2c348983e3e9bc586892b6cd305fc61df1f2b18102cff01e3544eae"
+     ]
+    },
+    {
+     "key": "nav:pill hero:band logos:marquee stats:row feat:bento quote:big faq:grid cta:dark foot:cols",
+     "e": 11.55,
+     "html": [
+      "6f9240ced3c9a2f715f5b28e847289dc880bbdfabfd31e18a618c5714d1fdf0b",
+      "6f9240ced3c9a2f715f5b28e847289dc880bbdfabfd31e18a618c5714d1fdf0b"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "bold",
+   "goal": "lead",
+   "seed": 337897,
+   "pages": [
+    {
+     "key": "nav:pill hero:bento logos:marquee feat:bento feat:steps quote:big faq:grid cta:band foot:cols",
+     "e": 13.9,
+     "html": [
+      "bbe63f348f2bf6ce4e4143bb5a6176be5b61d95e704fd3968ad74bf944da3d16",
+      "bbe63f348f2bf6ce4e4143bb5a6176be5b61d95e704fd3968ad74bf944da3d16"
+     ]
+    },
+    {
+     "key": "nav:bar hero:split logos:marquee quote:grid stats:row feat:bento faq:grid cta:dark foot:cols",
+     "e": 12.9,
+     "html": [
+      "4cd29e326060e10173cc42d3a298c39505538e36a9894b59fd8ae950eebea153",
+      "4cd29e326060e10173cc42d3a298c39505538e36a9894b59fd8ae950eebea153"
+     ]
+    },
+    {
+     "key": "nav:bar hero:bento logos:marquee quote:grid stats:row feat:grid faq:grid cta:dark foot:cols",
+     "e": 13.65,
+     "html": [
+      "2549bd5be56040b2915636fc2027a69eab9cb977cd949760e79b3e94f35cda67",
+      "2549bd5be56040b2915636fc2027a69eab9cb977cd949760e79b3e94f35cda67"
+     ]
+    },
+    {
+     "key": "nav:bar hero:band logos:marquee feat:grid feat:steps quote:big faq:grid cta:band foot:cols",
+     "e": 11.05,
+     "html": [
+      "f446dc549b373a1d187125240217eb6c71accecb700f0a0e91cb72c3f32d1e0b",
+      "f446dc549b373a1d187125240217eb6c71accecb700f0a0e91cb72c3f32d1e0b"
+     ]
+    },
+    {
+     "key": "nav:pill hero:split logos:marquee stats:row feat:steps feat:bento quote:big faq:grid cta:band foot:cols",
+     "e": 12.2,
+     "html": [
+      "ea88c64e4d9a93e8051745c39bdcd1b9372252fa9a1af8f7839987ab77063bf7",
+      "ea88c64e4d9a93e8051745c39bdcd1b9372252fa9a1af8f7839987ab77063bf7"
+     ]
+    },
+    {
+     "key": "nav:pill hero:band logos:marquee quote:grid stats:row feat:grid feat:bento cta:dark foot:cols",
+     "e": 10.8,
+     "html": [
+      "fde0ce7b143b6a043f6324d241525ae59ff62e1568a101ae7fc282dd9b540d17",
+      "fde0ce7b143b6a043f6324d241525ae59ff62e1568a101ae7fc282dd9b540d17"
+     ]
+    }
+   ]
+  },
+  {
+   "fam": "bold",
+   "goal": "lead",
+   "seed": 123456,
+   "pages": [
+    {
+     "key": "nav:bar hero:bento logos:marquee feat:bento feat:steps quote:big faq:grid cta:dark foot:cols",
+     "e": 13.9,
+     "html": [
+      "192dff78eecf46767fa05ad84b3f96c7a4b75f4852fb7c495c34df1c60038aa7",
+      "192dff78eecf46767fa05ad84b3f96c7a4b75f4852fb7c495c34df1c60038aa7"
+     ]
+    },
+    {
+     "key": "nav:pill hero:split logos:marquee quote:grid stats:row feat:bento faq:grid cta:band foot:cols",
+     "e": 12.9,
+     "html": [
+      "d06185da0e003b28fe60c00a7fa5e3efa121514fe1b99d17db5612def5214758",
+      "d06185da0e003b28fe60c00a7fa5e3efa121514fe1b99d17db5612def5214758"
+     ]
+    },
+    {
+     "key": "nav:pill hero:bento logos:marquee quote:grid stats:row feat:grid faq:grid cta:band foot:cols",
+     "e": 13.65,
+     "html": [
+      "12d4bc840f09199d2c4cc2d0693df550e97e4fa22f4dd2a2a7662edec65ebff1",
+      "12d4bc840f09199d2c4cc2d0693df550e97e4fa22f4dd2a2a7662edec65ebff1"
+     ]
+    },
+    {
+     "key": "nav:bar hero:band stats:row feat:grid feat:steps quote:big faq:grid cta:band foot:cols",
+     "e": 10.25,
+     "html": [
+      "4bb5a5e31b6898d60295e85769486824862ceae281d948baab8b15f161e9566c",
+      "4bb5a5e31b6898d60295e85769486824862ceae281d948baab8b15f161e9566c"
+     ]
+    },
+    {
+     "key": "nav:pill hero:bento stats:row feat:steps feat:grid quote:big faq:grid cta:dark foot:cols",
+     "e": 13.1,
+     "html": [
+      "cc5538e4ee8b7222724fe91b5ad404a5776884d334516456abbdf955ac00b79f",
+      "cc5538e4ee8b7222724fe91b5ad404a5776884d334516456abbdf955ac00b79f"
+     ]
+    },
+    {
+     "key": "nav:pill hero:split logos:marquee feat:steps feat:grid quote:big faq:grid cta:band foot:cols",
+     "e": 12.9,
+     "html": [
+      "7652faf86f29d0ef658c47020dc6556a29580e9a265dc2392df580f7308879d3",
+      "7652faf86f29d0ef658c47020dc6556a29580e9a265dc2392df580f7308879d3"
+     ]
+    }
+   ]
+  }
+ ],
+ "css": {
+  "clean": "df845e10377133c16d6aa85a58bbeebf18c7b8a207bf22e4f26ebeaa1001e003",
+  "editorial": "b5b93a88e9ae290d447c0fb31c5e1f668ca7155e40848c5d526daaf4a057789e"
+ },
+ "csv": null
+}

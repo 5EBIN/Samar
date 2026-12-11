@@ -147,7 +147,6 @@
       "categorySlug": "featured",
       "slug": "landing-page-generator",
       "route": "/featured/landing-page-generator",
-      "legacyId": "uigen",
       "guides": [
         "make-landing-page-without-ai"
       ],

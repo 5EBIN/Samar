@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import vm from 'node:vm';
 import { TO_CSV_GUARDED } from '../../kit/lib/transform.mjs';
+import { csvCell } from '@/tools/uigen/gen';
 import { read } from '../helpers';
 
 const toCSV = vm.runInNewContext(`${TO_CSV_GUARDED}; toCSV`) as (rows: unknown[][]) => string;
@@ -18,5 +19,8 @@ describe('CSV formula injection', () => {
     const rt = read('legacy/legacy-runtime.js');
     expect(rt).toContain(TO_CSV_GUARDED);
     expect(rt).toMatch(/UG\.csvCell=v=>\{v=String\(v\?\?''\);if\(\/\^\[=\+\\-@\\t\\r\]\/\.test\(v\)\)v="'"\+v;/);
+  });
+  it.each(['=1+1', '+1', '-1', '@SUM(A1)', '\tx', '\rx'])('the ported generator guards %j too', c => {
+    expect(csvCell(c).replace(/^"|"$/g, '').startsWith("'")).toBe(true);
   });
 });
