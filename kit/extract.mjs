@@ -16,7 +16,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { extractCss, hardenRuntime, mapHashLinks } from './lib/transform.mjs';
+import { extractCss, hardenRuntime, mapHashLinks, regexWorkerSource } from './lib/transform.mjs';
 
 const [, , demoPath, outDir = 'out'] = process.argv;
 if (!demoPath) { console.error('usage: node extract.mjs tools-demo.html outDir'); process.exit(1); }
@@ -114,6 +114,7 @@ if (window.__LK_ASSETS) Object.freeze(window.__LK_ASSETS);
 })();
 `;
 write('legacy/legacy-runtime.js', hardenRuntime(runtime));
+write('legacy/regex-worker.js', regexWorkerSource(runtime));
 const css = extractCss(html);
 write('legacy/legacy.css', '/* GENERATED from the demo by extract.mjs. The Next shell reuses the .shell/.rail/.top rules. */\n' + css);
 const assets = Object.fromEntries(Object.entries(data.libs).map(([k, [p]]) => [k, `/vendor/${(ENGINE_NAMES[k] || k)}/${p.split('/').pop()}`]));

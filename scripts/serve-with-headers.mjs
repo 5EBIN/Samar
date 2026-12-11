@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+// Serves the static export with the same headers and clean URLs that vercel.json gives production,
+// so the header, Trusted Types and zero-network tests run against what visitors will get.
+//   node scripts/serve-with-headers.mjs [outDir] [port]      (default out, 4173; PORT env also works)
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dirname, '..');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff',
+  '.wasm': 'application/wasm', '.bcmap': 'application/octet-stream', '.pfb': 'application/octet-stream', '.ttf': 'font/ttf', '.icc': 'application/vnd.iccprofile',
+  '.md': 'text/plain; charset=utf-8', '.safetensors': 'application/octet-stream' };
+
+/** vercel.json "source" patterns used here: literal text plus (regex) groups. */
+export function sourceToRegExp(source) {
+  let re = '';
+  for (let i = 0; i < source.length;) {
+    if (source[i] === '(') {
+      let depth = 0, j = i;
+      for (; j < source.length; j++) { if (source[j] === '(') depth++; else if (source[j] === ')' && --depth === 0) break; }
+      re += source.slice(i, j + 1); i = j + 1;
+    } else { re += source[i].replace(/[.*+?^${}|[\]\\/]/g, '\\$&'); i++; }
+  }
+  return new RegExp(`^${re}$`);
+}
+
+/** @returns {Record<string, string>} */
+export function headersFor(config, pathname) {
+  /** @type {Record<string, string>} */
+  const out = {};
+  for (const rule of config.headers ?? []) if (sourceToRegExp(rule.source).test(pathname)) for (const h of rule.headers) out[h.key] = h.value;
+  return out;
+}
+
+/** Maps a URL path to a file in the export, following cleanUrls; null if none. Refuses anything outside the folder. */
+export function resolveFile(dir, pathname) {
+  let p;
+  try { p = decodeURIComponent(pathname); } catch { return null; }
+  if (p.includes('\0') || p.split('/').includes('..')) return null;
+  const tries = p.endsWith('/') ? [p + 'index.html'] : [p, p + '.html', p + '/index.html'];
+  for (const t of tries) {
+    const f = path.join(dir, t);
+    if (!f.startsWith(dir + path.sep) && f !== dir) continue;
+    if (fs.existsSync(f) && fs.statSync(f).isFile()) return f;
+  }
+  return null;
+}
+
+export function createServer(dir, config) {
+  return http.createServer((req, res) => {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    if (url.pathname.endsWith('.html') && url.pathname !== '/404.html') { // cleanUrls: /x.html -> /x
+      res.writeHead(308, { Location: url.pathname.replace(/(?:index)?\.html$/, '') || '/' }); return res.end();
+    }
+    for (const [k, v] of Object.entries(headersFor(config, url.pathname))) res.setHeader(k, v);
+    const f = resolveFile(dir, url.pathname);
+    const file = f ?? path.join(dir, '404.html');
+    res.statusCode = f ? 200 : 404;
+    res.setHeader('Content-Type', TYPES[path.extname(file)] ?? 'application/octet-stream');
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const dir = path.resolve(process.argv[2] || 'out');
+  const port = Number(process.argv[3] || process.env.PORT || 4173);
+  const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+  createServer(dir, config).listen(port, '127.0.0.1', () => console.log(`serving ${dir} with vercel.json headers on http://127.0.0.1:${port}`));
+}

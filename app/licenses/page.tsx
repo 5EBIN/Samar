@@ -1,0 +1,25 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import Footer from '@/components/Footer';
+import licenses from '@/.generated/licenses.json';
+
+export const metadata: Metadata = {
+  title: 'Open-source licences',
+  description: 'The open-source libraries, fonts and data that Localkit ships, with their licences.',
+  alternates: { canonical: '/licenses' },
+};
+
+export default function Licenses() {
+  return (
+    <div className="page">
+      <nav className="bc" aria-label="Breadcrumb"><Link href="/">Tools</Link> › <span>Licences</span></nav>
+      <h1>Open-source licences</h1>
+      <p className="sub">Localkit is open source under Apache-2.0. Everything below runs in your browser and is served from this site.</p>
+      <div className="prose" style={{ overflowX: 'auto' }}><table>
+        <thead><tr><th>Component</th><th>Version</th><th>Licence</th><th>Used for</th></tr></thead>
+        <tbody>{licenses.map(l => <tr key={l.name}><td>{l.name}</td><td>{l.version}</td><td>{l.license}</td><td>{l.use}</td></tr>)}</tbody>
+      </table></div>
+      <Footer />
+    </div>
+  );
+}

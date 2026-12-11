@@ -18,7 +18,8 @@ let loading: Promise<void> | null = null;
 function loadRuntime(): Promise<void> {
   if (window.LocalkitLegacy) return Promise.resolve();
   if (loading) return loading;
-  window.__LK_ASSETS = assets;
+  // The runtime freezes this object and makes the property non-writable and non-configurable when it loads.
+  if (!Object.prototype.hasOwnProperty.call(window, '__LK_ASSETS')) window.__LK_ASSETS = { ...assets };
   loading = new Promise((ok, no) => {
     const s = document.createElement('script');
     s.src = '/legacy/legacy-runtime.js'; // same origin: allowed by script-src 'self'
@@ -29,7 +30,7 @@ function loadRuntime(): Promise<void> {
   return loading;
 }
 
-export default function LegacyTool({ id, name }: { id: string; name: string }) {
+export default function LegacyTool({ id, name, description }: { id: string; name: string; description: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
   useEffect(() => {
@@ -44,5 +45,5 @@ export default function LegacyTool({ id, name }: { id: string; name: string }) {
     return () => { dead = true; unmount?.(); };
   }, [id, router]);
   // Server-rendered placeholder keeps an <h1> for crawlers until the tool mounts and replaces it.
-  return <div ref={ref} className="page"><h1>{name}</h1></div>;
+  return <div ref={ref} className="page"><h1>{name}</h1><p className="sub">{description}</p></div>;
 }

@@ -40,6 +40,11 @@
     "node_modules",
     "out",
     "kit",
-    "public"
+    "public",
+    "engines/embed",
+    ".lint-out",
+    "tests",
+    "vitest.config.ts",
+    "playwright.config.ts"
   ]
 }

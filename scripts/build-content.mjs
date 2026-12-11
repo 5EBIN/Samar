@@ -34,3 +34,22 @@ const prompts = fs.readdirSync(path.join(root, 'prompts')).filter(f => f.endsWit
 fs.mkdirSync(path.join(root, '.generated'), { recursive: true });
 fs.writeFileSync(path.join(root, '.generated/content.json'), JSON.stringify({ guides, posts, legal, prompts: prompts.length }, null, 1) + '\n');
 console.log(`content: ${manifest.tools.length} tools · ${guides.length} guides · ${posts.length} posts · ${legal.length} legal · ${prompts.length} prompts · ${Object.keys(routes).length} routes`);
+
+// Licences page data: every runtime package, the self-hosted fonts and bundled data, read from node_modules at build.
+const USES = {
+  'next': 'Site framework', 'react': 'User interface', 'react-dom': 'User interface', 'next-intl': 'Text and translations',
+  'zod': 'Checking tool manifests and inputs', 'comlink': 'Talking to background workers', 'serwist': 'Offline support',
+  'pdf-lib': 'Editing PDFs', 'pdfjs-dist': 'Reading and rendering PDFs', 'qrcode-generator': 'QR codes', 'marked': 'Markdown',
+  'dompurify': 'Cleaning HTML and SVG', 'fflate': 'ZIP files', 'html-to-image': 'Exporting previews as images',
+  '@fontsource/dm-sans': 'Font', '@fontsource/dm-serif-display': 'Font', '@fontsource/ibm-plex-mono': 'Font', '@fontsource/space-grotesk': 'Font',
+};
+const pkgJson = json('package.json');
+const licRows = Object.keys(USES).map(name => {
+  if (!pkgJson.dependencies[name] && !pkgJson.devDependencies[name]) throw new Error(`licences: ${name} is not a dependency`);
+  const p = JSON.parse(fs.readFileSync(path.join(root, 'node_modules', name, 'package.json'), 'utf8'));
+  const license = typeof p.license === 'string' ? p.license : p.license?.type;
+  if (!license) throw new Error(`licences: ${name} has no licence field`);
+  return { name, version: p.version, license, use: USES[name] };
+});
+licRows.push({ name: 'VADER sentiment lexicon', version: 'see engines/vader/LICENSE', license: 'MIT', use: 'Sentiment scores for survey comments (engines/vader)' });
+fs.writeFileSync(path.join(root, '.generated/licenses.json'), JSON.stringify(licRows, null, 1) + '\n');

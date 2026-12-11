@@ -69,5 +69,5 @@ if (update || !fs.existsSync(lockPath)) {
 fs.writeFileSync(path.join(root, 'legacy/assets.json'), JSON.stringify(assets, null, 2) + '\n');
 // The legacy runtime and stylesheet are served from /legacy/.
 fs.mkdirSync(path.join(root, 'public/legacy'), { recursive: true });
-for (const f of ['legacy-runtime.js', 'legacy.css']) fs.copyFileSync(path.join(root, 'legacy', f), path.join(root, 'public/legacy', f));
+for (const f of ['legacy-runtime.js', 'legacy.css', 'regex-worker.js']) fs.copyFileSync(path.join(root, 'legacy', f), path.join(root, 'public/legacy', f));
 console.log(`vendor: ${Object.keys(sorted).length} files verified for ${Object.keys(ENGINES).length} engines`);

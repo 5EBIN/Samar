@@ -4,6 +4,7 @@ import { getMessages } from 'next-intl/server';
 import '@/legacy/legacy.css';
 import './globals.css';
 import Shell, { type NavTool } from '@/components/Shell';
+import SwRegister from '@/components/SwRegister';
 import { categories, guides, posts, tools } from '@/lib/registry';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import assets from '@/legacy/assets.json';
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <NextIntlClientProvider locale="en" messages={messages}>
           <Shell tools={navTools} categories={categories.map(c => c.name)} guideCount={guides.length} postCount={posts.length}>{children}</Shell>
+          <SwRegister />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -1,6 +1,6 @@
 // Localkit Trusted Types default policy (temporary, approved for the legacy phase; remove when the last tool is ported).
 // - HTML sinks: everything goes through DOMPurify (loaded just before this file).
-// - Script URLs: only same-origin /vendor/*.js|.mjs, /legacy/legacy-runtime.js, Next's own /_next/static chunks and /sw.js.
+// - Script URLs: only same-origin /vendor/*.js|.mjs, /legacy/legacy-runtime.js and regex-worker.js, Next's own /_next/static chunks and /sw.js.
 // - Script text (eval-like sinks): always refused.
 (function () {
   'use strict';
@@ -8,7 +8,7 @@
   if (!tt || !tt.createPolicy) return;
   var SCRIPT_PATHS = [
     /^\/vendor\/[a-z0-9.-]+\/\d+\.\d+\.\d+(?:[\w.-]*)\/[\w.\/-]+\.m?js$/,
-    /^\/legacy\/legacy-runtime\.js$/,
+    /^\/legacy\/(?:legacy-runtime|regex-worker)\.js$/,
     /^\/_next\/static\/[\w.\/~-]+\.js$/,
     /^\/sw\.js$/
   ];
@@ -24,7 +24,7 @@
   function html(input) {
     var P = window.DOMPurify;
     if (!P || !P.sanitize) return '';
-    return P.sanitize(String(input), { ALLOWED_URI_REGEXP: URI_OK, ADD_TAGS: ['canvas'], ADD_ATTR: ['download', 'target'] });
+    return P.sanitize(String(input), { ALLOWED_URI_REGEXP: URI_OK, ADD_TAGS: ['canvas'], ADD_ATTR: ['download', 'target'], FORBID_TAGS: ['form', 'object', 'embed'] });
   }
   var policy = tt.createPolicy('default', {
     createHTML: html,
