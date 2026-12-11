@@ -20,6 +20,7 @@
     "check:site": "node kit/check.mjs site .",
     "ratchet": "node scripts/legacy-ratchet.mjs",
     "test:api": "playwright test --project=api",
+    "gate": "bash scripts/run-browser-checks.sh",
     "check:all": "npm run build && npm run lint && npm run typecheck && npm test && node scripts/check-all-browser.mjs",
     "licenses": "node scripts/license-check.mjs"
   },

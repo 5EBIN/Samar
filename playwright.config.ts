@@ -13,7 +13,8 @@ export default defineConfig({
   webServer: {
     command: `node scripts/serve-with-headers.mjs out ${PORT}`,
     url: `http://127.0.0.1:${PORT}/`,
-    reuseExistingServer: false,
+    // The pre-launch gate starts the same server itself; reuse it there.
+    reuseExistingServer: !!process.env.LK_PORT,
   },
   projects: [
     // Needs no browser: uses Playwright's HTTP request fixture only.

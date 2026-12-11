@@ -1,3 +1,4 @@
+import { alternatesFor } from '@/lib/site';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
@@ -6,7 +7,7 @@ import licenses from '@/.generated/licenses.json';
 export const metadata: Metadata = {
   title: 'Open-source licences',
   description: 'The open-source libraries, fonts and data that Localkit ships, with their licences.',
-  alternates: { canonical: '/licenses' },
+  alternates: alternatesFor('/licenses'),
 };
 
 export default function Licenses() {

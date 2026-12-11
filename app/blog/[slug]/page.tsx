@@ -1,3 +1,4 @@
+import { alternatesFor } from '@/lib/site';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Article from '@/components/Article';
@@ -9,7 +10,7 @@ export function generateStaticParams() { return posts.map(p => ({ slug: p.slug }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = postBySlug((await params).slug);
-  return p ? { title: p.title, description: p.description, alternates: { canonical: `/blog/${p.slug}` } } : {};
+  return p ? { title: p.title, description: p.description, alternates: alternatesFor(`/blog/${p.slug}`) } : {};
 }
 
 export default async function PostPage({ params }: Params) {

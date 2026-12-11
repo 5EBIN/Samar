@@ -1,3 +1,4 @@
+import { alternatesFor } from '@/lib/site';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
@@ -7,7 +8,7 @@ import { posts } from '@/lib/registry';
 export const metadata: Metadata = {
   title: 'Blog',
   description: 'News, benchmarks and changelogs from Localkit, the free tools that never upload your files.',
-  alternates: { canonical: '/blog' },
+  alternates: alternatesFor('/blog'),
 };
 
 export default function BlogHub() {

@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { foreignHosts, unsafePdfCalls, scan, INLINE_SCRIPT_HASHES, THIRD_PARTY_ALLOW } from '../../scripts/postbuild-check.mjs';
+
+describe('build-output scan', () => {
+  it('has no runtime allow-list and no allowed inline scripts', () => {
+    expect(Object.keys(THIRD_PARTY_ALLOW)).toEqual([]);
+    expect(INLINE_SCRIPT_HASHES.size).toBe(0);
+  });
+  it('finds other hosts in HTML attributes', () => {
+    expect(foreignHosts('/a.html', '<img src="https://evil.example/x"><a href="//cdn.example/y">', 'site.test')).toEqual(['evil.example', 'cdn.example']);
+    expect(foreignHosts('/a.html', '<link rel="canonical" href="https://site.test/a"><a href="/b">', 'site.test')).toEqual([]);
+  });
+  it('finds other hosts in JavaScript loads and markup strings', () => {
+    const js = `fetch("https://api.example/a");import('https://esm.example/m.js');new Worker("https://w.example/w.js");el.src='//img.example/p';x='<a href=\\"https://link.example\\">'`;
+    expect(foreignHosts('/a.js', js, 'site.test').sort()).toEqual(['api.example', 'esm.example', 'img.example', 'link.example', 'w.example']);
+  });
+  it('does not mistake new URL("https://a") for CSS', () => {
+    expect(foreignHosts('/a.js', 'new URL("https://a")', 'site.test')).toEqual([]);
+    expect(foreignHosts('/a.css', '.a{background:url(https://evil.example/x)}', 'site.test')).toEqual(['evil.example']);
+  });
+  it('requires isEvalSupported:false on every getDocument call', () => {
+    expect(unsafePdfCalls('/a.js', 'lib.getDocument({data:b,isEvalSupported:false})')).toEqual([]);
+    expect(unsafePdfCalls('/a.js', 'lib.getDocument({data:b})')).toHaveLength(1);
+    expect(unsafePdfCalls('/a.js', 'x({isEvalSupported:!0})')).toContain('isEvalSupported set to true');
+  });
+  it('rejects inline scripts and dynamic code', () => {
+    const files = ['/out/a.html', '/out/b.js'];
+    const text: Record<string, string> = { '/out/a.html': '<script>alert(1)</script>', '/out/b.js': 'eval("1")' };
+    const problems = scan(files, (f: string) => text[f]!);
+    expect(problems.some((p: string) => p.includes('inline script'))).toBe(true);
+    expect(problems.some((p: string) => p.includes('dynamic code'))).toBe(true);
+  });
+});

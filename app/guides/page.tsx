@@ -1,3 +1,4 @@
+import { alternatesFor } from '@/lib/site';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
@@ -7,7 +8,7 @@ import { guides } from '@/lib/registry';
 export const metadata: Metadata = {
   title: 'Guides and how-tos',
   description: `${guides.length} step-by-step guides for PDFs, images, spreadsheets, surveys and prompts, all done in your browser without uploading files.`,
-  alternates: { canonical: '/guides' },
+  alternates: alternatesFor('/guides'),
 };
 
 export default function GuidesHub() {

@@ -23,6 +23,26 @@ else if (rt.includes("URL.createObjectURL(new Blob([code],{type:'text/javascript
   const old = `const toCSV=rows=>rows.map(r=>r.map(c=>/[",\\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c).join(',')).join('\\n');`;
   if (!cur.includes('const csvCell=') && cur.includes(old)) wr('legacy/legacy-runtime.js', cur.replace(old, TO_CSV_GUARDED));
 }
+// Runtime allow-list for other hosts is empty (2026-12-11): the generator's downloaded page no longer links Google Fonts.
+// It keeps the brief's font names with system fallbacks; the M2 port embeds the self-hosted fonts instead.
+{
+  const cur = rd('legacy/legacy-runtime.js');
+  const re = /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com"><link href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*" rel="stylesheet">/;
+  if (re.test(cur)) wr('legacy/legacy-runtime.js', cur.replace(re, ''));
+}
+// No links to other hosts at runtime (2026-12-11). "Open ChatGPT" also put up to 1,500 characters of the user's prompt
+// into a chatgpt.com URL, which sends user data off the device on click (rule 3). Both buttons go; the climate source
+// stays as plain text.
+{
+  let cur = rd('legacy/legacy-runtime.js');
+  const swaps = [
+    [`<a class="btn" id="oc" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT</a><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a>`, ''],
+    [`$('#oc').href='https://chatgpt.com/?q='+encodeURIComponent(raw.slice(0,1500));`, ''],
+    [`<a href="https://climate.onebuilding.org/" target="_blank" rel="noopener" class="btn sm">Get a free EPW file</a>`, `<span class="hint">Free EPW files: climate.onebuilding.org</span>`],
+  ];
+  for (const [a, b] of swaps) if (cur.includes(a)) cur = cur.replace(a, b);
+  wr('legacy/legacy-runtime.js', cur);
+}
 wr('legacy/legacy.css', '/* GENERATED from the demo by extract.mjs. The Next shell reuses the .shell/.rail/.top rules. */\n' + extractCss(demo));
 for (const dir of ['content/guides', 'content/blog', 'content/legal'])
   for (const f of fs.readdirSync(path.join(root, dir))) wr(`${dir}/${f}`, mapHashLinks(rd(`${dir}/${f}`), routes));

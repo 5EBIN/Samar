@@ -1,3 +1,4 @@
+import { alternatesFor } from '@/lib/site';
 // One static page per tool, generated from manifest/tools.json. The tool itself runs through the legacy bridge.
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { category, slug } = await params;
   const t = toolByRoute(category, slug);
   if (!t) return {};
-  return { title: { absolute: `${t.name}: free, no upload | Localkit` }, description: t.description, alternates: { canonical: t.route } };
+  return { title: { absolute: `${t.name}: free, no upload | Localkit` }, description: t.description, alternates: alternatesFor(t.route) };
 }
 
 export default async function ToolPage({ params }: Params) {

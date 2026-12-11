@@ -1,3 +1,4 @@
+import { alternatesFor } from '@/lib/site';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Article from '@/components/Article';
@@ -9,7 +10,7 @@ export function generateStaticParams() { return guides.map(g => ({ slug: g.slug 
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const g = guideBySlug((await params).slug);
-  return g ? { title: g.title, description: g.description, alternates: { canonical: `/guides/${g.slug}` } } : {};
+  return g ? { title: g.title, description: g.description, alternates: alternatesFor(`/guides/${g.slug}`) } : {};
 }
 
 export default async function GuidePage({ params }: Params) {

@@ -1,7 +1,11 @@
+import type { Metadata } from 'next';
+import { alternatesFor } from '@/lib/site';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
 import { FeatureCard, GuideCard, ToolCard } from '@/components/Cards';
 import { categories, guides, promptCount, toolsIn, tools } from '@/lib/registry';
+
+export const metadata: Metadata = { alternates: alternatesFor('/') };
 
 export default function Home() {
   return (
