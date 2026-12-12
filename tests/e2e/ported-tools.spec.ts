@@ -679,6 +679,24 @@ test.describe('ported tools', () => {
     await expect(out).toHaveText(/^([a-z]+-){6}\d{1,2}$/);
     await expect(page.locator('.stat', { hasText: 'Strength' })).toContainText('Fair');
   });
+  test('Portfolio PDF maker: six sample boards build a PDF under the limit and save by the cover title', async ({ page }) => {
+    await page.goto('/design/portfolio-pdf-maker');
+    await page.getByRole('button', { name: 'Try 6 sample images' }).click();
+    await expect(page.getByText('6. project-6.jpg')).toBeVisible();
+    await expect(page.locator('.stat', { hasText: 'Pages' })).toContainText('4');
+    await page.getByLabel('Per page').selectOption('4');
+    await expect(page.locator('.stat', { hasText: 'Pages' })).toContainText('3');
+    await page.getByLabel('Cover title').fill('Studio work 2026');
+    await page.getByLabel('Size limit (MB)').fill('1');
+    await page.getByRole('button', { name: 'Build PDF' }).click();
+    await expect(page.getByText(/^Fits under 1 MB \(\d passes?, \d+% quality\)\.$/)).toBeVisible();
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save PDF' }).click();
+    expect((await dl).suggestedFilename()).toBe('Studio-work-2026.pdf');
+    await page.getByLabel('Cover title').fill('Changed');
+    await expect(page.getByRole('button', { name: 'Save PDF' })).toBeDisabled();
+  });
+
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

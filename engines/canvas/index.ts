@@ -8,6 +8,7 @@ export type CanvasInput =
   | { op: 'redact'; image: ArrayBuffer; boxes: Box[]; type: 'image/png' | 'image/jpeg'; quality?: number }
   | { op: 'grid'; /** n×n cells, 1 = dark, row by row. */ cells: Uint8Array; n: number; scale: number; margin: number }
   | { op: 'sampleImage' }
+  | { op: 'sampleArt'; /** 0 to 5: which of the six sample project boards. */ i: number }
   | { op: 'sampleShot' };
 /** A box to hide, in image pixels: x, y, width, height and how it is hidden. */
 export type Box = [number, number, number, number, BoxMode];
@@ -152,6 +153,20 @@ export const canvasEngine: Engine<CanvasInput, CanvasOutput> = {
         for (let i = 0; i < 260; i++) { s = s * 16807 % 2147483647; x.fillStyle = `hsla(${190 + s % 70},75%,${45 + s % 35}%,.5)`; x.beginPath(); x.arc(s % 1400, (s >> 5) % 900, 8 + s % 70, 0, 7); x.fill(); }
         x.fillStyle = '#fff'; x.font = 'bold 64px sans-serif'; x.fillText('sample.png', 60, 820);
         return { bytes: await toBytes(c, 'image/png'), width: 1400, height: 900, type: 'image/png' };
+      }
+      case 'sampleArt': {
+        // Same pictures as the demo's sampleArt(i): six project boards for the portfolio maker.
+        const i = Math.trunc(input.i);
+        if (!(i >= 0 && i < 6)) throw new EngineError('Bad sample');
+        const c = canvas(1600, 1100), x = c.getContext('2d')!, hue = [210, 150, 30, 280, 0, 190][i]!;
+        x.fillStyle = `hsl(${hue},35%,92%)`; x.fillRect(0, 0, 1600, 1100);
+        let s = 7 + i;
+        for (let k = 0; k < 160; k++) { s = s * 16807 % 2147483647; x.fillStyle = `hsla(${hue + s % 40},55%,${35 + s % 40}%,.55)`; x.fillRect(s % 1600, (s >> 4) % 1100, 20 + s % 220, 20 + (s >> 3) % 160); }
+        x.strokeStyle = '#0B1220'; x.lineWidth = 6; x.strokeRect(300, 250, 1000, 600);
+        x.beginPath(); x.moveTo(300, 250); x.lineTo(800, 80); x.lineTo(1300, 250); x.stroke();
+        x.fillStyle = '#0B1220'; x.font = 'bold 60px sans-serif';
+        x.fillText(['Site plan', 'Ground floor', 'Section A-A', 'Elevation', 'Model photo', 'Detail'][i]!, 80, 1040);
+        return { bytes: await toBytes(c, 'image/jpeg', 0.92), width: 1600, height: 1100, type: 'image/jpeg' };
       }
       default: throw new EngineError('Unknown operation');
     }

@@ -1,5 +1,5 @@
 // pdf-lib adapter: the only file that imports pdf-lib.
-import { PDFDocument, PDFName, StandardFonts, degrees, rgb } from 'pdf-lib';
+import { PDFDocument, PDFName, StandardFonts, degrees, rgb, type PDFFont } from 'pdf-lib';
 import { checkAbort, EngineError, type Engine } from '../types';
 
 export type PdfLibInput =
@@ -13,15 +13,28 @@ export type PdfLibInput =
   | { op: 'organize'; pdf: ArrayBuffer; pages: { n: number; rot: number }[]; perSheet: 1 | 2 | 4 }
   | { op: 'stamp'; pdf: ArrayBuffer; page: number; png: ArrayBuffer; box: Box }
   | { op: 'letter' }
-  | { op: 'redact'; pdf: ArrayBuffer; flat: FlatPage[]; stripMeta: boolean };
+  | { op: 'redact'; pdf: ArrayBuffer; flat: FlatPage[]; stripMeta: boolean }
+  | { op: 'portfolio'; size: [number, number]; title: string; author: string; pages: PortfolioItem[][] };
+
+/** One image on a portfolio page: a JPEG, where it goes (points, bottom-left origin) and an optional caption. */
+export type PortfolioItem = { image: ArrayBuffer; box: Box; caption?: { text: string; x: number; y: number } };
 /** A page replaced by a picture of itself (already blacked out), [w, h] in points. */
 export type FlatPage = { n: number; png: ArrayBuffer; size: [number, number] };
 export type Box = { x: number; y: number; width: number; height: number };
 /** One output page of size [w, h] points with one image drawn in box. */
 export type ImagePage = { size: [number, number]; image: ArrayBuffer; kind: 'jpg' | 'png'; box: Box };
-export type PdfLibOutput = { bytes?: Uint8Array; pageCount: number; sizes?: [number, number][] };
+export type PdfLibOutput = { bytes?: Uint8Array; pageCount: number; sizes?: [number, number][]; /** Characters the standard fonts can't draw, left out of the text. */ dropped?: number };
 
 const MAX_PAGES = 5000;
+
+/** The 14 standard PDF fonts only cover Windows-1252, so keep the characters they can draw and count the rest. */
+export function drawable(font: PDFFont, text: string): { text: string; dropped: number } {
+  let out = '', dropped = 0;
+  for (const ch of text.replace(/\s+/g, ' ')) {
+    try { font.encodeText(ch); out += ch; } catch { dropped++; }
+  }
+  return { text: out.trim(), dropped };
+}
 
 async function open(buf: ArrayBuffer) {
   try { return await PDFDocument.load(buf, { ignoreEncryption: true }); }
@@ -139,6 +152,38 @@ export const pdfLib: Engine<PdfLibInput, PdfLibOutput> = {
         }
         d.setAuthor('HR Department'); d.setTitle('Offer letter');
         return { bytes: await d.save(), pageCount: 2 };
+      }
+      case 'portfolio': {
+        // The demo's portfolio: a cover page with the title and name, then the images laid out in cells.
+        const [W, H] = input.size;
+        if (!(W > 0 && H > 0 && W <= 14400 && H <= 14400)) throw new EngineError('Bad page size');
+        if (input.pages.length > MAX_PAGES) throw new EngineError(`More than ${MAX_PAGES} pages.`);
+        const d = await PDFDocument.create();
+        d.setProducer(''); d.setCreator('');
+        const fb = await d.embedFont(StandardFonts.HelveticaBold), fr = await d.embedFont(StandardFonts.Helvetica);
+        let dropped = 0;
+        const t = drawable(fb, input.title.slice(0, 200)), a = drawable(fr, input.author.slice(0, 200));
+        dropped += t.dropped + a.dropped;
+        const cover = d.addPage([W, H]), title = t.text || 'Portfolio';
+        // Same size as the demo, shrunk only when a long title would run off the page.
+        let size = Math.min(44, W / 18);
+        while (size > 12 && fb.widthOfTextAtSize(title, size) > W - 120) size -= 1;
+        cover.drawText(title, { x: 60, y: H / 2 + 10, size, font: fb, color: rgb(0.04, 0.07, 0.13) });
+        if (a.text) cover.drawText(a.text, { x: 60, y: H / 2 - 30, size: 18, font: fr, color: rgb(0.28, 0.33, 0.41) });
+        for (const [i, items] of input.pages.entries()) {
+          checkAbort(signal);
+          const pg = d.addPage([W, H]);
+          for (const it of items) {
+            pg.drawImage(await d.embedJpg(it.image), it.box);
+            if (it.caption) {
+              const c = drawable(fr, it.caption.text.slice(0, 60));
+              dropped += c.dropped;
+              if (c.text) pg.drawText(c.text, { x: it.caption.x, y: it.caption.y, size: 9, font: fr, color: rgb(0.28, 0.33, 0.41) });
+            }
+          }
+          progress?.((i + 1) / input.pages.length);
+        }
+        return { bytes: await d.save(), pageCount: d.getPageCount(), dropped };
       }
       case 'redact': {
         // Redacted pages are rebuilt from their (blacked-out) picture; the rest are copied unchanged into a new file.

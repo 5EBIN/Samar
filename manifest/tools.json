@@ -1106,7 +1106,6 @@
       "categorySlug": "design",
       "slug": "portfolio-pdf-maker",
       "route": "/design/portfolio-pdf-maker",
-      "legacyId": "portfolio",
       "guides": [
         "portfolio-under-10mb"
       ],
