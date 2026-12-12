@@ -13,6 +13,52 @@ const J = JSON as unknown as { rawJSON?: (s: string) => Raw; isRawJSON?: (v: unk
 export const keepsNumbers = () => typeof J.rawJSON === 'function';
 const isRaw = (v: unknown) => !!J.isRawJSON?.(v);
 
+/** Offset of the first syntax error in text, or -1 if it is valid JSON. Iterative, so deep nesting can't overflow. */
+export function locateJsonError(t: string): number {
+  let i = 0, mode: 'value' | 'key' | 'after' = 'value';
+  const st: string[] = [];
+  const ws = () => { while (i < t.length && ' \t\n\r'.includes(t[i]!)) i++; };
+  const str = () => {
+    i++;
+    for (;;) {
+      const c = t[i];
+      if (c === undefined || c < ' ') return false;
+      if (c === '"') { i++; return true; }
+      if (c !== '\\') { i++; continue; }
+      const n = t[i + 1];
+      if (n !== undefined && '"\\/bfnrt'.includes(n)) i += 2;
+      else if (n === 'u' && /^[0-9a-fA-F]{4}$/.test(t.slice(i + 2, i + 6))) i += 6;
+      else { i++; return false; }
+    }
+  };
+  const num = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+  for (;;) {
+    ws();
+    const c = t[i];
+    if (mode === 'value') {
+      if (c === '{' || c === '[') { st.push(c); i++; ws(); if (t[i] === (c === '{' ? '}' : ']')) { i++; st.pop(); mode = 'after'; } else mode = c === '{' ? 'key' : 'value'; continue; }
+      if (c === '"') { if (!str()) return i; mode = 'after'; continue; }
+      const lit = ['true', 'false', 'null'].find(w => t.startsWith(w, i));
+      if (lit) { i += lit.length; mode = 'after'; continue; }
+      num.lastIndex = i;
+      const m = num.exec(t);
+      if (!m || !m[0]) return i;
+      i += m[0].length; mode = 'after'; continue;
+    }
+    if (mode === 'key') {
+      if (c !== '"' || !str()) return i;
+      ws();
+      if (t[i] !== ':') return i;
+      i++; mode = 'value'; continue;
+    }
+    const top = st[st.length - 1];
+    if (!top) return i < t.length ? i : -1;
+    if (c === ',') { i++; mode = top === '{' ? 'key' : 'value'; continue; }
+    if (c === (top === '{' ? '}' : ']')) { i++; st.pop(); continue; }
+    return i;
+  }
+}
+
 /** Turn a JSON.parse error into one message with a line and column, whichever browser wrote it. */
 export function jsonError(text: string, e: unknown): string {
   let m = e instanceof Error ? e.message : String(e);
@@ -22,8 +68,8 @@ export function jsonError(text: string, e: unknown): string {
   if (p) { pos = +p[1]!; m = m.replace(p[0], ''); }
   const ff = /^JSON\.parse: (.*) at line (\d+) column (\d+) of the JSON data$/.exec(m);
   if (ff) { m = ff[1]!; lc = [+ff[2]!, +ff[3]!]; }
-  m = m.replace(/^JSON Parse error: /, '');
-  if (pos === undefined && !lc && /end of (JSON )?(input|data)/i.test(m)) pos = text.length;
+  m = m.replace(/^JSON Parse error: /, '').replace(/, "[\s\S]*" is not valid JSON$/, '');
+  if (pos === undefined && !lc) { const at = locateJsonError(text); if (at >= 0) pos = at; }
   if (pos !== undefined) { const pre = text.slice(0, pos).split('\n'); lc = [pre.length, pre[pre.length - 1]!.length + 1]; }
   m = m.charAt(0).toUpperCase() + m.slice(1);
   return lc ? `${m} (line ${lc[0]}, column ${lc[1]})` : m;

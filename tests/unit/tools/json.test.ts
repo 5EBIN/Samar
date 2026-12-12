@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatJson, json, jsonError, parseJson, SAMPLE, sortKeys, stats } from '@/tools/json/tool';
+import { formatJson, json, jsonError, locateJsonError, parseJson, SAMPLE, sortKeys, stats } from '@/tools/json/tool';
 import { fakeCtx, inFile } from '../../helpers-tools';
 
 const err = (t: string) => { try { JSON.parse(t); } catch (e) { return jsonError(t, e); } return ''; };
@@ -26,8 +26,9 @@ describe('JSON formatter', () => {
     expect(err('[1,2')).toBe("Expected ',' or ']' after array element (line 1, column 5)");
     expect(err('{"a":')).toBe('Unexpected end of JSON input (line 1, column 6)');
     expect(jsonError('{"a" 1}', new SyntaxError("JSON.parse: expected ':' after property name in object at line 1 column 6 of the JSON data"))).toBe("Expected ':' after property name in object (line 1, column 6)");
-    expect(jsonError('[1,]', new SyntaxError('JSON Parse error: Unexpected comma at the end of array expression'))).toBe('Unexpected comma at the end of array expression');
+    expect(jsonError('[1,]', new SyntaxError('JSON Parse error: Unexpected comma at the end of array expression'))).toBe('Unexpected comma at the end of array expression (line 1, column 4)');
     expect(jsonError('{"a":1', new SyntaxError('Unexpected end of JSON input'))).toBe('Unexpected end of JSON input (line 1, column 7)');
+    expect(jsonError('{"a":}', new SyntaxError('Unexpected token \'}\', "{"a":}" is not valid JSON'))).toBe("Unexpected token '}' (line 1, column 6)");
     expect(() => parseJson('  ')).toThrow('Paste or load some JSON.');
   });
   it('counts keys and depth without recursion and refuses very deep nesting', () => {
@@ -47,4 +48,12 @@ describe('JSON formatter', () => {
     expect(r.stats).toMatchObject({ keys: 1, depth: 2 });
     await expect(json.pipeline(fakeCtx({}), [], { text: '{"a":1,}' })).rejects.toThrow('(line 1, column 8)');
   });
+  it('finds the first error itself where the browser gives no position, and agrees with JSON.parse', () => {
+    const cases: [string, number][] = [['{"a":}', 5], ['[1,]', 3], ['{"a":1,}', 7], ['01', 1], ['"\\x"', 2], ['"a\nb"', 2], ['tru', 0], ['[1 2]', 3], ['{"a" 1}', 5], ['', 0], ['[', 1], ['{"a":1}}', 7], ['-', 0], ['1.', 1]];
+    for (const [t, at] of cases) expect([t, locateJsonError(t)]).toEqual([t, at]);
+    const valid = ['{}', '[]', ' {"a":[1,-2.5e3,true,false,null,"\\u00e9\\n"]} ', '"x"', '0', '[[[]]]', '{"":{"":[]}}'];
+    for (const t of valid) { expect(() => JSON.parse(t)).not.toThrow(); expect(locateJsonError(t)).toBe(-1); }
+    expect(locateJsonError('['.repeat(100000))).toBe(100000);
+  });
 });
+
