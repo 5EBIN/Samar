@@ -2,7 +2,7 @@
 // candidate pages are assembled from a hand-made section library by a grammar, filtered by hard rules,
 // ranked by a rule score, and the six most distinct are kept (MMR). Candidates are compared only with each other
 // (patent watch, HANDOFF §21): no import of an existing page, and no trained quality model.
-import { csvCell } from '@/lib/csv';
+import { csvCell, FORMULA_START } from '@/lib/csv';
 import { h, toHtml, escAttr, escText, type VNode } from './vdom';
 
 export type Content = {
@@ -278,7 +278,7 @@ export function toCsv(c: Content): string {
 export type CsvContent = Partial<Pick<Content, 'name' | 'tag' | 'sub' | 'cta'>> & Pick<Content, 'feats' | 'stats' | 'quotes' | 'plans' | 'faqs' | 'logos'>;
 /** Reads the CSV that toCsv writes. A leading apostrophe added by csvCell is taken off again. */
 export function fromCsv(rows: string[][]): CsvContent {
-  const un = (t: string) => (/^'[=+\-@\t\r]/.test(t) ? t.slice(1) : t);
+  const un = (t: string) => (t.startsWith("'") && FORMULA_START.test(t.slice(1)) ? t.slice(1) : t);
   const o: CsvContent = { feats: [], stats: [], quotes: [], plans: [], faqs: [], logos: [] };
   const g: Record<string, Record<string, string>[]> = {};
   for (const row of rows) {

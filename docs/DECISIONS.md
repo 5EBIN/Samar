@@ -410,3 +410,23 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - The token counter's guide calls its figure an estimate. Its manifest description still says "Exact counts for open models", which the tool does not do yet (no tokenizer files). Raised with Sebin; description left unchanged until he decides.
 - tests/unit/content-counts.test.ts: guide count 26 → 50 and route count 83 → 107 (content added, nothing weakened); new tests that every shown tool has a guide whose tool field matches and that its manifest entry lists it, and that every listed guide exists with a route.
 - scripts/run-browser-checks.sh: dropped the "kit check.mjs legacy" step (that mode went with the legacy bridge); the site check stays. Ran the gate's local steps here: build, lint, typecheck, vitest, licences, api project and the model-file verify all pass. Not run here: Chromium projects (no Chromium), npm audit signatures and the Phase 4 fetch (auto mode blocked that command; Hugging Face is off limits from this sandbox), and the pdf.js PoC fixture is still missing.
+
+## 2026-12-12: First local browser run, and an audit round
+Sebin allowed a local Chromium (2026-12-12): `@sparticuz/chromium` 158 (MIT) installed outside the repo, used only with `--no-sandbox` through an uncommitted Playwright config. It is not the Chromium that Playwright 1.65.2 pins, so the laptop gate still decides.
+
+**Bugs found and fixed**
+- Every worker-based tool failed to load its engine: Trusted Types refused Turbopack's worker bootstrap URL (a `#params=` fragment) and, inside the worker, its `importScripts`. Fixed with a narrow rewrite to `/vendor/localkit/1.0.0/worker-boot.js`, which sets the worker's own refusing policy (33ca6ee).
+- Landing generator and Anonymise CSV rendered blank. Per-visit values (the anonymise salt, the generator's timing) differed between the prerendered HTML and the first client render (React #418, then #519). React then re-renders from scratch, and Next's fallback writes raw HTML, which Trusted Types blocks, so the page goes blank. Both values now show only after hydration (`core/hydrated.ts`). Any future mismatch would blank a page the same way; the browser tests catch it.
+- "Works offline" showed before any engine ran: DOMPurify and the worker boot file load from `/vendor` on every page and counted as engine use (`isEngineFile`, unit-tested).
+- Split CSV by column failed after a new file was loaded: an empty column pick now means the file's first column (unit-tested).
+- Gate: the build now uses `NEXT_PUBLIC_SITE_URL` set to the address the checks use, so the sitemap's root URL matches (`check.mjs site`: 49 tools, 0 failures here).
+
+**Audit (web-checked 2026-12-12)**
+- `npm audit`: 0 vulnerabilities. No published advisory affects the pinned next 16.5.0, dompurify 3.5.1 (template bypass fixed in 3.5.0), pdfjs-dist 6.5.438 (CVE-2026-16633 fixed in 6.2.108; scripting and eval are forced off anyway), or marked 18.4.0 (CVE-2026-41680 fixed in 18.0.2).
+- Next.js has a security release scheduled for 15 December 2026 (eight high-severity issues), shipped only on 16.5.x. Upgrading needs Sebin's yes; a static export has no server, middleware or server actions, which likely limits exposure, but the advisories are not public yet.
+- pdf-lib 1.17.1 has no known advisories but has had no release since 2021. Noted, not changed.
+- Lockfile: every package from registry.npmjs.org with an integrity hash; installs run with `--ignore-scripts`. `npm audit signatures` can't run here (the proxy refuses sigstore's TUF host); the gate runs it.
+- The zip-bomb guard holds: fflate writes each entry into a buffer of its declared size and does not grow it.
+- CSV guard extended (stricter, DUET check 7 kept): a leading line feed and the full-width ＝ ＋ － ＠ now get the apostrophe too, as OWASP's CSV Injection page lists. The generator's reader takes the apostrophe off for the same set. Security test gained those cases.
+- Permissions-Policy: `microphone=()` (nothing records sound while speech to text is off; set it back to `(self)` when that tool is enabled) and `bluetooth` removed (Chromium rejects the name and logs an error on every page). Headers test checks both.
+- Headers otherwise match the OWASP HTTP Headers Cheat Sheet or are stricter (Referrer-Policy `no-referrer`, CORP `same-origin`). Not added, waiting on Sebin: HSTS `preload` (submitting to the preload list is public and slow to undo) and COEP `require-corp` (would make the site cross-origin isolated, allowing threaded WASM for OCR; needs a full browser run first).

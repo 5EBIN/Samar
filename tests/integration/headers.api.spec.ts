@@ -27,6 +27,8 @@ for (const p of PAGES) {
     expect(h['referrer-policy']).toBe('no-referrer');
     expect(h['cross-origin-opener-policy']).toBe('same-origin');
     expect(h['permissions-policy']).toContain('camera=()');
+    expect(h['permissions-policy']).toContain('microphone=()'); // nothing records sound while speech to text is off
+    expect(h['permissions-policy']).not.toContain('bluetooth'); // Chromium rejects the name and logs an error on every page
     expect(h['strict-transport-security']).toContain('max-age=');
   });
 }

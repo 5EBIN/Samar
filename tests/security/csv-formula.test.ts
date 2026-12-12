@@ -15,6 +15,10 @@ describe('CSV formula injection', () => {
     expect(out.replace(/^"|"$/g, '').startsWith("'")).toBe(true);
     expect(libCell(c).replace(/^"|"$/g, '').startsWith("'")).toBe(true);
   });
+  it.each(['\nx', '\uFF1D1+1', '\uFF0B1', '\uFF0D1', '\uFF20SUM(A1)'])('also prefixes %j (leading LF and full-width signs, OWASP)', c => {
+    expect(libCell(c).replace(/^"|"$/g, '').startsWith("'")).toBe(true);
+    expect(csvCell(c).replace(/^"|"$/g, '').startsWith("'")).toBe(true);
+  });
   it('quotes commas, quotes and newlines, and leaves safe cells alone', () => {
     expect(toCSV([['a,b', 'say "hi"', 'x\ny', 'plain', 3]])).toBe('"a,b","say ""hi""","x\ny",plain,3');
   });

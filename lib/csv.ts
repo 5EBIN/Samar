@@ -15,8 +15,11 @@ export function parseCsv(t: string): string[][] {
   return R;
 }
 
-/** One CSV cell, guarded against formula injection: a cell starting with = + - @ tab or CR gets a leading apostrophe. */
-export const csvCell = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+/** Leading characters a spreadsheet may read as the start of a formula: = + - @ tab CR (DUET check 7), plus LF and the
+ * full-width ＝ ＋ － ＠ that some locales also treat as formulas (OWASP CSV Injection). */
+export const FORMULA_START = /^[=+\-@\t\r\n\uFF1D\uFF0B\uFF0D\uFF20]/;
+/** One CSV cell, guarded against formula injection: a cell starting with one of FORMULA_START gets a leading apostrophe. */
+export const csvCell = (v: unknown) => { let s = String(v ?? ''); if (FORMULA_START.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 /** Rows to CSV text with every cell guarded, ending in a newline. */
 export const rowsToCsv = (rows: unknown[][]) => rows.map(r => r.map(csvCell).join(',')).join('\n') + '\n';
 
