@@ -28,6 +28,7 @@ export const csvDelim = (t: string) => {
 
 /** The demo's sample customer list, used by the data tools. */
 export const SAMPLE_CUST = 'customer_id,name,email,phone,city,spend\nC001,Aisha Rahman,aisha@example.com,+971 50 111 2233,Dubai,1240\nC002,Omar Khan,omar@example.com,+971 55 444 1122,Abu Dhabi,860\nC003,Priya Nair,priya@example.com,+91 98470 12345,Kochi,2310\nC004,Li Wei,li@example.com,+65 8123 4567,Singapore,450\nC005,Sara Haddad,sara@example.com,+971 52 777 8899,Sharjah,0';
+export const SAMPLE_ORD = 'order_id,customer_id,item,amount\nO-101,C001,Compress PDF Pro,49\nO-102,C003,Team plan,199\nO-103,C001,Add-on,19\nO-104,C009,Gift card,25\nO-105,C004,Team plan,199';
 
 /** The demo's generated order list (seeded, so the same every time): sample data for Merge and Split. */
 export function sampleOrders(n: number): string {
