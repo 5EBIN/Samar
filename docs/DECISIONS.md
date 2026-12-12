@@ -289,3 +289,14 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - Saved cells that start with = + - @ tab or CR are neutralised, per DUET security check 7, which settles the question I had raised. Quoted cells are re-quoted as needed.
 - Each part can be saved alone. Save all as ZIP uses the fflate engine (now listed for this tool in manifest/tools.json) and is turned off above 512 MB of parts, where a tab could run out of memory.
 
+## 2026-12-12: Join two CSVs
+- Ported as the demo has it: keep all main rows, only matches, or only unmatched; keys are trimmed; a key that matches several lookup rows gives one row each; lookup columns whose names clash get " (lookup)".
+- Two changes from the demo. Blank keys no longer match each other: in the demo a main row with an empty key picked up every lookup row with an empty key, which no spreadsheet lookup does. And a join that would make more than 1,000,000 rows is refused with a message to check the key columns, so a wrong key can't freeze the tab.
+- Saved cells that start with = + - @ tab or CR are neutralised (`rowsToCsv`).
+
+## 2026-12-12: Anonymise a CSV
+- Ported as the demo has it: the same guesses from column names, the same mask rules, pseudonyms that stay the same within the file, and hashes from SHA-256 of a fresh per-visit salt plus the value (first 12 hex digits). The salt is never stored; the page shows its first 6 digits.
+- The demo fell back to a small non-cryptographic hash when `crypto.subtle` was missing. That fallback is gone: hashing needs a secure page, the site is served over https, and without it the tool says so rather than produce weaker hashes. The API takes an optional salt (16 to 64 hex digits) for callers who want the same hashes across runs; the page never sends one.
+- Column choices are kept in a Map, so a column named `__proto__` is just a column.
+- I corrected the demo's note: an email column becomes user004@example.invalid, so the example now reads "the same name always becomes the same Person 004".
+

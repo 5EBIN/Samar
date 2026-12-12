@@ -771,7 +771,6 @@
       "categorySlug": "data",
       "slug": "join-two-csvs",
       "route": "/data/join-two-csvs",
-      "legacyId": "csvjoin",
       "guides": [
         "vlookup-without-excel"
       ],
@@ -793,7 +792,6 @@
       "categorySlug": "data",
       "slug": "anonymise-a-csv",
       "route": "/data/anonymise-a-csv",
-      "legacyId": "csvanon",
       "guides": [
         "anonymise-csv-before-sharing"
       ],

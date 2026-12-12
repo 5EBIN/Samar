@@ -441,6 +441,37 @@ test.describe('ported tools', () => {
     await expect(page.getByLabel('Column')).toHaveValue('a');
     await expect(page.getByRole('heading', { level: 3 })).toHaveText('1 part');
   });
+  test('Join two CSVs: the samples join on customer_id; the three join types; a key change; saved as joined.csv', async ({ page }) => {
+    await page.goto('/data/join-two-csvs');
+    await expect(page.getByLabel('Key column').first()).toHaveValue('customer_id');
+    await expect(page.locator('.stat', { hasText: 'Matched' })).toContainText('3');
+    await expect(page.locator('.stat', { hasText: 'Result rows' })).toContainText('6');
+    await page.getByRole('button', { name: 'Only matches' }).click();
+    await expect(page.locator('.stat', { hasText: 'Result rows' })).toContainText('4');
+    await page.getByRole('button', { name: 'Only unmatched' }).click();
+    await expect(page.getByRole('region', { name: 'Joined table' })).toContainText('Omar Khan');
+    await expect(page.getByRole('region', { name: 'Joined table' })).not.toContainText('order_id');
+    await page.locator('#kR').selectOption('order_id');
+    await expect(page.locator('.stat', { hasText: 'Matched' })).toContainText('0');
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save CSV' }).click();
+    expect((await dl).suggestedFilename()).toBe('joined.csv');
+  });
+  test('Anonymise a CSV: guessed choices on the sample; changing a column; saved as anonymised.csv', async ({ page }) => {
+    await page.goto('/data/anonymise-a-csv');
+    const t = page.getByRole('region', { name: 'Anonymised table' });
+    await expect(t).toContainText('Person 001');
+    await expect(t).toContainText('user001@example.invalid');
+    await expect(t).not.toContainText('aisha@example.com');
+    await expect(page.getByLabel('phone', { exact: true })).toHaveValue('mask');
+    await page.getByLabel('city', { exact: true }).selectOption('drop');
+    await expect(t).not.toContainText('Dubai');
+    await page.getByLabel('name', { exact: true }).selectOption('keep');
+    await expect(t).toContainText('Aisha Rahman');
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save CSV' }).click();
+    expect((await dl).suggestedFilename()).toBe('anonymised.csv');
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

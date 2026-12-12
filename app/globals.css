@@ -82,3 +82,4 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 /* Offline status, offline page and settings */
 .lk-off{margin:8px 0 0}.lk-off .pill:not(.ok){background:var(--gs);color:var(--dim)}
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;font-size:14px}.kv dt{color:var(--dim)}.kv dd{margin:0}
+.anrow{padding:6px 0;border-bottom:1px solid var(--bd)}.anrow b{font-size:14px}.field.auto{width:auto;min-height:38px;padding:6px 10px}
