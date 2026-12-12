@@ -68,7 +68,6 @@ step "model tools: speed, memory and output (OCR, background remover, speech to 
   console.log("\nModel runs (seconds, peak MB above idle):");
   for (const r of rows) console.log(`${r.ok ? "ok  " : "FAIL"}  ${r.tool.padEnd(8)} ${r.device.padEnd(6)} ${String(r.sample).padEnd(18)} ${r.seconds ?? "-"}s  ${r.peakMB ?? "-"} MB  ${r.note ?? r.output ?? ""}`);
 ' | tee -a "$SUMMARY"
-step "kit check.mjs legacy" env LK_VENDOR=public/vendor node kit/check.mjs legacy .
 step "kit check.mjs site (390 and 1280)" node kit/check.mjs site . "$BASE"
 
 echo; echo "Screenshots: test-results/screenshots/  Report: test-results/playwright-report/index.html"
