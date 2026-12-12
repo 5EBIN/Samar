@@ -54,6 +54,7 @@ const PORTED: Record<string, Ui> = {
   qr: dynamic(() => import('./qr/ui')),
   pass: dynamic(() => import('./pass/ui')),
   portfolio: dynamic(() => import('./portfolio/ui')),
+  sketch: dynamic(() => import('./sketch/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

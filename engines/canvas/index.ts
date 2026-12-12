@@ -8,6 +8,9 @@ export type CanvasInput =
   | { op: 'redact'; image: ArrayBuffer; boxes: Box[]; type: 'image/png' | 'image/jpeg'; quality?: number }
   | { op: 'grid'; /** n×n cells, 1 = dark, row by row. */ cells: Uint8Array; n: number; scale: number; margin: number }
   | { op: 'sampleImage' }
+  | { op: 'pixels'; image: ArrayBuffer; /** Shrink so the longer side is at most this (never enlarge). */ maxSide: number }
+  | { op: 'ink'; /** w×h, 1 = ink, row by row. */ ink: Uint8Array; w: number; h: number }
+  | { op: 'sampleSketch' }
   | { op: 'sampleArt'; /** 0 to 5: which of the six sample project boards. */ i: number }
   | { op: 'sampleShot' };
 /** A box to hide, in image pixels: x, y, width, height and how it is hidden. */
@@ -153,6 +156,42 @@ export const canvasEngine: Engine<CanvasInput, CanvasOutput> = {
         for (let i = 0; i < 260; i++) { s = s * 16807 % 2147483647; x.fillStyle = `hsla(${190 + s % 70},75%,${45 + s % 35}%,.5)`; x.beginPath(); x.arc(s % 1400, (s >> 5) % 900, 8 + s % 70, 0, 7); x.fill(); }
         x.fillStyle = '#fff'; x.font = 'bold 64px sans-serif'; x.fillText('sample.png', 60, 820);
         return { bytes: await toBytes(c, 'image/png'), width: 1400, height: 900, type: 'image/png' };
+      }
+      case 'pixels': {
+        // RGBA pixels of the image drawn on white (transparent areas count as paper), for tools that work pixel by pixel.
+        if (!(input.maxSide >= 16 && input.maxSide <= 4096)) throw new EngineError('Bad size');
+        const b = await decode(input.image), [w, h] = fitSize(b.width, b.height, { maxSide: input.maxSide });
+        let c: HTMLCanvasElement;
+        try { c = canvas(w, h); } catch (e) { b.close(); throw e; }
+        const x = c.getContext('2d', { willReadFrequently: true })!;
+        x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(b, 0, 0, w, h); b.close();
+        return { bytes: new Uint8Array(x.getImageData(0, 0, w, h).data.buffer), width: w, height: h, type: 'raw/rgba' };
+      }
+      case 'ink': {
+        // Clean line art as a PNG: ink in near-black (#111), everything else white, as the demo drew it.
+        const { ink, w, h } = input;
+        if (!(ink instanceof Uint8Array) || !(w >= 1 && h >= 1) || ink.length !== w * h) throw new EngineError('Bad line art');
+        const c = canvas(w, h), x = c.getContext('2d')!, id = x.createImageData(w, h), d = id.data;
+        for (let i = 0; i < ink.length; i++) { const v = ink[i] ? 17 : 255; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }
+        x.putImageData(id, 0, 0);
+        return { bytes: await toBytes(c, 'image/png'), width: w, height: h, type: 'image/png' };
+      }
+      case 'sampleSketch': {
+        // Same picture as the demo's sampleSketch(): a phone photo of a pen sketch on warm, unevenly lit paper.
+        const c = canvas(1400, 1000), x = c.getContext('2d')!, g = x.createRadialGradient(500, 400, 100, 700, 500, 900);
+        g.addColorStop(0, '#f4efe3'); g.addColorStop(1, '#b9b2a2'); x.fillStyle = g; x.fillRect(0, 0, 1400, 1000);
+        let s = 3;
+        for (let i = 0; i < 9000; i++) { s = s * 16807 % 2147483647; x.fillStyle = `rgba(90,80,70,${(s % 20) / 200})`; x.fillRect(s % 1400, (s >> 5) % 1000, 2, 2); }
+        x.strokeStyle = 'rgba(40,38,45,.85)'; x.lineCap = 'round';
+        const ln = (a: number, b: number, c2: number, d: number, w?: number) => {
+          x.lineWidth = w || 4; x.beginPath(); x.moveTo(a, b); x.lineTo(c2 + (s % 5) - 2, d + (s % 3) - 1); x.stroke(); s = s * 16807 % 2147483647;
+        };
+        ln(250, 800, 1150, 800, 5); ln(350, 800, 350, 450); ln(1050, 800, 1050, 450); ln(300, 470, 700, 230); ln(700, 230, 1100, 470); ln(350, 450, 1050, 450, 3);
+        for (const [a, b] of [[420, 520], [600, 520], [880, 520]] as const) { ln(a, b, a + 110, b, 3); ln(a, b, a, b + 110, 3); ln(a + 110, b, a + 110, b + 110, 3); ln(a, b + 110, a + 110, b + 110, 3); }
+        ln(700, 650, 700, 800, 4); ln(780, 650, 780, 800, 4); ln(700, 650, 780, 650, 4);
+        for (let i = 0; i < 14; i++) ln(160 + i * 80, 860, 190 + i * 80, 830, 2);
+        x.font = 'italic 44px Georgia'; x.fillStyle = 'rgba(40,38,45,.8)'; x.fillText('House study', 260, 940);
+        return { bytes: await toBytes(c, 'image/jpeg', 0.9), width: 1400, height: 1000, type: 'image/jpeg' };
       }
       case 'sampleArt': {
         // Same pictures as the demo's sampleArt(i): six project boards for the portfolio maker.

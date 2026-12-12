@@ -370,3 +370,10 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - The PDF's built-in fonts (Helvetica) only draw Latin characters, and the demo failed with an error on a cover title or file name in Arabic, Hindi or another script. Such characters are now left out and the message says how many. Embedding a font that covers them would need fontkit and a font file, which is an install for Sebin to approve.
 - A long cover title shrinks to fit the page instead of running off it. Any change to the images or settings disables Save until the PDF is built again, so an out-of-date PDF can't be saved. The PDF's Producer and Creator fields are left empty.
 - The demo filled the page with sample images on open; the port waits for the "Try 6 sample images" button, like the other file tools.
+
+## 2026-12-12: Sketch to clean line art
+- Same cleaner (local-average threshold with an integral image, radius max(8, side/40), 4-connected speck removal), tracer (pixel-edge outlines, even-odd fill) and simplifier (0.9 px, two halves per outline) as the demo, at the same 1600 px working size. Unit tests run the demo's own tracer and simplifier as the reference on hundreds of random cases and require identical output.
+- The simplifier no longer recurses, so a very long outline can't overflow the stack; its output is the same. The speck pass uses typed arrays instead of growing lists.
+- The SVG preview is a React `<svg>` element built from the path data; the demo put the SVG text into innerHTML. The clean PNG comes from a new canvas engine operation, `ink`, and the pixels from `pixels`; the sample sketch from `sampleSketch`, drawn as in the demo.
+- When nothing is dark enough to count as a line, a message says to raise Line sensitivity or lower Remove specks; the demo showed a blank page. "1 shape" is singular.
+- The demo loaded the sample sketch on open; the port waits for the "Try a sample sketch" button, like the other file tools.

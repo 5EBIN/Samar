@@ -697,6 +697,28 @@ test.describe('ported tools', () => {
     await expect(page.getByRole('button', { name: 'Save PDF' })).toBeDisabled();
   });
 
+  test('Sketch to clean line art: the sample sketch cleans, traces to SVG and saves both', async ({ page }) => {
+    await page.goto('/design/sketch-to-clean-line-art');
+    await page.getByRole('button', { name: 'Try a sample sketch' }).click();
+    await expect(page.getByRole('img', { name: 'Clean line art' })).toBeVisible();
+    await expect(page.getByText('1400×1000px')).toBeVisible();
+    await page.getByRole('button', { name: 'SVG trace' }).click();
+    await expect(page.getByRole('img', { name: 'SVG trace' })).toBeVisible();
+    await expect(page.getByText(/^[\d,]+ shapes? · [\d.]+ (B|KB|MB) SVG$/)).toBeVisible();
+    let dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save SVG' }).click();
+    expect((await dl).suggestedFilename()).toBe('sketch-photo.svg');
+    dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save PNG' }).click();
+    expect((await dl).suggestedFilename()).toBe('sketch-photo-clean.png');
+    await page.getByRole('button', { name: 'Original' }).click();
+    await expect(page.getByRole('img', { name: 'Original photo' })).toBeVisible();
+    await page.getByLabel(/Line sensitivity/).fill('3');
+    await page.getByLabel(/Remove specks/).fill('80');
+    await page.getByRole('button', { name: 'Clean image' }).click();
+    await expect(page.getByRole('img', { name: 'Clean line art' })).toBeVisible();
+  });
+
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');
