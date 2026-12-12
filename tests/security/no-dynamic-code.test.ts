@@ -40,7 +40,7 @@ describe('build grep (postbuild-check)', () => {
     expect(hits).toEqual([]);
   });
   it('the boot scripts have none', () => {
-    for (const f of ['public/tt-policy.js', 'public/theme-init.js', 'scripts/vendor-shims/tesseract-worker.js'])
+    for (const f of ['public/tt-policy.js', 'public/theme-init.js', 'scripts/vendor-shims/tesseract-worker.js', 'scripts/vendor-shims/next-worker.js'])
       for (const re of DYNAMIC_CODE) expect(re.test(read(f)), `${f} ${re}`).toBe(false);
   });
 });

@@ -3,6 +3,7 @@
   "files": {
     "/vendor/dompurify/3.5.1/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "/vendor/dompurify/3.5.1/purify.min.js": "a13be6d8a4a810f42894a3112b219d642e403146100afee22d923a0ae9476d64",
+    "/vendor/localkit/1.0.0/worker-boot.js": "c64347ef41b9f0a57924a39524317c38747872d05e9529639d6688eeb0c4d0c7",
     "/vendor/onnxruntime-web/1.31.1/ort-wasm-simd-threaded.mjs": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3",
     "/vendor/onnxruntime-web/1.31.1/ort-wasm-simd-threaded.wasm": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d",
     "/vendor/onnxruntime-web/1.31.1/ort.wasm.min.mjs": "d2660d8fa03cc5e17dc9f77a27e622c109d46716305f3885ab3491d1d7358120",

@@ -67,6 +67,16 @@ assets.pdfjsWorker = `/vendor/pdfjs-dist/${pdfjsV}/pdf.worker.min.mjs`;
   }
 }
 
+// Localkit's entry for Next's bundled workers: creates the worker's Trusted Types policy, then runs Turbopack's bootstrap
+// (scripts/vendor-shims/next-worker.js; public/tt-policy.js sends the worker here). Versioned by hand: bump 1.0.0 on change.
+{
+  const rel = 'localkit/1.0.0/worker-boot.js';
+  const to = path.join(outRoot, rel);
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  fs.copyFileSync(path.join(root, 'scripts/vendor-shims/next-worker.js'), to);
+  hashes['/vendor/' + rel] = sha(fs.readFileSync(to));
+}
+
 // Phase 4 runtime (Sebin, 2026-12-11: dev-only, WASM self-hosted under /vendor, sha256 in vendor.lock.json; the background
 // remover and speech to text stay off). Served: the CPU build of onnxruntime-web, whose glue has no eval. Gate only: the
 // WebGPU build, whose Emscripten glue calls new Function, which the site's CSP and the postbuild scan refuse; it is copied
