@@ -4,6 +4,7 @@
 // (guides at build by lib/content/render.ts, Markdown output by the dompurify engine).
 import { CONTENT_ATTRS, CONTENT_TAGS } from '@/lib/content/allowed';
 import { ATTRS as MD_ATTRS, TAGS as MD_TAGS } from '@/engines/dompurify/allowed';
+import { stripHandlers } from '@/lib/strip-handlers';
 
 export type HtmlProfile = 'content' | 'markdown';
 
@@ -22,5 +23,7 @@ export function trustedHtml(html: string, profile: HtmlProfile): string {
   const p = (window as unknown as { DOMPurify?: Purify }).DOMPurify;
   if (!p?.isSupported) return '';
   // React passes the TrustedHTML object straight to innerHTML; the cast keeps React's string typing.
-  return p.sanitize(html, { ...PROFILES[profile], RETURN_TRUSTED_TYPE: true }) as string;
+  // The HTML is already clean; taking handlers out of the text again means no parser in the page ever builds one
+  // (each would be a CSP violation report even though nothing runs).
+  return p.sanitize(stripHandlers(html).html, { ...PROFILES[profile], RETURN_TRUSTED_TYPE: true }) as string;
 }

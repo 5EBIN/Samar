@@ -4,6 +4,7 @@
 // policy) on the page. It adds no hooks to that shared instance:
 // links, checkboxes and images are tidied on the returned fragment instead. Ids get DOMPurify's
 // user-content- prefix (as on GitHub) so a document cannot shadow the page's own ids; #links follow it.
+import { stripHandlers } from '@/lib/strip-handlers';
 import { EngineError, type Engine } from '../types';
 import { ATTRS, TAGS } from './allowed';
 
@@ -36,9 +37,12 @@ export const dompurify: Engine<PurifyInput, PurifyOutput> = {
     if (input?.op !== 'markdown' || typeof input.html !== 'string') throw new EngineError('Unknown operation');
     if (input.html.length > MAX_CHARS) throw new EngineError('That document is too long for this tab.');
     const p = lib();
-    const frag = p.sanitize(input.html, { ALLOWED_TAGS: TAGS, ALLOWED_ATTR: ATTRS, ALLOW_DATA_ATTR: false, ALLOW_ARIA_ATTR: false, SANITIZE_NAMED_PROPS: true, RETURN_DOM_FRAGMENT: true });
+    // Handlers come out of the text first: any parser in the page, DOMPurify's included, makes Chromium report a CSP
+    // violation for an on* attribute it builds, even inertly (lib/strip-handlers.ts).
+    const pre = stripHandlers(input.html);
+    const frag = p.sanitize(pre.html, { ALLOWED_TAGS: TAGS, ALLOWED_ATTR: ATTRS, ALLOW_DATA_ATTR: false, ALLOW_ARIA_ATTR: false, SANITIZE_NAMED_PROPS: true, RETURN_DOM_FRAGMENT: true });
     // The parse wrapper (body) is reported as removed; only count what came from the document.
-    let removed = p.removed.filter(r => !(r.element && /^(?:HTML|HEAD|BODY)$/.test(r.element.nodeName))).length;
+    let removed = pre.removed + p.removed.filter(r => !(r.element && /^(?:HTML|HEAD|BODY)$/.test(r.element.nodeName))).length;
     for (const a of frag.querySelectorAll('a')) {
       const href = a.getAttribute('href');
       if (href !== null && !SAFE_LINK.test(href.trim())) { a.removeAttribute('href'); removed++; }
