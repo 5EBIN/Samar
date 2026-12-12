@@ -87,3 +87,5 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .g6{gap:6px}.fw5{font-weight:500}.field.slim{width:9em;min-height:36px;padding:6px 10px}.ta360{min-height:360px}.mh520{max-height:520px}
 .f18{font-size:18px}
 .wrapany{overflow-wrap:anywhere}
+.bar.ok i{background:var(--ok)}.bar.warn i{background:var(--am)}.bar.bad i{background:var(--rd)}
+.ta120{min-height:120px}

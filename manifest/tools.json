@@ -1047,7 +1047,6 @@
       "categorySlug": "files",
       "slug": "encrypt-a-file-or-text",
       "route": "/files/encrypt-a-file-or-text",
-      "legacyId": "encrypt",
       "guides": [
         "encrypt-file-before-email"
       ],

@@ -625,6 +625,25 @@ test.describe('ported tools', () => {
     const [one] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save project/data/customers.csv' }).click()]);
     expect(one.suggestedFilename()).toBe('customers.csv');
   });
+  test('Encrypt a file or text: sample text encrypts to a block and decrypts back; mismatch and wrong password show messages', async ({ page }) => {
+    await page.goto('/files/encrypt-a-file-or-text');
+    await page.getByLabel('Password', { exact: true }).fill('correct horse battery');
+    await page.getByLabel('Repeat password').fill('correct horse batter');
+    await page.getByRole('button', { name: 'Encrypt', exact: true }).last().click();
+    await expect(page.locator('.msg.err')).toHaveText('The passwords do not match.');
+    await page.getByLabel('Repeat password').fill('correct horse battery');
+    await expect(page.getByRole('progressbar', { name: 'Password strength' })).toHaveAttribute('aria-valuenow', '100');
+    await page.getByRole('button', { name: 'Encrypt', exact: true }).last().click();
+    const block = await page.getByRole('region', { name: 'Encrypted block' }).textContent();
+    expect(block).toMatch(/^TEtFTkMx/);
+    await page.getByRole('button', { name: 'Decrypt', exact: true }).first().click();
+    await page.getByLabel('Or text').fill(block!);
+    await page.getByRole('button', { name: 'Decrypt', exact: true }).last().click();
+    await expect(page.getByRole('region', { name: 'Decrypted text' })).toContainText('correct-horse-battery-staple (sample)');
+    await page.getByLabel('Password', { exact: true }).fill('a wrong password');
+    await page.getByRole('button', { name: 'Decrypt', exact: true }).last().click();
+    await expect(page.locator('.msg.err')).toHaveText('Wrong password, or the file was changed.');
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

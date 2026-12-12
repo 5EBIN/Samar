@@ -50,6 +50,7 @@ const PORTED: Record<string, Ui> = {
   markdown: dynamic(() => import('./markdown/ui')),
   words: dynamic(() => import('./words/ui')),
   zip: dynamic(() => import('./zip/ui')),
+  encrypt: dynamic(() => import('./encrypt/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

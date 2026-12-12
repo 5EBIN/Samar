@@ -346,3 +346,9 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - Names: hidden control and direction-override characters become _ in shown and saved names (so "invoice‮txt.exe" cannot pass as a .txt), folders are never written on save, and duplicates are made unique ignoring case, since Windows and macOS treat "A.txt" and "a.txt" as one file. A ZIP name typed in Arabic or Hindi is kept; the demo stripped all non-ASCII letters.
 - More types are stored without recompressing (audio, video, Office and OpenDocument files, fonts, other archives), and each file keeps its modified date in the archive (clamped to the 1980–2099 range ZIP can store).
 - Per the manifest, the sample files use the canvas and pdf-lib engines from the UI only; the tool's pipeline names fflate alone.
+
+## 2026-12-12: Encrypt a file or text
+- Same format as the demo, byte for byte (LKENC1, 16-byte salt, 12-byte IV, AES-256-GCM, PBKDF2-SHA-256 at 600,000 rounds), so files locked with the demo open here; a test encrypts with the demo's own code and decrypts with the port. Web Crypto only, no library.
+- Stricter reading: a file too short to hold the tag is called damaged, a pasted block must be valid Base64 (standard or URL-safe; spaces and line breaks are ignored), and a block that decrypts to binary says to decrypt the file instead of showing garbled text.
+- The strength bar has a word as well as a colour (Weak, Fair, Strong) and is called a rough guide, since it does not know common passwords. The measure moved to lib/password.ts for the password generator.
+- The demo's closing note pointed to a "Protect PDF" tool that the site does not have. It now says to use the other software's own password protection, such as an AES-encrypted ZIP or a PDF password.
