@@ -50,6 +50,7 @@ export function resolveFile(dir, pathname) {
   return null;
 }
 
+/** @param {string} dir @param {any} config @param {string | null} [testPages] */
 export function createServer(dir, config, testPages = null) {
   return http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');

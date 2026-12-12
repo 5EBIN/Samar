@@ -35,4 +35,6 @@ export default [
   { files: ['.lint-out/**/*.js', '.lint-out/**/*.jsx'], ignores: ['.lint-out/engines/**', '.lint-out/lib/content/**'], rules: ONLY_IN_ENGINES },
   // The public boot scripts are classic scripts, not modules.
   { files: ['public/*.js', 'engines/**/*.cjs'], languageOptions: { sourceType: 'script' } },
+  // Test-only probe pages: they call eval-like sinks on purpose to prove CSP and Trusted Types block them. Never built.
+  { files: ['tests/fixtures/pages/*.js'], languageOptions: { sourceType: 'script' }, rules: { 'no-eval': 'off', 'no-new-func': 'off', 'no-implied-eval': 'off' } },
 ];
