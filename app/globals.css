@@ -84,3 +84,5 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;font-size:14px}.kv dt{color:var(--dim)}.kv dd{margin:0}
 .anrow{padding:6px 0;border-bottom:1px solid var(--bd)}.anrow b{font-size:14px}.field.auto{width:auto;min-height:38px;padding:6px 10px}
 .rxslash{font-family:var(--m);font-size:18px;color:var(--faint)}.small13{font-size:13px}.mono.dim,td.dim{color:var(--dim)}
+.g6{gap:6px}.fw5{font-weight:500}.field.slim{width:9em;min-height:36px;padding:6px 10px}.ta360{min-height:360px}.mh520{max-height:520px}
+.f18{font-size:18px}

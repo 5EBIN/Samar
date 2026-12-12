@@ -538,6 +538,41 @@ test.describe('ported tools', () => {
     await page.getByLabel('Text').fill('%E0%A4%A');
     await expect(page.locator('.msg.err')).toHaveText('That is not valid URL encoding.');
   });
+  test('JSON to TypeScript: the sample gives User, Order and Address; zod and JSON Schema views; an error has a location', async ({ page }) => {
+    await page.goto('/dev/json-to-typescript');
+    const out = page.getByRole('region', { name: 'Generated code' });
+    await expect(page.locator('.msg.ok')).toHaveText('Merged 2 items into one type.');
+    await expect(out).toContainText('export interface User {');
+    await expect(out).toContainText('phone?: string;');
+    await expect(out).toContainText('zip: null | string;');
+    await page.getByRole('button', { name: 'zod' }).click();
+    await expect(out).toContainText('export const UserSchema = z.object({');
+    await page.getByRole('button', { name: 'JSON Schema' }).click();
+    await expect(out).toContainText('"$schema": "https://json-schema.org/draft/2020-12/schema"');
+    let dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save' }).click();
+    expect((await dl).suggestedFilename()).toBe('schema.json');
+    await page.getByLabel('JSON', { exact: true }).fill('{"a":}');
+    await expect(page.locator('.msg.err')).toContainText('(line 1, column 6)');
+    await page.getByRole('button', { name: 'TypeScript' }).click();
+    await page.getByLabel('JSON', { exact: true }).fill('{"a":1}');
+    dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save' }).click();
+    expect((await dl).suggestedFilename()).toBe('types.ts');
+  });
+  test('Timestamp and time zones: a timestamp shows every zone; milliseconds; a bad value; Now', async ({ page }) => {
+    await page.goto('/dev/timestamp-and-time-zones');
+    await page.getByLabel('Unix timestamp').fill('1765300000');
+    await expect(page.getByRole('heading', { level: 2 })).toContainText('2025-12-09T17:06:40Z');
+    await expect(page.getByRole('row', { name: /Dubai/ })).toContainText('9 Dec 2025');
+    await expect(page.getByRole('row', { name: /Dubai/ })).toContainText('21:06:40');
+    await page.getByLabel('Unix timestamp').fill('1765300000123');
+    await expect(page.locator('.stat', { hasText: 'Milliseconds' })).toContainText('1765300000123');
+    await page.getByLabel('Unix timestamp').fill('soon');
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText('Not a valid date');
+    await page.getByRole('button', { name: 'Now' }).click();
+    await expect(page.getByRole('heading', { level: 2 })).toContainText('now');
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

@@ -943,7 +943,6 @@
       "categorySlug": "dev",
       "slug": "json-to-typescript",
       "route": "/dev/json-to-typescript",
-      "legacyId": "json2ts",
       "guides": [
         "json-to-typescript-types"
       ],
@@ -963,7 +962,6 @@
       "categorySlug": "dev",
       "slug": "timestamp-and-time-zones",
       "route": "/dev/timestamp-and-time-zones",
-      "legacyId": "time",
       "guides": [],
       "status": "live"
     },

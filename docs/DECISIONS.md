@@ -319,3 +319,11 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - Same modes and samples as the demo. JWTs are decoded, never verified, and the page says so. The status now also shows "Not valid yet" when nbf is in the future.
 - Base64 decoding checks the characters itself and decodes UTF-8 strictly: binary data gets "decodes to binary data, not text" instead of the demo's replacement characters.
 
+## 2026-12-12: JSON to TypeScript
+- Ported as the demo has it: the same inference, names, and the three outputs. Fields are kept in a Map, not a plain object: in the demo a key called `__proto__` replaced the object's prototype and was lost. In the zod output that key is written as `["__proto__"]`, because in an object literal even a quoted `"__proto__"` sets the prototype.
+- Nesting past 200 levels is refused instead of overflowing the stack.
+- JSON errors use the formatter's message. Current V8 gives no position for some errors ("Unexpected token '}'"), so `locateJsonError` in tools/json/tool.ts now finds the first error itself, without recursion, and both tools give a line and column for every engine. Tests check it against JSON.parse on valid and invalid samples.
+
+## 2026-12-12: Timestamp and time zones
+- Same page as the demo: the same seven zones, more than 11 digits read as milliseconds, a date picker in the device's own time, Now and Copy ISO. Decimal and negative timestamps are read too; text and dates out of range show "Not a valid date".
+
