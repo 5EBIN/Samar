@@ -9,6 +9,8 @@ cd "$(dirname "$0")/.."
 
 PORT="${LK_PORT:-4173}"
 BASE="http://127.0.0.1:${PORT}"
+# The sitemap and canonical links are built from this, so they match the address the checks use.
+export NEXT_PUBLIC_SITE_URL="$BASE"
 OUT_DIR="test-results/gate"
 mkdir -p "$OUT_DIR"
 SUMMARY="$OUT_DIR/summary.txt"

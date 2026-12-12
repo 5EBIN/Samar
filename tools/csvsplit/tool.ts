@@ -43,7 +43,7 @@ export async function splitCsv(chunks: AsyncIterable<string> | Iterable<string>,
     if (!r.some(c => c.trim())) return;
     if (!header) {
       header = r; head = rowsToCsv([r]);
-      if (o.mode === 'col') { ci = r.indexOf(o.col); if (ci < 0) throw new ToolError(`There is no column called ${o.col}.`); }
+      if (o.mode === 'col') { ci = o.col ? r.indexOf(o.col) : 0; if (ci < 0) throw new ToolError(`There is no column called ${o.col}.`); } // no column picked yet: the first
       return;
     }
     rows++;

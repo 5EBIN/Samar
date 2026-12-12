@@ -4,6 +4,7 @@ import CsvBox, { CSV_MAX_BYTES } from '@/components/ui/CsvBox';
 import TablePreview from '@/components/ui/TablePreview';
 import ToolHead from '@/components/ui/ToolHead';
 import { takeHandFile } from '@/core/handoff';
+import { useHydrated } from '@/core/hydrated';
 import { errorText } from '@/core/run';
 import { copyText, saveFile } from '@/core/save';
 import { rowsToCsv, SAMPLE_CUST } from '@/lib/csv';
@@ -14,6 +15,7 @@ export default function CsvAnon({ name }: { name: string }) {
   const [text, setText] = useState(SAMPLE_CUST);
   const [modes, setModes] = useState<ReadonlyMap<string, Mode>>(new Map());
   const [salt] = useState(newSalt);
+  const hydrated = useHydrated();
   const [out, setOut] = useState<string[][]>([]);
   const [err, setErr] = useState('');
   const rows = useMemo(() => rowsOf(text), [text]);
@@ -62,7 +64,7 @@ export default function CsvAnon({ name }: { name: string }) {
               ))}
             </div>
           )}
-          <p className="note m0">Salt for this visit: {salt.slice(0, 6)}…</p>
+          <p className="note m0">Salt for this visit: {hydrated ? salt.slice(0, 6) : ''}…</p>
         </div>
       </div>
       <p className="note">Pseudonyms stay consistent within the file (the same name always becomes the same “Person 004”). Hashes use a random salt made fresh each visit and never stored, so they cannot be reversed or matched across visits. Anonymised data can sometimes be re-identified when combined with other data; remove columns you don’t need.</p>

@@ -4,6 +4,7 @@ import Msg, { type MsgState } from '@/components/ui/Msg';
 import Seg from '@/components/ui/Seg';
 import ToolHead from '@/components/ui/ToolHead';
 import { takeHandFile } from '@/core/handoff';
+import { useHydrated } from '@/core/hydrated';
 import { browserCtx, errorText } from '@/core/run';
 import { copyText, saveFile, toast } from '@/core/save';
 import { checkInput } from '../types';
@@ -70,6 +71,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const timer = useRef(0);
 
+  const hydrated = useHydrated();
   const gen = useMemo(() => {
     const t0 = performance.now();
     try { const g = generate(opts, extra); return { ...g, ms: Math.round(performance.now() - t0), err: '' }; }
@@ -133,7 +135,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
             <button className="btn" onClick={() => regenerate({ seed: nextSeed(opts.seed) })}>More options</button>
             <button className="btn p" onClick={() => regenerate()}>Generate</button>
           </div>
-          <p className="note">{gen.info}{gen.info ? ` · ${gen.ms} ms` : ''}</p>
+          <p className="note">{gen.info}{gen.info && hydrated ? ` · ${gen.ms} ms` : ''}</p>
           <p className="note">Stats, quotes, logos and prices are sample content; edit them in the exported file, or export the content as CSV, edit it and import it.</p>
           <Msg m={msg ?? (gen.err ? { kind: 'err', text: gen.err } : null)} />
         </div>

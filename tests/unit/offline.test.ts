@@ -142,3 +142,19 @@ describe('model store', () => {
     expect(stores.has(CACHES.pages)).toBe(true);
   });
 });
+
+describe('isEngineFile (what counts as an engine run for "Works offline")', () => {
+  const base = 'https://localkit.test/pdf/ocr-image-or-scan-to-text';
+  it('counts engine libraries loaded from /vendor', async () => {
+    const { isEngineFile } = await import('@/core/offline');
+    expect(isEngineFile('/vendor/pdfjs-dist/6.5.438/pdf.min.mjs', base)).toBe(true);
+    expect(isEngineFile('https://localkit.test/vendor/tesseract.js/7.0.0/worker.min.js', base)).toBe(true);
+  });
+  it('does not count files every page loads, other origins or non-vendor files', async () => {
+    const { isEngineFile } = await import('@/core/offline');
+    expect(isEngineFile('/vendor/dompurify/3.5.1/purify.min.js', base)).toBe(false);
+    expect(isEngineFile('/vendor/localkit/1.0.0/worker-boot.js?boot=turbopack-worker-abc', base)).toBe(false);
+    expect(isEngineFile('https://evil.test/vendor/pdfjs-dist/x.js', base)).toBe(false);
+    expect(isEngineFile('/_next/static/chunks/a.js', base)).toBe(false);
+  });
+});

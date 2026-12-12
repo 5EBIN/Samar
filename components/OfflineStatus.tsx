@@ -1,7 +1,7 @@
 'use client';
 // "Works offline" only after checking the cache; otherwise "Needs one online use first" (Sebin's offline rules).
 import { useEffect, useState } from 'react';
-import { noteEngineUse, offlineStatus, type OfflineState } from '@/core/offline';
+import { isEngineFile, noteEngineUse, offlineStatus, type OfflineState } from '@/core/offline';
 
 export default function OfflineStatus({ needsEngine }: { needsEngine: boolean }) {
   const [s, setS] = useState<OfflineState>('unknown');
@@ -15,7 +15,7 @@ export default function OfflineStatus({ needsEngine }: { needsEngine: boolean })
     // Engines that load from /vendor (pdf.js, OCR) count as engine use too, however they were started.
     let po: PerformanceObserver | undefined;
     try {
-      po = new PerformanceObserver(l => { if (l.getEntries().some(e => new URL(e.name, location.href).pathname.startsWith('/vendor/'))) noteEngineUse(); });
+      po = new PerformanceObserver(l => { if (l.getEntries().some(e => isEngineFile(e.name, location.href))) noteEngineUse(); });
       po.observe({ type: 'resource', buffered: true });
     } catch { /* old browser: the engine client still records */ }
     // The service worker caches this page's files as they load, so look again shortly after, and after each engine run.

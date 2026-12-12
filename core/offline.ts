@@ -25,6 +25,16 @@ export function cacheablePaths(urls: Iterable<string>, base: string): string[] {
   return [...out].sort();
 }
 
+// Every page loads DOMPurify from /vendor, and workers start through Localkit's own boot file there. Neither is an engine
+// run, so neither may mark a tool as used: the page would claim "Works offline" before its engine ever ran.
+const PAGE_WIDE = ['/vendor/dompurify/', '/vendor/localkit/'];
+/** Whether a loaded file belongs to a tool engine (pdf.js, OCR, ONNX), so that loading it counts as engine use. */
+export function isEngineFile(url: string, base: string): boolean {
+  let p: string;
+  try { const u = new URL(url, base); if (u.origin !== new URL(base).origin) return false; p = u.pathname; } catch { return false; }
+  return p.startsWith('/vendor/') && !PAGE_WIDE.some(w => p.startsWith(w));
+}
+
 const pageResources = () => (typeof performance === 'undefined' ? [] : performance.getEntriesByType('resource').map(e => e.name));
 
 /** Called after an engine run succeeds: remembers what this page and the engine worker fetched. */

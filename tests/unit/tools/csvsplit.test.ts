@@ -61,6 +61,11 @@ describe('Split a large CSV', () => {
     expect(s.parts.map(p => [p.key, p.rows])).toEqual([['Dubai', 2], ['Kochi', 1], ['blank', 1]]);
     expect(await text(s.parts[0]!.blob)).toBe('id,region\n1,Dubai\n4,Dubai\n');
   });
+  it('with no column picked yet, splits by the first column (a new file before its columns are known)', async () => {
+    const s = await splitCsv(['a,b\n1,x\n2,y\n1,z\n'], { mode: 'col', col: '' });
+    expect(s.header).toEqual(['a', 'b']);
+    expect(s.parts.map(p => p.key)).toEqual(['1', '2']);
+  });
   it('refuses an unknown column and a column with too many values', async () => {
     await expect(splitCsv(['a,b\n1,2'], { mode: 'col', col: 'c' })).rejects.toThrow('no column called c');
     const many = 'id\n' + Array.from({ length: MAX_GROUPS + 1 }, (_, i) => i).join('\n');
