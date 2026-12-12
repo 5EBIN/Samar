@@ -610,6 +610,21 @@ test.describe('ported tools', () => {
     await expect(page).toHaveURL(/\/ai\/token-counter/);
     await expect(page.getByLabel('Text to count')).toHaveValue('Hand this text to the token counter.');
   });
+  test('ZIP create and extract: sample files zip and save; the sample ZIP opens with paths; a single file saves by name', async ({ page }) => {
+    await page.goto('/files/zip-create-and-extract');
+    await page.getByRole('button', { name: 'Add sample files' }).click();
+    await expect(page.locator('.stat', { hasText: 'Files' })).toContainText('3');
+    await page.getByLabel('ZIP name').fill('handout');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Create and save ZIP' }).click()]);
+    expect(dl.suggestedFilename()).toBe('handout.zip');
+    await expect(page.locator('.stat', { hasText: 'ZIP size' })).not.toContainText('–');
+    await page.getByRole('button', { name: 'Open ZIP' }).click();
+    const list = page.getByRole('list', { name: 'Files in the ZIP' });
+    await expect(list.getByRole('listitem')).toHaveCount(3);
+    await expect(list).toContainText('project/data/customers.csv');
+    const [one] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save project/data/customers.csv' }).click()]);
+    expect(one.suggestedFilename()).toBe('customers.csv');
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

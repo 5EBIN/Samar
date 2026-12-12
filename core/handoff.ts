@@ -12,6 +12,11 @@ export function takeHandFile(accept: string[]): File | null {
   if (hand?.file && accepts(accept, hand.file)) { const f = hand.file; hand = null; return f; }
   return null;
 }
+/** Takes a handed file of any type (for tools that accept anything, like ZIP create). */
+export function takeHandAnyFile(): File | null {
+  if (hand?.file) { const f = hand.file; hand = null; return f; }
+  return null;
+}
 export function takeHandText(): string | null {
   if (hand?.text != null) { const t = hand.text; hand = null; return t; }
   return null;

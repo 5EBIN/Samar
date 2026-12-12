@@ -49,6 +49,7 @@ const PORTED: Record<string, Ui> = {
   time: dynamic(() => import('./time/ui')),
   markdown: dynamic(() => import('./markdown/ui')),
   words: dynamic(() => import('./words/ui')),
+  zip: dynamic(() => import('./zip/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

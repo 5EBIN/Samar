@@ -339,3 +339,10 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - Same counts, speeds (238 and 140 words a minute), top 8 words and Count tokens hand-off as the demo. Words and sentences still come from Intl.Segmenter.
 - Characters are now grapheme clusters, what a reader sees: an emoji with a skin tone or a family emoji counts as 1, and a Hindi letter with its vowel sign as 1. The demo counted UTF-16 code units, so "👍🏽" was 4. "No spaces" counts the same way.
 - Empty text reads "0 sec", not the demo's "1 sec". The stop-word list is the ATS checker's, shared, not copied. A large paste is counted with a deferred value, so typing stays smooth.
+
+## 2026-12-12: ZIP create and extract
+- Same two modes, samples and 500 MB expansion limit as the demo. The fflate engine gained what this needs: reading every entry (`ext: '*'`), an entry-count limit, per-entry levels and modified times. Its zip-bomb guard (declared sizes checked before anything is inflated) is unchanged.
+- Opening also refuses archives with over 20,000 entries, and password-protected archives with a plain message: the demo's fflate would return a stored encrypted entry as scrambled bytes. The check reads the encryption flag from the central directory.
+- Names: hidden control and direction-override characters become _ in shown and saved names (so "invoice‮txt.exe" cannot pass as a .txt), folders are never written on save, and duplicates are made unique ignoring case, since Windows and macOS treat "A.txt" and "a.txt" as one file. A ZIP name typed in Arabic or Hindi is kept; the demo stripped all non-ASCII letters.
+- More types are stored without recompressing (audio, video, Office and OpenDocument files, fonts, other archives), and each file keeps its modified date in the archive (clamped to the 1980–2099 range ZIP can store).
+- Per the manifest, the sample files use the canvas and pdf-lib engines from the UI only; the tool's pipeline names fflate alone.

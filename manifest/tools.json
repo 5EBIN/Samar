@@ -1025,7 +1025,6 @@
       "categorySlug": "files",
       "slug": "zip-create-and-extract",
       "route": "/files/zip-create-and-extract",
-      "legacyId": "zip",
       "guides": [
         "zip-files-in-browser"
       ],
