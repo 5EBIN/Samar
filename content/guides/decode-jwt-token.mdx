@@ -1,0 +1,30 @@
+---
+slug: "decode-jwt-token"
+title: "How to decode a JWT, Base64 or URL-encoded text"
+description: "Read a JWT header and payload with its expiry status, or encode and decode Base64 and URL text, without pasting tokens into a website's server."
+type: "How-to"
+pillar: "Developer"
+tool: "decode"
+updated: "2026-12-12"
+mins: 3
+related: ["remove-secrets-before-ai","unix-timestamp-to-date","format-or-minify-json"]
+---
+<div class="answer"><b>Quick answer</b><p>Open JWT, Base64 and URL decoder, pick JWT and paste the token. You see the header, the payload and whether it is Expired, Not expired or Not valid yet. The signature is not checked, so do not use this to decide whether to trust a token.</p></div>
+
+## Steps
+
+<ol class="steps"><li><b>Pick a mode:</b> JWT, Base64 or URL.</li><li><b>Pick Decode or Encode</b> (Base64 and URL).</li><li><b>Paste</b> the input and read the result. <b>Use result as input</b> chains steps; <b>Copy</b> takes it.</li></ol>
+
+## Reading the times
+
+<p>The iat, nbf and exp claims are Unix times. The decoder shows them as dates and works out the status against your device clock.</p>
+
+## Why decode locally
+
+<p>A JWT often grants access to an account. Decoding it on a remote website hands that access to whoever runs the site. Here the token never leaves your tab.</p>
+
+### FAQ
+
+<p><b>Does it verify the signature?</b> No. Verifying needs the issuer's key; do that in your server code.</p>
+
+<p><b>Is Base64 encryption?</b> No. Anyone can decode it. Use Encrypt a file or text to protect data.</p>

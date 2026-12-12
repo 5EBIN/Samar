@@ -1,0 +1,30 @@
+---
+slug: "markdown-to-clean-html"
+title: "How to convert Markdown to clean, safe HTML"
+description: "Preview Markdown, copy the HTML or save a standalone page. Unsafe tags and scripts are removed, and the count of removed items is shown."
+type: "How-to"
+pillar: "Developer"
+tool: "markdown"
+updated: "2026-12-12"
+mins: 3
+related: ["format-or-minify-json","word-count-and-reading-time","compare-two-texts"]
+---
+<div class="answer"><b>Quick answer</b><p>Paste Markdown into Markdown to HTML. The preview updates as you type. Click Copy HTML for the markup, or save document.html, a standalone page. Anything unsafe, such as scripts or event handlers, is stripped, and you are told how many items were removed.</p></div>
+
+## Steps
+
+<ol class="steps"><li><b>Paste</b> or drop Markdown.</li><li><b>Check</b> the preview.</li><li><b>Copy HTML</b> or save the page.</li></ol>
+
+## Why the HTML is cleaned
+
+<p>Markdown can contain raw HTML, including scripts. The output goes through DOMPurify, so it is safe to paste into a site or an email template. The saved page also blocks scripts on its own, even if you open it from your disk.</p>
+
+## Limits
+
+<p>Up to 10 MB of Markdown.</p>
+
+### FAQ
+
+<p><b>Does it support tables and task lists?</b> Yes, the common GitHub-style extensions are supported.</p>
+
+<p><b>Is the text uploaded?</b> No.</p>

@@ -403,3 +403,9 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
   - In `output-text`, the default policy's HTML cleaning tests became "the default policy refuses all HTML" plus the same payloads, CSS and fail-closed tests against `trustedHtml` for both profiles. Inline CSS is now dropped entirely rather than filtered.
   - `asset-paths`, `no-dynamic-code`, `routes`, `headers` and `trusted-types` lost their `/legacy/` paths as allowed values and gained checks that `/legacy/` is refused, returns 404 and is not in robots.txt, and that the CSP has no `'unsafe-inline'`.
 - The Trusted Types and CSP browser tests (raw HTML refused, guide and Markdown HTML render, no violation on a sample of pages) need Chromium, which this sandbox can't run: listed in SKIPPED-CHECKS.md.
+
+## 2026-12-12: Guides for every live tool (M3)
+- 24 new guides, one per live tool that had none (26 → 50). Each describes the tool's real behaviour from its tool.ts and ui.tsx. The checker's list was 26; the background remover and speech to text are off, so their guides wait until Sebin enables them (an off tool's route must not be linked from content).
+- New pillars "Writing" (word counter) and "Utilities" (QR code); the pillar field is free text.
+- The token counter's guide calls its figure an estimate. Its manifest description still says "Exact counts for open models", which the tool does not do yet (no tokenizer files). Raised with Sebin; description left unchanged until he decides.
+- tests/unit/content-counts.test.ts: guide count 26 → 50 and route count 83 → 107 (content added, nothing weakened); new tests that every shown tool has a guide whose tool field matches and that its manifest entry lists it, and that every listed guide exists with a route.

@@ -1,0 +1,26 @@
+---
+slug: "format-or-minify-json"
+title: "How to format or minify JSON and find the error"
+description: "Pretty-print JSON with 2 spaces, 4 spaces or tabs, sort keys, or minify it, and get the line and column of any error."
+type: "How-to"
+pillar: "Developer"
+tool: "json"
+updated: "2026-12-12"
+mins: 2
+related: ["json-to-typescript-types","nested-json-to-csv","compare-two-texts"]
+---
+<div class="answer"><b>Quick answer</b><p>Paste JSON into JSON formatter and click Format or Minify. Choose 2 spaces, 4 spaces or Tab, and tick Sort keys if you want them in order. If the JSON is invalid you get the line and column of the problem. Copy the result or Save .json.</p></div>
+
+## Steps
+
+<ol class="steps"><li><b>Paste</b> or drop JSON.</li><li><b>Click Format</b> (choose the indent) or <b>Minify</b>.</li><li><b>Copy</b> or <b>Save .json</b>.</li></ol>
+
+## Big numbers stay exact
+
+<p>Ordinary JavaScript rounds very long numbers, such as 64-bit IDs. Where your browser supports it, the formatter keeps them digit for digit.</p>
+
+### FAQ
+
+<p><b>Is my JSON uploaded?</b> No. It is parsed in your browser, which matters for API responses that hold tokens.</p>
+
+<p><b>How deep can it go?</b> Up to 1,000 levels of nesting.</p>

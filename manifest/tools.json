@@ -198,7 +198,9 @@
       "categorySlug": "pdf",
       "slug": "merge-pdf",
       "route": "/pdf/merge-pdf",
-      "guides": [],
+      "guides": [
+        "merge-pdf-files"
+      ],
       "status": "live"
     },
     {
@@ -221,7 +223,9 @@
       "categorySlug": "pdf",
       "slug": "split-or-extract-pages",
       "route": "/pdf/split-or-extract-pages",
-      "guides": [],
+      "guides": [
+        "extract-pages-from-pdf"
+      ],
       "status": "live"
     },
     {
@@ -270,7 +274,9 @@
       "categorySlug": "pdf",
       "slug": "images-to-pdf",
       "route": "/pdf/images-to-pdf",
-      "guides": [],
+      "guides": [
+        "images-to-one-pdf"
+      ],
       "status": "live"
     },
     {
@@ -294,7 +300,9 @@
       "categorySlug": "pdf",
       "slug": "sign-pdf",
       "route": "/pdf/sign-pdf",
-      "guides": [],
+      "guides": [
+        "sign-pdf-without-printing"
+      ],
       "status": "live"
     },
     {
@@ -319,7 +327,9 @@
       "categorySlug": "pdf",
       "slug": "pdf-to-text-or-markdown",
       "route": "/pdf/pdf-to-text-or-markdown",
-      "guides": [],
+      "guides": [
+        "copy-text-from-pdf"
+      ],
       "status": "live"
     },
     {
@@ -366,7 +376,9 @@
       "categorySlug": "pdf",
       "slug": "ocr-image-or-scan-to-text",
       "route": "/pdf/ocr-image-or-scan-to-text",
-      "guides": [],
+      "guides": [
+        "scan-to-text-ocr"
+      ],
       "status": "live"
     },
     {
@@ -385,7 +397,9 @@
       "categorySlug": "image",
       "slug": "image-compressor",
       "route": "/image/image-compressor",
-      "guides": [],
+      "guides": [
+        "shrink-image-file-size"
+      ],
       "status": "live"
     },
     {
@@ -425,7 +439,9 @@
       "categorySlug": "image",
       "slug": "image-converter",
       "route": "/image/image-converter",
-      "guides": [],
+      "guides": [
+        "webp-to-jpg-or-png"
+      ],
       "status": "live"
     },
     {
@@ -444,7 +460,9 @@
       "categorySlug": "image",
       "slug": "resize-and-crop",
       "route": "/image/resize-and-crop",
-      "guides": [],
+      "guides": [
+        "resize-photo-for-instagram"
+      ],
       "status": "live"
     },
     {
@@ -539,7 +557,9 @@
       "categorySlug": "ai",
       "slug": "token-counter",
       "route": "/ai/token-counter",
-      "guides": [],
+      "guides": [
+        "estimate-prompt-tokens"
+      ],
       "status": "live"
     },
     {
@@ -557,7 +577,9 @@
       "categorySlug": "ai",
       "slug": "pii-and-secret-redactor",
       "route": "/ai/pii-and-secret-redactor",
-      "guides": [],
+      "guides": [
+        "remove-secrets-before-ai"
+      ],
       "status": "live"
     },
     {
@@ -572,7 +594,9 @@
       "categorySlug": "ai",
       "slug": "llm-cost-calculator",
       "route": "/ai/llm-cost-calculator",
-      "guides": [],
+      "guides": [
+        "compare-llm-api-costs"
+      ],
       "status": "live"
     },
     {
@@ -589,7 +613,9 @@
       "categorySlug": "ai",
       "slug": "prompt-linter",
       "route": "/ai/prompt-linter",
-      "guides": [],
+      "guides": [
+        "check-prompt-before-sending"
+      ],
       "status": "live"
     },
     {
@@ -606,7 +632,9 @@
       "categorySlug": "ai",
       "slug": "json-schema-to-prompt",
       "route": "/ai/json-schema-to-prompt",
-      "guides": [],
+      "guides": [
+        "json-schema-prompt"
+      ],
       "status": "live"
     },
     {
@@ -688,7 +716,9 @@
       "categorySlug": "data",
       "slug": "csv-viewer-and-cleaner",
       "route": "/data/csv-viewer-and-cleaner",
-      "guides": [],
+      "guides": [
+        "clean-messy-csv"
+      ],
       "status": "live"
     },
     {
@@ -877,7 +907,9 @@
       "categorySlug": "dev",
       "slug": "json-formatter",
       "route": "/dev/json-formatter",
-      "guides": [],
+      "guides": [
+        "format-or-minify-json"
+      ],
       "status": "live"
     },
     {
@@ -892,7 +924,9 @@
       "categorySlug": "dev",
       "slug": "diff-checker",
       "route": "/dev/diff-checker",
-      "guides": [],
+      "guides": [
+        "compare-two-texts"
+      ],
       "status": "live"
     },
     {
@@ -907,7 +941,9 @@
       "categorySlug": "dev",
       "slug": "regex-tester",
       "route": "/dev/regex-tester",
-      "guides": [],
+      "guides": [
+        "test-regex-safely"
+      ],
       "status": "live"
     },
     {
@@ -924,7 +960,9 @@
       "categorySlug": "dev",
       "slug": "jwt-base64-and-url-decoder",
       "route": "/dev/jwt-base64-and-url-decoder",
-      "guides": [],
+      "guides": [
+        "decode-jwt-token"
+      ],
       "status": "live"
     },
     {
@@ -962,7 +1000,9 @@
       "categorySlug": "dev",
       "slug": "timestamp-and-time-zones",
       "route": "/dev/timestamp-and-time-zones",
-      "guides": [],
+      "guides": [
+        "unix-timestamp-to-date"
+      ],
       "status": "live"
     },
     {
@@ -984,7 +1024,9 @@
       "categorySlug": "dev",
       "slug": "markdown-to-html",
       "route": "/dev/markdown-to-html",
-      "guides": [],
+      "guides": [
+        "markdown-to-clean-html"
+      ],
       "status": "live"
     },
     {
@@ -1001,7 +1043,9 @@
       "categorySlug": "text",
       "slug": "word-and-character-counter",
       "route": "/text/word-and-character-counter",
-      "guides": [],
+      "guides": [
+        "word-count-and-reading-time"
+      ],
       "status": "live"
     },
     {
@@ -1068,7 +1112,9 @@
       "categorySlug": "utility",
       "slug": "qr-code-generator",
       "route": "/utility/qr-code-generator",
-      "guides": [],
+      "guides": [
+        "wifi-qr-code"
+      ],
       "status": "live"
     },
     {
@@ -1085,7 +1131,9 @@
       "categorySlug": "utility",
       "slug": "password-generator",
       "route": "/utility/password-generator",
-      "guides": [],
+      "guides": [
+        "strong-password-or-passphrase"
+      ],
       "status": "live"
     },
     {

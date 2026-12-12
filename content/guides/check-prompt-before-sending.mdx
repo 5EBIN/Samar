@@ -1,0 +1,28 @@
+---
+slug: "check-prompt-before-sending"
+title: "How to check a prompt before you send it"
+description: "Score a prompt against nine plain rules, such as a clear role, output format and length limit, and get a fill-in structure. No AI involved."
+type: "How-to"
+pillar: "AI prompts"
+tool: "lint"
+updated: "2026-12-12"
+mins: 3
+related: ["prompt-structure-that-works","json-schema-prompt","estimate-prompt-tokens"]
+---
+<div class="answer"><b>Quick answer</b><p>Paste your prompt into Prompt linter. It checks nine rules and gives a score: Strong, Needs work or Vague, with what is missing. Click Copy structure for a template that has a slot for each missing part. The same prompt always gets the same score.</p></div>
+
+## Steps
+
+<ol class="steps"><li><b>Paste</b> a prompt.</li><li><b>Read</b> which rules pass and which fail.</li><li><b>Fix</b> the failed ones, or click <b>Copy structure</b> and fill it in.</li></ol>
+
+## The nine rules
+
+<div class="scroll"><table><thead><tr><th>Rule</th><th>Asks</th></tr></thead><tbody><tr><td>Role</td><td>Who should the model act as?</td></tr><tr><td>Output format</td><td>List, table, JSON, email?</td></tr><tr><td>Length limit</td><td>How long should the answer be?</td></tr><tr><td>Context</td><td>What background does it need?</td></tr><tr><td>Example</td><td>Is there a sample of a good answer?</td></tr><tr><td>Specific words</td><td>Are vague words like "good" replaced with specifics?</td></tr><tr><td>One main task</td><td>Does it ask for one thing?</td></tr><tr><td>Calm tone</td><td>No shouting in capitals?</td></tr><tr><td>Clean text</td><td>No hidden or odd characters?</td></tr></tbody></table></div>
+
+<p>The score is the share of rules passed: 78% or more is Strong, 45% or more is Needs work, less is Vague.</p>
+
+### FAQ
+
+<p><b>Does it send my prompt to an AI?</b> No. It is a set of fixed rules that run in your browser.</p>
+
+<p><b>Does a Strong score mean a good answer?</b> It means the prompt has the usual parts. The model and your content still matter.</p>

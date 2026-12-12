@@ -1,0 +1,30 @@
+---
+slug: "compare-llm-api-costs"
+title: "How to compare LLM API costs per month"
+description: "Enter each model's price per million input and output tokens and your usage to see a monthly cost, ranked cheapest first."
+type: "How-to"
+pillar: "AI prompts"
+tool: "cost"
+updated: "2026-12-12"
+mins: 3
+related: ["estimate-prompt-tokens","check-prompt-before-sending","prompt-structure-that-works"]
+---
+<div class="answer"><b>Quick answer</b><p>Open LLM cost calculator, add each option with its price per 1M input tokens and per 1M output tokens, then set tokens per call, calls per day and days. Options are ranked by monthly cost. Prices are yours to enter, so copy them from each provider's current pricing page.</p></div>
+
+## Steps
+
+<ol class="steps"><li><b>Add an option</b> for each model: a name, the input price and the output price per 1M tokens.</li><li><b>Set usage:</b> input and output tokens per call, calls per day and days per month.</li><li><b>Read the ranking</b>, cheapest first.</li></ol>
+
+## The formula
+
+<p>Monthly cost = (input tokens × input price + output tokens × output price) ÷ 1,000,000 × calls per day × days.</p>
+
+## A worked example
+
+<p>With the defaults (1,200 input and 350 output tokens, 2,000 calls a day, 30 days), a model at $3 in and $15 out costs (1,200 × 3 + 350 × 15) ÷ 1,000,000 × 2,000 × 30 = $531 a month.</p>
+
+### FAQ
+
+<p><b>Are my options saved?</b> Yes, in this browser only, up to 20 of them.</p>
+
+<p><b>Where do I get token counts?</b> Paste a typical prompt and answer into Token counter.</p>

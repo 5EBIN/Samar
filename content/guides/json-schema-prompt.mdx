@@ -1,0 +1,30 @@
+---
+slug: "json-schema-prompt"
+title: "How to turn a JSON Schema into a prompt for structured output"
+description: "Paste a JSON Schema and get a prompt that lists every field, plus an example skeleton the model can copy, for reliable JSON answers."
+type: "How-to"
+pillar: "AI prompts"
+tool: "schema"
+updated: "2026-12-12"
+mins: 4
+related: ["check-prompt-before-sending","format-or-minify-json","json-to-typescript-types"]
+---
+<div class="answer"><b>Quick answer</b><p>Paste your JSON Schema into JSON Schema to prompt. It writes a prompt that describes every field, its type and allowed values, and an example skeleton of the JSON. Copy both into your request so the model answers in the shape you need.</p></div>
+
+## Steps
+
+<ol class="steps"><li><b>Paste</b> a JSON Schema.</li><li><b>Read</b> the field list and the example skeleton.</li><li><b>Copy</b>, or <b>Count tokens</b> to see what it adds to your prompt.</li></ol>
+
+## What it understands
+
+<p>Objects, arrays, required fields, enum and const values, anyOf and oneOf choices, formats such as date-time, and references inside the same schema (#/$defs and #/definitions). It stops at 12 levels deep and 2,000 fields.</p>
+
+## Tip
+
+<p>Even with a good prompt, check the answer against the schema before you use it. Providers that offer a structured-output mode enforce the shape for you.</p>
+
+### FAQ
+
+<p><b>Does it fetch external $ref links?</b> No. Only references inside the pasted schema are followed, and nothing is fetched.</p>
+
+<p><b>Can I start from sample JSON?</b> Turn sample JSON into types with JSON to TypeScript first, then write the schema.</p>

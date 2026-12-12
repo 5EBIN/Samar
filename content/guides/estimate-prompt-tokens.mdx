@@ -1,0 +1,30 @@
+---
+slug: "estimate-prompt-tokens"
+title: "How to estimate how many tokens your prompt uses"
+description: "Get a quick token estimate for prose or code, with a likely range, plus word and character counts. Runs in your browser."
+type: "How-to"
+pillar: "AI prompts"
+tool: "tokens"
+updated: "2026-12-12"
+mins: 3
+related: ["compare-llm-api-costs","check-prompt-before-sending","prompt-structure-that-works"]
+---
+<div class="answer"><b>Quick answer</b><p>Paste your text into Token counter. It shows an estimated token count with a likely range, and the words and characters. The figure is an estimate, not the exact count a given model will charge, so leave headroom when you are close to a limit.</p></div>
+
+## Steps
+
+<ol class="steps"><li><b>Paste</b> your prompt, document or code.</li><li><b>Read</b> the estimate and its range.</li><li><b>Clear</b> to start again.</li></ol>
+
+## How the estimate works
+
+<p>Most English prose comes to roughly one token for every four characters. Different models split text differently, and code and non-English text usually need more tokens. The counter starts from characters ÷ 4 and widens the range for prose and code using figures from a published comparison of tokenizers (the ellamind Tokenization Tax report, September 2026).</p>
+
+## When it matters
+
+<div class="scroll"><table><thead><tr><th>Situation</th><th>What to do</th></tr></thead><tbody><tr><td>Well under the limit</td><td>Use the estimate as is</td></tr><tr><td>Near a context limit</td><td>Trust the top of the range</td></tr><tr><td>Billing to the cent</td><td>Check the token count your provider reports</td></tr></tbody></table></div>
+
+### FAQ
+
+<p><b>Is my text sent anywhere?</b> No. The count is worked out in your browser.</p>
+
+<p><b>Why not exact counts?</b> Exact counts need each model's own tokenizer files, which are not included in this version.</p>

@@ -1,5 +1,6 @@
 // Decision 7 (2026-12-11): every count comes from the registry. 51 tools in the manifest, 49 shown (the background
-// remover and speech to text are switched off until the browser gate passes and Sebin enables them), 26 guides.
+// remover and speech to text are switched off until the browser gate passes and Sebin enables them), 50 guides:
+// the 26 from M1/M2 plus one per live tool that had none (M3, 2026-12-12). The two off tools get theirs when enabled.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,9 +13,9 @@ const routes = readJson<Record<string, string>>('manifest/routes.json');
 const content = readJson<{ guides: unknown[]; posts: unknown[]; legal: unknown[]; prompts: number }>('.generated/content.json');
 
 describe('registry counts', () => {
-  it('has 51 tools, 26 guides, 3 posts, 2 legal pages and 15 prompts', () => {
+  it('has 51 tools, 50 guides, 3 posts, 2 legal pages and 15 prompts', () => {
     expect(manifest.tools).toHaveLength(51);
-    expect(content.guides).toHaveLength(26);
+    expect(content.guides).toHaveLength(50);
     expect(content.posts).toHaveLength(3);
     expect(content.legal).toHaveLength(2);
     expect(content.prompts).toBe(15);
@@ -31,7 +32,25 @@ describe('registry counts', () => {
     }
     const values = Object.values(routes);
     expect(new Set(values).size).toBe(values.length);
-    expect(values).toHaveLength(83);
+    expect(values).toHaveLength(107);
+  });
+});
+
+describe('guide coverage', () => {
+  const guides = content.guides as { slug: string; tool: string }[];
+  it('gives every shown tool at least one guide written for it, listed in its manifest entry', () => {
+    for (const t of shown) {
+      const own = guides.filter(g => g.tool === t.id).map(g => g.slug);
+      expect(own.length, `${t.id} has no guide`).toBeGreaterThan(0);
+      for (const s of own) expect(t.guides, `${t.id} does not list ${s}`).toContain(s);
+    }
+  });
+  it('lists only guides that exist, each with its own route', () => {
+    const slugs = new Set(guides.map(g => g.slug));
+    for (const t of manifest.tools) for (const s of t.guides) {
+      expect(slugs.has(s), `${t.id} lists missing guide ${s}`).toBe(true);
+      expect(routes[`guide-${s}`]).toBe(`/guides/${s}`);
+    }
   });
 });
 

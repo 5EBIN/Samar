@@ -1,0 +1,30 @@
+---
+slug: "test-regex-safely"
+title: "How to test a regular expression without freezing your browser"
+description: "Try a regex against sample text with flags and capture groups. Each run stops after one second, so a runaway pattern cannot hang the page."
+type: "How-to"
+pillar: "Developer"
+tool: "regex"
+updated: "2026-12-12"
+mins: 3
+related: ["compare-two-texts","format-or-minify-json","clean-messy-csv"]
+---
+<div class="answer"><b>Quick answer</b><p>Open Regex tester, type the pattern, toggle the flags you need (g, i, m, s, u) and paste your text. Matches and capture groups are listed. If a pattern runs longer than one second it is stopped and you are told why.</p></div>
+
+## Steps
+
+<ol class="steps"><li><b>Type</b> the pattern, without slashes.</li><li><b>Toggle flags:</b> g all matches, i ignore case, m multi-line, s dot matches new lines, u Unicode.</li><li><b>Paste</b> the text and read the matches and groups.</li></ol>
+
+## Why the one-second limit
+
+<p>Some patterns, such as nested repeats like (a+)+, can take far longer than expected on certain text. The tester runs each pattern in a separate worker and stops it after a second, so the page stays responsive. If you hit the limit, simplify the repeats.</p>
+
+## Limits
+
+<p>Text up to 5 MB. The first 500 matches are listed.</p>
+
+### FAQ
+
+<p><b>Which regex flavour is this?</b> JavaScript. Most syntax matches other languages, but lookbehind and named groups can differ.</p>
+
+<p><b>Is my text sent anywhere?</b> No.</p>
