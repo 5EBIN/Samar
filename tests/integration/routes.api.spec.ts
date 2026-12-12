@@ -41,9 +41,11 @@ test('sitemap lists every tool and no legacy file', async ({ request }) => {
   expect(xml).not.toContain('/vendor/');
 });
 
-test('robots.txt and llms.txt are served', async ({ request }) => {
+test('robots.txt and llms.txt are served, and the legacy bridge is gone', async ({ request }) => {
   const robots = await (await request.get('/robots.txt')).text();
-  expect(robots).toMatch(/Disallow: \/legacy\//);
+  expect(robots).toMatch(/Disallow: \/vendor\//);
+  expect(robots).not.toContain('/legacy/');
+  for (const p of ['/legacy/legacy-runtime.js', '/legacy/legacy.css', '/legacy/regex-worker.js']) expect((await request.get(p)).status(), p).toBe(404);
   const llms = await request.get('/llms.txt');
   expect(llms.status()).toBe(200);
   expect(await llms.text()).toContain('49 free browser tools');

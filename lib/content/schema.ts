@@ -39,7 +39,6 @@ export const ToolSchema = z.strictObject({
   categorySlug: slug,
   slug,
   route: z.string().regex(/^\/[a-z]+\/[a-z0-9-]+$/),
-  legacyId: z.string().regex(/^[a-z0-9]+$/).optional(), // removed when the tool is ported (M2/M3)
   guides: z.array(slug),
   status: z.enum(['live', 'preview', 'off']), // off: built and tested, but no page, nav entry or sitemap line until Sebin enables it
 });

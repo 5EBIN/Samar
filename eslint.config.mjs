@@ -20,7 +20,7 @@ const ONLY_IN_ENGINES = { 'no-restricted-imports': ['error', { paths: LIBRARIES.
   patterns: LIBRARIES.map(l => ({ group: [`${l}/*`], message: 'Import libraries only in their engine adapter (engines/).' })) }] };
 
 export default [
-  { ignores: ['node_modules/**', '.cache/**', '.next/**', 'out/**', 'public/vendor/**', 'public/legacy/**', '.generated/**', 'kit/demo/**', 'test-results/**', 'playwright-report/**', '**/*.ts', '**/*.tsx'] },
+  { ignores: ['node_modules/**', '.cache/**', '.next/**', 'out/**', 'public/vendor/**', '.generated/**', 'kit/demo/**', 'test-results/**', 'playwright-report/**', '**/*.ts', '**/*.tsx'] },
   {
     files: ['**/*.js', '**/*.mjs', '**/*.cjs', '**/*.jsx'],
     languageOptions: {
@@ -33,6 +33,6 @@ export default [
     rules: NO_DYNAMIC_CODE,
   },
   { files: ['.lint-out/**/*.js', '.lint-out/**/*.jsx'], ignores: ['.lint-out/engines/**', '.lint-out/lib/content/**'], rules: ONLY_IN_ENGINES },
-  // The legacy runtime and the public boot scripts are classic scripts, not modules.
-  { files: ['legacy/**/*.js', 'public/*.js', 'engines/**/*.cjs'], languageOptions: { sourceType: 'script' } },
+  // The public boot scripts are classic scripts, not modules.
+  { files: ['public/*.js', 'engines/**/*.cjs'], languageOptions: { sourceType: 'script' } },
 ];

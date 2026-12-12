@@ -1,26 +1,35 @@
-// Security test 7 (legacy part): the shared toCSV writer and the survey/generator writer guard formula cells.
+// Security test 7: every CSV the site writes guards formula cells (= + - @ tab CR get a leading apostrophe).
+// The shared writer is lib/csv.ts; the page generator has its own csvCell. Every tool that saves text/csv must use one.
 import { describe, expect, it } from 'vitest';
-import vm from 'node:vm';
-import { TO_CSV_GUARDED } from '../../kit/lib/transform.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { csvCell as libCell, rowsToCsv } from '@/lib/csv';
 import { csvCell } from '@/tools/uigen/gen';
-import { read } from '../helpers';
+import { ROOT } from '../helpers';
 
-const toCSV = vm.runInNewContext(`${TO_CSV_GUARDED}; toCSV`) as (rows: unknown[][]) => string;
+const toCSV = (rows: unknown[][]) => rowsToCsv(rows).replace(/\n$/, '');
 
 describe('CSV formula injection', () => {
   it.each(['=1+1', '+1', '-1', '@SUM(A1)', '\tx', '\rx', '=HYPERLINK("https://evil.example","x")'])('prefixes %j with an apostrophe', c => {
     const out = toCSV([[c]]);
     expect(out.replace(/^"|"$/g, '').startsWith("'")).toBe(true);
+    expect(libCell(c).replace(/^"|"$/g, '').startsWith("'")).toBe(true);
   });
   it('quotes commas, quotes and newlines, and leaves safe cells alone', () => {
     expect(toCSV([['a,b', 'say "hi"', 'x\ny', 'plain', 3]])).toBe('"a,b","say ""hi""","x\ny",plain,3');
   });
-  it('the legacy runtime uses the guarded writer', () => {
-    const rt = read('legacy/legacy-runtime.js');
-    expect(rt).toContain(TO_CSV_GUARDED);
-    expect(rt).toMatch(/UG\.csvCell=v=>\{v=String\(v\?\?''\);if\(\/\^\[=\+\\-@\\t\\r\]\/\.test\(v\)\)v="'"\+v;/);
-  });
   it.each(['=1+1', '+1', '-1', '@SUM(A1)', '\tx', '\rx'])('the ported generator guards %j too', c => {
     expect(csvCell(c).replace(/^"|"$/g, '').startsWith("'")).toBe(true);
+  });
+  it('every tool that saves a CSV file builds it with a guarded writer', () => {
+    const dir = path.join(ROOT, 'tools');
+    const writers = fs.readdirSync(dir).flatMap(t => ['tool.ts', 'ui.tsx'].map(f => path.join(dir, t, f)))
+      .filter(f => fs.existsSync(f) && /type:\s*'text\/csv/.test(fs.readFileSync(f, 'utf8')));
+    expect(writers.length).toBeGreaterThan(5);
+    for (const f of writers) {
+      const src = fs.readFileSync(f, 'utf8');
+      const guarded = /from '@\/lib\/csv'|from '\.\/gen'|from '\.\/tool'|from '\.\.\/[a-z]+\/tool'/.test(src) && /rowsToCsv|csvCell|toCsv|Csv\(/.test(src);
+      expect.soft(guarded, path.relative(ROOT, f)).toBe(true);
+    }
   });
 });

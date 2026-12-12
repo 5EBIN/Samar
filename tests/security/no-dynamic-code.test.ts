@@ -19,7 +19,7 @@ describe('ESLint no-dynamic-code rules', () => {
     ['location.href = "javascript:void 0"', 'no-script-url'],
   ])('flags %s', async (code, rule) => expect(await lint(code)).toContain(rule));
   it('allows a literal import and a literal worker path', async () => {
-    expect(await lint('import("./x.js"); new Worker("/legacy/regex-worker.js"); setTimeout(() => 1, 1);')).toEqual([]);
+    expect(await lint('import("./x.js"); new Worker("/vendor/tesseract.js/7.0.0/localkit-worker.js"); setTimeout(() => 1, 1);')).toEqual([]);
   });
 });
 
@@ -39,8 +39,8 @@ describe('build grep (postbuild-check)', () => {
     const hits = js.filter(f => DYNAMIC_CODE.some((re: RegExp) => re.test(fs.readFileSync(f, 'utf8'))));
     expect(hits).toEqual([]);
   });
-  it('the legacy runtime and boot scripts have none', () => {
-    for (const f of ['legacy/legacy-runtime.js', 'legacy/regex-worker.js', 'public/tt-policy.js', 'public/theme-init.js', 'legacy/shims/pdfjs-shim.js'])
+  it('the boot scripts have none', () => {
+    for (const f of ['public/tt-policy.js', 'public/theme-init.js', 'scripts/vendor-shims/tesseract-worker.js'])
       for (const re of DYNAMIC_CODE) expect(re.test(read(f)), `${f} ${re}`).toBe(false);
   });
 });

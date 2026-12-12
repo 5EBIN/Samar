@@ -1,6 +1,7 @@
-// Security test 6 (M1 part): content HTML is sanitised at build, and every HTML write in the legacy tools goes through
-// the Trusted Types default policy, which runs DOMPurify. Per-tool "renders as text" tests come with each port (M2/M3).
-import { describe, expect, it } from 'vitest';
+// Security test 6: content HTML is sanitised at build; in the browser the default policy refuses every raw HTML string,
+// and the app's one HTML writer (core/trusted-html.ts) cleans again with DOMPurify and hands React TrustedHTML. Per-tool "renders as text" tests come with each port (M2/M3).
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { trustedHtml } from '@/core/trusted-html';
 import { renderBody, sanitizeHtml } from '@/lib/content/render';
 import { loadTrustedTypesPolicy, readJson, windowWithPurify } from '../helpers';
 
@@ -16,9 +17,6 @@ const PAYLOADS = [
   '<math><mtext><table><mglyph><style><img src=x onerror=alert(1)>',
 ];
 const bad = (html: string) => /onerror|onload|javascript:|<script|<iframe|<form|evil\.example|<svg/i.test(html);
-// The legacy tools draw SVG, so the runtime policy may keep <svg>; it must still drop every event-handler attribute,
-// every script and javascript: URL, and every outside fetch (2026-12-11, docs/DECISIONS.md).
-const badAtRuntime = (html: string) => /\son[a-z]+\s*=|<script|javascript:|<iframe|<form|<object|<embed|evil\.example/i.test(html);
 
 describe('build-time content sanitiser', () => {
   it.each(PAYLOADS)('neutralises %s', p => {
@@ -37,38 +35,41 @@ describe('build-time content sanitiser', () => {
 });
 
 describe('Trusted Types default policy: HTML', () => {
+  const { rules } = loadTrustedTypesPolicy();
+  it.each(['<b>x</b>', '', ...PAYLOADS])('refuses every raw HTML string: %s', p => expect(() => rules.createHTML(p)).toThrow(/Blocked/));
+  it('never allows script text', () => expect(() => rules.createScript('alert(1)')).toThrow());
+});
+
+// The app's only HTML writer (core/trusted-html.ts): DOMPurify with a fixed allow-list, returning TrustedHTML.
+describe('trustedHtml (the one HTML writer)', () => {
   const dom = windowWithPurify();
-  const { rules } = loadTrustedTypesPolicy({ DOMPurify: (dom.window as unknown as { DOMPurify: unknown }).DOMPurify });
-  it.each(PAYLOADS)('sanitises %s', p => expect(badAtRuntime(rules.createHTML(p))).toBe(false));
-  it.each([
+  const g = globalThis as unknown as { window?: unknown };
+  const saved = g.window;
+  beforeAll(() => { g.window = dom.window; });
+  afterAll(() => { g.window = saved; });
+  const both = ['content', 'markdown'] as const;
+  it.each(both.flatMap(k => PAYLOADS.map(p => [k, p] as const)))('%s profile neutralises %s', (k, p) => {
+    expect(bad(String(trustedHtml(p, k)))).toBe(false);
+  });
+  it.each(both.flatMap(k => [
     '<div style="color:red;background-image:url(https://evil.example/a)">x</div>',
     '<div style="width:expression(alert(1))">x</div>',
-    '<div style="behavior:url(x.htc)">x</div>',
-    '<style>@import "https://evil.example/a.css"; .a{color:red;background:url(https://evil.example/b)}</style><p class="a">x</p>',
-  ])('removes CSS that can fetch or run code: %s', p => {
-    const out = rules.createHTML(p);
-    expect(out).not.toMatch(/url\s*\(|expression\s*\(|@import|[^\w-]behavior\s*:/i);
+    '<style>@import "https://evil.example/a.css"; .a{color:red}</style><p class="a">x</p>',
+  ].map(p => [k, p] as const)))('%s profile drops all inline CSS: %s', (k, p) => {
+    expect(String(trustedHtml(p, k))).not.toMatch(/style|url\s*\(|expression\s*\(|@import/i);
   });
-  it('keeps harmless CSS', () => {
-    const out = rules.createHTML('<div style="color:red;scroll-behavior:smooth">x</div><style>.a{color:blue}</style>');
-    expect(out).toContain('color:red');
-    expect(out).toContain('scroll-behavior:smooth');
-    expect(out).toContain('.a{color:blue}');
-  });
-  it('drops form, object and embed', () => {
-    const out = rules.createHTML('<form action="/x"><input></form><object data="/x"></object><embed src="/x">');
-    expect(out).not.toMatch(/<form|<object|<embed/i);
-  });
-  it('keeps the markup the tools need', () => {
-    const html = rules.createHTML('<div class="msg err">x</div><canvas id="c"></canvas><a download="a.csv" href="blob:https://localkit.test/1">get</a><mark>m</mark>');
-    expect(html).toContain('class="msg err"');
-    expect(html).toContain('<canvas id="c">');
-    expect(html).toContain('download="a.csv"');
-    expect(html).toContain('href="blob:https://localkit.test/1"');
+  it('keeps what guides and Markdown previews need, without prefixing ids twice', () => {
+    expect(String(trustedHtml('<h2 id="faq">Q</h2><a href="https://example.com" rel="noopener noreferrer" target="_blank">x</a><table><tr><td colspan="2">1</td></tr></table>', 'content')))
+      .toBe('<h2 id="faq">Q</h2><a href="https://example.com" rel="noopener noreferrer" target="_blank">x</a><table><tbody><tr><td colspan="2">1</td></tr></tbody></table>');
+    expect(String(trustedHtml('<h2 id="user-content-a">A</h2><a href="#user-content-a">a</a><input type="checkbox" disabled="" checked=""><img src="data:image/png;base64,AA" alt="p">', 'markdown')))
+      .toBe('<h2 id="user-content-a">A</h2><a href="#user-content-a">a</a><input type="checkbox" disabled="" checked=""><img src="data:image/png;base64,AA" alt="p">');
   });
   it('writes nothing if DOMPurify is missing (fails closed)', () => {
-    const { rules: r } = loadTrustedTypesPolicy({});
-    expect(r.createHTML('<b>x</b>')).toBe('');
+    g.window = {};
+    try { expect(trustedHtml('<b>x</b>', 'content')).toBe(''); } finally { g.window = dom.window; }
   });
-  it('never allows script text', () => expect(() => rules.createScript('alert(1)')).toThrow());
+  it('returns the cleaned string unchanged on the server', () => {
+    g.window = undefined;
+    try { expect(trustedHtml('<b>x</b>', 'content')).toBe('<b>x</b>'); } finally { g.window = dom.window; }
+  });
 });

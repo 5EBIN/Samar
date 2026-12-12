@@ -23,7 +23,7 @@ describe('service worker routing rules', () => {
     for (const p of ['/licenses/zlib-LICENSE.txt', '/robots.txt', '/llms.txt']) expect(routeFor(req(p), O)).toBe('none');
   });
   it('sends engines and vendor libraries (versioned URLs) to the cache-first static cache', () => {
-    for (const p of ['/_next/static/chunks/a1b2.js', '/_inline/x.js', '/vendor/pdfjs-dist/4.0/pdf.min.mjs', '/legacy/legacy-runtime.js']) expect(routeFor(req(p), O)).toBe('static');
+    for (const p of ['/_next/static/chunks/a1b2.js', '/_inline/x.js', '/vendor/pdfjs-dist/4.0/pdf.min.mjs']) expect(routeFor(req(p), O)).toBe('static');
   });
   it('leaves model files to the model store', () => {
     expect(routeFor(req('/models/v1/blink-8M/model.safetensors'), O)).toBe('models');

@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
-import '@/legacy/legacy.css';
+import './base.css';
 import './globals.css';
 import Shell, { type NavTool } from '@/components/Shell';
 import SwRegister from '@/components/SwRegister';
 import { categories, guides, posts, tools } from '@/lib/registry';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
-import assets from '@/legacy/assets.json';
+import assets from '@/lib/vendor-assets.json';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

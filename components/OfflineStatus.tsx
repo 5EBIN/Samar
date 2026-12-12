@@ -12,7 +12,7 @@ export default function OfflineStatus({ needsEngine }: { needsEngine: boolean })
       void offlineStatus(location.pathname, needsEngine, seen).then(v => { if (live) setS(v); });
     };
     check();
-    // Tools still on the legacy bridge load their engines as /vendor/ scripts rather than through the engine client.
+    // Engines that load from /vendor (pdf.js, OCR) count as engine use too, however they were started.
     let po: PerformanceObserver | undefined;
     try {
       po = new PerformanceObserver(l => { if (l.getEntries().some(e => new URL(e.name, location.href).pathname.startsWith('/vendor/'))) noteEngineUse(); });

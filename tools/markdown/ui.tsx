@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Msg, { type MsgState } from '@/components/ui/Msg';
 import Seg from '@/components/ui/Seg';
+import SafeHtml from '@/components/SafeHtml';
 import ToolHead from '@/components/ui/ToolHead';
 import { takeHandFile } from '@/core/handoff';
 import { browserCtx, errorText } from '@/core/run';
@@ -49,8 +50,8 @@ export default function MarkdownToHtml({ name }: { name: string }) {
             </div>
           </div>
           <div className="mt10 wrapany" role="region" aria-label={view === 'p' ? 'Preview' : 'HTML source'}>
-            {/* Cleaned by the dompurify engine (and again by the Trusted Types policy on insert). */}
-            {view === 'p' ? <div className="mdp" dangerouslySetInnerHTML={{ __html: html }} /> : <div className="out">{html}</div>}
+            {/* Cleaned by the dompurify engine, then written as TrustedHTML (core/trusted-html.ts). */}
+            {view === 'p' ? <SafeHtml className="mdp" html={html} profile="markdown" /> : <div className="out">{html}</div>}
           </div>
           {removed > 0 && <Msg m={{ kind: 'warn', text: `The cleaner removed ${removed} unsafe ${removed === 1 ? 'item' : 'items'} (scripts, event handlers, unsafe links or forms).` }} />}
           <Msg m={msg} />

@@ -24,21 +24,21 @@ export default function Home() {
         if (!ts.length) return null;
         if (slug === 'featured') return (
           <section className="sec" key={slug}>
-            <div className="spread"><h2 style={{ margin: 0 }}>Featured</h2><span className="tag">New</span></div>
+            <div className="spread"><h2 className="m0">Featured</h2><span className="tag">New</span></div>
             <div className="fgrid">{ts.map(t => <FeatureCard key={t.id} t={t} />)}</div>
           </section>
         );
         return (
           <section className="sec" key={slug}>
-            <div className="spread"><h2 style={{ margin: 0 }}>{name}</h2><span className="tag">{ts.length}</span></div>
+            <div className="spread"><h2 className="m0">{name}</h2><span className="tag">{ts.length}</span></div>
             <div className="cards">{ts.map(t => <ToolCard key={t.id} t={t} />)}</div>
           </section>
         );
       })}
       <section className="sec">
-        <div className="spread"><h2 style={{ margin: 0 }}>Guides and how-tos</h2>
+        <div className="spread"><h2 className="m0">Guides and how-tos</h2>
           <span className="row"><Link className="btn sm" href="/guides">All {guides.length} guides</Link><Link className="btn sm" href="/blog">Blog</Link></span></div>
-        <div className="cards gcards" style={{ marginTop: 10 }}>{guides.slice(0, 3).map(g => <GuideCard key={g.slug} g={g} href={`/guides/${g.slug}`} />)}</div>
+        <div className="cards gcards mt10">{guides.slice(0, 3).map(g => <GuideCard key={g.slug} g={g} href={`/guides/${g.slug}`} />)}</div>
       </section>
       <Footer />
     </div>

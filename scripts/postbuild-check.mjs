@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the built site (out/) before anything ships. Fails on:
 //  - executable inline <script> in any page (the CSP allows only 'self' scripts)
-//  - eval, new Function or a string timer anywhere in served JavaScript (Next chunks, moved inline scripts, legacy, vendor, sw)
+//  - eval, new Function or a string timer anywhere in served JavaScript (Next chunks, moved inline scripts, vendor, sw)
 //  - any third-party host (CDN, fonts, analytics) referenced by served files, except the allow-list below
 //  - a vendor file whose sha256 differs from vendor.lock.json
 //   node scripts/postbuild-check.mjs [outDir]

@@ -1,6 +1,6 @@
 'use client';
 // The site shell: rail (desktop), top bar, mobile sheet, search and day/night mode.
-// Mirrors the demo's markup and classes so legacy.css styles it unchanged.
+// Mirrors the demo's markup and classes so app/base.css styles it unchanged.
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';

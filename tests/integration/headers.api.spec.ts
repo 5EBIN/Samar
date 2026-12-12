@@ -19,6 +19,10 @@ for (const p of PAGES) {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("require-trusted-types-for 'script'");
+    // M3: the legacy bridge is gone, so neither legacy-phase exception remains.
+    expect(csp).toMatch(/(?:^|;\s*)style-src 'self'(?:;|$)/);
+    expect(csp).not.toContain("'unsafe-inline'");
+    expect(csp).toMatch(/(?:^|;\s*)trusted-types default dompurify(?:;|$)/);
     expect(h['x-content-type-options']).toBe('nosniff');
     expect(h['referrer-policy']).toBe('no-referrer');
     expect(h['cross-origin-opener-policy']).toBe('same-origin');

@@ -1,0 +1,5 @@
+{
+  "pdfjs": "/vendor/pdfjs-dist/6.5.438/pdf.min.mjs",
+  "purify": "/vendor/dompurify/3.5.1/purify.min.js",
+  "pdfjsWorker": "/vendor/pdfjs-dist/6.5.438/pdf.worker.min.mjs"
+}

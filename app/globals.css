@@ -102,3 +102,5 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .sp-hdot{fill:var(--am)}.sp-sun{fill:var(--g);stroke:var(--raised);stroke-width:3}
 .wr-p{fill:var(--g);opacity:.6}.wr-p.on{opacity:1}
 .mt-mon{font-size:12px;font-weight:700;fill:var(--ink)}.mt-val{font-size:12px;fill:var(--dim)}.mt-track{fill:var(--s2)}.mt-range{fill:var(--gl)}.mt-mean{fill:var(--g)}
+/* Replacements for the last inline style attributes (CSP has no style-src 'unsafe-inline'). */
+.mt6{margin-top:6px}.mt12m{margin:12px 0 0}.ovx{overflow-x:auto}.prew{white-space:pre-wrap}

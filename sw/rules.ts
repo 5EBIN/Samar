@@ -7,7 +7,7 @@
 export type SwRoute = 'pages' | 'static' | 'models' | 'none';
 
 export const CACHES = { pages: 'lk-pages-v1', static: 'lk-static-v1', models: 'lk-models-v1' } as const;
-const STATIC = /^\/(?:_next\/static|_inline|vendor|legacy)\//;
+const STATIC = /^\/(?:_next\/static|_inline|vendor)\//;
 
 export function routeFor(req: { url: string; method?: string; mode?: string; headers?: { get(name: string): string | null } }, origin: string): SwRoute {
   const url = new URL(req.url);

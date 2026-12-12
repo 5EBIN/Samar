@@ -25,5 +25,3 @@ export function takeHandPrompt(): { id?: string; q?: string } | null {
   if (hand?.prompt) { const p = hand.prompt; hand = null; return p; }
   return null;
 }
-/** For the legacy bridge: hands whatever is pending to the legacy runtime. */
-export function drainHand(): Hand | null { const h = hand; hand = null; return h; }

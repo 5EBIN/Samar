@@ -1,4 +1,4 @@
-// Security test 4: only same-origin /vendor/... (and the named legacy/Next/sw files) can become script URLs, and every
+// Security test 4: only same-origin /vendor/... (and Next's chunks and /sw.js) can become script URLs, and every
 // vendored file matches vendor.lock.json; a tampered file is refused.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -8,19 +8,19 @@ import crypto from 'node:crypto';
 import { loadTrustedTypesPolicy, readJson, ROOT } from '../helpers';
 
 const { rules } = loadTrustedTypesPolicy();
-const assets = readJson<Record<string, string>>('legacy/assets.json');
+const assets = readJson<Record<string, string>>('lib/vendor-assets.json');
 
 describe('script URL allow-list (Trusted Types default policy)', () => {
-  it.each([...Object.values(assets).filter(p => /\.m?js$/.test(p)), '/legacy/legacy-runtime.js', '/legacy/regex-worker.js', '/_next/static/chunks/abc-123.js', '/sw.js'])('allows %s', u => {
+  it.each([...Object.values(assets).filter(p => /\.m?js$/.test(p)), '/vendor/tesseract.js/7.0.0/localkit-worker.js', '/_next/static/chunks/abc-123.js', '/sw.js'])('allows %s', u => {
     expect(rules.createScriptURL(u)).toBe(u);
   });
   it.each([
     'https://evil.example/x.js', '//evil.example/x.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
     '/vendor/../x.js', '/vendor/%2e%2e/x.js', '/vendor/pdf-lib/1.17.1/../../../tt-policy.js', '/vendor/pdf-lib/1.17.1/pdf-lib.min.js?x=1',
     '/vendor/pdf-lib/1.17.1/pdf-lib.min.js#x', 'data:text/javascript,alert(1)', 'blob:https://localkit.test/123', 'javascript:alert(1)',
-    '/legacy/other.js', '/tt-policy.js', '/vendor/pdf-lib/latest/x.js', '/_inline/abc.js',
+    '/legacy/legacy-runtime.js', '/legacy/regex-worker.js', '/legacy/other.js', '/tt-policy.js', '/vendor/pdf-lib/latest/x.js', '/_inline/abc.js',
   ])('refuses %s', u => expect(() => rules.createScriptURL(u)).toThrow(/Blocked/));
-  it('every engine in assets.json points into /vendor', () => {
+  it('every path in lib/vendor-assets.json points into /vendor', () => {
     for (const p of Object.values(assets)) expect(p).toMatch(/^\/vendor\/[a-z0-9.-]+\/\d+\.\d+\.\d+\/[\w./-]+$/);
   });
 });

@@ -1,5 +1,5 @@
 'use client';
-// Tools that no longer use the legacy bridge. Static imports only (I3); each UI is its own chunk.
+// Every tool's UI. Static imports only (I3); each UI is its own chunk.
 import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';
 

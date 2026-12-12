@@ -20,7 +20,7 @@ export default function GuidesHub() {
       <p className="sub">{guides.length} guides. Each one is tested with the tool it describes, on a real file, in the browser.</p>
       {pillars.map(p => (
         <section className="sec" key={p}>
-          <div className="spread"><h2 style={{ margin: 0 }}>{p}</h2><span className="tag">{guides.filter(g => g.pillar === p).length}</span></div>
+          <div className="spread"><h2 className="m0">{p}</h2><span className="tag">{guides.filter(g => g.pillar === p).length}</span></div>
           <div className="cards gcards">{guides.filter(g => g.pillar === p).map(g => <GuideCard key={g.slug} g={g} href={`/guides/${g.slug}`} />)}</div>
         </section>
       ))}

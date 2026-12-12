@@ -7,7 +7,8 @@ Each entry says why it was skipped and how to run it. No test was weakened or de
 
 | Check | Why skipped | How to run |
 |---|---|---|
-| `check.mjs legacy` (real Chromium) | The build sandbox could not download Playwright's Chromium (network setting blocked `cdn.playwright.dev`). No GitHub Actions, per Sebin. | `npx playwright install chromium && npm run check:legacy` |
+| `check.mjs site` (real Chromium), `tests/e2e/site-check.spec.ts` | The build sandbox could not download Playwright's Chromium (network setting blocked `cdn.playwright.dev`). No GitHub Actions, per Sebin. `check.mjs legacy` was removed with the legacy bridge (M3). | `npx playwright install chromium && npm run build && npx playwright test tests/e2e/site-check.spec.ts` |
+| Trusted Types and CSP in a browser after M3 (`tests/integration/trusted-types.spec.ts`): raw HTML refused, guide and Markdown HTML render as TrustedHTML, no CSP or Trusted Types violation on sample pages | Needs Chromium (same reason). Unit tests cover the policy, the HTML writer and the source and served-HTML scans. | `npx playwright test tests/integration/trusted-types.spec.ts` |
 | `check.mjs site` at 390 and 1280 | Same: needs Chromium. | `npm run build && npm run serve & npm run check:site -- http://127.0.0.1:4173` |
 | Playwright `chromium` project: 69 tests in 6 files (zero-network on every route, Trusted Types in the browser, frozen globals, offline PWA, kit parity, screenshots) | Same: needs Chromium. Tried again on 2026-12-11 after the hosts were allowed; the download was still refused with HTTP 403. | `npx playwright install chromium && npx playwright test --project=chromium` |
 | Headers, routes, sitemap, robots, llms.txt (Playwright `api` project) | Not skipped: runs without a browser, 144 pass. | `npx playwright test --project=api` |

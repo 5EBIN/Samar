@@ -1,5 +1,0 @@
-{
-  "comment": "Counts in legacy/ when the ratchet was added (2026-12-11). Only ever lowered: node scripts/legacy-ratchet.mjs --lower",
-  "htmlWrites": 194,
-  "inlineStyles": 290
-}

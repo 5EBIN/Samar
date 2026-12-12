@@ -1,23 +1,24 @@
 #!/usr/bin/env node
 // Localkit parity checker. Proves everything in the demo made it to the website.
 //
-//   node check.mjs legacy <migDir>          mount every tool from legacy-runtime.js in a bare page (no shell, no CDN)
 //   node check.mjs site   <migDir> <baseURL> visit every route in the Next site (dev server or `next start` / static out/)
 //   node check.mjs demo   <migDir> <demo.html> run the site checks against the demo itself (hash routes) to validate the checker
 //
 // Site/demo checks per route: loads with no page error · has an <h1> · tool name appears · no request leaves the origin
-// (except allow-listed) · no horizontal scroll at 390 and 1280 · no visible ".msg.err".
+// (except allow-listed) · no horizontal scroll at 390 and 1280 · no visible ".msg.err" · no Content Security Policy or
+// Trusted Types violation in the console (site mode).
 // Global checks: every tool has ≥1 guide · sitemap.xml lists every route (site mode) · home shows the right tool count.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
-import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const [, , mode, migDir, target] = process.argv;
-if (!['legacy', 'site', 'demo'].includes(mode) || !migDir) { console.error('usage: node check.mjs legacy|site|demo <migDir> [baseURL|demo.html]'); process.exit(2); }
+if (!['site', 'demo'].includes(mode) || !migDir || !target) { console.error('usage: node check.mjs site|demo <migDir> <baseURL|demo.html>'); process.exit(2); }
 const manifest = JSON.parse(fs.readFileSync(path.join(migDir, 'manifest/tools.json'), 'utf8'));
+// Tools switched off (status "off") have no page, count or sitemap line, so the site checks skip them.
+manifest.tools = manifest.tools.filter(t => t.status !== 'off');
 const routes = JSON.parse(fs.readFileSync(path.join(migDir, 'manifest/routes.json'), 'utf8'));
 const fails = [], warns = [];
 const fail = (where, msg) => fails.push(`${where}: ${msg}`);
@@ -28,40 +29,7 @@ manifest.tools.forEach(t => { if (!/^\/[a-z]+\/[a-z0-9-]+$/.test(t.route)) fail(
 
 const browser = await chromium.launch();
 
-if (mode === 'legacy') {
-  // Serve migDir/legacy plus vendor files so the runtime loads with zero CDN requests.
-  const vendor = process.env.LK_VENDOR || '';   // optional folder that mirrors /vendor/... paths
-  const assets = JSON.parse(fs.readFileSync(path.join(migDir, 'legacy/assets.json'), 'utf8'));
-  const srv = http.createServer((q, r) => {
-    const u = decodeURIComponent(q.url.split('?')[0]);
-    let f = u === '/' ? null : u.startsWith('/vendor/') && vendor ? path.join(vendor, u.slice(8)) : path.join(migDir, 'legacy', path.basename(u));
-    if (u === '/') { r.setHeader('content-type', 'text/html'); return r.end(`<!doctype html><meta charset=utf-8><link rel=stylesheet href=/legacy.css><script>window.__LK_ASSETS=${JSON.stringify(assets)}</script><script src=/legacy-runtime.js></script><main id=root></main>`); }
-    if (!f || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); }
-    r.setHeader('content-type', f.endsWith('.css') ? 'text/css' : 'application/javascript'); fs.createReadStream(f).pipe(r);
-  }).listen(0);
-  const base = `http://127.0.0.1:${srv.address().port}/`;
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  const errs = []; const offsite = [];
-  page.on('pageerror', e => errs.push(e.message));
-  page.on('request', q => { if (!q.url().startsWith(base) && !q.url().startsWith('data:') && !q.url().startsWith('blob:')) offsite.push(q.url()); });
-  await page.route(u => !u.href.startsWith(base) && !u.href.startsWith('data:') && !u.href.startsWith('blob:'), r => r.abort());
-  await page.goto(base);
-  const ids = await page.evaluate(() => window.LocalkitLegacy?.ids || []);
-  manifest.tools.forEach(t => { if (!ids.includes(t.id)) fail(t.id, 'missing from legacy runtime'); });
-  for (const t of manifest.tools) {
-    errs.length = 0;
-    await page.goto(base); // fresh page per tool, so one tool's late async work cannot blame the next
-    await page.evaluate(id => { const el = document.getElementById('root') || document.getElementById('page'); window.__un?.(); window.__un = window.LocalkitLegacy.mount(id, el); }, t.id).catch(e => errs.push(e.message));
-    await page.waitForTimeout(t.engines.length ? 700 : 150);
-    const h1 = await page.locator('#page h1').count();
-    const err = await page.locator('#page .msg.err').allTextContents();
-    if (errs.length) fail(t.id, 'page error: ' + errs.join(' | '));
-    if (!h1) fail(t.id, 'no <h1> after mount');
-    if (err.length) (t.engines.length && !vendor ? warns : fails).push(`${t.id}: ${err.join(' | ')}${t.engines.length && !vendor ? ' (engines not vendored: set LK_VENDOR)' : ''}`);
-  }
-  if (offsite.length) warns.push(`blocked off-site requests (set LK_VENDOR to self-host): ${[...new Set(offsite.map(u => new URL(u).host))].join(', ')}`);
-  srv.close();
-} else {
+{
   // site or demo
   const demoUrl = mode === 'demo' ? pathToFileURL(path.resolve(target)).href : null;
   const base = mode === 'site' ? target.replace(/\/$/, '') : null;
@@ -73,6 +41,7 @@ if (mode === 'legacy') {
     const page = await browser.newPage({ viewport: { width: vw, height: 900 } });
     const errs = [], offsite = [];
     page.on('pageerror', e => errs.push(e.message));
+    if (mode === 'site') page.on('console', m => { if (/Content Security Policy|Trusted Type/i.test(m.text())) errs.push('policy: ' + m.text()); });
     page.on('request', q => { const u = q.url(); if (!(u.startsWith(origin) || u.startsWith('data:') || u.startsWith('blob:') || allow.some(h => u.includes(h)))) offsite.push(u); });
     for (const r of list) {
       if (mode === 'demo') await page.goto('about:blank'); // force a real reload between hash routes

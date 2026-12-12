@@ -16,7 +16,7 @@ export default function Licenses() {
       <nav className="bc" aria-label="Breadcrumb"><Link href="/">Tools</Link> › <span>Licences</span></nav>
       <h1>Open-source licences</h1>
       <p className="sub">Localkit is open source under Apache-2.0. Everything below runs in your browser and is served from this site.</p>
-      <div className="prose" style={{ overflowX: 'auto' }}><table>
+      <div className="prose ovx"><table>
         <thead><tr><th>Component</th><th>Version</th><th>Licence</th><th>Used for</th></tr></thead>
         <tbody>{licenses.map(l => <tr key={l.name}><td>{l.name}</td><td>{l.version}</td><td>{l.license}</td><td>{l.use}{'bundledIn' in l && l.bundledIn ? ` (inside ${l.bundledIn})` : ''}</td></tr>)}</tbody>
       </table></div>
@@ -28,7 +28,7 @@ export default function Licenses() {
       <div className="prose">{licenses.map(l => (
         <details key={l.name}><summary>{l.name} {l.version} ({l.license})</summary>{'href' in l && l.href
           ? <p>This text is long, so it is a separate file: <a href={l.href}>{l.name} {l.version}</a>.</p>
-          : <pre style={{ whiteSpace: 'pre-wrap' }}>{l.text}</pre>}</details>
+          : <pre className="prew">{l.text}</pre>}</details>
       ))}</div>
       <Footer />
     </div>

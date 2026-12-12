@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Copies the browser builds of the legacy engines from node_modules into public/vendor/<pkg>/<version>/,
-// writes legacy/assets.json, and checks every file against vendor.lock.json (sha256).
+// Copies the files the site loads at runtime from node_modules into public/vendor/<pkg>/<version>/,
+// writes lib/vendor-assets.json, and checks every file against vendor.lock.json (sha256).
+// Everything else (pdf-lib, fflate, marked, qrcode-generator, html-to-image) is bundled from npm by Next.
 //   node scripts/vendor.mjs            copy + verify (fails if a hash differs from the lock)
 //   node scripts/vendor.mjs --update   copy + rewrite vendor.lock.json (only after a reviewed upgrade)
 import fs from 'node:fs';
@@ -12,21 +13,17 @@ const nm = p => path.join(root, 'node_modules', p);
 const ver = pkg => JSON.parse(fs.readFileSync(nm(`${pkg}/package.json`), 'utf8')).version;
 const update = process.argv.includes('--update');
 
-// key = legacy lib id (LIBS in the demo); files = [source in package, name in /vendor]
+// pdfjs-dist loads as an ES module from /vendor (engines/pdfjs/load.ts); DOMPurify is the page's one HTML cleaner,
+// loaded first by app/layout.tsx and used by the dompurify engine and core/trusted-html.ts.
 const pdfjsV = ver('pdfjs-dist');
 const dirFiles = (pkg, dir, keep = () => true) => fs.readdirSync(nm(`${pkg}/${dir}`)).filter(keep).map(f => [`${dir}/${f}`, `${dir}/${f}`]);
 export const ENGINES = {
-  pdflib: { pkg: 'pdf-lib', files: [['dist/pdf-lib.min.js', 'pdf-lib.min.js'], ['LICENSE.md', 'LICENSE.md']] },
-  pdfjs: { pkg: 'pdfjs-dist', entry: 'pdfjs-shim.js', files: [
+  pdfjs: { pkg: 'pdfjs-dist', files: [
     ['build/pdf.min.mjs', 'pdf.min.mjs'], ['build/pdf.worker.min.mjs', 'pdf.worker.min.mjs'], ['LICENSE', 'LICENSE'],
     // wasm decoders (JPX, JBIG2, colour); the QuickJS scripting sandbox and the no-wasm fallbacks are left out
     ...dirFiles('pdfjs-dist', 'wasm', f => /^(jbig2|openjpeg|qcms_bg)\.wasm$|^LICENSE_/.test(f) && !/QUICKJS/.test(f)),
     ...dirFiles('pdfjs-dist', 'cmaps'), ...dirFiles('pdfjs-dist', 'standard_fonts'), ...dirFiles('pdfjs-dist', 'iccs')] },
-  qr: { pkg: 'qrcode-generator', files: [['dist/qrcode.js', 'qrcode.js']] },
-  marked: { pkg: 'marked', files: [['lib/marked.umd.js', 'marked.umd.js'], ['LICENSE', 'LICENSE']] },
   purify: { pkg: 'dompurify', files: [['dist/purify.min.js', 'purify.min.js'], ['LICENSE', 'LICENSE']] },
-  fflate: { pkg: 'fflate', files: [['umd/index.js', 'index.js'], ['LICENSE', 'LICENSE']] },
-  htmlimg: { pkg: 'html-to-image', files: [['dist/html-to-image.js', 'html-to-image.js'], ['LICENSE', 'LICENSE']] },
 };
 
 const sha = buf => crypto.createHash('sha256').update(buf).digest('hex');
@@ -45,20 +42,12 @@ for (const [id, e] of Object.entries(ENGINES)) {
     fs.copyFileSync(from, to);
     hashes[base + dst] = sha(fs.readFileSync(to));
   }
-  if (e.entry) {
-    const shim = fs.readFileSync(path.join(root, 'legacy/shims', e.entry), 'utf8').replaceAll('__VERSION__', v);
-    const to = path.join(outRoot, e.pkg, v, e.entry);
-    fs.writeFileSync(to, shim);
-    hashes[base + e.entry] = sha(Buffer.from(shim));
-    assets[id] = base + e.entry;
-  } else {
-    assets[id] = base + e.files[0][1];
-  }
+  assets[id] = base + e.files[0][1];
 }
 assets.pdfjsWorker = `/vendor/pdfjs-dist/${pdfjsV}/pdf.worker.min.mjs`;
 
 // OCR (tesseract.js): the patched library and worker (see scripts/tesseract-patch.mjs), Localkit's worker entry and the three
-// LSTM cores (plain, SIMD, relaxed SIMD; the worker picks one). Not legacy engines, so they stay out of legacy/assets.json.
+// LSTM cores (plain, SIMD, relaxed SIMD; the worker picks one). They load by path from the engine, so they stay out of lib/vendor-assets.json.
 {
   const { patchTesseract } = await import('./tesseract-patch.mjs');
   const tv = ver('tesseract.js'), cv = ver('tesseract.js-core');
@@ -115,8 +104,5 @@ if (update || !fs.existsSync(lockPath)) {
   const bad = [...diff(full.files, sorted), ...diff(full.gateOnly ?? {}, gateHashes).map(k => 'gate only: ' + k)];
   if (bad.length) { console.error('vendor: files differ from vendor.lock.json:\n  ' + bad.join('\n  ')); process.exit(1); }
 }
-fs.writeFileSync(path.join(root, 'legacy/assets.json'), JSON.stringify(assets, null, 2) + '\n');
-// The legacy runtime and stylesheet are served from /legacy/.
-fs.mkdirSync(path.join(root, 'public/legacy'), { recursive: true });
-for (const f of ['legacy-runtime.js', 'legacy.css', 'regex-worker.js']) fs.copyFileSync(path.join(root, 'legacy', f), path.join(root, 'public/legacy', f));
+fs.writeFileSync(path.join(root, 'lib/vendor-assets.json'), JSON.stringify(assets, null, 2) + '\n');
 console.log(`vendor: ${Object.keys(sorted).length} files verified for ${Object.keys(ENGINES).length} engines, ${Object.keys(gateHashes).length} gate-only`);

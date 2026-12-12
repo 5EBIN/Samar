@@ -15,10 +15,9 @@ describe('ported tools', () => {
     expect(uiMap.map(([id]) => id).sort()).toEqual([...PORTED_IDS].sort());
     for (const [id, dir] of uiMap) expect(dir).toBe(id);
   });
-  it('a tool has no legacyId exactly when it is ported', () => {
-    const noLegacy = manifest.tools.filter(t => !t.legacyId).map(t => t.id).sort();
-    expect(noLegacy).toEqual([...PORTED_IDS].sort());
-    for (const t of manifest.tools) if (t.legacyId) expect(t.legacyId).toBe(t.id);
+  it('every tool in the manifest is ported, and none still points at the removed legacy bridge', () => {
+    expect(manifest.tools.map(t => t.id).sort()).toEqual([...PORTED_IDS].sort());
+    for (const t of manifest.tools) expect(t).not.toHaveProperty('legacyId');
   });
   it.each([...PORTED_IDS])('%s is in the registry, has a valid manifest and only allowed engines', async id => {
     expect(manifest.tools.map(t => t.id)).toContain(id);

@@ -122,7 +122,7 @@ The ATS checker scores out of 100: keywords 35, requirement coverage 25, section
 ```bash
 npm ci --ignore-scripts      # install scripts are blocked; allowlisted engines run explicitly
 npm run dev
-npm run build                # static export, then the output scan, service worker and ratchet
+npm run build                # static export, then the output scan, service worker and the HTML and inline-style check
 npm test                     # unit and security tests (Vitest)
 npm run test:api             # headers, routes and page checks, no browser needed
 npm run check:all            # everything above plus lint and typecheck
