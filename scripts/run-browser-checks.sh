@@ -64,7 +64,8 @@ step "Playwright chromium project (zero-network, Trusted Types, offline, PoC, sc
 # Real runs of OCR, the background remover and speech to text: speed on CPU and WebGPU, memory, output on samples.
 rm -f test-results/gate/models.json
 step "gate page for the Phase 4 model runs built" node scripts/build-gate-harness.mjs
-step "model tools: speed, memory and output (OCR, background remover, speech to text)" npx playwright test --project=gate-models
+step "model tools: speed, memory and output (OCR, background remover, speech to text)" npx playwright test --project=gate-models tests/gate/models.spec.ts
+step "image converter writes and saves AVIF in Chrome" npx playwright test --project=gate-models tests/gate/avif.spec.ts
 [ -f test-results/gate/models.json ] && node -e '
   const rows = require("./test-results/gate/models.json");
   console.log("\nModel runs (seconds, peak MB above idle):");

@@ -1,5 +1,9 @@
 import fs from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+// The tool's own region: the first .page in <main>. The page also has a "Guides for this tool" section (its own h2)
+// and Next's route announcer (role=alert, outside <main>), which made unscoped heading/alert locators ambiguous.
+const tool = (page: Page) => page.locator('#main > .page:not(.lk-after)');
 
 // Ported tools in a real browser (runs in the pre-launch gate; the sandbox has no Chromium).
 // Each flow also checks that no request leaves the site's origin.
@@ -19,7 +23,7 @@ test.describe('ported tools', () => {
 
     const q = page.getByRole('textbox', { name: 'Question' });
     await q.fill('can I get a reimbursement');
-    await page.getByRole('button', { name: 'Search' }).click();
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
     await expect(page.getByText('No passage shares a word with that question.')).toBeVisible();
 
     await page.getByRole('checkbox', { name: /Meaning-based search/ }).check();
@@ -77,7 +81,7 @@ test.describe('ported tools', () => {
     await expect(page.getByText('2 pages · drop another to replace')).toBeVisible();
     await page.getByRole('button', { name: 'Type' }).click();
     await page.getByRole('textbox', { name: 'Your name' }).fill('Sam Lee');
-    await page.getByLabel('Page').fill('2');
+    await page.getByRole('spinbutton', { name: 'Page' }).fill('2');
     await expect(page.locator('canvas.sigpv')).toBeVisible();
     const dl = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Sign and save' }).click();
@@ -129,7 +133,7 @@ test.describe('ported tools', () => {
     await page.route('**/vendor/pdfjs-dist/**', r => r.abort());
     await page.goto('/pdf/redact-pdf');
     await page.getByRole('button', { name: 'Try a sample letter' }).click();
-    await expect(page.getByRole('alert')).toHaveText('This tool could not load its engine. Check your connection, then reload the page and try again.');
+    await expect(tool(page).getByRole('alert')).toHaveText('This tool could not load its engine. Check your connection, then reload the page and try again.');
     await page.unroute('**/vendor/pdfjs-dist/**');
     await page.getByRole('button', { name: 'Try a sample letter' }).click();
     await expect(page.getByText('Marked 1 match. Check each page.')).toBeVisible(); // the next try loads it
@@ -138,14 +142,14 @@ test.describe('ported tools', () => {
 
   test('NPS calculator: the sample scores -16 with the textbook interval, split by region, and CSAT needs a 1–5 column', async ({ page }) => {
     await page.goto('/research/nps-csat-and-ces-calculator');
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText('NPS -16');
+    await expect(tool(page).getByRole('heading', { level: 2 })).toHaveText('NPS -16');
     await expect(page.getByText('25 responses')).toBeVisible();
     await expect(page.locator('.stat').filter({ hasText: '95% interval' })).toContainText('-52 to +20');
     await expect(page.locator('tbody tr')).toHaveCount(3);
     await page.getByLabel('Metric').selectOption('csat');
     await expect(page.getByText('No values between 1 and 5', { exact: false })).toBeVisible();
     await page.locator('input[type=file]').setInputFiles({ name: 'cafe.tsv', mimeType: 'text/tab-separated-values', buffer: Buffer.from('rating\tbranch\n5\tNorth, upper\n4\tSouth\n2\tSouth\n') });
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText('CSAT 67%');
+    await expect(tool(page).getByRole('heading', { level: 2 })).toHaveText('CSAT 67%');
     await expect(page.locator('tbody')).toContainText('North, upper');
   });
 
@@ -197,7 +201,7 @@ test.describe('ported tools', () => {
     expect(loaded.some(p => /^\/vendor\/tesseract\.js-core\/7\.0\.0\/tesseract-core-(?:relaxedsimd-|simd-)?lstm\.wasm\.js$/.test(p))).toBe(true);
     expect(loaded).not.toContain('/models/v1/tesseract/4.0.0_best_int/ara.traineddata');
     await page.getByRole('button', { name: 'Arabic' }).click();
-    await page.getByRole('button', { name: 'English' }).click();
+    await page.getByRole('button', { name: 'English', exact: true }).click();
     await page.locator('input[type=file]').setInputFiles('tests/fixtures/ocr/arabic.png');
     await expect(page.locator('.out')).toContainText('شكرا', { timeout: 120_000 });
     const dl = page.waitForEvent('download');
@@ -216,7 +220,21 @@ test.describe('ported tools', () => {
   });
   test('Image converter: the sample in every format the browser writes, the smallest marked, each savable', async ({ page }) => {
     await page.goto('/image/image-converter');
-    await expect(page.locator('tbody tr')).toHaveCount(4); // Chromium writes WebP, JPEG, PNG and AVIF
+    // Which formats this browser really writes: encode a canvas and keep a type only if the blob comes back as that type
+    // (browsers silently write PNG for a type they can't encode). AVIF depends on the build; the laptop gate checks it
+    // separately (tests/gate/avif.spec.ts).
+    const writable = await page.evaluate(async () => {
+      const c = document.createElement('canvas'); c.width = c.height = 8;
+      const names: Record<string, string> = { 'image/webp': 'WebP', 'image/jpeg': 'JPEG', 'image/png': 'PNG', 'image/avif': 'AVIF' };
+      const out: string[] = [];
+      for (const t of Object.keys(names)) {
+        const b = await new Promise<Blob | null>(ok => c.toBlob(ok, t, 0.8));
+        if (b?.type === t) out.push(names[t]!);
+      }
+      return out;
+    });
+    expect(writable).toEqual(expect.arrayContaining(['WebP', 'JPEG', 'PNG']));
+    await expect(page.locator('tbody tr td:first-child b')).toHaveText(writable);
     await expect(page.locator('.pill.ok', { hasText: 'Smallest' })).toHaveCount(1);
     const dl = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Save as PNG' }).click();
@@ -272,7 +290,7 @@ test.describe('ported tools', () => {
     await expect(page.locator('.pc')).toHaveCount(2);
     await page.getByRole('button', { name: 'Managers' }).click();
     await page.getByLabel('Search templates').fill('sql');
-    await page.getByRole('button', { name: 'SQL from plain English' }).click();
+    await page.getByRole('button', { name: 'SQL from plain English', exact: true }).click();
     await expect(page.locator('.out mark')).toHaveCount(2);
     await page.getByLabel('question').fill('top 5 customers by revenue');
     await expect(page.locator('.out mark')).toHaveCount(1);
@@ -293,7 +311,7 @@ test.describe('ported tools', () => {
     await page.getByRole('button', { name: 'Clear' }).click();
     await expect(page.locator('.stat', { hasText: 'Characters' })).toContainText('0');
     await page.getByLabel('Text to count').fill('function f(a){return a.map(x=>x*2);}');
-    await expect(page.getByText('(code)')).toBeVisible();
+    await expect(page.locator('.stat', { hasText: 'Tokens (generic estimate)' })).toContainText('(code)');
   });
 
   test('PII redactor: the sample redacted, a kind switched off, then handed to the token counter', async ({ page }) => {
@@ -323,7 +341,7 @@ test.describe('ported tools', () => {
     await expect(page.getByText('Valid schema: 7 fields')).toBeVisible();
     await expect(page.getByLabel('Prompt')).toContainText('- experience[].years: number');
     await page.getByLabel('JSON Schema').fill('{bad');
-    await expect(page.getByRole('alert')).toContainText('That is not valid JSON');
+    await expect(tool(page).getByRole('alert')).toContainText('That is not valid JSON');
     await page.getByLabel('JSON Schema').fill('{"title":"Lead","properties":{"email":{"type":"string"}}}');
     await page.getByRole('button', { name: 'Count tokens' }).click();
     await expect(page.getByLabel('Text to count')).toHaveValue(/ONLY valid JSON for "Lead"/);
@@ -341,7 +359,7 @@ test.describe('ported tools', () => {
     await expect(page.locator('tbody .pill').first()).toHaveText('Partial');
     await page.getByLabel(/Match requirements by meaning too/).check();
     await expect(page.locator('tbody .pill').first()).toHaveText('Strong', { timeout: 30_000 });
-    await expect(page.getByText('by meaning')).toBeVisible();
+    await expect(page.getByText('by meaning', { exact: true })).toBeVisible();
     expect(requests.some(p => p.startsWith('/models/v1/blink-8M/'))).toBe(true);
     await page.locator('input[type=file]').setInputFiles({ name: 'cv.txt', mimeType: 'text/plain', buffer: Buffer.from('Name\tRole') });
     await expect(page.getByText('Tables or tab layouts found')).toBeVisible();
@@ -359,7 +377,7 @@ test.describe('ported tools', () => {
       window.Worker = class extends W { constructor(u: string | URL, o?: WorkerOptions) { super((window as unknown as { __breakWorker: boolean }).__breakWorker ? '/_next/static/chunks/missing-engine-worker.js' : u, o); } } as typeof Worker;
     });
     await page.goto('/data/excel-csv');
-    await expect(page.getByRole('alert')).toHaveText('This tool could not load its engine. Check your connection, then reload the page and try again.');
+    await expect(tool(page).getByRole('alert')).toHaveText('This tool could not load its engine. Check your connection, then reload the page and try again.');
     await page.evaluate(() => { (window as unknown as { __breakWorker: boolean }).__breakWorker = false; });
     await page.getByRole('button', { name: 'Try a sample workbook' }).click();
     await expect(page.getByText('customers-sample.xlsx: 1 sheet')).toBeVisible(); // the next try loads it
@@ -394,7 +412,7 @@ test.describe('ported tools', () => {
     await page.goto('/data/json-csv');
     await expect(page.getByRole('region', { name: 'CSV result' })).toContainText('address.city');
     await page.getByLabel('JSON', { exact: true }).fill('{"a":');
-    await expect(page.getByRole('alert')).toContainText('That is not valid JSON');
+    await expect(tool(page).getByRole('alert')).toContainText('That is not valid JSON');
     await page.getByRole('button', { name: 'CSV → JSON' }).click();
     await page.getByLabel('CSV', { exact: true }).fill('id,zip\n1,007');
     await expect(page.getByLabel('JSON result')).toContainText('"id": 1');
@@ -444,7 +462,7 @@ test.describe('ported tools', () => {
   test('Join two CSVs: the samples join on customer_id; the three join types; a key change; saved as joined.csv', async ({ page }) => {
     await page.goto('/data/join-two-csvs');
     await expect(page.getByLabel('Key column').first()).toHaveValue('customer_id');
-    await expect(page.locator('.stat', { hasText: 'Matched' })).toContainText('3');
+    await expect(page.locator('.stat', { hasText: /^Matched/ })).toContainText('3');
     await expect(page.locator('.stat', { hasText: 'Result rows' })).toContainText('6');
     await page.getByRole('button', { name: 'Only matches' }).click();
     await expect(page.locator('.stat', { hasText: 'Result rows' })).toContainText('4');
@@ -452,7 +470,7 @@ test.describe('ported tools', () => {
     await expect(page.getByRole('region', { name: 'Joined table' })).toContainText('Omar Khan');
     await expect(page.getByRole('region', { name: 'Joined table' })).not.toContainText('order_id');
     await page.locator('#kR').selectOption('order_id');
-    await expect(page.locator('.stat', { hasText: 'Matched' })).toContainText('0');
+    await expect(page.locator('.stat', { hasText: /^Matched/ })).toContainText('0');
     const dl = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Save CSV' }).click();
     expect((await dl).suggestedFilename()).toBe('joined.csv');
@@ -563,15 +581,15 @@ test.describe('ported tools', () => {
   test('Timestamp and time zones: a timestamp shows every zone; milliseconds; a bad value; Now', async ({ page }) => {
     await page.goto('/dev/timestamp-and-time-zones');
     await page.getByLabel('Unix timestamp').fill('1765300000');
-    await expect(page.getByRole('heading', { level: 2 })).toContainText('2025-12-09T17:06:40Z');
+    await expect(tool(page).getByRole('heading', { level: 2 })).toContainText('2025-12-09T17:06:40Z');
     await expect(page.getByRole('row', { name: /Dubai/ })).toContainText('9 Dec 2025');
     await expect(page.getByRole('row', { name: /Dubai/ })).toContainText('21:06:40');
     await page.getByLabel('Unix timestamp').fill('1765300000123');
     await expect(page.locator('.stat', { hasText: 'Milliseconds' })).toContainText('1765300000123');
     await page.getByLabel('Unix timestamp').fill('soon');
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText('Not a valid date');
+    await expect(tool(page).getByRole('heading', { level: 2 })).toHaveText('Not a valid date');
     await page.getByRole('button', { name: 'Now' }).click();
-    await expect(page.getByRole('heading', { level: 2 })).toContainText('now');
+    await expect(tool(page).getByRole('heading', { level: 2 })).toContainText('now');
   });
   test('Markdown to HTML: the sample previews; unsafe HTML is cleaned under Trusted Types; HTML view; saved as document.html', async ({ page }) => {
     const errors: string[] = [];
@@ -598,7 +616,10 @@ test.describe('ported tools', () => {
     const counts = page.getByRole('group', { name: 'Counts' });
     await expect(counts.locator('.stat', { hasText: 'Words' })).toContainText('50');
     await expect(counts.locator('.stat', { hasText: 'Reading' })).toContainText('13 sec');
-    await expect(page.locator('.tag', { hasText: 'privacy' })).toBeVisible();
+    // The demo shows the same top words for this sample (legacy-runtime.js, run on the same text): every word appears
+    // once, so the first eight kept words in order: statement, purpose, want, study, computer, engineering, because,
+    // building, each · 1. "privacy" is further down and not shown, in the demo or here.
+    await expect(page.locator('.tag')).toHaveText(['statement · 1', 'purpose · 1', 'want · 1', 'study · 1', 'computer · 1', 'engineering · 1', 'because · 1', 'building · 1']);
     await page.getByLabel('Text').fill('مرحبا بالعالم. كيف حالك؟');
     await expect(counts.locator('.stat', { hasText: 'Words' })).toContainText('4');
     await expect(counts.locator('.stat', { hasText: 'Sentences' })).toContainText('2');
@@ -689,7 +710,7 @@ test.describe('ported tools', () => {
     await page.getByLabel('Cover title').fill('Studio work 2026');
     await page.getByLabel('Size limit (MB)').fill('1');
     await page.getByRole('button', { name: 'Build PDF' }).click();
-    await expect(page.getByText(/^Fits under 1 MB \(\d passes?, \d+% quality\)\.$/)).toBeVisible();
+    await expect(page.getByText(/^Fits under 1 MB \(\d pass(es)?, \d+% quality\)\.$/)).toBeVisible();
     const dl = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Save PDF' }).click();
     expect((await dl).suggestedFilename()).toBe('Studio-work-2026.pdf');
@@ -744,11 +765,11 @@ test.describe('ported tools', () => {
 
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');
+    await expect(tool(page).getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');
     await page.getByLabel('Input price of option 2').fill('0.1');
     await page.getByLabel('Output price of option 2').fill('0.1');
-    await expect(page.getByRole('heading', { level: 2 })).toContainText('Option B costs about $9.30 a month');
+    await expect(tool(page).getByRole('heading', { level: 2 })).toContainText('Option B costs about $9.30 a month');
     await page.reload();
-    await expect(page.getByRole('heading', { level: 2 })).toContainText('Option B costs about $9.30 a month');
+    await expect(tool(page).getByRole('heading', { level: 2 })).toContainText('Option B costs about $9.30 a month');
   });
 });
