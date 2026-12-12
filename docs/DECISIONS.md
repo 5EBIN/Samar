@@ -327,3 +327,10 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 ## 2026-12-12: Timestamp and time zones
 - Same page as the demo: the same seven zones, more than 11 digits read as milliseconds, a date picker in the device's own time, Now and Copy ISO. Decimal and negative timestamps are read too; text and dates out of range show "Not a valid date".
 
+
+## 2026-12-12: Markdown to HTML
+- Two engines, as the manifest names them: `marked` (MIT) parses in the worker, `dompurify` cleans on the main thread because it needs the DOM. Nothing marked writes is shown, copied or saved before DOMPurify has cleaned it.
+- The dompurify engine uses the self-hosted DOMPurify 3.5.1 that every page already loads first for the Trusted Types policy, not a second bundled copy. A second copy would try to create a second `dompurify` Trusted Types policy, which the CSP refuses. The engine adds no hooks to that shared instance; links, images and checkboxes are tidied on the returned fragment. DOMPurify is MPL-2.0 OR Apache-2.0; we use it under Apache-2.0.
+- Stricter than the demo, which used DOMPurify's defaults: an allow-list of the tags Markdown produces (no forms, media, frames, SVG, MathML, `<style>` or style attributes); links only to web, mailto, relative or # targets, and web links get rel="noopener noreferrer" and open in a new tab; images only from web, relative, blob: or data:image sources; task-list boxes stay as disabled checkboxes and any other input is dropped. Ids get DOMPurify's user-content- prefix (as on GitHub) so a document cannot shadow the page's own ids, and #links follow the prefix. The page says how many unsafe items were removed.
+- The preview cannot load images from other sites: the site's CSP (img-src 'self' blob: data:) blocks them, so no request leaves the device. The saved and copied HTML keep them.
+- The saved document.html puts its styles in a `<style>` block instead of the demo's style attribute, and carries its own CSP (default-src 'none') so it can run no script even when opened from disk.

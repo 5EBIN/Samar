@@ -573,6 +573,26 @@ test.describe('ported tools', () => {
     await page.getByRole('button', { name: 'Now' }).click();
     await expect(page.getByRole('heading', { level: 2 })).toContainText('now');
   });
+  test('Markdown to HTML: the sample previews; unsafe HTML is cleaned under Trusted Types; HTML view; saved as document.html', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'error' && /Trusted|Content Security/i.test(m.text())) errors.push(m.text()); });
+    await page.goto('/dev/markdown-to-html');
+    const pv = page.getByRole('region', { name: 'Preview' });
+    await expect(pv.getByRole('heading', { name: 'Release notes' })).toBeVisible();
+    await expect(pv.getByRole('cell', { name: '50–90%' })).toBeVisible();
+    await page.getByLabel('Markdown').fill('# Hi\n\n<img src=x onerror="window.__pwned=1"><script>window.__pwned=2</script>\n\n[x](javascript:alert(1)) [web](https://example.com)');
+    await expect(pv.getByRole('heading', { name: 'Hi' })).toBeVisible();
+    await expect(page.locator('.msg.warn')).toContainText('removed');
+    expect(await page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned)).toBeUndefined();
+    await expect(pv.getByRole('link', { name: 'web' })).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(pv.getByRole('link', { name: 'x' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'HTML', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'HTML source' })).toContainText('<h1>Hi</h1>');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save .html' }).click()]);
+    expect(dl.suggestedFilename()).toBe('document.html');
+    expect(errors).toEqual([]);
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

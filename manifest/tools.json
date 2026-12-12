@@ -984,7 +984,6 @@
       "categorySlug": "dev",
       "slug": "markdown-to-html",
       "route": "/dev/markdown-to-html",
-      "legacyId": "markdown",
       "guides": [],
       "status": "live"
     },

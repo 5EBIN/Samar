@@ -1,5 +1,6 @@
 // The engine allow-list (HANDOFF §4.3, security check 1). Static imports only: the worker host runs nothing else.
 import { fflate } from './fflate';
+import { marked } from './marked';
 import { pdfLib } from './pdf-lib';
 import { staticEmbed } from './static-embed';
 import { vader } from './vader';
@@ -7,6 +8,7 @@ import type { Engine } from './types';
 
 export const ENGINES = Object.freeze({
   fflate,
+  marked,
   'pdf-lib': pdfLib,
   'static-embed': staticEmbed,
   vader,
