@@ -10,20 +10,42 @@ async function watchViolations(page: Page) {
 }
 const violations = (page: Page) => page.evaluate(() => (window as unknown as { __lkViolations: string[] }).__lkViolations);
 
-test('Trusted Types blocks raw script text, raw HTML and foreign script URLs', async ({ page }) => {
-  await page.goto('/pdf/merge-pdf');
-  const r = await page.evaluate(() => {
-    const out: Record<string, string> = {};
-    try { (0, eval)('1'); out.eval = 'ran'; } catch (e) { out.eval = 'blocked'; }
-    try { const s = document.createElement('script'); s.src = 'https://evil.example/x.js'; out.src = 'set'; } catch (e) { out.src = 'blocked'; }
-    try { const s = document.createElement('script'); s.src = '/legacy/legacy-runtime.js'; out.legacy = 'set'; } catch (e) { out.legacy = 'blocked'; }
-    const d = document.createElement('div');
-    try { d.innerHTML = '<img src=x onerror="window.__pwned=1">'; out.html = 'written'; } catch (e) { out.html = 'blocked'; }
-    try { d.insertAdjacentHTML('beforeend', '<b>x</b>'); out.adjacent = 'written'; } catch (e) { out.adjacent = 'blocked'; }
-    out.empty = d.innerHTML;
-    return out;
+// Probes run from real page scripts (tests/fixtures/pages, served at /tests/ with the site's own headers by the test
+// server only), not page.evaluate: DevTools evaluation is exempt from CSP's eval check, so it can't prove eval is blocked.
+type Probe = { violations: { directive: string; blocked: string; sample: string; line: number }[]; sinks: Record<string, string>; empty?: string; trusted?: boolean };
+async function probe(page: Page, path: string) {
+  const res = await page.goto(path);
+  expect(res!.status()).toBe(200);
+  // The probe page gets exactly the CSP every site page gets.
+  const site = await page.request.get('/pdf/merge-pdf');
+  expect(res!.headers()['content-security-policy']).toBe(site.headers()['content-security-policy']);
+  await page.waitForFunction(() => !!(window as unknown as { __probe?: unknown }).__probe);
+  await page.waitForTimeout(300); // let setTimeout(…, 0) run if it was going to, and violation events arrive
+  return page.evaluate(() => {
+    const w = window as unknown as { __probe: Probe; __probeRan: Record<string, number> };
+    return { ...w.__probe, ran: w.__probeRan };
   });
-  expect(r).toEqual({ eval: 'blocked', src: 'blocked', legacy: 'blocked', html: 'blocked', adjacent: 'blocked', empty: '' });
+}
+
+test('Trusted Types blocks raw script text, raw HTML and foreign script URLs', async ({ page }) => {
+  // The site's real default policy (public/tt-policy.js) refuses each of these by throwing, so nothing ever runs.
+  const r = await probe(page, '/tests/eval-probe');
+  expect(r.sinks).toEqual({ eval: 'EvalError', function: 'EvalError', timeout: 'TypeError', src: 'TypeError', legacy: 'TypeError', html: 'TypeError', adjacent: 'TypeError' });
+  expect(r.ran).toEqual({});
+  expect(r.empty).toBe('');
+});
+
+test('CSP blocks eval, new Function and setTimeout(string) from a page script, with a violation event for each', async ({ page }) => {
+  // The page hands each sink a TrustedScript, so Trusted Types lets the string through and only script-src (which has
+  // no 'unsafe-eval') can stop it. Each attempt must be refused and reported as a script-src violation for "eval".
+  const r = await probe(page, '/tests/eval-csp-probe');
+  expect(r.trusted).toBe(true);
+  expect(r.sinks).toEqual({ trusted: 'no error', eval: 'EvalError', function: 'EvalError', timeout: 'no error' });
+  expect(r.ran).toEqual({});
+  const evalViolations = r.violations.filter(v => v.directive === 'script-src' && v.blocked === 'eval');
+  // One per sink: lines 14, 15 and 16 of tests/fixtures/pages/eval-csp-probe.js are the eval, Function and setTimeout calls.
+  expect(evalViolations.map(v => v.line).sort()).toEqual([14, 15, 16]);
+  expect(r.violations).toHaveLength(3);
 });
 
 test('the legacy globals are gone and the policy holder cannot be replaced', async ({ page }) => {

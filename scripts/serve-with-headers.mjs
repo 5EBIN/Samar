@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Serves the static export with the same headers and clean URLs that vercel.json gives production,
 // so the header, Trusted Types and zero-network tests run against what visitors will get.
-//   node scripts/serve-with-headers.mjs [outDir] [port]      (default out, 4173; PORT env also works)
+//   node scripts/serve-with-headers.mjs [outDir] [port] [--test-pages dir]   (default out, 4173; PORT env also works)
+// --test-pages serves a folder of test-only pages and scripts at /tests/ with the same headers. Only the Playwright
+// config passes it; the folder is not part of the build, and Vercel never serves it.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,14 +50,15 @@ export function resolveFile(dir, pathname) {
   return null;
 }
 
-export function createServer(dir, config) {
+export function createServer(dir, config, testPages = null) {
   return http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
+    const testFile = testPages && url.pathname.startsWith('/tests/') ? resolveFile(testPages, url.pathname.slice('/tests'.length)) : null;
     if (url.pathname.endsWith('.html') && url.pathname !== '/404.html') { // cleanUrls: /x.html -> /x
       res.writeHead(308, { Location: url.pathname.replace(/(?:index)?\.html$/, '') || '/' }); return res.end();
     }
     for (const [k, v] of Object.entries(headersFor(config, url.pathname))) res.setHeader(k, v);
-    const f = resolveFile(dir, url.pathname);
+    const f = testFile ?? resolveFile(dir, url.pathname);
     const file = f ?? path.join(dir, '404.html');
     res.statusCode = f ? 200 : 404;
     res.setHeader('Content-Type', TYPES[path.extname(file)] ?? 'application/octet-stream');
@@ -77,8 +80,11 @@ export function createServer(dir, config) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const dir = path.resolve(process.argv[2] || 'out');
-  const port = Number(process.argv[3] || process.env.PORT || 4173);
+  const args = process.argv.slice(2);
+  const t = args.indexOf('--test-pages');
+  const testPages = t >= 0 ? path.resolve(args.splice(t, 2)[1]) : null;
+  const dir = path.resolve(args[0] || 'out');
+  const port = Number(args[1] || process.env.PORT || 4173);
   const config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
-  createServer(dir, config).listen(port, '127.0.0.1', () => console.log(`serving ${dir} with vercel.json headers on http://127.0.0.1:${port}`));
+  createServer(dir, config, testPages).listen(port, '127.0.0.1', () => console.log(`serving ${dir} with vercel.json headers on http://127.0.0.1:${port}${testPages ? ` (test pages from ${testPages} at /tests/)` : ''}`));
 }

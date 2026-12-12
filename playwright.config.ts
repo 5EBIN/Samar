@@ -11,7 +11,7 @@ export default defineConfig({
   reporter: [['list'], ['json', { outputFile: 'test-results/playwright.json' }], ['html', { outputFolder: 'test-results/playwright-report', open: 'never' }]],
   use: { baseURL: `http://127.0.0.1:${PORT}`, serviceWorkers: 'block' },
   webServer: {
-    command: `node scripts/serve-with-headers.mjs out ${PORT}`,
+    command: `node scripts/serve-with-headers.mjs out ${PORT} --test-pages tests/fixtures/pages`,
     url: `http://127.0.0.1:${PORT}/`,
     // The pre-launch gate starts the same server itself; reuse it there.
     reuseExistingServer: !!process.env.LK_PORT,

@@ -1,0 +1,9 @@
+<!doctype html>
+<!-- Test-only page (see eval-probe.html). Proves the CSP layer on its own: the script hands eval, new Function and
+     setTimeout a TrustedScript, so Trusted Types lets the string through and only script-src (no 'unsafe-eval') is
+     left to stop it. The site never makes a TrustedScript; this page borrows the allowed policy name "dompurify"
+     because it does not load DOMPurify. -->
+<html lang="en"><head><meta charset="utf-8"><title>eval CSP probe</title>
+<script src="/tt-policy.js"></script>
+<script src="/tests/eval-csp-probe.js"></script>
+</head><body><p>eval CSP probe</p></body></html>

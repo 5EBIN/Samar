@@ -44,3 +44,31 @@ describe('serve-with-headers byte ranges', () => {
     } finally { srv.close(); fsm.rmSync(dir, { recursive: true, force: true }); }
   });
 });
+
+describe('serve-with-headers test pages', () => {
+  it('serves tests/fixtures/pages at /tests/ only when asked, with the site headers, and never outside that folder', async () => {
+    const { createServer } = await import('../../scripts/serve-with-headers.mjs');
+    const pages = path.join(ROOT, 'tests', 'fixtures', 'pages');
+    const fsm = await import('node:fs'); const os = await import('node:os');
+    const out = fsm.mkdtempSync(path.join(os.tmpdir(), 'lk-pages-'));
+    fsm.writeFileSync(path.join(out, '404.html'), 'not found');
+    fsm.writeFileSync(path.join(out, 'secret.txt'), 'site file');
+    const withPages = createServer(out, config, pages), plain = createServer(out, config);
+    const listen = async (s: typeof plain) => { await new Promise<void>(ok => s.listen(0, '127.0.0.1', ok)); return `http://127.0.0.1:${(s.address() as { port: number }).port}`; };
+    const a = await listen(withPages), b = await listen(plain);
+    try {
+      const r = await fetch(a + '/tests/eval-probe.js');
+      expect(r.status).toBe(200);
+      expect(r.headers.get('content-security-policy')).toBe(headersFor(config, '/pdf/merge-pdf')['Content-Security-Policy']);
+      expect((await fetch(a + '/tests/%2e%2e/eval-probe.js')).status).toBe(404);
+      expect((await fetch(a + '/tests/%2e%2e/%2e%2e/%2e%2e/package.json')).status).toBe(404);
+      expect((await fetch(b + '/tests/eval-probe.js')).status).toBe(404);
+      expect((await fetch(a + '/secret.txt')).status).toBe(200); // the site itself is unchanged
+    } finally { withPages.close(); plain.close(); fsm.rmSync(out, { recursive: true, force: true }); }
+  });
+  it('the test pages are not in the source that the build copies', async () => {
+    const fsm = await import('node:fs');
+    expect(fsm.existsSync(path.join(ROOT, 'public', 'tests'))).toBe(false);
+    expect(fsm.existsSync(path.join(ROOT, 'app', 'tests'))).toBe(false);
+  });
+});

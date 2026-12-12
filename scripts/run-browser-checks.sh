@@ -53,7 +53,7 @@ else
 fi
 
 # Serve the build with the same headers Vercel will send.
-node scripts/serve-with-headers.mjs out "$PORT" > "$OUT_DIR/server.log" 2>&1 &
+node scripts/serve-with-headers.mjs out "$PORT" --test-pages tests/fixtures/pages > "$OUT_DIR/server.log" 2>&1 &
 SERVER=$!
 trap 'kill "$SERVER" 2>/dev/null' EXIT
 for _ in $(seq 1 50); do curl -fsS "$BASE/" >/dev/null 2>&1 && break; sleep 0.2; done

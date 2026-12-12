@@ -1,0 +1,8 @@
+<!doctype html>
+<!-- Test-only page. Served at /tests/eval-probe by scripts/serve-with-headers.mjs --test-pages, with the site's own
+     headers (CSP, Trusted Types); never part of the build. It loads the site's real Trusted Types policy first, as every
+     page does, then a page script that tries the eval-like sinks from real page JavaScript rather than DevTools. -->
+<html lang="en"><head><meta charset="utf-8"><title>eval probe</title>
+<script src="/tt-policy.js"></script>
+<script src="/tests/eval-probe.js"></script>
+</head><body><p>eval probe</p></body></html>
