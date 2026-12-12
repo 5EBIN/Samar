@@ -358,3 +358,8 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - The quiet zone is 4 modules, as the QR standard asks; the demo used 2, which some scanners reject.
 - Text is encoded as UTF-8 bytes, as in the demo. Text past the capacity now says how many bytes it has and how many fit at the chosen error correction.
 - Wi-Fi gained a security choice (WPA/WPA2/WPA3, WEP, or none) and a hidden-network box, with the same escaping; a note says anyone who scans the code can read the password.
+
+## 2026-12-12: Password generator
+- Same sets (no look-alikes), rejection sampling, length range, strength words and passphrase shape (words, hyphens, a number to 99) as the demo. The password is made only after the page loads, so the static HTML never holds one; the e2e test checks the served HTML.
+- Characters: every ticked kind now appears at least once (sites often require it); the demo could leave one out. The entropy shown accounts for this exactly (inclusion-exclusion), a fraction of a bit below n·log2(pool).
+- Passphrase: the demo's 40 words gave 5.3 bits a word, so its default 4-word phrase was 28 bits, "Weak". The list now has the demo's 40 words plus 229 more short, plain English words written for this project (269 in all, 8.1 bits a word), and the slider picks 3 to 12 words, default 6 (55 bits, "Fair"; 9 words is "Strong"). No outside word list was used, so no licence applies. A larger list (for example the EFF list) would need Sebin's licence decision, since it is CC BY.

@@ -1085,7 +1085,6 @@
       "categorySlug": "utility",
       "slug": "password-generator",
       "route": "/utility/password-generator",
-      "legacyId": "pass",
       "guides": [],
       "status": "live"
     },

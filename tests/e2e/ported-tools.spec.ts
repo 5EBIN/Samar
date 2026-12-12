@@ -662,6 +662,23 @@ test.describe('ported tools', () => {
     await page.getByLabel('Link or text').fill('x'.repeat(1300));
     await expect(page.locator('.msg.err')).toContainText('1,273 fit');
   });
+  test('Password generator: a password appears only in the browser; length, sets and passphrase; New password changes it', async ({ page, request }) => {
+    const html = await (await request.get('/utility/password-generator')).text();
+    expect(html).not.toMatch(/role="status"[^>]*>[^<]+</);
+    await page.goto('/utility/password-generator');
+    const out = page.getByRole('status', { name: 'Password' });
+    await expect(out).toHaveText(/^.{20}$/);
+    const first = await out.textContent();
+    await page.getByRole('button', { name: 'New password' }).click();
+    await expect(out).not.toHaveText(first!);
+    await page.getByLabel('Length').fill('32');
+    await expect(out).toHaveText(/^.{32}$/);
+    await page.getByLabel('Symbols !@#').uncheck();
+    await expect(out).toHaveText(/^[A-Za-z2-9]{32}$/);
+    await page.getByRole('button', { name: 'Passphrase' }).click();
+    await expect(out).toHaveText(/^([a-z]+-){6}\d{1,2}$/);
+    await expect(page.locator('.stat', { hasText: 'Strength' })).toContainText('Fair');
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');
