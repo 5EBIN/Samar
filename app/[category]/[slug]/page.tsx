@@ -1,10 +1,8 @@
 import { alternatesFor } from '@/lib/site';
-// One static page per tool, generated from manifest/tools.json. Ported tools render their own UI; the rest run through the legacy bridge.
+// One static page per tool, generated from manifest/tools.json. Every tool renders its own React UI.
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import LegacyTool from '@/legacy/LegacyTool';
 import PortedTool from '@/tools/ported';
-import { PORTED_IDS } from '@/tools/ported-ids';
 import Footer from '@/components/Footer';
 import OfflineStatus from '@/components/OfflineStatus';
 import { GuideCard } from '@/components/Cards';
@@ -31,7 +29,7 @@ export default async function ToolPage({ params }: Params) {
   const gs = guidesForTool(t.id);
   return (
     <>
-      {PORTED_IDS.includes(t.id) || !t.legacyId ? <PortedTool id={t.id} name={t.name} /> : <LegacyTool id={t.legacyId} name={t.name} description={t.description} />}
+      <PortedTool id={t.id} name={t.name} />
       <div className="page lk-after">
         <OfflineStatus needsEngine={t.engines.length > 0} />
         {gs.length ? (

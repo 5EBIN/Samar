@@ -377,3 +377,11 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - The SVG preview is a React `<svg>` element built from the path data; the demo put the SVG text into innerHTML. The clean PNG comes from a new canvas engine operation, `ink`, and the pixels from `pixels`; the sample sketch from `sampleSketch`, drawn as in the demo.
 - When nothing is dark enough to count as a line, a message says to raise Line sensitivity or lower Remove specks; the demo showed a blank page. "1 shape" is singular.
 - The demo loaded the sample sketch on open; the port waits for the "Try a sample sketch" button, like the other file tools.
+
+## 2026-12-12: Sun path and climate
+- Same solar formula (about ±0.5°), cities, diagram (rings, spokes, 21 June, equinox, 21 December and the chosen date, hour dots), day facts, shadow and EPW figures (monthly low/mean/high, 16-point wind rose, calm and comfortable hours with the demo's 18-26 °C and 30-70% rule) as the demo. The sun code is in lib/sun.ts and the EPW reader in tools/climate/tool.ts; the tool's pipeline writes a JSON summary.
+- The diagram, wind rose and monthly chart are React SVG elements styled by classes; the demo built SVG strings for innerHTML and drew the monthly bars with inline styles. No inline style is needed under the strict CSP.
+- EPW missing values (99.9 °C, 999 humidity, direction or speed) are left out of the shares. The demo counted a missing direction as calm and a missing speed as a 999 m/s wind; shares now use the hours that have readings. An all-calm file shows no prevailing direction instead of dividing by zero, and a month with no readings says "no data".
+- A day whose sunset falls after midnight on the local clock (an offset far from the place's own) still gets its day length; the demo showed a negative time. Times round to the minute first, so 59.6 minutes is 01:00, not 00:60. Latitude, longitude and offset are checked, with a message instead of a broken diagram.
+- Today's date is filled in only after the page loads, so the static page doesn't carry the build date.
+- The tool page no longer has a legacy fallback: all 51 tools render their own React UI.

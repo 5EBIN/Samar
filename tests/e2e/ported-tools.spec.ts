@@ -719,6 +719,29 @@ test.describe('ported tools', () => {
     await expect(page.getByRole('img', { name: 'Clean line art' })).toBeVisible();
   });
 
+  test('Sun path and climate: Dubai sun facts, a polar city, bad coordinates, and an EPW file', async ({ page }) => {
+    await page.goto('/design/sun-path-and-climate');
+    await page.getByLabel('Date').fill('2026-12-21');
+    await expect(page.getByRole('heading', { name: 'Dubai, 21 Dec 2026' })).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Sun path diagram' })).toBeVisible();
+    await expect(page.locator('.stat', { hasText: 'Max altitude' })).toContainText(/4[01]\.\d°/);
+    await page.getByLabel('Time').fill('720');
+    await expect(page.locator('.stat', { hasText: 'Shadow' })).toContainText(/1[01]\.\d m to N/);
+    await page.getByLabel('Latitude').fill('69.65');
+    await expect(page.getByRole('heading', { name: 'Custom, 21 Dec 2026' })).toBeVisible();
+    await expect(page.locator('.stat', { hasText: 'Sunrise' })).toContainText('—');
+    await page.getByLabel('Latitude').fill('95');
+    await expect(page.getByText('Latitude must be between −90 and 90.').first()).toBeVisible();
+    const rows = Array.from({ length: 8760 }, (_, i) => { const f = new Array(35).fill('0'); f[0] = '2010'; f[1] = String(Math.min(12, Math.floor(i / 730) + 1)); f[3] = String(i % 24 + 1); f[6] = '24'; f[8] = '50'; f[20] = '315'; f[21] = '4'; return f.join(','); });
+    const text = ['LOCATION,Test Site,,ARE,src,1,25.25,55.36,4.0,10', 'D', 'T', 'G', 'H', 'C1', 'C2', 'DP', ...rows].join('\n');
+    await page.locator('input[type=file]').setInputFiles({ name: 'site.epw', mimeType: 'application/octet-stream', buffer: Buffer.from(text) });
+    await expect(page.getByText('Test Site: 8,760 hourly records')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Wind rose' })).toBeVisible();
+    await expect(page.locator('.stat', { hasText: 'Prevailing wind' })).toContainText('NW');
+    await expect(page.locator('.stat', { hasText: 'Comfortable hours' })).toContainText('100%');
+    await expect(page.getByRole('heading', { name: /^Test Site, ARE, / })).toBeVisible();
+  });
+
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

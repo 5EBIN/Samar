@@ -55,6 +55,7 @@ const PORTED: Record<string, Ui> = {
   pass: dynamic(() => import('./pass/ui')),
   portfolio: dynamic(() => import('./portfolio/ui')),
   sketch: dynamic(() => import('./sketch/ui')),
+  climate: dynamic(() => import('./climate/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {
