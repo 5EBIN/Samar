@@ -89,7 +89,7 @@ export type Options = z.input<typeof Options>;
 export const diff: ToolDef<Options> = {
   id: 'diff',
   engines: [],
-  accepts: ['text/*', '.txt', '.md', '.csv', '.json', '.js', '.ts', '.py', '.html', '.css', '.xml', '.yml', '.yaml'],
+  accepts: ['text/', '.txt', '.md', '.csv', '.json', '.js', '.ts', '.py', '.html', '.css', '.xml', '.yml', '.yaml'],
   limits: { maxBytes: 2 * MAX_BYTES, maxFiles: 2 },
   optionsSchema: Options as z.ZodType<Options>,
   async pipeline(_ctx, files, opts): Promise<ToolResult> {

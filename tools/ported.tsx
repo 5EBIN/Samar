@@ -43,6 +43,8 @@ const PORTED: Record<string, Ui> = {
   csvanon: dynamic(() => import('./csvanon/ui')),
   json: dynamic(() => import('./json/ui')),
   diff: dynamic(() => import('./diff/ui')),
+  regex: dynamic(() => import('./regex/ui')),
+  decode: dynamic(() => import('./decode/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

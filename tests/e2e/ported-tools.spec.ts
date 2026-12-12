@@ -508,6 +508,36 @@ test.describe('ported tools', () => {
     await page.getByLabel('Ignore spacing').check();
     await expect(out).toHaveText('No differences.');
   });
+  test('Regex tester: the sample finds two emails with groups; flags; a runaway pattern is stopped after 1 second', async ({ page }) => {
+    await page.goto('/dev/regex-tester');
+    await expect(page.getByLabel('Match count')).toHaveText('2');
+    await expect(page.getByRole('region', { name: 'Highlighted matches' }).locator('mark')).toHaveText(['aisha@example.com', 'omar@mail.example.ae']);
+    await expect(page.locator('td', { hasText: '$2: mail.example.ae' })).toBeVisible();
+    await page.getByRole('button', { name: 'g · global' }).click();
+    await expect(page.getByLabel('Match count')).toHaveText('1');
+    await page.getByLabel('Pattern').fill('(');
+    await expect(page.locator('.msg.err')).toContainText('Invalid regular expression');
+    await page.getByLabel('Pattern').fill('^(a+)+$');
+    await page.getByLabel('Test text').fill('a'.repeat(40) + '!');
+    await expect(page.locator('.msg.err')).toHaveText('Stopped after 1 second: this pattern backtracks too much on this text.', { timeout: 5000 });
+    await page.getByLabel('Test text').fill('aaa');
+    await expect(page.getByLabel('Match count')).toHaveText('1');
+  });
+  test('Decoder: the sample JWT decodes with a warning; Base64 and URL encode, decode and swap', async ({ page }) => {
+    await page.goto('/dev/jwt-base64-and-url-decoder');
+    await expect(page.getByRole('region', { name: 'Payload' })).toContainText('"sub": "user_42"');
+    await expect(page.getByText('Signature not verified.')).toBeVisible();
+    await expect(page.getByText('Expired')).toBeVisible();
+    await page.getByRole('button', { name: 'Base64' }).click();
+    await expect(page.getByRole('region', { name: 'Result' })).toHaveText('RmlsZXMgbmV2ZXIgbGVhdmUgdGhpcyB0YWIg4pyT');
+    await page.getByRole('button', { name: 'Use result as input' }).click();
+    await expect(page.getByRole('region', { name: 'Result' })).toHaveText('Files never leave this tab ✓');
+    await page.getByRole('button', { name: 'URL' }).click();
+    await expect(page.getByRole('cell', { name: 'home page' })).toBeVisible();
+    await page.getByRole('button', { name: 'Decode' }).click();
+    await page.getByLabel('Text').fill('%E0%A4%A');
+    await expect(page.locator('.msg.err')).toHaveText('That is not valid URL encoding.');
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

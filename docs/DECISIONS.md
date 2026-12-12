@@ -310,3 +310,12 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - Within a changed block removed lines come first, as git shows them. A unit test checks on 200 random pairs that the result is as short as the demo's LCS would give.
 - The page shows the first 5,000 diff lines and says how many there are. The API returns the whole diff as diff.txt.
 
+## 2026-12-12: Regex tester
+- Same page as the demo. Each run starts a fresh module worker (tools/regex/regex.worker.ts, bundled by Next the same way as the engine worker host, so the CSP needs no change) and terminates it after 1 second; typing again cancels the previous run. The demo's in-page fallback, which ran the pattern on the main thread when a worker could not start, is gone, because it brought back the freeze the worker exists to prevent.
+- Two changes. The g flag now does what it says: without it only the first match is listed (the demo always added g). Named groups are listed by name beside $1, $2.
+- The 500-match cap stays and the page now says when it is reached. legacy/regex-worker.js goes when legacy/ is removed.
+
+## 2026-12-12: JWT, Base64 and URL decoder
+- Same modes and samples as the demo. JWTs are decoded, never verified, and the page says so. The status now also shows "Not valid yet" when nbf is in the future.
+- Base64 decoding checks the characters itself and decodes UTF-8 strictly: binary data gets "decodes to binary data, not text" instead of the demo's replacement characters.
+
