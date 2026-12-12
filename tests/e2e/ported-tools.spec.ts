@@ -472,6 +472,42 @@ test.describe('ported tools', () => {
     await page.getByRole('button', { name: 'Save CSV' }).click();
     expect((await dl).suggestedFilename()).toBe('anonymised.csv');
   });
+  test('JSON formatter: the sample formats; indent, sort and minify; an error gives line and column; saved as data.json', async ({ page }) => {
+    await page.goto('/dev/json-formatter');
+    const ta = page.getByLabel('JSON', { exact: true });
+    await expect(page.locator('.msg.ok')).toHaveText('Valid JSON');
+    await expect(ta).toHaveValue(/^\{\n {2}"tool": "compress-pdf",/);
+    await page.getByRole('button', { name: '4 spaces' }).click();
+    await expect(ta).toHaveValue(/^\{\n {4}"tool"/);
+    await page.getByLabel('Sort keys').check();
+    await expect(ta).toHaveValue(/^\{\n {4}"engine"/);
+    await page.getByRole('button', { name: 'Minify' }).click();
+    await expect(ta).toHaveValue(/^\{"engine":"pdf-lib",/);
+    await expect(page.locator('.stat', { hasText: 'Keys' })).toContainText('8');
+    await ta.fill('{\n  "a": 1,\n}');
+    await page.getByRole('button', { name: 'Format' }).click();
+    await expect(page.locator('.msg.err')).toContainText('(line 3, column 1)');
+    await ta.fill('{"id":12345678901234567890}');
+    await page.getByRole('button', { name: 'Minify' }).click();
+    await expect(ta).toHaveValue('{"id":12345678901234567890}');
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save .json' }).click();
+    expect((await dl).suggestedFilename()).toBe('data.json');
+  });
+  test('Diff checker: the sample shows 3 added and 2 removed; ignore spacing; changes only', async ({ page }) => {
+    await page.goto('/dev/diff-checker');
+    await expect(page.getByText('+3 added')).toBeVisible();
+    await expect(page.getByText('−2 removed')).toBeVisible();
+    const out = page.getByRole('region', { name: 'Differences' });
+    await expect(out.locator('.add').first()).toHaveText('+ You are a senior editor.');
+    await page.getByLabel('Changes only').check();
+    await expect(out).not.toContainText('Use simple words.');
+    await page.getByLabel('Original').fill('a  b');
+    await page.getByLabel('Changed').fill('a b');
+    await expect(page.getByText('+1 added')).toBeVisible();
+    await page.getByLabel('Ignore spacing').check();
+    await expect(out).toHaveText('No differences.');
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

@@ -877,7 +877,6 @@
       "categorySlug": "dev",
       "slug": "json-formatter",
       "route": "/dev/json-formatter",
-      "legacyId": "json",
       "guides": [],
       "status": "live"
     },
@@ -893,7 +892,6 @@
       "categorySlug": "dev",
       "slug": "diff-checker",
       "route": "/dev/diff-checker",
-      "legacyId": "diff",
       "guides": [],
       "status": "live"
     },

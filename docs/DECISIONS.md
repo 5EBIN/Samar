@@ -300,3 +300,13 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - Column choices are kept in a Map, so a column named `__proto__` is just a column.
 - I corrected the demo's note: an email column becomes user004@example.invalid, so the example now reads "the same name always becomes the same Person 004".
 
+## 2026-12-12: JSON formatter
+- Ported as the demo has it: 2 spaces, 4 spaces or tab, sort keys, minify, keys and depth counts, errors with line and column.
+- Numbers now keep their exact text. The demo went through `JSON.parse` and `JSON.stringify`, so formatting turned 12345678901234567890 into 12345678901234567000 and 1.50 into 1.5, which silently changes IDs and prices. Where the browser has `JSON.rawJSON` (current Chrome, Edge, Firefox and Safari) each number keeps its source text; elsewhere the tool says that long numbers are rounded.
+- Error messages are rewritten to one form, "message (line L, column C)", from the wording V8, Firefox and Safari use. Keys and depth are counted without recursion, and nesting past 1,000 levels is refused rather than overflowing the stack.
+
+## 2026-12-12: Diff checker
+- Same view as the demo: removed and added lines, ignore spacing, changes only. The demo filled a full LCS table and cut both texts at 1,500 lines without saying so. This uses Myers' algorithm after trimming the shared start and end, so files up to 200,000 lines compare whole; texts with more than 4,000 changed lines are refused with a message, which caps memory at about 64 MB.
+- Within a changed block removed lines come first, as git shows them. A unit test checks on 200 random pairs that the result is as short as the demo's LCS would give.
+- The page shows the first 5,000 diff lines and says how many there are. The API returns the whole diff as diff.txt.
+
