@@ -593,6 +593,23 @@ test.describe('ported tools', () => {
     expect(dl.suggestedFilename()).toBe('document.html');
     expect(errors).toEqual([]);
   });
+  test('Word and character counter: the sample counts; typing updates; Arabic; Clear; Count tokens hands the text over', async ({ page }) => {
+    await page.goto('/text/word-and-character-counter');
+    const counts = page.getByRole('group', { name: 'Counts' });
+    await expect(counts.locator('.stat', { hasText: 'Words' })).toContainText('50');
+    await expect(counts.locator('.stat', { hasText: 'Reading' })).toContainText('13 sec');
+    await expect(page.locator('.tag', { hasText: 'privacy' })).toBeVisible();
+    await page.getByLabel('Text').fill('مرحبا بالعالم. كيف حالك؟');
+    await expect(counts.locator('.stat', { hasText: 'Words' })).toContainText('4');
+    await expect(counts.locator('.stat', { hasText: 'Sentences' })).toContainText('2');
+    await page.getByRole('button', { name: 'Clear' }).click();
+    await expect(page.getByLabel('Text')).toBeFocused();
+    await expect(page.getByText('Type to see repeated words.')).toBeVisible();
+    await page.getByLabel('Text').fill('Hand this text to the token counter.');
+    await page.getByRole('button', { name: 'Count tokens' }).click();
+    await expect(page).toHaveURL(/\/ai\/token-counter/);
+    await expect(page.getByLabel('Text to count')).toHaveValue('Hand this text to the token counter.');
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

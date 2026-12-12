@@ -1001,7 +1001,6 @@
       "categorySlug": "text",
       "slug": "word-and-character-counter",
       "route": "/text/word-and-character-counter",
-      "legacyId": "words",
       "guides": [],
       "status": "live"
     },

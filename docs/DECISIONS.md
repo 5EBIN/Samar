@@ -334,3 +334,8 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - Stricter than the demo, which used DOMPurify's defaults: an allow-list of the tags Markdown produces (no forms, media, frames, SVG, MathML, `<style>` or style attributes); links only to web, mailto, relative or # targets, and web links get rel="noopener noreferrer" and open in a new tab; images only from web, relative, blob: or data:image sources; task-list boxes stay as disabled checkboxes and any other input is dropped. Ids get DOMPurify's user-content- prefix (as on GitHub) so a document cannot shadow the page's own ids, and #links follow the prefix. The page says how many unsafe items were removed.
 - The preview cannot load images from other sites: the site's CSP (img-src 'self' blob: data:) blocks them, so no request leaves the device. The saved and copied HTML keep them.
 - The saved document.html puts its styles in a `<style>` block instead of the demo's style attribute, and carries its own CSP (default-src 'none') so it can run no script even when opened from disk.
+
+## 2026-12-12: Word and character counter
+- Same counts, speeds (238 and 140 words a minute), top 8 words and Count tokens hand-off as the demo. Words and sentences still come from Intl.Segmenter.
+- Characters are now grapheme clusters, what a reader sees: an emoji with a skin tone or a family emoji counts as 1, and a Hindi letter with its vowel sign as 1. The demo counted UTF-16 code units, so "👍🏽" was 4. "No spaces" counts the same way.
+- Empty text reads "0 sec", not the demo's "1 sec". The stop-word list is the ATS checker's, shared, not copied. A large paste is counted with a deferred value, so typing stays smooth.
