@@ -644,6 +644,24 @@ test.describe('ported tools', () => {
     await page.getByRole('button', { name: 'Decrypt', exact: true }).last().click();
     await expect(page.locator('.msg.err')).toHaveText('Wrong password, or the file was changed.');
   });
+  test('QR code generator: the sample link draws; Wi-Fi mode; too much text shows the limit; Save PNG and SVG', async ({ page }) => {
+    await page.goto('/utility/qr-code-generator');
+    await expect(page.getByRole('img', { name: 'QR code' })).toBeVisible();
+    await expect(page.getByText('25×25 modules')).toBeVisible();
+    const [svg] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save SVG' }).click()]);
+    expect(svg.suggestedFilename()).toBe('qr-code.svg');
+    const [png] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save PNG' }).click()]);
+    expect(png.suggestedFilename()).toBe('qr-code.png');
+    await page.getByRole('button', { name: 'Wi-Fi' }).click();
+    await expect(page.getByLabel('Network name')).toHaveValue('Office-Guest');
+    await expect(page.getByText('Anyone who scans this code')).toBeVisible();
+    await page.getByLabel('Security').selectOption('nopass');
+    await expect(page.getByLabel('Password')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Link or text' }).click();
+    await page.getByLabel('Error correction').selectOption('H');
+    await page.getByLabel('Link or text').fill('x'.repeat(1300));
+    await expect(page.locator('.msg.err')).toContainText('1,273 fit');
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

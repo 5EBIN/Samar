@@ -352,3 +352,9 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - Stricter reading: a file too short to hold the tag is called damaged, a pasted block must be valid Base64 (standard or URL-safe; spaces and line breaks are ignored), and a block that decrypts to binary says to decrypt the file instead of showing garbled text.
 - The strength bar has a word as well as a colour (Weak, Fair, Strong) and is called a rough guide, since it does not know common passwords. The measure moved to lib/password.ts for the password generator.
 - The demo's closing note pointed to a "Protect PDF" tool that the site does not have. It now says to use the other software's own password protection, such as an AES-encrypted ZIP or a PDF password.
+
+## 2026-12-12: QR code generator
+- The qrcode-generator engine (MIT) runs in the worker and returns only the module grid. The tool draws the SVG itself as one path, rendered as a React element, so no markup from the library reaches the page (the demo put the library's SVG string into innerHTML). The PNG comes from a new canvas engine operation, `grid`, with whole pixels per module, so its edges are sharp; the demo scaled an SVG image to 1024 px.
+- The quiet zone is 4 modules, as the QR standard asks; the demo used 2, which some scanners reject.
+- Text is encoded as UTF-8 bytes, as in the demo. Text past the capacity now says how many bytes it has and how many fit at the chosen error correction.
+- Wi-Fi gained a security choice (WPA/WPA2/WPA3, WEP, or none) and a hidden-network box, with the same escaping; a note says anyone who scans the code can read the password.

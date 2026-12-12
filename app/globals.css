@@ -89,3 +89,4 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .wrapany{overflow-wrap:anywhere}
 .bar.ok i{background:var(--ok)}.bar.warn i{background:var(--am)}.bar.bad i{background:var(--rd)}
 .ta120{min-height:120px}
+.qrcard{display:grid;place-items:center}.qrbox{width:min(100%,340px);aspect-ratio:1;background:#fff;border-radius:12px;padding:10px}.qrbox svg{display:block;width:100%;height:100%}.ta90{min-height:90px}

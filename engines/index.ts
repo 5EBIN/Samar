@@ -2,6 +2,7 @@
 import { fflate } from './fflate';
 import { marked } from './marked';
 import { pdfLib } from './pdf-lib';
+import { qrcodeGenerator } from './qrcode-generator';
 import { staticEmbed } from './static-embed';
 import { vader } from './vader';
 import type { Engine } from './types';
@@ -10,6 +11,7 @@ export const ENGINES = Object.freeze({
   fflate,
   marked,
   'pdf-lib': pdfLib,
+  'qrcode-generator': qrcodeGenerator,
   'static-embed': staticEmbed,
   vader,
 } satisfies Record<string, Engine<never, unknown, never>>);

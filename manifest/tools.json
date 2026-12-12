@@ -1068,7 +1068,6 @@
       "categorySlug": "utility",
       "slug": "qr-code-generator",
       "route": "/utility/qr-code-generator",
-      "legacyId": "qr",
       "guides": [],
       "status": "live"
     },

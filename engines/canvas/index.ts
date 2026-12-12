@@ -6,6 +6,7 @@ export type CanvasInput =
   | { op: 'encode'; image: ArrayBuffer; type: EncodeType; quality?: number; width?: number; height?: number; maxSide?: number; background?: string; /** Source rectangle [x, y, w, h] in image pixels; default the whole image. */ crop?: [number, number, number, number]; /** Quarter turns clockwise after scaling (OCR tries a page that was scanned sideways). */ turn?: 0 | 1 | 2 | 3 }
   | { op: 'size'; image: ArrayBuffer }
   | { op: 'redact'; image: ArrayBuffer; boxes: Box[]; type: 'image/png' | 'image/jpeg'; quality?: number }
+  | { op: 'grid'; /** n×n cells, 1 = dark, row by row. */ cells: Uint8Array; n: number; scale: number; margin: number }
   | { op: 'sampleImage' }
   | { op: 'sampleShot' };
 /** A box to hide, in image pixels: x, y, width, height and how it is hidden. */
@@ -120,6 +121,15 @@ export const canvasEngine: Engine<CanvasInput, CanvasOutput> = {
         x.drawImage(b, 0, 0); b.close();
         for (const box of boxes) paintBox(x, box);
         return { bytes: await toBytes(c, input.type, input.quality), width: c.width, height: c.height, type: input.type };
+      }
+      case 'grid': {
+        // A QR code (or any black-and-white grid) as a PNG, whole pixels per cell so the edges stay sharp.
+        const { cells, n, margin } = input, scale = Math.floor(input.scale);
+        if (!(cells instanceof Uint8Array) || !(n > 0 && n <= 1000) || cells.length !== n * n || !(scale >= 1 && scale <= 64) || !(margin >= 0 && margin <= 20)) throw new EngineError('Bad grid');
+        const side = (n + 2 * margin) * scale, c = canvas(side, side), x = c.getContext('2d')!;
+        x.fillStyle = '#fff'; x.fillRect(0, 0, side, side); x.fillStyle = '#000';
+        for (let r = 0; r < n; r++) for (let q = 0; q < n; q++) if (cells[r * n + q]) x.fillRect((q + margin) * scale, (r + margin) * scale, scale, scale);
+        return { bytes: await toBytes(c, 'image/png'), width: side, height: side, type: 'image/png' };
       }
       case 'sampleShot': {
         // Same picture as the demo's sampleShot(): a screenshot with fake personal details.
