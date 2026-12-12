@@ -740,7 +740,9 @@
       "description": "By row count or by column value; the header goes into every part",
       "keywords": "split csv large file rows chunks too large upload limit",
       "preview": false,
-      "engines": [],
+      "engines": [
+        "fflate"
+      ],
       "helpers": [
         "dropzone",
         "save",
@@ -749,7 +751,6 @@
       "categorySlug": "data",
       "slug": "split-a-large-csv",
       "route": "/data/split-a-large-csv",
-      "legacyId": "csvsplit",
       "guides": [
         "csv-too-large-split"
       ],

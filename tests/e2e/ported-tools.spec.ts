@@ -421,6 +421,26 @@ test.describe('ported tools', () => {
     await page.getByRole('button', { name: 'Save merged CSV' }).click();
     expect((await dl).suggestedFilename()).toBe('merged.csv');
   });
+  test('Split a large CSV: the 2,500-row sample splits by rows and by region; a part and the ZIP save', async ({ page }) => {
+    await page.goto('/data/split-a-large-csv');
+    await expect(page.locator('.stat', { hasText: 'Rows' })).toContainText('2,500');
+    await expect(page.getByRole('heading', { level: 3 })).toHaveText('3 parts');
+    await page.getByLabel('Rows per part').fill('500');
+    await expect(page.getByRole('heading', { level: 3 })).toHaveText('5 parts');
+    await page.getByRole('group', { name: 'Split' }).getByRole('button', { name: 'By column value' }).click();
+    await expect(page.getByLabel('Column')).toHaveValue('region');
+    await expect(page.getByRole('heading', { level: 3 })).toHaveText('5 parts');
+    await expect(page.locator('[aria-label="Parts"]')).toContainText('orders-sample-Abu-Dhabi.csv');
+    let dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save orders-sample-Dubai.csv' }).click();
+    expect((await dl).suggestedFilename()).toBe('orders-sample-Dubai.csv');
+    dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Save all as ZIP' }).click();
+    expect((await dl).suggestedFilename()).toBe('orders-sample-parts.zip');
+    await page.locator('input[type=file]').setInputFiles({ name: 'tiny.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,=2+3\n') });
+    await expect(page.getByLabel('Column')).toHaveValue('a');
+    await expect(page.getByRole('heading', { level: 3 })).toHaveText('1 part');
+  });
   test('LLM cost calculator: cheapest first, a price edit re-ranks and is kept after reload', async ({ page }) => {
     await page.goto('/ai/llm-cost-calculator');
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Option C costs about $46.80 a month; Option B about $531.00');

@@ -38,6 +38,7 @@ const PORTED: Record<string, Ui> = {
   csv: dynamic(() => import('./csv/ui')),
   jsoncsv: dynamic(() => import('./jsoncsv/ui')),
   csvmerge: dynamic(() => import('./csvmerge/ui')),
+  csvsplit: dynamic(() => import('./csvsplit/ui')),
 };
 
 export default function PortedTool({ id, name }: { id: string; name: string }) {

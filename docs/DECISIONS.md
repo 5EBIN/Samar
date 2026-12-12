@@ -282,3 +282,10 @@ Sebin, 2026-12-11: "Install both, dev-only, at the M0 pins (@huggingface/transfo
 - Ported as the demo has it: columns are the union of every header in first-seen order, a `source_file` column is on by default, and duplicate removal ignores that column. The demo's generated order list is now `sampleOrders` in lib/csv.ts, shared with Split.
 - The demo's March sample adds a row that repeats an order but with "dup" in its notes column, so duplicate removal does not remove it. I kept the sample as it is; the browser test drops two identical files to show duplicates being removed.
 - Saved cells that start with = + - @ are neutralised, as in every CSV export here (`rowsToCsv`).
+
+## 2026-12-12: Split a large CSV
+- The file is read as a stream (`file.stream()` through a streaming UTF-8 decoder) and parsed by `CsvRecords` in lib/csv-stream.ts, which keeps its state across chunk ends, so a quote, a doubled quote or a CRLF cut in half is read the same as when the file is read whole. Tests cut sample text at every position. Parts are built as Blobs from 4 MB pieces, so memory use stays near the size of the parts, not twice the file. Limit 8 GB a file (HANDOFF #35: own streaming parser, fflate ZIP).
+- Two modes as in the demo: every N rows, or one part per value of a column (blank values go to a `blank` part; more than 1,000 values is refused). Every part repeats the header row.
+- Saved cells that start with = + - @ tab or CR are neutralised, per DUET security check 7, which settles the question I had raised. Quoted cells are re-quoted as needed.
+- Each part can be saved alone. Save all as ZIP uses the fflate engine (now listed for this tool in manifest/tools.json) and is turned off above 512 MB of parts, where a tab could run out of memory.
+
