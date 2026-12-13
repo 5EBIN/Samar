@@ -525,3 +525,353 @@ test.describe('data', () => {
     noErrors(rec);
   });
 });
+
+/** The first n airports from the CC0 airport-codes CSV as JSON objects (real data for the JSON tools). */
+function airportsJson(n: number) {
+  const lines = fs.readFileSync(web('airport-codes-20k.csv'), 'utf8').split('\n').filter(Boolean);
+  const split = (l: string) => { const out: string[] = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; };
+  const h = split(lines[0]!);
+  return lines.slice(1, n + 1).map(l => { const v = split(l); return Object.fromEntries(h.map((k, i) => [k, k === 'elevation_ft' && v[i] ? Number(v[i]) : v[i] || null])); });
+}
+
+test.describe('text and dev', () => {
+  test('JSON formatter: 500 real airports; JSON cut short; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    const js = JSON.stringify(airportsJson(500));
+    await page.goto('/dev/json-formatter');
+    const ta = page.getByLabel('JSON', { exact: true });
+    await rec.step('real: 500 airports, minified then formatted with sorted keys', 'real', async () => {
+      await setText(ta, js);
+      await page.getByRole('button', { name: 'Format' }).click();
+      await expect(tool(page).locator('.msg.ok')).toHaveText('Valid JSON');
+      await page.getByLabel('Sort keys').check();
+      await expect(ta).toHaveValue(/^\[\n {2}\{\n {4}"continent"/);
+      const saved = await rec.download(() => page.getByRole('button', { name: 'Save .json' }).click());
+      expect(JSON.parse(saved.bytes.toString('utf8'))).toHaveLength(500);
+    });
+    await rec.step('edge (corrupt): cut short mid-string', 'edge', async () => {
+      await setText(ta, js.slice(0, 1000));
+      await page.getByRole('button', { name: 'Format' }).click();
+      const m = await problem(page);
+      expect(m).toMatch(/\(line 1, column \d+\)/);
+      rec.note(`JSON formatter, cut-short JSON: "${m}"`);
+    });
+    await mobile(rec, page, '/dev/json-formatter', 'json formatter', async () => {
+      await setText(page.getByLabel('JSON', { exact: true }), JSON.stringify(airportsJson(20)));
+      await page.getByRole('button', { name: 'Format' }).click();
+      await expect(tool(page).locator('.msg.ok')).toHaveText('Valid JSON');
+    });
+    noErrors(rec);
+  });
+
+  test('Diff checker: two versions of the real CO2 CSV; two 2 MB airport files; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    const a = fs.readFileSync(web('co2-mm-mlo.csv'), 'utf8').split('\n');
+    const b = [...a]; b.splice(10, 1); b[20] = b[20]! + ',revised'; b.push('2026-01,2026.04,427.1,427.1,427.0,-1');
+    await page.goto('/dev/diff-checker');
+    await rec.step('real: co2-mm-mlo.csv, one row removed, one changed, one added', 'real', async () => {
+      await setText(page.getByLabel('Original'), a.join('\n'));
+      await setText(page.getByLabel('Changed'), b.join('\n'));
+      await expect(page.getByText('+2 added')).toBeVisible();
+      await expect(page.getByText('−2 removed')).toBeVisible();
+      await page.getByLabel('Changes only').check();
+      await expect(page.getByRole('region', { name: 'Differences' })).toContainText('2026-01,2026.04,427.1');
+    });
+    await rec.step('edge (huge): airport-codes-20k.csv (2 MB) against itself with 3 rows changed', 'edge', async () => {
+      const x = fs.readFileSync(web('airport-codes-20k.csv'), 'utf8'), lines = x.split('\n');
+      for (const i of [100, 5000, 15000]) lines[i] = lines[i]!.replace(/,/, ',CHANGED-');
+      await setText(page.getByLabel('Original'), x);
+      await setText(page.getByLabel('Changed'), lines.join('\n'));
+      await expect(page.getByText('+3 added')).toBeVisible({ timeout: 60_000 });
+      await expect(page.getByText('−3 removed')).toBeVisible();
+    });
+    await mobile(rec, page, '/dev/diff-checker', 'diff checker', async () => {
+      await setText(page.getByLabel('Original'), a.slice(0, 40).join('\n'));
+      await setText(page.getByLabel('Changed'), b.slice(0, 40).join('\n'));
+      await expect(page.getByRole('region', { name: 'Differences' })).toContainText('revised');
+    });
+    noErrors(rec);
+  });
+
+  test('Regex tester: IATA codes in the real 2 MB airports CSV; Arabic words with \\p{Script}; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    const csv = fs.readFileSync(web('airport-codes-20k.csv'), 'utf8');
+    await page.goto('/dev/regex-tester');
+    await rec.step('real: rows for UAE regions (,AE,AE-…,) in 2 MB of CSV', 'real', async () => {
+      await setText(page.getByLabel('Test text'), csv);
+      await page.getByLabel('Pattern').fill(',AE,AE-[A-Z]+,');
+      const want = csv.match(/,AE,AE-[A-Z]+,/g)!.length;
+      await expect(page.getByLabel('Match count')).toHaveText(new RegExp(`^${want}\\+?$`), { timeout: 30_000 });
+      rec.note(`Regex tester, UAE rows in 2 MB CSV: ${await page.getByLabel('Match count').textContent()} (Node finds ${want})`);
+    });
+    await rec.step('edge (non-English): Arabic words with \\p{Script=Arabic}+ and the u flag', 'edge', async () => {
+      await setText(page.getByLabel('Test text'), 'Dubai دبي and Abu Dhabi أبوظبي');
+      await page.getByLabel('Pattern').fill('\\p{Script=Arabic}+');
+      const u = page.getByRole('button', { name: /^u · / });
+      if ((await u.getAttribute('aria-pressed')) !== 'true') await u.click();
+      await expect(page.getByRole('region', { name: 'Highlighted matches' }).locator('mark')).toHaveText(['دبي', 'أبوظبي']);
+    });
+    await mobile(rec, page, '/dev/regex-tester', 'regex tester', async () => {
+      await setText(page.getByLabel('Test text'), csv.slice(0, 5000));
+      await page.getByLabel('Pattern').fill('[A-Z]{4}');
+      await expect(page.getByLabel('Match count')).not.toHaveText('0');
+    });
+    noErrors(rec);
+  });
+
+  test('Decoder: Base64 of a real CSV; bad Base64 and URL-encoded Hindi; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    const csv = fs.readFileSync(web('type-counts.csv'), 'utf8');
+    await page.goto('/dev/jwt-base64-and-url-decoder');
+    await rec.step('real: type-counts.csv as Base64, decoded', 'real', async () => {
+      await page.getByRole('button', { name: 'Base64' }).click();
+      await page.getByRole('button', { name: 'Decode' }).click();
+      await setText(page.getByLabel('Text'), Buffer.from(csv).toString('base64'));
+      await expect(page.getByRole('region', { name: 'Result' })).toHaveText(csv.trimEnd() === csv ? csv : new RegExp('^' + csv.trimEnd().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    });
+    await rec.step('edge (corrupt): not Base64; (non-English) URL-encoded Hindi', 'edge', async () => {
+      await setText(page.getByLabel('Text'), 'not*base64!');
+      rec.note(`Decoder, bad Base64: "${await problem(page)}"`);
+      await page.getByRole('button', { name: 'URL' }).click();
+      await page.getByRole('button', { name: 'Decode' }).click();
+      await setText(page.getByLabel('Text'), encodeURIComponent('यात्रा और विशेष'));
+      await expect(page.getByRole('region', { name: 'Result' })).toHaveText('यात्रा और विशेष');
+    });
+    await mobile(rec, page, '/dev/jwt-base64-and-url-decoder', 'decoder', async () => {
+      await expect(page.getByRole('region', { name: 'Payload' })).toBeVisible();
+    });
+    noErrors(rec);
+  });
+
+  test('JSON to TypeScript: 200 real airports; JSON cut short; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/dev/json-to-typescript');
+    const out = page.getByRole('region', { name: 'Generated code' });
+    await rec.step('real: 200 airports to TypeScript', 'real', async () => {
+      await setText(page.getByLabel('JSON', { exact: true }), JSON.stringify(airportsJson(200)));
+      await expect(out).toContainText('iata_code', { timeout: 30_000 });
+      await expect(out).toContainText(/elevation_ft\??: (null \| )?number/);
+      rec.note(`JSON to TypeScript, 200 airports: "${await tool(page).locator('.msg').first().textContent()}"`);
+    });
+    await rec.step('edge (corrupt): cut short', 'edge', async () => {
+      await setText(page.getByLabel('JSON', { exact: true }), JSON.stringify(airportsJson(3)).slice(0, 150));
+      rec.note(`JSON to TypeScript, cut-short JSON: "${await problem(page)}"`);
+    });
+    await mobile(rec, page, '/dev/json-to-typescript', 'json to typescript', async () => {
+      await setText(page.getByLabel('JSON', { exact: true }), JSON.stringify(airportsJson(10)));
+      await expect(out).toContainText('iata_code');
+    });
+    noErrors(rec);
+  });
+
+  test('Timestamps: a real date from the survey; a value out of range; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/dev/timestamp-and-time-zones');
+    const h2 = tool(page).getByRole('heading', { level: 2 });
+    await rec.step('real: 2026-03-02 09:30 Dubai (first survey response) as Unix', 'real', async () => {
+      await page.getByLabel('Unix timestamp').fill(String(Date.parse('2026-03-02T09:30:00+04:00') / 1000));
+      await expect(h2).toContainText('2026-03-02T05:30:00Z');
+      await expect(page.getByRole('row', { name: /Dubai/ })).toContainText('09:30:00');
+    });
+    await rec.step('edge: 99999999999999999 and -1', 'edge', async () => {
+      await page.getByLabel('Unix timestamp').fill('99999999999999999');
+      rec.note(`Timestamps, 99999999999999999: "${await h2.textContent()}"`);
+      await expect(h2).toHaveText('Not a valid date');
+      await page.getByLabel('Unix timestamp').fill('-1');
+      await expect(h2).toContainText('1969-12-31T23:59:59Z');
+    });
+    await mobile(rec, page, '/dev/timestamp-and-time-zones', 'timestamps', async () => {
+      await page.getByLabel('Unix timestamp').fill('1772429400');
+      await expect(page.getByRole('row', { name: /Dubai/ })).toBeVisible();
+    });
+    noErrors(rec);
+  });
+
+  test('Markdown to HTML: the real DECISIONS.md; Arabic Markdown; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    const md = fs.readFileSync('docs/DECISIONS.md', 'utf8');
+    const firstH2 = md.match(/^## (.+)$/m)![1]!.replace(/[`*_]/g, '').trim();
+    await page.goto('/dev/markdown-to-html');
+    const pv = page.getByRole('region', { name: 'Preview' });
+    await rec.step(`real: docs/DECISIONS.md (${Math.round(md.length / 1024)} KB)`, 'real', async () => {
+      await setText(page.getByLabel('Markdown'), md);
+      await expect(pv.getByRole('heading', { level: 2 }).first()).toContainText(firstH2.slice(0, 30), { timeout: 30_000 });
+      const h = await rec.download(() => page.getByRole('button', { name: 'Save .html' }).click());
+      expect(h.bytes.toString('utf8')).not.toMatch(/<script/i);
+    });
+    await rec.step('edge (non-English): Arabic Markdown with a list and a table', 'edge', async () => {
+      await setText(page.getByLabel('Markdown'), '# ملاحظات الإصدار\n\n- ضغط ملفات PDF\n- دمج الملفات\n\n| الأداة | الحالة |\n|---|---|\n| OCR | جاهز |\n');
+      await expect(pv.getByRole('heading', { name: 'ملاحظات الإصدار' })).toBeVisible();
+      await expect(pv.getByRole('cell', { name: 'جاهز' })).toBeVisible();
+    });
+    await mobile(rec, page, '/dev/markdown-to-html', 'markdown', async () => {
+      await setText(page.getByLabel('Markdown'), md.slice(0, 6000));
+      await expect(pv.getByRole('heading').first()).toBeVisible();
+    });
+    noErrors(rec);
+  });
+
+  test('Word counter: real Hindi text (OCR text in chain 2); 19 MB of text near the 20 MB limit; 390 px', async ({ page, rec }) => {
+    test.setTimeout(400_000);
+    const hi = fs.readFileSync(web('hin-langdata.txt'), 'utf8').split('\n').slice(0, 50).join('\n');
+    const words = hi.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+    await page.goto('/text/word-and-character-counter');
+    const counts = page.getByRole('group', { name: 'Counts' });
+    await rec.step('edge (non-English): 50 lines of Hindi', 'edge', async () => {
+      await setText(page.getByLabel('Text'), hi);
+      rec.note(`Word counter, 50 Hindi lines: ${await counts.locator('.stat', { hasText: 'Words' }).locator('b').textContent()} words (whitespace split with a letter or digit: ${words})`);
+      // The browser's own word breaker is the reference (Chromium's splits one Hindi word more than Node's).
+      const seg = await page.evaluate(t => [...new Intl.Segmenter(undefined, { granularity: 'word' }).segment(t)].filter(x => x.isWordLike).length, hi);
+      expect(Math.abs(seg - words)).toBeLessThanOrEqual(3);
+      await expect(counts.locator('.stat', { hasText: 'Words' })).toContainText(seg.toLocaleString('en'));
+    });
+    await rec.step('edge (huge): words-19mb.txt', 'edge', async () => {
+      const big = fs.readFileSync(large('words-19mb.txt'), 'utf8');
+      await setText(page.getByLabel('Text'), big);
+      await expect(counts.locator('.stat', { hasText: 'Words' })).not.toContainText(/^Words0$/, { timeout: 120_000 });
+      rec.note(`Word counter, 19 MB text: ${await counts.locator('.stat', { hasText: 'Words' }).locator('b').textContent()} words`);
+    });
+    await mobile(rec, page, '/text/word-and-character-counter', 'word counter', async () => {
+      await setText(page.getByLabel('Text'), hi);
+    });
+    noErrors(rec);
+  });
+});
+
+test.describe('AI tools', () => {
+  test('Prompt library: real use in chain 5; an Arabic search with no match; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    rec.note('Real use: chain 5 fills "Resume bullet rewrite" with a real flagged bullet and copies it.');
+    await page.goto('/ai/prompt-library');
+    await rec.step('edge (non-English): search "ملخص" (summary)', 'edge', async () => {
+      await page.getByLabel('Search templates').fill('ملخص');
+      await expect(page.locator('.pc')).toHaveCount(0);
+      await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('No template selected');
+      await expect(page.getByRole('button', { name: 'Copy prompt' })).toBeDisabled();
+      rec.note(`Prompt library, Arabic search: "${(await tool(page).innerText()).match(/No template[^\n]*\n?[^\n]*/)?.[0]?.replace(/\n/g, ' | ')}"`);
+    });
+    await mobile(rec, page, '/ai/prompt-library', 'prompt library', async () => {
+      await page.getByLabel('Search templates').fill('sql');
+      await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('SQL from plain English');
+    });
+    noErrors(rec);
+  });
+
+  test('Token counter: the real DECISIONS.md; Hindi; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    const md = fs.readFileSync('docs/DECISIONS.md', 'utf8');
+    await page.goto('/ai/token-counter');
+    const tok = page.locator('.stat', { hasText: 'Tokens (generic estimate)' });
+    await rec.step('real: docs/DECISIONS.md', 'real', async () => {
+      await setText(page.getByLabel('Text to count'), md);
+      await expect(page.locator('.stat', { hasText: 'Characters' })).toContainText(md.length.toLocaleString('en'));
+      rec.note(`Token counter, DECISIONS.md (${md.length.toLocaleString('en')} chars): ${await tok.locator('b').textContent()}`);
+    });
+    await rec.step('edge (non-English): 50 lines of Hindi', 'edge', async () => {
+      const hi = fs.readFileSync(web('hin-langdata.txt'), 'utf8').split('\n').slice(0, 50).join('\n');
+      await setText(page.getByLabel('Text to count'), hi);
+      rec.note(`Token counter, Hindi (${[...hi].length} chars): ${await tok.locator('b').textContent()}`);
+      await expect(tok).not.toContainText(/NaN|Infinity/);
+    });
+    await mobile(rec, page, '/ai/token-counter', 'token counter', async () => {
+      await setText(page.getByLabel('Text to count'), md.slice(0, 3000));
+      await expect(tok).not.toContainText(/^Tokens \(generic estimate\)0$/);
+    });
+    noErrors(rec);
+  });
+
+  test('PII redactor: real OCR text in chain 2; Arabic text with UAE numbers and emails; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    rec.note('Real text: chain 2 redacts the OCR text of the scanned invoices.');
+    await page.goto('/ai/pii-and-secret-redactor');
+    const out = page.getByLabel('Redacted text');
+    await rec.step('edge (non-English): Arabic with a +971 number, an email and an IBAN', 'edge', async () => {
+      const ar = 'مرحبا، اسمي مريم. بريدي mariam.h@example.ae ورقمي +971 50 123 4567. الحساب AE070331234567890123456 شكرا.';
+      await page.getByLabel('Your text').fill(ar);
+      await expect(out).not.toContainText('mariam.h@example.ae');
+      await expect(out).not.toContainText('123 4567');
+      await expect(out).toContainText('مرحبا، اسمي مريم.');
+      rec.note(`PII redactor, Arabic: "${(await out.textContent())!.trim()}"`);
+    });
+    await mobile(rec, page, '/ai/pii-and-secret-redactor', 'pii redactor', async () => {
+      await expect(out).toContainText('[EMAIL_1]');
+    });
+    noErrors(rec);
+  });
+
+  test('LLM cost calculator: a real month of survey summaries; a negative and an empty price; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/ai/llm-cost-calculator');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    const h2 = tool(page).getByRole('heading', { level: 2 });
+    await rec.step('real: 2,000 tokens in, 300 out, 500 calls a day, 30 days', 'real', async () => {
+      for (const [k, v] of [['input', 2000], ['output', 300], ['calls', 500], ['days', 30]] as const) await page.locator(`#c_${k}`).fill(String(v));
+      await expect(h2).toHaveText('Option C costs about $14.40 a month; Option B about $157.50');
+    });
+    await rec.step('edge: a negative price, then an empty one', 'edge', async () => {
+      await page.getByLabel('Input price of option 3').fill('-5');
+      rec.note(`Cost calculator, input price -5: "${await h2.textContent()}"`);
+      await page.getByLabel('Input price of option 3').fill('');
+      rec.note(`Cost calculator, empty input price: "${await h2.textContent()}"`);
+      await expect(tool(page)).not.toContainText(/NaN|-\$/);
+    });
+    await mobile(rec, page, '/ai/llm-cost-calculator', 'cost calculator', async () => {
+      await expect(h2).toBeVisible();
+    });
+    noErrors(rec);
+  });
+
+  test('Prompt linter: a real working prompt; empty, Arabic, and over 100,000 characters; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/ai/prompt-linter');
+    const score = tool(page).locator('.big');
+    await rec.step('real: a support-reply prompt', 'real', async () => {
+      await setText(page.getByLabel('Prompt'), 'You are a customer support agent for a grocery delivery app in Dubai. Context: the customer below says their order came late twice this week. Reply in under 120 words, in a warm, plain tone, as 3 short paragraphs. Offer one concrete fix. Example: "I\'m sorry your order was late again."\n\nCustomer message: """The app keeps logging me out and my order came 40 minutes late."""');
+      rec.note(`Prompt linter, support prompt: ${await score.textContent()}`);
+      expect(Number(await score.textContent())).toBeGreaterThanOrEqual(80);
+    });
+    await rec.step('edge: empty, Arabic, 100,001 characters', 'edge', async () => {
+      await setText(page.getByLabel('Prompt'), '');
+      await expect(page.getByText('Type or paste a prompt to see its score.')).toBeVisible(); // app bug 10
+      await expect(score).toHaveCount(0);
+      await setText(page.getByLabel('Prompt'), 'أنت محرر. أعد كتابة النص التالي في خمس نقاط، أقل من ٨٠ كلمة.');
+      rec.note(`Prompt linter, Arabic prompt: ${await score.textContent()}, "${await problem(page)}"`);
+      await setText(page.getByLabel('Prompt'), 'Summarise this. '.repeat(6251).slice(0, 100_001));
+      rec.note(`Prompt linter, 100,001 chars: "${await problem(page, 10_000)}"`);
+    });
+    await mobile(rec, page, '/ai/prompt-linter', 'prompt linter', async () => {
+      await expect(score).toHaveText('33');
+    });
+    noErrors(rec);
+  });
+
+  test('JSON schema to prompt: the JSON Schema that JSON to TypeScript makes from real airports; a schema with no properties; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    const schema = await rec.step('real: airports → JSON to TypeScript → JSON Schema', 'real', async () => {
+      await page.goto('/dev/json-to-typescript');
+      await setText(page.getByLabel('JSON', { exact: true }), JSON.stringify(airportsJson(50)));
+      await page.getByRole('button', { name: 'JSON Schema' }).click();
+      const out = page.getByRole('region', { name: 'Generated code' });
+      await expect(out).toContainText('"$schema"');
+      return (await out.textContent())!;
+    });
+    await rec.step('real: that schema to a prompt', 'real', async () => {
+      await page.goto('/ai/json-schema-to-prompt');
+      await setText(page.getByLabel('JSON Schema'), schema);
+      await expect(page.getByText(/^Valid schema: \d+ fields$/)).toBeVisible();
+      await expect(page.getByLabel('Prompt')).toContainText('iata_code');
+      rec.note(`JSON schema to prompt, airports: "${await page.getByText(/^Valid schema: \d+ fields$/).textContent()}"`);
+    });
+    await rec.step('edge: valid JSON that is not a schema with fields', 'edge', async () => {
+      await setText(page.getByLabel('JSON Schema'), '{"type":"object"}');
+      const m = tool(page).locator('.msg').first();
+      await expect(m).toBeVisible();
+      rec.note(`JSON schema to prompt, no properties: "${(await m.textContent())!.trim()}"`);
+    });
+    await mobile(rec, page, '/ai/json-schema-to-prompt', 'json schema to prompt', async () => {
+      await expect(page.getByText(/^Valid schema: \d+ fields$/)).toBeVisible();
+    });
+    noErrors(rec);
+  });
+});
