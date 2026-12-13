@@ -473,3 +473,36 @@ Sebin allowed a local Chromium (2026-12-12): `@sparticuz/chromium` 158 (MIT) ins
   ruled out; it now asserts the refusal, zero fetches, the cache entry gone, and that the next call downloads. The OCR,
   static-embed and Search-your-files tests asserted the old messages; they now assert the exact new text, which is
   stricter than the earlier regex `/integrity/`.
+
+## 2026-12-13: Real-world test pass (Sebin, 06:06 UTC)
+
+- Specs in `tests/e2e/real-world/`: `chains.spec.ts` (the five chains, each step feeding the next), `generator.spec.ts`
+  (8 site types × Clean, Editorial, Bold × light and dark × brief colour and a picked colour) and `tools.spec.ts`
+  (every other public tool: a real file, an edge case, a run at 390 px). Each test records its steps (time, tab memory,
+  longest main-thread block), notes and screenshots at 390 and 1280 in `test-results/real-world/`, and fails on any
+  request to a host other than the local server, any page error and any sideways overflow.
+- Report: `node scripts/real-world-report.mjs` writes `test-results/real-world-report.md`. App bugs, findings and
+  changes from the handoff are hand-written in `docs/real-world/report-notes.md`.
+- Fixtures: `tests/fixtures/real-world/` with sources, licences, authors and sha256 in SOURCES.md. Openly licensed
+  only; Wikimedia is blocked here, so GitHub-hosted copies were used. Files over 10 MB are made on demand from the
+  fetched ones by `scripts/real-world-fixtures.mjs --large` and are not committed.
+- Tests wait for React to attach its handlers before picking a file (a file picked earlier is ignored; listed as a
+  finding) and set long text directly (see SKIPPED-CHECKS.md, paste speed).
+- App bugs fixed, each in its own commit with its own test (details in the report):
+  1–2. Samples that finished loading after a dropped file replaced it: each tool now ignores a sample that arrives
+     after the person's own file (latest-only ticket).
+  3. ATS kept the leading number of a requirement ("5+ years…").
+  4. Generator CSV import keeps a feature title that contains a colon.
+  5. Generator grids: column counts now divide the items. 5 features = two over three; a 4-item bento's last row spans
+     3; an odd FAQ list = one column. The rules live in `fillCss`, so the demo CSS is unchanged.
+  6. Image compressor, converter and resize: Save is enabled only for a result made from the current image and
+     settings, and a failed encode clears the old result.
+  7. Merge PDF, Images to PDF, Merge CSV and Portfolio name each file of the wrong type that was left out
+     (`core/left-out.ts`).
+  8. An empty CSV in a CSV box says "x.csv is empty."
+  9. Feedback analyser notes how many comments are not in English (sentiment reads English only).
+  10. Prompt linter: no score for an empty box; a note for a prompt not in English.
+  11. ATS checker: no score until both a resume and a job description are in (an empty one scored 70); the pipeline
+      refuses an empty job description.
+- Not changed, waiting for Sebin: moving the Word counter off the main thread (19 MB froze the page 12.9 s); an IBAN
+  kind in the PII redactor; messages for a 0 or negative value in the cost and sample-size calculators.

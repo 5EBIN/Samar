@@ -952,11 +952,12 @@ test.describe('files, utility and design', () => {
     test.setTimeout(300_000);
     await page.goto('/utility/qr-code-generator');
     const img = page.getByRole('img', { name: 'QR code' });
-    const modules = () => tool(page).getByText(/^\d+×\d+ modules/).textContent();
+    const info = tool(page).getByText(/^\d+×\d+ modules/);
+    const modules = async (chars: number) => { await expect(info).toContainText(`· ${chars} characters`); return info.textContent(); };
     await rec.step('real: a long event link, then a guest Wi-Fi', 'real', async () => {
       await page.getByLabel('Link or text').fill('https://www.example.org/events/2026/dubai-design-week/registration?ref=poster-a3&lang=en');
       await expect(img).toBeVisible();
-      rec.note(`QR, 104-character link: ${await modules()}`);
+      rec.note(`QR, 88-character link: ${await modules(88)}`);
       const svg = await rec.download(() => page.getByRole('button', { name: 'Save SVG' }).click());
       expect(svg.bytes.toString()).toMatch(/^<svg|^<\?xml/);
       await page.getByRole('button', { name: 'Wi-Fi' }).click();
@@ -970,7 +971,7 @@ test.describe('files, utility and design', () => {
       await page.getByRole('button', { name: 'Link or text' }).click();
       await page.getByLabel('Link or text').fill('مرحبا بكم في أسبوع دبي للتصميم');
       await expect(img).toBeVisible();
-      rec.note(`QR, Arabic text: ${await modules()}`);
+      rec.note(`QR, Arabic text: ${await modules(30)}`);
       await page.getByLabel('Error correction').selectOption('H');
       await page.getByLabel('Link or text').fill('x'.repeat(1300));
       rec.note(`QR, 1,300 chars at H: "${await problem(page)}"`);
