@@ -82,12 +82,15 @@ test('Landing page generator: "Suggest type and style" picks the type when sure 
   await expect(page.locator('#ugty')).toHaveValue('clinic');
   await expect(page.locator('.ugmt')).toContainText(/Style: Elegant-dark \(match 0\.\d\d\)/);
   await expect(info).toContainText('style: Elegant-dark (drawn with Editorial for now)');
+  await page.locator('#ugds').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'test-results/uigen-brief/suggest-sure.jpg', quality: 80 });
   // Not sure: it offers the three nearest types and the recipe's styles, and picks nothing itself.
   await page.locator('#ugds').fill('asdf qwer zxcv');
   await page.getByRole('button', { name: 'Suggest type and style' }).click();
   await expect(page.locator('.ugmt')).toContainText('Which type fits best?');
   await expect(page.locator('#ugty')).toHaveValue('clinic');
   await expect(page.locator('.ugmt').getByRole('button')).toHaveCount(3 + 3);
+  await page.screenshot({ path: 'test-results/uigen-brief/suggest-unsure.jpg', quality: 80 });
   await page.locator('.ugmt').getByRole('button', { name: 'Minimal' }).click();
   await expect(info).toContainText('style: Minimal (drawn with Clean for now)');
   expect(off).toEqual([]);
