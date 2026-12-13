@@ -47,6 +47,15 @@ test('Landing page generator: the fuller brief adds hours, menu, contact links, 
   expect(doc).toContain('href="tel:+97145550100"');
   expect(doc).not.toMatch(/https?:\/\/(?!instagram\.com\/lumen")/);
   expect(doc).not.toMatch(/<script|javascript:/i);
+  // The exported file at 1280 and 390: no sideways scroll; pictures kept for the report.
+  const view = await page.context().newPage();
+  for (const w of [1280, 390]) {
+    await view.setViewportSize({ width: w, height: 900 });
+    await view.setContent(doc);
+    expect(await view.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    await view.screenshot({ path: `test-results/uigen-brief/salon-${w}.jpg`, type: 'jpeg', quality: 70, fullPage: true });
+  }
+  await view.close();
 
   // The content CSV carries the brief and fills the form again.
   const csv = page.waitForEvent('download');
