@@ -559,11 +559,16 @@ test.describe('ported tools', () => {
     await expect(page.getByRole('region', { name: 'Merged table' })).toContainText('source_file');
     await page.getByLabel('Remove duplicate rows').check();
     await expect(page.locator('.stat', { hasText: 'Duplicates removed' })).toContainText('0'); // the demo's March "dup" row differs in its notes
+    // Remove works on the samples too.
+    await page.getByRole('button', { name: 'Remove mar.csv' }).click();
+    await expect(page.locator('.stat', { hasText: 'Files' })).toContainText('2');
+    await expect(page.getByRole('region', { name: 'Merged table' })).not.toContainText('notes');
+    // The user's files replace the samples (Sebin, 2026-12-13): no sample row is left, and the twins are one duplicate.
     const twin = { mimeType: 'text/csv', buffer: Buffer.from('order_id,amount\nX-1,5\n') };
     await page.locator('input[type=file]').setInputFiles([{ name: 'x1.csv', ...twin }, { name: 'x2.csv', ...twin }]);
+    await expect(page.locator('.stat', { hasText: 'Files' })).toContainText('2');
     await expect(page.locator('.stat', { hasText: 'Duplicates removed' })).toContainText('1');
-    await page.getByRole('button', { name: 'Remove mar.csv' }).click();
-    await expect(page.getByRole('region', { name: 'Merged table' })).not.toContainText('notes');
+    await expect(page.getByRole('button', { name: /^Remove (jan|feb|mar)\.csv$/ })).toHaveCount(0);
     const dl = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Save merged CSV' }).click();
     expect((await dl).suggestedFilename()).toBe('merged.csv');
