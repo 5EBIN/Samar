@@ -78,7 +78,7 @@ async function standalone(browser: Browser, file: string, shotName?: string) {
   pg.on('pageerror', e => errs.push(e.message));
   pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   const out: { width: number; overflow: string[]; rules: string[] }[] = [], shots: { width: number; path: string }[] = [];
-  let checked: Checked | null = null;
+  let checked: Checked | null = null, height1280 = 0;
   for (const width of [390, 720, 1280]) {
     await pg.setViewportSize({ width, height: 900 });
     if (!out.length) await pg.goto(url, { waitUntil: 'load' });
@@ -88,6 +88,7 @@ async function standalone(browser: Browser, file: string, shotName?: string) {
     const ck = await pg.evaluate(() => (window as unknown as { __lkRules: (p: Element) => Checked }).__lkRules(document.querySelector('.pg')!));
     const { rules } = ck;
     checked ??= ck;
+    if (width === 1280) height1280 = await pg.evaluate(() => document.querySelector('.pg')!.getBoundingClientRect().height);
     out.push({ width, overflow, rules: width === 390 ? [] : rules });
     if (shotName && width !== 720) {
       fs.mkdirSync(SHOTS, { recursive: true });
@@ -99,7 +100,7 @@ async function standalone(browser: Browser, file: string, shotName?: string) {
   }
   const info = await pg.evaluate(() => ({ title: document.title, h1: document.querySelector('h1')?.textContent ?? '', text: document.body.innerText }));
   await ctx.close();
-  return { out, reqs, errs, shots, info, checked: checked! };
+  return { out, reqs, errs, shots, info, checked: checked!, height1280 };
 }
 
 /** The tool's current set: info line, preview background, so a test can wait for a change to show. */
@@ -155,8 +156,9 @@ async function exports(page: Page, rec: Recorder, b: Brief, s: Set, styleName: s
   const png = (await rec.download(() => page.getByRole('button', { name: 'PNG' }).click())).bytes;
   expect(png.subarray(1, 4).toString('latin1')).toBe('PNG');
   expect(png.readUInt32BE(16)).toBe(1280);
-  expect(png.readUInt32BE(20)).toBeGreaterThan(1500);
-  return { file: html.path, doc, png: png.length, tokens: tok };
+  // A full page, not the window: checked against the exported page's own height at 1280 after it opens.
+  expect(png.readUInt32BE(20)).toBeGreaterThan(900);
+  return { file: html.path, doc, png: png.length, pngHeight: png.readUInt32BE(20), tokens: tok };
 }
 
 const csvQ = (s: string) => `"${s.replace(/"/g, '""')}"`;
@@ -190,6 +192,7 @@ test.describe('real-world landing page generator', () => {
           expect(st.info.title).toBe(b.name);
           expect(st.info.h1).toBe(b.tag);
           faults.push(...contentFaults(`${label} · exported`, st.checked, b));
+          expect(Math.abs(ex.pngHeight - st.height1280), `${label}: PNG height ${ex.pngHeight} against the page's ${st.height1280}`).toBeLessThanOrEqual(4);
           // No image given: every image in the page is the plain box marked Add your image.
           expect(st.checked.imgs).toEqual([]);
           expect(st.info.text).not.toMatch(/sample/i);
