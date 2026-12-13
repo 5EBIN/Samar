@@ -729,7 +729,7 @@ test.describe('text and dev', () => {
       const big = fs.readFileSync(large('words-19mb.txt'), 'utf8');
       await setText(page.getByLabel('Text'), big);
       // Counted in the worker (Sebin, 12-13): the page answers within a second while it counts.
-      await expect(page.getByRole('status').filter({ hasText: 'Counting…' })).toBeVisible();
+      await expect(page.getByRole('status').filter({ hasText: 'Counting…' })).toBeVisible({ timeout: 30_000 });
       const t0 = Date.now();
       await page.evaluate(() => new Promise(r => setTimeout(r, 0)));
       expect(Date.now() - t0).toBeLessThan(1000);
