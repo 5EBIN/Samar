@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { parseCsv } from '@/lib/csv';
 import { checkInput, ToolError, type ToolDef } from '../types';
 import {
-  build, content, exportDoc, FAM, famFor, fileBase, fromCsv, hex2lch, mood, page, SAMPLE,
+  build, content, exportDoc, FAM, famFor, featuresText, fileBase, fromCsv, hex2lch, mood, page, SAMPLE,
   type Candidate, type Content, type CsvContent, type FamilyId, type Page,
 } from './gen';
 
@@ -54,7 +54,7 @@ export function applyCsv(o: Options, text: string): { opts: Options; extra: CsvC
   if (x.name) opts.name = x.name.slice(0, 300);
   if (x.tag) opts.tag = x.tag.slice(0, 300);
   if (x.sub) opts.sub = x.sub.slice(0, 1000);
-  if (x.feats.length >= 3) opts.features = x.feats.slice(0, 6).map(f => f.join(': ')).join('\n').slice(0, 4000);
+  if (x.feats.length >= 3) opts.features = featuresText(x.feats);
   return { opts, extra: x };
 }
 

@@ -195,6 +195,13 @@ describe('tool', () => {
     expect(r.files[0]!.name).toBe('tidewell-page.html');
     expect(new TextDecoder().decode(r.files[0]!.bytes)).toContain('Harbor Co');
   });
+  it('keeps an imported feature title that has a colon in it, until the features box is edited', () => {
+    const csv = 'section,field,text\nfeature 1,title,Step 1: Book\nfeature 1,description,Pick a time: any day\nfeature 2,title,"=HYPERLINK(""http://x.test"")"\nfeature 3,title,C\nfeature 3,description,c\n';
+    const { opts, extra } = applyCsv(DEFAULTS, csv);
+    expect(generate(opts, extra).content.feats).toEqual([['Step 1: Book', 'Pick a time: any day'], ['=HYPERLINK("http://x.test")', ''], ['C', 'c']]);
+    // Once the box is edited, its lines are the features again.
+    expect(generate({ ...opts, features: 'A: a\nB: b\nC: c' }, extra).content.feats).toEqual([['A', 'a'], ['B', 'b'], ['C', 'c']]);
+  });
   it('refuses other files and more than one file', async () => {
     await expect(uigen.pipeline(nodeCtx, [inFile('a.pdf', new Uint8Array(4), 'application/pdf')], DEFAULTS)).rejects.toThrow('not a supported file');
     await expect(uigen.pipeline(nodeCtx, [csvOf('a'), csvOf('b')], DEFAULTS)).rejects.toThrow('At most 1 files');

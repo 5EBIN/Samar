@@ -310,8 +310,14 @@ export function features(text: string): [string, string][] {
   return text.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6)
     .map(l => { const i = l.indexOf(':'); return (i > 0 ? [clip(l.slice(0, i), 80), clip(l.slice(i + 1))] : [clip(l, 80), '']) as [string, string]; });
 }
+/** The features box as a CSV import fills it: one "Title: description" line per feature. */
+export const featuresText = (f: [string, string][]) => f.slice(0, 6).map(x => x.join(': ')).join('\n').slice(0, 4000);
 export function content(b: Brief): Content {
   const lines = features(b.features), x = b.extra ?? {};
+  // Imported features stay as the CSV had them while the box still holds what the import wrote: a title with a colon
+  // in it ("Step 1: Book", a URL) would otherwise be split into a shorter title and a longer description.
+  const imported = x.feats && x.feats.length >= 3 && b.features === featuresText(x.feats)
+    ? x.feats.slice(0, 6).map(([t, d]) => [clip(t, 80), clip(d)] as [string, string]) : null;
   const c: Content = {
     ...SAMPLE,
     ...(x.stats && x.stats.length >= 3 ? { stats: x.stats.slice(0, 3) } : {}),
@@ -321,7 +327,7 @@ export function content(b: Brief): Content {
     ...(x.logos && x.logos.length ? { logos: x.logos.slice(0, 12) } : {}),
     ...(x.cta ? { cta: clip(x.cta, 40) } : {}),
     name: clip(b.name, 60) || SAMPLE.name, tag: clip(b.tag, 140) || SAMPLE.tag, sub: clip(b.sub) || SAMPLE.sub,
-    feats: lines.length >= 3 ? lines : SAMPLE.feats,
+    feats: imported ?? (lines.length >= 3 ? lines : SAMPLE.feats),
   };
   return c;
 }
