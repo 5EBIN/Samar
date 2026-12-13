@@ -16,7 +16,12 @@ export default function CsvBox({ id, label, value, onChange, tall = 170 }: { id:
           const f = e.target.files?.[0]; e.target.value = '';
           if (!f) return;
           if (f.size > CSV_MAX_BYTES) { setMsg({ kind: 'err', text: 'Over 50 MB: use Split a large CSV.' }); return; }
-          try { onChange(await f.text()); setMsg(null); } catch { setMsg({ kind: 'err', text: `${f.name} could not be read.` }); }
+          try {
+            const t = await f.text();
+            onChange(t);
+            // An empty file clears the box and says so, rather than looking as if nothing was loaded.
+            setMsg(t.trim() ? null : { kind: 'warn', text: `${f.name} is empty.` });
+          } catch { setMsg({ kind: 'err', text: `${f.name} could not be read.` }); }
         }} />
       </div>
       <textarea id={id} className={`mono mt8 ta${tall}`} spellCheck={false} value={value} onChange={e => onChange(e.target.value)} />

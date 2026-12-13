@@ -134,4 +134,16 @@ test.describe('regressions', () => {
       await expect(page.getByText(c.ok.split('/').pop()!).first()).toBeVisible();
     });
   }
+
+  // Bug 8: an empty CSV loaded into Join two CSVs, Anonymise a CSV or Excel ↔ CSV emptied the box without a word, so
+  // Join only said "Add both files." as if no file had been loaded.
+  for (const [route, label] of [['/data/join-two-csvs', 'Lookup file: file'], ['/data/anonymise-a-csv', 'Data: file'], ['/data/excel-csv', 'CSV: file']] as const) {
+    test(`An empty CSV is named as empty on ${route}`, async ({ page }) => {
+      await page.goto(route);
+      await page.waitForFunction(() => { const i = document.querySelector('input[type=file]'); return !!i && Object.keys(i).some(k => k.startsWith('__reactProps')); });
+      if (route === '/data/excel-csv') await page.getByRole('button', { name: 'CSV → Excel' }).click();
+      await page.getByLabel(label).setInputFiles({ name: 'empty.csv', mimeType: 'text/csv', buffer: Buffer.alloc(0) });
+      await expect(page.locator('.msg.warn', { hasText: 'empty.csv is empty.' })).toBeVisible();
+    });
+  }
 });
