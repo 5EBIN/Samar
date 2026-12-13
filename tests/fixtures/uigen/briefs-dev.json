@@ -1,0 +1,278 @@
+{
+  "about": "Dev briefs for tuning the anchors (Sebin, 2026-12-13, group 5). Same labelling rules as briefs-test.json; none of these texts is in the test set.",
+  "briefs": [
+    {
+      "text": "tiny cafe, flat whites and banana bread",
+      "type": "cafe",
+      "family": "boutique",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "chai and samosa corner, karak tea",
+      "type": "cafe",
+      "family": "boutique",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "cofee roastery, beans to take home, minimal and clean",
+      "type": "cafe",
+      "family": "minimal",
+      "kind": "typo",
+      "cue": true
+    },
+    {
+      "text": "pizza place, wood fired, takeaway",
+      "type": "restaurant",
+      "family": "elegant-dark",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "seafood restaurent by the harbour, old fashioned charm",
+      "type": "restaurant",
+      "family": "retro",
+      "kind": "typo",
+      "cue": true
+    },
+    {
+      "text": "burger joint, loud colours, massive type",
+      "type": "restaurant",
+      "family": "bold",
+      "kind": "clear",
+      "cue": true
+    },
+    {
+      "text": "eye clinic, glasses and eye tests",
+      "type": "clinic",
+      "family": "minimal",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "vet clinic for cats and dogs",
+      "type": "clinic",
+      "family": "minimal",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "clinique médicale, médecin généraliste",
+      "type": "clinic",
+      "family": "minimal",
+      "kind": "mixed",
+      "cue": false
+    },
+    {
+      "text": "massage and spa, soft and natural, plants everywhere",
+      "type": "salon",
+      "family": "organic",
+      "kind": "clear",
+      "cue": true
+    },
+    {
+      "text": "hair dresser for curly hair",
+      "type": "salon",
+      "family": "boutique",
+      "kind": "typo",
+      "cue": false
+    },
+    {
+      "text": "brow bar, threading and tinting",
+      "type": "salon",
+      "family": "boutique",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "plant shop, pots and soil, delivery",
+      "type": "shop",
+      "family": "playful",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "jewellery boutique, gold and black, premium",
+      "type": "shop",
+      "family": "elegant-dark",
+      "kind": "clear",
+      "cue": true
+    },
+    {
+      "text": "toy store for kids",
+      "type": "shop",
+      "family": "playful",
+      "kind": "vague",
+      "cue": false
+    },
+    {
+      "text": "martial arts dojo, kids and adults",
+      "type": "gym",
+      "family": "bold",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "spin classes, high energy, neon",
+      "type": "gym",
+      "family": "bold",
+      "kind": "clear",
+      "cue": true
+    },
+    {
+      "text": "swimming lessons for kids",
+      "type": "tutor",
+      "family": "playful",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "IELTS prep classes, online and in person",
+      "type": "tutor",
+      "family": "playful",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "quran classes for children, calm and minimal",
+      "type": "tutor",
+      "family": "minimal",
+      "kind": "clear",
+      "cue": true
+    },
+    {
+      "text": "photography workshop weekend, limited seats",
+      "type": "event",
+      "family": "bold",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "charity gala dinner, black tie, elegant",
+      "type": "event",
+      "family": "elegant-dark",
+      "kind": "clear",
+      "cue": true
+    },
+    {
+      "text": "startup meetup every month, talks and pizza",
+      "type": "event",
+      "family": "bold",
+      "kind": "vague",
+      "cue": false
+    },
+    {
+      "text": "architect portfolio, strict grid, black and white",
+      "type": "portfolio",
+      "family": "swiss",
+      "kind": "clear",
+      "cue": true
+    },
+    {
+      "text": "UX designer case studies",
+      "type": "portfolio",
+      "family": "editorial",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "potter, ceramics and glazes, my work",
+      "type": "portfolio",
+      "family": "editorial",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "CRM for small shops, simple pricing",
+      "type": "saas",
+      "family": "minimal",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "habit tracker app, cute and friendly",
+      "type": "saas",
+      "family": "playful",
+      "kind": "clear",
+      "cue": true
+    },
+    {
+      "text": "api for sending sms, developers",
+      "type": "saas",
+      "family": "minimal",
+      "kind": "vague",
+      "cue": false
+    },
+    {
+      "text": "SEO consultancy for ecommerce",
+      "type": "agency",
+      "family": "swiss",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "video production studio, adverts and films",
+      "type": "agency",
+      "family": "swiss",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "animal rescue shelter, adopt a dog",
+      "type": "nonprofit",
+      "family": "organic",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "scholarships for girls, donate",
+      "type": "nonprofit",
+      "family": "organic",
+      "kind": "clear",
+      "cue": false
+    },
+    {
+      "text": "beach clean up volunteers",
+      "type": "nonprofit",
+      "family": "organic",
+      "kind": "vague",
+      "cue": false
+    },
+    {
+      "text": "kahwa aur nashta, chhota sa cafe",
+      "type": "cafe",
+      "family": "boutique",
+      "kind": "mixed",
+      "cue": false
+    },
+    {
+      "text": "مطعم lebanese grills, family dinners",
+      "type": "restaurant",
+      "family": "elegant-dark",
+      "kind": "mixed",
+      "cue": false
+    },
+    {
+      "text": "record shop, 60s feel, posters",
+      "type": "shop",
+      "family": "retro",
+      "kind": "clear",
+      "cue": true
+    },
+    {
+      "text": "diner with a 1950s look, milkshakes and fries",
+      "type": "restaurant",
+      "family": "retro",
+      "kind": "clear",
+      "cue": true
+    },
+    {
+      "text": "barber shop, 90's style",
+      "type": "salon",
+      "family": "retro",
+      "kind": "clear",
+      "cue": true
+    }
+  ]
+}

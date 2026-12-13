@@ -1,0 +1,17 @@
+{
+  "about": "12 more held-out mixed-language briefs (Sebin, 2026-12-13, group 5), written after seeing the test set's misses and before the type word list existed, so the list is measured on briefs it was not written from. Same labelling rules.",
+  "briefs": [
+    { "text": "مطعم مشاوي, open late for families", "type": "restaurant", "family": "elegant-dark", "kind": "mixed", "cue": false },
+    { "text": "عيادة أسنان in Sharjah, braces", "type": "clinic", "family": "minimal", "kind": "mixed", "cue": false },
+    { "text": "صالون تجميل للسيدات, nails and hair", "type": "salon", "family": "boutique", "kind": "mixed", "cue": false },
+    { "text": "نادي رياضي, weights and classes", "type": "gym", "family": "bold", "kind": "mixed", "cue": false },
+    { "text": "dukaan for kapde aur joote, online order", "type": "shop", "family": "playful", "kind": "mixed", "cue": false },
+    { "text": "tuition classes for 10th, maths aur science", "type": "tutor", "family": "playful", "kind": "mixed", "cue": false },
+    { "text": "boulangerie et café, croissants chaque matin", "type": "cafe", "family": "boutique", "kind": "mixed", "cue": false },
+    { "text": "gimnasio con clases de boxeo", "type": "gym", "family": "bold", "kind": "mixed", "cue": false },
+    { "text": "fundación para niños, donaciones", "type": "nonprofit", "family": "organic", "kind": "mixed", "cue": false },
+    { "text": "agence de communication, branding et réseaux sociaux", "type": "agency", "family": "swiss", "kind": "mixed", "cue": false },
+    { "text": "مهرجان موسيقى, tickets for three nights", "type": "event", "family": "bold", "kind": "mixed", "cue": false },
+    { "text": "dawakhana aur clinic, doctor sahab evening mein", "type": "clinic", "family": "minimal", "kind": "mixed", "cue": false }
+  ]
+}
