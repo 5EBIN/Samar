@@ -68,14 +68,21 @@ describe('recipes', () => {
     const n = content({ name: 'X', tag: '', sub: '', features: 'A: a', goal: 'lead' });
     expect(toHtml(page(n, build('clean', n, 7)[0]!, 'clean', 20, false, null).tree)).toContain('What you get');
   });
-  it('style: the user\'s pick, else the tone, else the recipe\'s first family; drawn with the nearest built style for now', () => {
+  it('style: the user\'s pick, else the tone, else the recipe\'s first family; with Match, the options use the recipe\'s families', () => {
     expect(familyFor('swiss', 'playful', 'cafe')).toBe('swiss');
     expect(familyFor('auto', 'playful', 'cafe')).toBe('playful');
     expect(familyFor('auto', 'auto', 'clinic')).toBe('minimal');
     for (const t of Object.values(TONE_FAMILY)) expect(FAMILY_IDS).toContain(t);
     const g = generate({ ...DEFAULTS, type: 'restaurant', style: 'auto' });
     expect([g.family, g.fam]).toEqual(['elegant-dark', FAMILIES['elegant-dark'].surface]);
-    expect(g.info).toContain('style: Elegant-dark (drawn with Editorial for now)');
+    // Group 7 draws each family itself: with Match, the six options come from the tone's or recipe's family first,
+    // then the recipe's others, and the info line names the families used.
+    expect(g.info).toContain('style: Elegant-dark, Editorial, Boutique-warm ·');
+    expect(g.results[0]!.fp.family).toBe('elegant-dark');
+    expect(new Set(g.results.map(r => r.fp.family))).toEqual(new Set(['elegant-dark', 'editorial', 'boutique']));
+    const fixed = generate({ ...DEFAULTS, type: 'restaurant', style: 'retro' });
+    expect(fixed.info).toContain('style: Retro ·');
+    expect(fixed.results.every(r => r.fp.family === 'retro' && r.page.F.n === 'Retro')).toBe(true);
   });
 });
 

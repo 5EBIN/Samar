@@ -4,7 +4,7 @@
 export type Face = { family: string; style: string; weight: string; range: string; url: string };
 
 /** Families a page uses, from its heading and body font stacks. Only fonts the site hosts are listed. */
-export const HOSTED = ['DM Sans', 'DM Serif Display', 'Space Grotesk'];
+export const HOSTED = ['DM Sans', 'DM Serif Display', 'Space Grotesk', 'IBM Plex Mono'];
 export const familiesOf = (...stacks: string[]) =>
   [...new Set(stacks.flatMap(s => s.split(',').map(f => f.trim().replace(/^['"]|['"]$/g, ''))))].filter(f => HOSTED.includes(f));
 

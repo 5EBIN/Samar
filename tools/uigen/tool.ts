@@ -2,10 +2,12 @@ import { z } from 'zod';
 import { parseCsv } from '@/lib/csv';
 import { checkInput, ToolError, type ToolDef } from '../types';
 import { TONES, type Tone } from './brief';
-import { FAMILIES, FAMILY_IDS, RECIPES, type FamilyKey } from './recipes';
+import { choose, fpKey } from './compose';
+import { isViolet, type Fingerprint } from './look';
+import { FAMILIES, FAMILY_IDS, MACRO_IDS, MACRO_NAMES, RECIPES, type FamilyKey } from './recipes';
 import { SAMPLES, TYPE_IDS, type TypeId } from './types';
 import {
-  build, content, exportDoc, FAM, famFor, featuresText, fileBase, fromCsv, GOALS, hex2lch, missing, mood, page,
+  content, exportDoc, featuresText, fileBase, fromCsv, GOALS, hex2lch, missing, mood,
   type Candidate, type Content, type CsvContent, type FamilyId, type Goal, type Img, type Page,
 } from './gen';
 
@@ -31,8 +33,11 @@ export const Options = z.object({
   tone: z.enum(TONES).default('auto'),
   social: z.string().max(3000).default(''),
   langs: z.string().max(300).default(''),
-  /** The look: Match the brief, one of the ten families, or 'clean' (the demo's style, kept for old CSVs and tests). */
-  style: z.enum(['auto', 'clean', ...FAMILY_IDS]),
+  /** The look (surface): Match the business, or one of the ten families. 'clean', the demo's style, is read as
+   * Minimal, which replaced it (group 7). */
+  style: z.preprocess(v => (v === 'clean' ? 'minimal' : v), z.enum(['auto', ...FAMILY_IDS])),
+  /** The page shape (macrostructure): Match the business, or one of the eighteen. */
+  shape: z.enum(['auto', ...MACRO_IDS]).default('auto'),
   colour: z.string().regex(/^#[0-9a-f]{6}$/i).nullable(),
   dark: z.boolean(),
   seed: z.number().int().min(1).max(MAX_SEED),
@@ -51,7 +56,7 @@ const SAMPLE_KEYS = ['name', 'tag', 'sub', 'features', 'area', 'hours', 'items',
 /** True while the form still holds the sample of its type. */
 export const isSample = (o: Pick<Options, 'type' | (typeof SAMPLE_KEYS)[number]>) => { const s = sampleFields(o.type); return SAMPLE_KEYS.every(k => o[k] === s[k]); };
 /** The form opens on the café sample (labelled as a sample); EMPTY is the cleared form. */
-export const DEFAULTS: Options = { ...sampleFields('cafe'), button: '', tone: 'auto', style: 'auto', colour: null, dark: false, seed: 7, pick: 0 };
+export const DEFAULTS: Options = { ...sampleFields('cafe'), button: '', tone: 'auto', style: 'auto', shape: 'auto', colour: null, dark: false, seed: 7, pick: 0 };
 export const EMPTY: Options = { ...DEFAULTS, name: '', tag: '', sub: '', features: '', area: '', hours: '', items: '', audience: '', langs: '' };
 /** The next set of pages: the demo's "More options" step. */
 export const nextSeed = (s: number) => s * 48271 % 2147483647;
@@ -59,36 +64,54 @@ export const nextSeed = (s: number) => s * 48271 % 2147483647;
 export const SHIFTS = [0, 0, 12, -12, 24, -24];
 
 const list = (x: string[]) => (x.length > 1 ? `${x.slice(0, -1).join(', ')} or ${x.at(-1)}` : x[0] ?? 'more content');
-export type Result = { cand: Candidate; page: Page };
-export type Generated = { content: Content; fam: FamilyId; family: FamilyKey | 'clean'; results: Result[]; info: string };
+export type Result = { cand: Candidate; page: Page; fp: Fingerprint };
+export type Generated = { content: Content; fam: FamilyId; family: FamilyKey; results: Result[]; info: string };
 
-/** Brief in, up to six pages out. Same brief and seed, same pages. Fewer than six only where the content allows no
- * more, and the info line says what would allow more. */
-export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Img | null): Generated {
+/** A hue for each business type, used when the brief has no mood words (it was one blue-violet for everyone). */
+export const TYPE_HUE: Record<TypeId, number> = { cafe: 45, restaurant: 30, clinic: 175, salon: 355, shop: 25, gym: 15, tutor: 95, event: 340, portfolio: 60, saas: 170, agency: 25, nonprofit: 140 };
+/** No indigo or violet unless it is the user's own colour (group 7): a mood hue in that band moves to blue or pink. */
+export const safeHue = (h: number) => (isViolet(h) ? (h < 292 ? 240 : 345) : h);
+/** Option i's hue: shifted so the six differ in colour too, never into the violet band. */
+export const shiftHue = (base: number, i: number) => {
+  const s = SHIFTS[i] ?? 0, up = (base + s + 360) % 360, down = (base - s + 360) % 360;
+  return !isViolet(up) ? up : !isViolet(down) ? down : base;
+};
+
+/** Brief in, up to six pages out, each with its own fingerprint (shape, surface, hero, grid, type pair, colour scheme);
+ * two pages share at most three of the six. `avoid` holds the fingerprints this session has shown, so More options
+ * never brings one back. Same brief, seed and avoid set, same pages. */
+export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Img | null, avoid?: ReadonlySet<string>): Generated {
   const o = Options.parse(opts);
   const md: Media = media && 'src' in media ? { photos: [media], logo: null } : media ?? { photos: [], logo: null };
   const c = content({ ...o, photos: md.photos, logo: md.logo, extra });
   const txt = `${o.name} ${o.sub} ${o.tag} ${o.audience}`;
   const [hue, m] = mood(txt);
   const fk = familyFor(o.style, o.tone, o.type);
-  const fam: FamilyId = fk === 'clean' ? 'clean' : FAMILIES[fk].surface;
-  const cands = build(fam, c, o.seed);
-  const lc = o.colour ? hex2lch(o.colour) : null, base = lc ? Math.round(lc.H) : hue;
-  const results = cands.map((cand, i) => ({ cand, page: page(c, cand, fam, (base + (lc ? 0 : SHIFTS[i]!) + 360) % 360, o.dark, lc ? lc.C : null, fk) }));
-  const info = (lc ? `Your colour (hue ${base})` : `Matched mood: ${m} (hue ${hue})`) + ` · style: ${styleName(fk, fam)} · ${results.length} distinct picks`
-    + (results.length < 6 ? `. Only ${results.length} different ${results.length === 1 ? 'page fits' : 'pages fit'} this brief; add ${list(missing(c))} for more.` : '')
-    + (c.left.length ? `. Left out: ${c.left.join('; ')}.` : '');
-  return { content: c, fam, family: fk, results, info };
+  const lc = o.colour ? hex2lch(o.colour) : null;
+  const base = lc ? Math.round(lc.H) : m === 'neutral' ? TYPE_HUE[o.type] : safeHue(hue);
+  const fixed = o.style !== 'auto', shape = o.shape === 'auto' ? null : o.shape;
+  const picks = choose(c, { family: fixed ? fk : null, families: [fk, ...RECIPES[o.type].fams], macro: shape, dark: o.dark, seed: o.seed, avoid,
+    hue: i => (lc ? base : shiftHue(base, i)), chroma: lc ? lc.C : null });
+  const results = picks.map(p => ({ cand: p.cand, page: p.page, fp: p.fp }));
+  const used = [...new Set(results.map(r => FAMILIES[r.fp.family].name))];
+  const n = results.length;
+  const fewer = n >= 6 ? ''
+    : avoid?.size ? `. Only ${n} more ${n === 1 ? 'page differs' : 'pages differ'} from the ones you have seen; set the shape or style to Match for more`
+    : fixed && shape ? `. Only ${n} different ${n === 1 ? 'page fits' : 'pages fit'} with both the shape and the style fixed; set either to Match for more`
+    : `. Only ${n} different ${n === 1 ? 'page fits' : 'pages fit'} this brief; add ${list(missing(c))} for more`;
+  const info = (lc ? `Your colour (hue ${base})` : m === 'neutral' ? `Colour for the business type (hue ${base})` : `Matched mood: ${m} (hue ${base})`)
+    + ` · style: ${fixed ? FAMILIES[fk].name : used.join(', ') || FAMILIES[fk].name}` + (shape ? ` · shape: ${MACRO_NAMES[shape]}` : '') + ` · ${n} distinct picks`
+    + fewer + (fewer ? '.' : '') + (c.left.length ? `${fewer ? ' ' : '. '}Left out: ${c.left.join('; ')}.` : '');
+  return { content: c, fam: FAMILIES[fk].surface, family: fk, results, info };
 }
+/** The session's shown fingerprints plus these results', for the next More options. */
+export const seenWith = (seen: ReadonlySet<string>, g: Generated) => new Set([...seen, ...g.results.map(r => fpKey(r.fp))]);
 
-/** Tone words to families (same built styles as before: playful and bold draw Bold; elegant and calm Editorial;
- * friendly and professional Clean). */
+/** Tone words to families. */
 export const TONE_FAMILY: Record<Exclude<Tone, 'auto'>, FamilyKey> = { playful: 'playful', bold: 'bold', elegant: 'elegant-dark', calm: 'boutique', friendly: 'organic', professional: 'minimal' };
 /** The look: the user's pick, else the tone, else the recipe's first family for the business type. */
-export const familyFor = (style: Options['style'], tone: Tone, type: TypeId): FamilyKey | 'clean' =>
+export const familyFor = (style: Options['style'], tone: Tone, type: TypeId): FamilyKey =>
   style !== 'auto' ? style : tone !== 'auto' ? TONE_FAMILY[tone] : RECIPES[type].fams[0]!;
-const styleName = (fk: FamilyKey | 'clean', fam: FamilyId) =>
-  fk === 'clean' ? FAM.clean.n : FAMILIES[fk].name === FAM[fam].n ? FAM[fam].n : `${FAMILIES[fk].name} (drawn with ${FAM[fam].n} for now)`;
 
 /** Applies an imported content CSV to the brief: like the demo, the CSV's name, headline, description and
  * features (three or more) replace the form fields, and so does its button text; stats, quotes, plans, questions and

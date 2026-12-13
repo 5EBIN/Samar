@@ -150,7 +150,9 @@ describe('pages hold only what the brief gives (Sebin, 2026-12-13)', () => {
     expect(build('bold', none, 7)).toHaveLength(6);
     expect(missing(none)).toEqual(['features', 'customer quotes', 'stats', 'questions', 'customer logos', 'plans', 'services with prices', 'photos', 'an audience']);
     // The form always has a business type (café here), so its recipe's sections are named first (group 3).
-    expect(generate({ ...EMPTY, goal: 'sell', style: 'clean' }).info).toBe('Matched mood: neutral (hue 255) · style: Clean · 4 distinct picks. Only 4 different pages fit this brief; add services with prices, opening hours, an address or a phone number, photos, features, customer quotes, stats, questions, customer logos, plans or an audience for more.');
+    // Group 7: 'clean' is read as Minimal, and a brief with no mood words takes its business type's hue (café 45), not
+    // the old blue-violet 255 for everyone.
+    expect(generate({ ...EMPTY, goal: 'sell', style: 'clean' }).info).toBe('Colour for the business type (hue 45) · style: Minimal · 4 distinct picks. Only 4 different pages fit this brief; add services with prices, opening hours, an address or a phone number, photos, features, customer quotes, stats, questions, customer logos, plans or an audience for more.');
     // One feature is enough for six in every style.
     const one = content({ name: 'A', tag: '', sub: '', features: 'Only: one', goal: 'lead' });
     for (const f of FAMS) expect(build(f, one, 7)).toHaveLength(6);
@@ -324,10 +326,12 @@ describe('tool', () => {
   });
   it('generates six pages, with hue shifts from the brief or one hue from a brand colour', () => {
     const g = generate(DEFAULTS);
-    // The café recipe's first family (group 3); the ten families are drawn with the three built styles until group 7.
-    expect(g.info).toBe('Matched mood: warm (hue 40) · style: Boutique-warm (drawn with Editorial for now) · 6 distinct picks');
+    // The café recipe's families, Boutique-warm first (group 3), each drawn with its own accent lightness and chroma
+    // (group 7). The hue shifts are the same as before.
+    expect(g.info).toBe('Matched mood: warm (hue 40) · style: Boutique-warm, Organic, Playful · 6 distinct picks');
     expect([g.family, g.fam]).toEqual(['boutique', 'editorial']);
-    expect(g.results.map(r => r.page.t.acc)).toEqual([40, 40, 52, 28, 64, 16].map(x => `oklch(42% 0.16 ${x})`)); // Editorial's accent lightness (Clean's was 52%)
+    expect(g.results.map(r => r.page.t.acc)).toEqual(['oklch(46% 0.1 40)', 'oklch(46% 0.1 40)', 'oklch(46% 0.1 52)', 'oklch(50% 0.18 28)', 'oklch(46% 0.1 64)', 'oklch(46% 0.1 16)']);
+    expect(g.results.map(r => r.page.t.acc.split(' ').at(-1)!.replace(')', ''))).toEqual(['40', '40', '52', '28', '64', '16']);
     const own = generate({ ...DEFAULTS, colour: '#2563eb' });
     expect(own.info).toMatch(/^Your colour \(hue 263\)/);
     expect(new Set(own.results.map(r => r.page.t.acc)).size).toBe(1);

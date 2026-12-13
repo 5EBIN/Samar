@@ -10,11 +10,12 @@ import { copyText, saveFile, toast } from '@/core/save';
 import { checkInput } from '../types';
 import { embeddedFonts, familiesOf } from './fonts';
 import { BUTTONS, cssVars, exportDoc, fileBase, sectionCount, tokens, toCsv, type CsvContent, type Img, type Page } from './gen';
-import { applyCsv, DEFAULTS, EMPTY, generate, isSample, nextSeed, sampleFields, uigen, type Media, type Options } from './tool';
+import { applyCsv, DEFAULTS, EMPTY, generate, isSample, nextSeed, sampleFields, seenWith, uigen, type Generated, type Media, type Options } from './tool';
+import { fpText } from './compose';
 import { TONES } from './brief';
 import { aiPrompt, applyAi, MAX_ANSWER } from './ai';
 import { matchBrief, type Match } from './match';
-import { FAMILIES, FAMILY_IDS, RECIPES, type FamilyKey } from './recipes';
+import { FAMILIES, FAMILY_IDS, MACRO_IDS, MACRO_NAMES, RECIPES, type FamilyKey } from './recipes';
 import { TYPE_IDS, TYPE_NAMES, type TypeId } from './types';
 import { STILL } from './motion';
 import { IMG_SRC, toDom } from './vdom';
@@ -74,7 +75,7 @@ async function toPng(p: Page): Promise<Uint8Array> {
     const pg = host.shadowRoot!.querySelector<HTMLElement>('.pg')!;
     await document.fonts.ready;
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const fontCss = await embeddedFonts(document, familiesOf(p.F.hd, p.F.bd));
+    const fontCss = await embeddedFonts(document, familiesOf(p.F.hd, p.F.bd, p.F.ui ?? ''));
     const r = await browserCtx.run('html-to-image', { op: 'png', node: pg, width: DESK, background: getComputedStyle(pg).backgroundColor, fontCss });
     return r.bytes;
   } finally { host.remove(); }
@@ -102,15 +103,18 @@ export default function LandingPageGenerator({ name }: { name: string }) {
   const [match, setMatch] = useState<Match | null>(null);
 
   const hydrated = useHydrated();
+  /** Fingerprints shown since the brief last changed: More options never brings one back. */
+  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
   const gen = useMemo(() => {
     const t0 = performance.now();
-    try { const g = generate(opts, extra, media); return { ...g, ms: Math.round(performance.now() - t0), err: '' }; }
+    try { const g = generate(opts, extra, media, seen); return { ...g, ms: Math.round(performance.now() - t0), err: '' }; }
     catch (e) { return { content: null, fam: null, results: [], info: '', ms: 0, err: errorText(e) }; }
-  }, [opts, extra, media]);
+  }, [opts, extra, media, seen]);
   const r = gen.results[sel];
 
-  const regenerate = (o: Partial<Options> = {}) => {
+  const regenerate = (o: Partial<Options> = {}, more = false) => {
     const next = { ...form, colour: auto ? null : colour, ...o, pick: 0 };
+    setSeen(more && gen.content ? seenWith(seen, gen as Generated) : new Set());
     setForm(next); setOpts(next); setSel(0); setMsg(null);
   };
   /** The first edit of a sample's name, headline, offer or features starts the user's own brief: the sample's
@@ -183,7 +187,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
   const famChoices: FamilyKey[] = match?.familySure ? [] : RECIPES[form.type].fams;
 
   const base = fileBase(opts.name);
-  const doc = async () => r && gen.content ? exportDoc(gen.content, r.page, await embeddedFonts(document, familiesOf(r.page.F.hd, r.page.F.bd))) : '';
+  const doc = async () => r && gen.content ? exportDoc(gen.content, r.page, await embeddedFonts(document, familiesOf(r.page.F.hd, r.page.F.bd, r.page.F.ui ?? ''))) : '';
   const png = async () => {
     if (!r) return;
     setBusy('Rendering…');
@@ -256,7 +260,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
           <div><label htmlFor="ugi">Photos <span className="note inl">stay on this device; the first leads the page</span></label>
             <div className="row">
               <button id="ugi" className="btn sm" disabled={photos.length >= MAX_PHOTOS} onClick={() => imgRef.current?.click()}>Add photos</button>
-              {photos.length ? <button className="btn sm" onClick={() => setPhotos([])}>Remove all photos</button> : <span className="note m0">Without one, pages show a box marked Add your image.</span>}
+              {photos.length ? <button className="btn sm" onClick={() => setPhotos([])}>Remove all photos</button> : <span className="note m0">Without one, pages use artwork drawn from your colours.</span>}
               <input ref={imgRef} id="ugif" type="file" multiple accept={IMG_TYPES.join(',')} hidden onChange={e => { const f = [...(e.target.files ?? [])]; e.target.value = ''; void pickPhotos(f); }} />
             </div>
             {photos.length ? <ul className="ugph">{photos.map((p, i) => <li key={i}><span className="note m0">{i + 1}. {p.w} × {p.h} px{i === 0 ? ' (hero)' : ''}</span><button className="btn sm" aria-label={`Remove photo ${i + 1}`} onClick={() => setPhotos(ps => ps.filter((_, j) => j !== i))}>Remove</button></li>)}</ul> : null}</div>
@@ -267,7 +271,8 @@ export default function LandingPageGenerator({ name }: { name: string }) {
               <input ref={logoRef} id="uglf" type="file" accept={IMG_TYPES.join(',')} hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; void pickLogo(f); }} />
             </div></div>
           <div className="row">
-            <div className="grow"><label htmlFor="ugy">Style</label><select id="ugy" className="field" value={form.style} onChange={e => regenerate({ style: e.target.value as Options['style'] })}><option value="auto">Match the business</option><option value="clean">Clean</option>{FAMILY_IDS.map(f => <option key={f} value={f}>{FAMILIES[f].name}</option>)}</select></div>
+            <div className="grow"><label htmlFor="ugy">Style</label><select id="ugy" className="field" value={form.style} onChange={e => regenerate({ style: e.target.value as Options['style'] })}><option value="auto">Match the business</option>{FAMILY_IDS.map(f => <option key={f} value={f}>{FAMILIES[f].name}</option>)}</select></div>
+            <div className="grow"><label htmlFor="ugsh">Shape</label><select id="ugsh" className="field" value={form.shape} onChange={e => regenerate({ shape: e.target.value as Options['shape'] })}><option value="auto">Match the business</option>{MACRO_IDS.map(m => <option key={m} value={m}>{MACRO_NAMES[m]}</option>)}</select></div>
           </div>
           <div><label htmlFor="ugcol">Brand colour</label>
             <div className="row nowrap">
@@ -281,7 +286,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
             <p className="note mt6">Your colour sets the hue; lightness is adjusted so text stays readable.</p></div>
           <div className="row">
             <label className="ck"><input type="checkbox" checked={form.dark} onChange={e => regenerate({ dark: e.target.checked })} /> Dark version</label>
-            <button className="btn" onClick={() => regenerate({ seed: nextSeed(opts.seed) })}>More options</button>
+            <button className="btn" onClick={() => regenerate({ seed: nextSeed(opts.seed) }, true)}>More options</button>
             <button className="btn p" onClick={() => regenerate()}>Generate</button>
           </div>
           <p className="note">{gen.info}{gen.info && hydrated ? ` · ${gen.ms} ms` : ''}</p>
@@ -291,7 +296,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
         <div className="card ug1">
           <div className="ugth">{gen.results.map((x, i) => (
             <button key={i} className={i === sel ? 'ugt on' : 'ugt'} aria-label={`Option ${i + 1}`} aria-pressed={i === sel} onClick={() => setSel(i)}>
-              <Shadow p={x.page} width={DESK} className="ugs" still /><span>Option {i + 1} · {x.cand.secs.length} sections</span>
+              <Shadow p={x.page} width={DESK} className="ugs" still /><span>Option {i + 1} · {x.cand.secs.length} sections<small className="ugfp">{fpText(x.fp)}</small></span>
             </button>))}</div>
           <div className="spread ugbar">
             <Seg label="Preview width" value={view} onChange={setView} options={[['desk', 'Desktop'], ['phone', 'Phone']]} />

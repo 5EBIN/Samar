@@ -17,12 +17,31 @@ const ID = /^[a-z][a-z0-9-]{0,30}$/;
 /** The only image a page may hold: the user's own picture, inline. No other address, no SVG (it can carry script). */
 export const IMG_SRC = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
 const VOID = new Set(['br', 'hr', 'img', 'meta', 'input']);
+/** Inline SVG for the generated artwork (Sebin, 2026-12-13, group 7): shapes only. No script, no style, no links, no
+ * <use>, no <image>, no foreignObject; colours come from classes in the page's own style sheet. */
+export const SVG_TAGS = new Set(['svg', 'g', 'path', 'circle', 'ellipse', 'rect', 'polygon', 'line']);
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const NUM = /^-?\d{1,5}(?:\.\d{1,2})?$/;
+const SVG_ATTR: Record<string, RegExp> = {
+  viewBox: /^\d{1,5} \d{1,5} \d{1,5} \d{1,5}$/, preserveAspectRatio: /^(?:none|x(?:Min|Mid|Max)Y(?:Min|Mid|Max) (?:meet|slice))$/,
+  focusable: /^false$/, d: /^[MLCQZmlcqz0-9 .,-]{1,20000}$/, points: /^[0-9 .,-]{1,4000}$/,
+  cx: NUM, cy: NUM, r: NUM, rx: NUM, ry: NUM, x: NUM, y: NUM, x1: NUM, y1: NUM, x2: NUM, y2: NUM, width: NUM, height: NUM,
+};
 
 export const escText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const escAttr = (s: string) => escText(s).replace(/"/g, '&quot;');
 
-function check(n: VNode) {
+function check(n: VNode, inSvg = false) {
   if (!TAG.test(n.tag)) throw new Error('Bad tag ' + n.tag);
+  if (inSvg !== (n.tag !== 'svg' && SVG_TAGS.has(n.tag))) throw new Error(inSvg ? 'Tag not allowed in SVG: ' + n.tag : 'SVG tag outside <svg>: ' + n.tag);
+  if (n.tag === 'svg' || inSvg) {
+    for (const [k, v] of Object.entries(n.attrs)) {
+      if (v == null || v === false || v === '') continue;
+      if (k === 'class' || k === 'aria-hidden') continue;
+      if (!SVG_ATTR[k]?.test(String(v))) throw new Error('SVG attribute not allowed: ' + k);
+    }
+    return;
+  }
   for (const [k, v] of Object.entries(n.attrs)) {
     if (v == null || v === false || v === '') continue; // not written out (toHtml and toDom drop it)
     if (!ATTR.test(k)) throw new Error('Attribute not allowed: ' + k);
@@ -35,24 +54,26 @@ function check(n: VNode) {
 }
 const flat = (c: Child[]): (VNode | string)[] => c.flatMap(x => x == null || x === false ? [] : Array.isArray(x) ? flat(x) : typeof x === 'object' ? [x] : [String(x)]);
 
-export function toHtml(n: Child): string {
-  if (Array.isArray(n)) return n.map(toHtml).join('');
+export function toHtml(n: Child, inSvg = false): string {
+  if (Array.isArray(n)) return n.map(x => toHtml(x, inSvg)).join('');
   if (n == null || n === false) return '';
   if (typeof n !== 'object') return escText(String(n));
-  check(n);
+  check(n, inSvg);
+  const svg = inSvg || n.tag === 'svg';
   const a = Object.entries(n.attrs).filter(([, v]) => v != null && v !== false && v !== '')
     .map(([k, v]) => (v === true ? ' ' + k : ` ${k}="${escAttr(String(v))}"`)).join('');
-  return `<${n.tag}${a}>` + (VOID.has(n.tag) ? '' : flat(n.children).map(toHtml).join('') + `</${n.tag}>`);
+  return `<${n.tag}${a}>` + (VOID.has(n.tag) ? '' : flat(n.children).map(x => toHtml(x, svg)).join('') + `</${n.tag}>`);
 }
 
-export function toDom(n: Child, doc: Document): Node {
-  if (Array.isArray(n)) { const f = doc.createDocumentFragment(); for (const c of flat(n)) f.append(toDom(c, doc)); return f; }
+export function toDom(n: Child, doc: Document, inSvg = false): Node {
+  if (Array.isArray(n)) { const f = doc.createDocumentFragment(); for (const c of flat(n)) f.append(toDom(c, doc, inSvg)); return f; }
   if (n == null || n === false) return doc.createDocumentFragment();
   if (typeof n !== 'object') return doc.createTextNode(String(n));
-  check(n);
-  const el = doc.createElement(n.tag);
+  check(n, inSvg);
+  const svg = inSvg || n.tag === 'svg';
+  const el = svg ? doc.createElementNS(SVG_NS, n.tag) : doc.createElement(n.tag);
   for (const [k, v] of Object.entries(n.attrs)) if (v != null && v !== false && v !== '') el.setAttribute(k, v === true ? '' : String(v));
-  for (const c of flat(n.children)) el.append(toDom(c, doc));
+  for (const c of flat(n.children)) el.append(toDom(c, doc, svg));
   return el;
 }
 

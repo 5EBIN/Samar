@@ -2,6 +2,7 @@
 // candidate pages are assembled from a hand-made section library by a grammar, filtered by hard rules,
 // ranked by a rule score, and the six most distinct are kept (MMR). Candidates are compared only with each other
 // (patent watch, HANDOFF §21): no import of an existing page, and no trained quality model.
+import type { Fingerprint } from './look';
 import { motionCss, type MotionKey } from './motion';
 import { csvCell, FORMULA_START } from '@/lib/csv';
 import { andList, parseEmail, parseHours, parseItems, parseLangs, parsePhone, parseSocial, type Tone } from './brief';
@@ -26,7 +27,7 @@ export type Content = {
 };
 export type FamilyId = 'clean' | 'editorial' | 'bold';
 export type Goal = 'sell' | 'lead' | 'visit' | 'book';
-export type Family = { n: string; hd: string; bd: string; r: number; hw: number; ls: string };
+export type Family = { n: string; hd: string; bd: string; r: number; hw: number; ls: string; ui?: string };
 export type Theme = Record<'bg' | 'alt' | 'ink' | 'mute' | 'acc' | 'on' | 'deep' | 'line' | 'soft', string>;
 
 /** Mood words, matched as whole words only (Sebin, 2026-12-13: "ai" no longer matches inside "Dubai", nor "insur"
@@ -86,17 +87,17 @@ export const imageSlot = (c: Content, at: keyof typeof SLOT) => {
 };
 
 /** What a section knows of the page: its kinds in order, and where the two buttons lead. */
-type Ctx = { kinds: Kind[]; h1: string | null; h2: string | null };
-type Variant = { f: string; d?: number; img?: number; dark?: number; acc?: number; need?(c: Content): boolean; h(c: Content, x: Ctx): VNode };
+export type Ctx = { kinds: Kind[]; h1: string | null; h2: string | null };
+export type Variant = { f: string; d?: number; img?: number; dark?: number; acc?: number; need?(c: Content): boolean; h(c: Content, x: Ctx): VNode };
 export type Kind = 'nav' | 'hero' | 'logos' | 'about' | 'feat' | 'items' | 'gallery' | 'stats' | 'quote' | 'price' | 'faq' | 'visit' | 'cta' | 'foot';
-const a = (cls: string | null, text: string, href?: string | null) => h('a', { class: cls, href: href ?? null }, text);
+export const a = (cls: string | null, text: string, href?: string | null) => h('a', { class: cls, href: href ?? null }, text);
 /** The first button leads where the goal says (x.h1); the second to its own target (x.h2). */
-const B1 = (c: Content, x: Ctx, cls = 'b1') => a(cls, c.cta, x.h1);
-const acts = (...x: (VNode | null)[]) => h('div', { class: 'acts' }, ...x);
-const sec = (cls: string | null, ...x: (VNode | VNode[] | string | null)[]) => h('section', cls ? { class: cls } : null, ...x);
-const cite = (b: string, rest: string) => h('cite', null, h('b', null, b), rest ? ' ' + rest : '');
-const p = (cls: string | null, text: string) => (text ? h('p', cls ? { class: cls } : null, text) : null);
-const b2 = (c: Content, x: Ctx) => (c.cta2 ? a('b2', c.cta2, x.h2) : null);
+export const B1 = (c: Content, x: Ctx, cls = 'b1') => a(cls, c.cta, x.h1);
+export const acts = (...x: (VNode | null)[]) => h('div', { class: 'acts' }, ...x);
+export const sec = (cls: string | null, ...x: (VNode | VNode[] | string | null)[]) => h('section', cls ? { class: cls } : null, ...x);
+export const cite = (b: string, rest: string) => h('cite', null, h('b', null, b), rest ? ' ' + rest : '');
+export const p = (cls: string | null, text: string) => (text ? h('p', cls ? { class: cls } : null, text) : null);
+export const b2 = (c: Content, x: Ctx) => (c.cta2 ? a('b2', c.cta2, x.h2) : null);
 /** Links to the sections the page has, in page order (nav and footer). */
 const LINK: Partial<Record<Kind, string>> = { feat: 'Features', items: 'Services', gallery: 'Photos', quote: 'Reviews', price: 'Pricing', faq: 'Questions', visit: 'Visit' };
 /** Section ids, for the nav, the footer and the buttons. */
@@ -106,13 +107,13 @@ const links = (x: Ctx, c: Content) => [...new Set(x.kinds.filter(k => LINK[k]))]
 const navLinks = (c: Content, x: Ctx, n: number, cls = 'nl') => { const l = links(x, c).slice(0, n); return l.length ? h('span', { class: cls }, l) : null; };
 /** The name, with the logo before it when the brief has one. */
 const brand = (c: Content) => h('b', { class: 'lg' }, c.logo ? h('img', { class: 'lgi', src: c.logo.src, alt: '', width: c.logo.w, height: c.logo.h }) : null, c.name);
-const hasHero = (c: Content) => [c.area ? h('p', { class: 'k' }, c.area) : null, h('h1', null, c.tag), p('lead', c.sub)];
-const hoursT = (c: Content) => (c.hours.length ? h('div', null, h('h3', null, 'Opening hours'), h('table', { class: 'hrs' }, h('tbody', null, c.hours.map(([d, t]) => h('tr', null, h('td', { colspan: t ? null : 2 }, d), t ? h('td', null, t) : null))))) : null);
-const findT = (c: Content) => (c.area || c.address ? h('div', null, h('h3', null, 'Find us'), p(null, c.address || c.area)) : null);
-const contactT = (c: Content) => (c.phone || c.email || c.langs.length ? h('div', null, h('h3', null, 'Contact'),
+export const hasHero = (c: Content) => [c.area ? h('p', { class: 'k' }, c.area) : null, h('h1', null, c.tag), p('lead', c.sub)];
+export const hoursT = (c: Content) => (c.hours.length ? h('div', null, h('h3', null, 'Opening hours'), h('table', { class: 'hrs' }, h('tbody', null, c.hours.map(([d, t]) => h('tr', null, h('td', { colspan: t ? null : 2 }, d), t ? h('td', null, t) : null))))) : null);
+export const findT = (c: Content) => (c.area || c.address ? h('div', null, h('h3', null, 'Find us'), p(null, c.address || c.area)) : null);
+export const contactT = (c: Content) => (c.phone || c.email || c.langs.length ? h('div', null, h('h3', null, 'Contact'),
   c.phone ? h('p', null, a('tl', c.phone.show, 'tel:' + c.phone.tel)) : null, c.email ? h('p', null, a('tl', c.email, 'mailto:' + c.email)) : null,
   c.langs.length ? p('sm', `We speak ${andList(c.langs)}.`) : null) : null);
-const visitBlocks = (c: Content) => [hoursT(c), findT(c), contactT(c)].filter(Boolean);
+export const visitBlocks = (c: Content) => [hoursT(c), findT(c), contactT(c)].filter(Boolean);
 const photo = (c: Content, im: Img, i: number) => h('img', { class: 'ph', src: im.src, alt: im.alt || `${c.name}, photo ${i + 1}`, width: im.w, height: im.h });
 const itemList = (c: Content, cls: string) => h('ul', { class: cls }, c.items.map(([n, pr, no]) => h('li', null, h('span', { class: 'mnn' }, n, no ? h('small', null, no) : null), h('i', { class: 'ld' }), pr ? h('b', null, pr) : null)));
 
@@ -417,7 +418,8 @@ export const briefCss = () => '.pg .lg{display:inline-flex;align-items:center;ga
   + '@container (max-width:760px){.pg .mnl.c2l,.pg .vs.two{grid-template-columns:minmax(0,1fr)}.pg .gl{grid-template-columns:repeat(2,minmax(0,1fr))}.pg .gl.k1{grid-template-columns:minmax(0,1fr)}}'
   + '@container (max-width:520px){.pg .gl{grid-template-columns:minmax(0,1fr)}.pg footer>div:first-child{grid-column:1/-1}}';
 
-export type Page = { css: string; tree: VNode; t: Theme; F: Family; sc: number; fam: FamilyId; dark: boolean; motion: MotionKey };
+/** fp: the page's fingerprint, for pages from the composer (group 7). */
+export type Page = { css: string; tree: VNode; t: Theme; F: Family; sc: number; fam: FamilyId; dark: boolean; motion: MotionKey; fp?: Fingerprint };
 /** `mk` picks the family's motion (group 6); it is CSS only. */
 export function page(c: Content, cand: Candidate, fam: FamilyId, hue: number, dark: boolean, chroma: number | null, mk: MotionKey = 'clean'): Page {
   const F = FAM[fam], t = theme(hue, fam, dark, chroma), sc = fam === 'editorial' ? 1.333 : 1.25;

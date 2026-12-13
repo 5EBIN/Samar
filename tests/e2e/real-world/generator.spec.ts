@@ -1,4 +1,4 @@
-// Real-world pass, landing page generator (Sebin, 2026-12-13): eight kinds of website, each in Clean, Editorial and
+// Real-world pass, landing page generator (Sebin, 2026-12-13): eight kinds of website, each in Minimal, Editorial and
 // Bold, light and dark, with the colour picked from the brief and with a chosen brand colour. For each of the 96 sets
 // the hard rules are checked on all six options; option 1 is exported and the HTML is opened on its own (a file:// page
 // in a fresh browser context) at 390, 720 and 1280 wide; PNG, tokens JSON and CSS variables are checked; and the content
@@ -12,7 +12,7 @@ import { expect, hydrated, OUT, slug, test, type Recorder } from './helpers';
 import { BRIEFS, foreignTo, GOAL_BUTTONS, type Brief } from '../../fixtures/uigen-briefs';
 import { SAMPLES, TYPE_IDS, TYPE_NAMES } from '../../../tools/uigen/types';
 
-const STYLES = [['clean', 'Clean'], ['editorial', 'Editorial'], ['bold', 'Bold']] as const;
+const STYLES = [['minimal', 'Minimal'], ['editorial', 'Editorial'], ['bold', 'Bold']] as const;
 const BRAND = '#e11d48';
 /** A sample term found in a page's text: all-capital terms (AED) match as written, the rest in any case. */
 const sampleIn = (text: string, terms: string[]) => terms.filter(t => t === t.toUpperCase() ? text.includes(t) : text.toLowerCase().includes(t.toLowerCase()));
@@ -38,7 +38,7 @@ const RULES_JS = `window.__lkRules = (pg) => {
   // Content checks (Sebin, 2026-12-13): the page's text, its buttons, and any section with nothing in it.
   const empty = secs.filter(el => !(el.textContent || '').trim() && !el.querySelector('img, .slot')).map((el, i) => ks[secs.indexOf(el)] + ' ' + i);
   const buttons = [...pg.querySelectorAll('.b1, .b2')].map(b => (b.textContent || '').trim());
-  return { rules: out, kinds: ks, text: pg.textContent || '', buttons, empty, slots: pg.querySelectorAll('.slot').length, imgs: [...pg.querySelectorAll('img')].map(i => i.getAttribute('src')?.slice(0, 22)) };
+  return { rules: out, kinds: ks, text: pg.textContent || '', buttons, empty, slots: pg.querySelectorAll('.slot').length, arts: pg.querySelectorAll('.art svg').length, imgs: [...pg.querySelectorAll('img')].map(i => i.getAttribute('src')?.slice(0, 22)) };
 };`;
 
 /** Anything wider than the window in a standalone page (the logo marquee and the price table scroll on purpose). */
@@ -55,7 +55,7 @@ const OVERFLOW_JS = `(() => {
 
 const SHOTS = path.join(OUT, 'screenshots');
 
-type Checked = { rules: string[]; kinds: string[]; text: string; buttons: string[]; empty: string[]; slots: number; imgs: string[] };
+type Checked = { rules: string[]; kinds: string[]; text: string; buttons: string[]; empty: string[]; slots: number; arts: number; imgs: string[] };
 async function thumbRules(page: Page) {
   await page.evaluate(RULES_JS);
   return page.locator('.ugt .ugs').evaluateAll(els => els.map(el => (window as unknown as { __lkRules: (p: Element) => Checked }).__lkRules(el.shadowRoot!.querySelector('.pg')!)));
@@ -128,9 +128,9 @@ async function setUp(page: Page, s: Set, styleName: string, firstBrand: { done: 
     if (!firstBrand.done) { await page.locator('#ugcol').fill(BRAND); firstBrand.done = true; }
     else if (await auto.isChecked()) await auto.click();
   } else if (!(await auto.isChecked())) await auto.click();
-  await expect(info(page)).toContainText(s.brand ? /^Your colour \(hue \d+\)/ : /^Matched mood: /);
+  await expect(info(page)).toContainText(s.brand ? /^Your colour \(hue \d+\)/ : /^(Matched mood: \w+|Colour for the business type) \(hue \d+\)/);
   await expect(info(page)).toContainText(`style: ${styleName} · 6 distinct picks`);
-  await expect.poll(() => previewVar(page, '--bg')).toMatch(s.dark ? /^oklch\(15% / : /^oklch\(99\.3% /);
+  await expect.poll(() => previewVar(page, '--bg')).toMatch(s.dark ? /^oklch\(1[1-9](\.\d+)?% / : /^oklch\(9[7-9](\.\d+)?% /);
   await expect(page.locator('.ugt')).toHaveCount(6);
 }
 
@@ -166,7 +166,7 @@ const csvQ = (s: string) => `"${s.replace(/"/g, '""')}"`;
 
 test.describe('real-world landing page generator', () => {
   for (const b of BRIEFS) {
-    test(`Generator: ${b.type} (${b.features.length} features, ${b.goal === 'sell' ? 'with pricing' : 'leads'}) in Clean, Editorial, Bold, light and dark, brief colour and ${BRAND}`, async ({ page, browser, rec }) => {
+    test(`Generator: ${b.type} (${b.features.length} features, ${b.goal === 'sell' ? 'with pricing' : 'leads'}) in Minimal, Editorial, Bold, light and dark, brief colour and ${BRAND}`, async ({ page, browser, rec }) => {
       test.setTimeout(900_000);
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto('/featured/landing-page-generator');
@@ -279,16 +279,23 @@ test.describe('real-world landing page generator: content only from the brief', 
     await rec.step('Clear sample: an empty brief', 'edge', async () => {
       await page.getByRole('button', { name: 'Clear sample' }).click();
       await expect(page.locator('#ugn')).toHaveValue('');
-      // Group 3 (Sebin, 12-13): the type stays SaaS, so its recipe picks the Minimal family and names its own sections (plans, questions) first.
-      await expect(info(page)).toContainText('style: Minimal (drawn with Clean for now) · 4 distinct picks. Only 4 different pages fit this brief; add features, plans, questions, customer quotes, stats, customer logos, services with prices, photos or an audience for more.');
-      await expect(page.locator('.ugt')).toHaveCount(4);
+      // Group 3 (Sebin, 12-13): the type stays SaaS, so its recipe picks its families (Minimal first) and names its own
+      // sections (plans, questions) first. Group 7: with the style on auto, three families give six different pages.
+      await expect(info(page)).toContainText(/^Colour for the business type \(hue \d+\) · style: Minimal, Swiss, Bold · 6 distinct picks/);
+      await expect(page.locator('.ugt')).toHaveCount(6);
       await expect(page.getByText('Sample brief')).toHaveCount(0);
+      // With the style fixed, the empty brief has fewer pages, and the line says why and what to add.
+      await page.locator('#ugy').selectOption('minimal');
+      await expect(info(page)).toContainText(/style: Minimal · ([1-5]) distinct picks\. Only \1 different pages fit this brief; add features, plans, questions, customer quotes, stats, customer logos, services with prices, photos or an audience for more\./);
+      const n = +(await info(page).textContent())!.match(/Minimal · (\d) distinct/)![1]!;
+      await expect(page.locator('.ugt')).toHaveCount(n);
     });
     let thumbs = await thumbRules(page);
     expect(thumbs.flatMap((t, i) => contentFaults(`empty brief · option ${i + 1}`, t, empty))).toEqual([]);
     expect(thumbs.map(t => t.kinds.join(' '))).toEqual(expect.arrayContaining(['nav hero cta foot']));
     expect(thumbs.every(t => t.kinds.join(' ') === 'nav hero cta foot')).toBe(true);
     rec.note(`Empty brief: ${await info(page).textContent()}`);
+    await page.locator('#ugy').selectOption('auto');
 
     const clinic = BRIEFS.find(x => x.type === 'Clinic')!;
     await rec.step('Clinic brief with its own button text', 'real', async () => {
@@ -317,13 +324,15 @@ test.describe('real-world landing page generator: content only from the brief', 
       await page.getByRole('button', { name: `Option ${i + 1}`, exact: true }).click();
       await page.getByRole('button', { name: 'Export HTML' }).click();
     })).bytes.toString('utf8');
-    expect(html).toMatch(/<img class="im" src="data:image\/png;base64,[A-Za-z0-9+/]+=*" alt="Marina Family Clinic" width="600" height="400">/);
+    expect(html).toMatch(/<img class="im(?: band)?" src="data:image\/png;base64,[A-Za-z0-9+/]+=*" alt="Marina Family Clinic" width="600" height="400">/);
     expect(html).not.toMatch(/https?:\/\//);
     await rec.shots('generator own image clinic');
     await page.getByRole('button', { name: 'Remove all photos' }).click();
     thumbs = await thumbRules(page);
     expect(thumbs.every(t => !t.imgs.length)).toBe(true);
-    expect(thumbs.some(t => t.slots > 0)).toBe(true);
+    // Group 7: without a photo, drawn artwork takes the place of the old "Add your image" box.
+    expect(thumbs.every(t => t.slots === 0)).toBe(true);
+    expect(thumbs.some(t => t.arts > 0)).toBe(true);
 
     // A course that sells: no plans, no pricing section; with plans but no quote, pricing on every page (Sebin, 12-13); with
     // plans and quotes, pricing on every page after the quote, every plan's button the goal's.
