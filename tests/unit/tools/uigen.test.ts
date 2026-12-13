@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import crypto from 'node:crypto';
 import { JSDOM } from 'jsdom';
+import { motionCss } from '@/tools/uigen/motion';
 import { parseCsv } from '@/lib/csv';
 import { faceCss, familiesOf, toBase64, woff2Url } from '@/tools/uigen/fonts';
 import {
@@ -375,7 +376,7 @@ describe('tool', () => {
     expect(grid(FULL, 'faq')).toBe('c2');
     expect(toHtml(L.feat.bento!.h({ ...FULL, feats: FULL.feats.slice(0, 4) }, { kinds: [], h1: null, h2: null }))).toContain('class="cd n3 last"');
     const css = page(FULL, build('bold', FULL, 7)[0]!, 'bold', 250, false, null).css;
-    expect(css.endsWith(fillCss() + slotCss() + briefCss())).toBe(true);
+    expect(css.endsWith(fillCss() + slotCss() + briefCss() + motionCss('clean'))).toBe(true);
     expect(fillCss()).toContain('.pg .c5{grid-template-columns:repeat(6,minmax(0,1fr))}');
     expect(fillCss()).toContain('.pg .bn .n3.last{grid-column:span 3}');
   });

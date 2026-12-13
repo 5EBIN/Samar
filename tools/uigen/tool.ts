@@ -74,7 +74,7 @@ export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Im
   const fam: FamilyId = fk === 'clean' ? 'clean' : FAMILIES[fk].surface;
   const cands = build(fam, c, o.seed);
   const lc = o.colour ? hex2lch(o.colour) : null, base = lc ? Math.round(lc.H) : hue;
-  const results = cands.map((cand, i) => ({ cand, page: page(c, cand, fam, (base + (lc ? 0 : SHIFTS[i]!) + 360) % 360, o.dark, lc ? lc.C : null) }));
+  const results = cands.map((cand, i) => ({ cand, page: page(c, cand, fam, (base + (lc ? 0 : SHIFTS[i]!) + 360) % 360, o.dark, lc ? lc.C : null, fk) }));
   const info = (lc ? `Your colour (hue ${base})` : `Matched mood: ${m} (hue ${hue})`) + ` · style: ${styleName(fk, fam)} · ${results.length} distinct picks`
     + (results.length < 6 ? `. Only ${results.length} different ${results.length === 1 ? 'page fits' : 'pages fit'} this brief; add ${list(missing(c))} for more.` : '')
     + (c.left.length ? `. Left out: ${c.left.join('; ')}.` : '');

@@ -16,6 +16,7 @@ import { aiPrompt, applyAi, MAX_ANSWER } from './ai';
 import { matchBrief, type Match } from './match';
 import { FAMILIES, FAMILY_IDS, RECIPES, type FamilyKey } from './recipes';
 import { TYPE_IDS, TYPE_NAMES, type TypeId } from './types';
+import { STILL } from './motion';
 import { IMG_SRC, toDom } from './vdom';
 
 const DESK = 1280;
@@ -38,26 +39,28 @@ async function readImage(f: File): Promise<Img> {
 const sheets = new WeakMap<Page, CSSStyleSheet>();
 const sheetOf = (p: Page) => { let s = sheets.get(p); if (!s) { s = new CSSStyleSheet(); s.replaceSync(p.css); sheets.set(p, s); } return s; };
 
-function mount(el: HTMLElement, p: Page, width: number | null) {
+/** `still` turns the motion layer off: thumbnails and the PNG capture show the finished page, never a frame mid-fade. */
+function mount(el: HTMLElement, p: Page, width: number | null, still = false, rebuild = true) {
   const sh = el.shadowRoot ?? el.attachShadow({ mode: 'open' });
   const fit = new CSSStyleSheet();
   const z = width ? Math.max(0.1, (el.clientWidth || 200) / width) : 1;
-  fit.replaceSync(':host{display:block}' + (width ? `.pg{width:${width}px;zoom:${z.toFixed(4)}}` : ''));
+  fit.replaceSync(':host{display:block}' + (width ? `.pg{width:${width}px;zoom:${z.toFixed(4)}}` : '') + (still ? STILL : ''));
   sh.adoptedStyleSheets = [sheetOf(p), fit];
-  sh.replaceChildren(toDom(p.tree, document));
+  // A resize only refits; rebuilding would replay the entrance on every resize.
+  if (rebuild || !sh.firstChild) sh.replaceChildren(toDom(p.tree, document));
 }
 
-function Shadow({ p, width, className }: { p: Page; width: number | null; className: string }) {
+function Shadow({ p, width, className, still = false }: { p: Page; width: number | null; className: string; still?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    mount(el, p, width);
+    mount(el, p, width, still);
     if (!width) return;
-    const ro = new ResizeObserver(() => mount(el, p, width));
+    const ro = new ResizeObserver(() => mount(el, p, width, still, false));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [p, width]);
+  }, [p, width, still]);
   return <div ref={ref} className={className} />;
 }
 
@@ -67,7 +70,7 @@ async function toPng(p: Page): Promise<Uint8Array> {
   host.className = 'ugoff';
   document.body.append(host);
   try {
-    mount(host, p, null);
+    mount(host, p, null, true);
     const pg = host.shadowRoot!.querySelector<HTMLElement>('.pg')!;
     await document.fonts.ready;
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -288,7 +291,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
         <div className="card ug1">
           <div className="ugth">{gen.results.map((x, i) => (
             <button key={i} className={i === sel ? 'ugt on' : 'ugt'} aria-label={`Option ${i + 1}`} aria-pressed={i === sel} onClick={() => setSel(i)}>
-              <Shadow p={x.page} width={DESK} className="ugs" /><span>Option {i + 1} · {x.cand.secs.length} sections</span>
+              <Shadow p={x.page} width={DESK} className="ugs" still /><span>Option {i + 1} · {x.cand.secs.length} sections</span>
             </button>))}</div>
           <div className="spread ugbar">
             <Seg label="Preview width" value={view} onChange={setView} options={[['desk', 'Desktop'], ['phone', 'Phone']]} />

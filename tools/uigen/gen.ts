@@ -2,6 +2,7 @@
 // candidate pages are assembled from a hand-made section library by a grammar, filtered by hard rules,
 // ranked by a rule score, and the six most distinct are kept (MMR). Candidates are compared only with each other
 // (patent watch, HANDOFF §21): no import of an existing page, and no trained quality model.
+import { motionCss, type MotionKey } from './motion';
 import { csvCell, FORMULA_START } from '@/lib/csv';
 import { andList, parseEmail, parseHours, parseItems, parseLangs, parsePhone, parseSocial, type Tone } from './brief';
 import { keepsOrder, RECIPES, type Part, type Recipe } from './recipes';
@@ -416,13 +417,14 @@ export const briefCss = () => '.pg .lg{display:inline-flex;align-items:center;ga
   + '@container (max-width:760px){.pg .mnl.c2l,.pg .vs.two{grid-template-columns:minmax(0,1fr)}.pg .gl{grid-template-columns:repeat(2,minmax(0,1fr))}.pg .gl.k1{grid-template-columns:minmax(0,1fr)}}'
   + '@container (max-width:520px){.pg .gl{grid-template-columns:minmax(0,1fr)}.pg footer>div:first-child{grid-column:1/-1}}';
 
-export type Page = { css: string; tree: VNode; t: Theme; F: Family; sc: number; fam: FamilyId; dark: boolean };
-export function page(c: Content, cand: Candidate, fam: FamilyId, hue: number, dark: boolean, chroma: number | null): Page {
+export type Page = { css: string; tree: VNode; t: Theme; F: Family; sc: number; fam: FamilyId; dark: boolean; motion: MotionKey };
+/** `mk` picks the family's motion (group 6); it is CSS only. */
+export function page(c: Content, cand: Candidate, fam: FamilyId, hue: number, dark: boolean, chroma: number | null, mk: MotionKey = 'clean'): Page {
   const F = FAM[fam], t = theme(hue, fam, dark, chroma), sc = fam === 'editorial' ? 1.333 : 1.25;
   const kinds = cand.secs.map(s => s[0]);
   const x: Ctx = { kinds, ...targets(c, kinds) };
   const secs = cand.secs.map(s => { const n = s[2].h(c, x), id = SEC_ID[s[0]]; if (id && n.tag === 'section') n.attrs.id = id; return n; });
-  return { css: css(t, F, sc) + fillCss() + slotCss() + briefCss(), tree: h('div', { class: 'pg' }, secs), t, F, sc, fam, dark };
+  return { css: css(t, F, sc) + fillCss() + slotCss() + briefCss() + motionCss(mk), tree: h('div', { class: 'pg' }, secs), t, F, sc, fam, dark, motion: mk };
 }
 
 export function tokens(p: Page) {

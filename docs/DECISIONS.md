@@ -630,3 +630,18 @@ Source for every item: Sebin's message of 2026-12-13 12:59 UTC in the task threa
   - "yoga and pilates studio, calm and natural" gets Minimal (label Organic; Organic is second).
   - "software for clinics to book appointments" gets Clinic (label SaaS; SaaS is second).
 - **Patent watch:** still only matching. The word rules and the decade rule act on type and family scores, never on layouts.
+
+## 2026-12-13: Motion layer (Sebin, 12:59 UTC, group 6)
+
+- **CSS only** (`tools/uigen/motion.ts`), added to every page's style sheet, so exported pages stay script-free (tested on the export and in the browser).
+- **Entrance on load:** the hero's parts fade up in order (0 to 240 ms apart), then the rest of the page at once. No scroll timelines, view timelines or observers (tested), so content never waits for scrolling. Everything is fully shown within 900 ms: every animation that fades ends by then (unit test), and in the browser no element is faint, clipped or blurred after 900 ms, for all ten families at 390 and 1280 px.
+- **Hover and press:** buttons lift on hover and press in on click; cards lift and take an accent border; photos and text links respond. Hover rules sit inside `@media (hover:hover)`, so touch screens don't get stuck hover states. Keyboard focus rings are always on, outside the motion block.
+- **One hero motion per family:** Minimal slow rise, Swiss wipe, Editorial settle, Bold punch, Playful float, Boutique-warm warm-up (colour), Utility-local button nudge, Elegant-dark focus (blur), Organic soft shape, Retro stamp. Long or repeating motions never change opacity. No keyframe scales anything above 1 or tilts more than 1°, so nothing pokes past the page edge on a phone. The browser test samples the page width during the motion at 390 and 1280 px.
+- **prefers-reduced-motion:** all motion sits inside `@media (prefers-reduced-motion:no-preference)`. Under `reduce` the browser runs no animations at all (tested), and the page is fully shown at once.
+- **Captured frames are still:** the PNG export and the six thumbnails mount with a "still" sheet (`animation:none; transition:none`), so a capture never lands mid-fade. Only the large preview moves. Resizing the preview refits it without replaying the entrance.
+- **Found while testing:**
+  - The split hero's entrance rule outranked the family rules, so families had no hero motion on split heroes. The generic entrance and the stagger are now inside `:where()`, and a unit test checks every family rule outranks both.
+  - Swiss's wipe and Elegant-dark's blur left `inset(0px)` and `blur(0px)` behind after finishing. They now fill backwards only, so they end at `none`.
+  - Editorial's settle animated letter-spacing, which re-wraps text while it runs. The real-world generator test caught it: the page measured 1841 px tall mid-settle against a 1732 px PNG (5 Editorial briefs failed). Settle is now a small drop-in (transform and opacity). A unit test now allows only opacity, transform, filter, clip-path and border-radius in any keyframe, so no motion can change the layout.
+- **Interim:** the families' surfaces are still the three built styles until group 7. The motion already follows the family (`page.motion`).
+- **Test changed:** `uigen.test.ts` "fills every row of a grid" checked that the page CSS ends with fill + slot + brief CSS. It now ends with those followed by the motion CSS. The same three sheets are still checked, in the same order.
