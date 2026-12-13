@@ -405,13 +405,12 @@ test.describe('real-world chains', () => {
     // 6. Merge the parts back, without the source column.
     const m = await rec.step('Merge the parts back', 'chain', async () => {
       await page.goto('/data/merge-csv-files');
-      // The page opens with 3 sample files, and files you add join them (finding for Sebin: listed in the report).
-      // A person merging their own files removes the samples first, as here.
+      // The page opens with 3 sample files; your files replace them, they are not added to them (Sebin, 2026-12-13).
       await expect(stat(page, 'Files').locator('b')).toHaveText('3');
-      const samples = await tool(page).getByRole('button', { name: /^Remove / }).count();
-      for (let i = 0; i < samples; i++) await tool(page).getByRole('button', { name: /^Remove / }).first().click();
-      await expect(stat(page, 'Files').locator('b')).toHaveText('0');
+      await expect(page.getByText('These are 3 sample files. Your files replace them.')).toBeVisible();
       await dropped(page, parts.map(p => p.path));
+      await expect(page.getByText('These are 3 sample files.')).toHaveCount(0);
+      for (const n of ['jan.csv', 'feb.csv', 'mar.csv']) await expect(tool(page).getByText(n, { exact: true })).toHaveCount(0);
       await expect(stat(page, 'Files').locator('b')).toHaveText(String(present.length));
       await page.getByLabel('Add a source file column').uncheck();
       await expect(stat(page, 'Rows').locator('b')).toHaveText(N.toLocaleString('en'));

@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { csvmerge, mergeCsv, sampleFiles } from '@/tools/csvmerge/tool';
+import { addFiles, csvmerge, mergeCsv, sampleFiles } from '@/tools/csvmerge/tool';
 import { sampleOrders } from '@/lib/csv';
 import { fakeCtx, inFile } from '../../helpers-tools';
 
 const enc = (s: string) => new TextEncoder().encode(s);
 
 describe('Merge CSV files', () => {
+  it('your files replace the sample files; later files are added to yours (Sebin, 2026-12-13)', () => {
+    const samples = sampleFiles().map(([n]) => n);
+    expect(samples).toHaveLength(3);
+    expect(addFiles(samples, true, ['mine.csv'])).toEqual(['mine.csv']);
+    expect(addFiles(['mine.csv'], false, ['more.csv', 'last.csv'])).toEqual(['mine.csv', 'more.csv', 'last.csv']);
+    const cur = ['a'];
+    expect(addFiles(cur, false, ['b'])).not.toBe(cur);
+    const ui = (require('node:fs') as typeof import('node:fs')).readFileSync('tools/csvmerge/ui.tsx', 'utf8');
+    expect(ui).toContain('setFiles(addFiles(files, isSample, r.keep)); setIsSample(false);');
+  });
   it('matches columns by name, in first-seen order, filling gaps with blanks', () => {
     const m = mergeCsv([['a.csv', 'id,name\n1,Aisha\n2,Omar'], ['b.csv', 'name,id,city\nPriya,3,Kochi']], { source: false });
     expect(m.rows).toEqual([['id', 'name', 'city'], ['1', 'Aisha', ''], ['2', 'Omar', ''], ['3', 'Priya', 'Kochi']]);

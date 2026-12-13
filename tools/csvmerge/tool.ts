@@ -57,3 +57,7 @@ export const csvmerge: ToolDef<MergeOpts> = {
     };
   },
 };
+
+/** The file list after a drop: the sample files are replaced by the user's files, never added to (Sebin, 2026-12-13);
+ * the user's own files are added to. */
+export const addFiles = <T>(cur: T[], isSample: boolean, dropped: T[]): T[] => (isSample ? [...dropped] : [...cur, ...dropped]);
