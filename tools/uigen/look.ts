@@ -36,10 +36,37 @@ export const SCHEME_NAMES: Record<SchemeId, string> = { paper: 'Paper', tint: 'T
 export const VIOLET: readonly [number, number] = [262, 322];
 export const isViolet = (hue: number) => { const x = ((hue % 360) + 360) % 360; return x >= VIOLET[0] && x <= VIOLET[1]; };
 
+const oklchLin = (l: number, c: number, h: number) => {
+  const a = c * Math.cos(h * Math.PI / 180), b = c * Math.sin(h * Math.PI / 180), L = l / 100;
+  const l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s_ = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_, -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_, -0.0041960863 * l_ - 0.7034186147 * m_ + 1.707614701 * s_];
+};
+const lumOf = (lin: number[]) => { const v = lin.map(x => Math.min(1, Math.max(0, x))); return 0.2126 * v[0]! + 0.7152 * v[1]! + 0.0722 * v[2]!; };
+/** Relative luminance (WCAG) of an OKLCH colour as a browser may paint it. Out of the sRGB gamut, browsers either clip
+ * each channel or lower the chroma (CSS Color 4 gamut mapping); this returns the lighter of the two, the worse case
+ * for dark text on a light page. */
+export function oklchLum(l: number, c: number, h: number): number {
+  const clipped = lumOf(oklchLin(l, c, h));
+  const inG = (cc: number) => oklchLin(l, cc, h).every(x => x >= -1e-6 && x <= 1 + 1e-6);
+  if (inG(c)) return clipped;
+  let lo = 0, hi = c;
+  for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (inG(m)) lo = m; else hi = m; }
+  return Math.max(clipped, lumOf(oklchLin(l, lo, h)));
+}
+/** The light-scheme accent is also text (eyebrows, badges, links), so it is darkened until it reads at WCAG AA (4.5:1,
+ * with a margin) on the darkest light surface text sits on. The reference is the same for every scheme, so the user's
+ * own colour stays one accent across the six options. */
+export function aaAccL(hue: number, chroma: number, accL: number): number {
+  const ref = oklchLum(91, 0.045, hue);
+  let l = accL;
+  while (l > 20 && (ref + 0.05) / (oklchLum(l, chroma, hue) + 0.05) < 4.6) l -= 1;
+  return l;
+}
+
 /** `own`: the accent is the user's brand colour, kept the same in every scheme of a mode. */
 export function schemeTheme(s: SchemeId, hue: number, chroma: number, accL: number, own = false): Theme {
   const o = (l: number, c: number, hh: number = hue) => `oklch(${l}% ${c} ${hh})`;
-  const acc = o(accL, chroma), accD = o(76, chroma);
+  const acc = o(aaAccL(hue, chroma, accL), chroma), accD = o(76, chroma);
   switch (s) {
     case 'tint': return { bg: o(97, 0.02), alt: o(94, 0.03), ink: o(20, 0.03), mute: o(40, 0.03), acc, on: '#fff', deep: o(25, 0.09), line: o(87, 0.025), soft: o(91, 0.045) };
     case 'cream': return { bg: o(97.5, 0.018, 85), alt: o(94.5, 0.024, 80), ink: o(22, 0.02, 60), mute: o(41, 0.025, 60), acc, on: '#fff', deep: o(24, 0.05), line: o(88, 0.022, 80), soft: o(92, 0.035) };

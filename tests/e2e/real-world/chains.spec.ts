@@ -255,6 +255,9 @@ test.describe('real-world chains', () => {
 
     // 3. Word counter on both texts.
     const counts = async (t: string) => {
+      // Counting runs in a worker (group 1), so clear first: otherwise the previous text's count can be read.
+      await page.getByRole('textbox', { name: 'Text' }).fill('');
+      await expect(stat(page, 'Words').locator('b')).toHaveText('0');
       await page.getByRole('textbox', { name: 'Text' }).fill(t);
       await expect(stat(page, 'Words').locator('b')).not.toHaveText('0');
       return Object.fromEntries(await Promise.all(['Words', 'Sentences', 'Paragraphs'].map(async k => [k, Number((await stat(page, k).locator('b').first().textContent())!.replace(/,/g, ''))])));

@@ -678,3 +678,26 @@ Decisions:
   - `real-world/generator.spec.ts` empty brief: before, "style: Minimal · 4 distinct picks. Only 4 …" with 4 thumbnails. After: with the style on auto the SaaS recipe's three families give "style: Minimal, Swiss, Bold · 6 distinct picks" (6 thumbnails, checked exactly); the test then fixes the style to Minimal and checks the fewer-pages line with its reason and the thumbnail count. The "fewer pages with a reason" case is still tested in the browser, on a fixed style, where it now happens.
   - `real-world/generator.spec.ts` own image: `class="im"` → `class="im(?: band)?"` (the full-picture hero shows the photo as a band; the data URL, alt and size are still checked). After removing photos: "some thumbnail has an Add your image box" → "no thumbnail has one, and some show drawn artwork".
   - The Timestamp and Sun path browser tests each failed once in a full run and passed on their own twice; both fill a field right after the page loads. Not changed; noted as flaky under load.
+
+## 2026-12-13: Guards and wrap-up (Sebin, 12:59 UTC, group 8), in progress
+
+- **WCAG AA contrast on generated pages**: new browser test `tests/e2e/uigen-a11y.spec.ts` on 264 exported pages (every type, light and dark, six options each; every family fixed, light and dark, with no colour, #e11d48 and #facc15). It reads the colours Chromium paints (canvas), blends see-through backgrounds, and needs 4.5:1, or 3:1 for text 24 px and up (18.66 px bold), per WCAG 2.2 SC 1.4.3 (https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). 9,234 text runs checked. Text over a picture or gradient (256 runs, under 3%) is counted and skipped, because one colour behind it can't be read; the test fails if that share passes 10%.
+- **Found**: Swiss's accent (lightness 50, chroma 0.19) used as text in eyebrows and badges read at 4.14:1 on green hues. Fix in code: the light-scheme accent is darkened per hue until it reads at 4.6:1 on the darkest light surface text sits on (OKLCH 91% 0.045), computing luminance as the browser paints it (clipped, or gamut-mapped, whichever is lighter; https://www.w3.org/TR/css-color-4/#gamut-mapping). The reference does not depend on the scheme, so the user's own colour is still one accent across the six options. Unit tests: luminance matches sRGB red and green; every hue (3° steps) × 5 chromas × 4 lightnesses passes 4.5:1 on six light surfaces.
+- **Overflow**: the same 264 pages at 390, 720 and 1280 px; none is wider than the page. The contact sheets (48 pages) showed none at 390 and 1280.
+- **npm audit**: 0 vulnerabilities (with and without dev dependencies).
+- **Licence scan** (`npm run licenses`): 437 packages, 14 listed exceptions, 0 failures. Group 7 added no package; the artwork is our own code.
+- **npm audit signatures** could not run here: this session's network does not allow the Sigstore host (tuf-repo-cdn.sigstore.dev). Not worked around; it needs to run on a machine that can reach it.
+- **The 12 security checks (DUET), where each stands on 12-13:**
+  1. Engine allow-list: `tests/security/worker-host.test.ts` (unknown id, `__proto__`, `../x` throw). Passing.
+  2. No dynamic code: ESLint ban plus `tests/security/no-dynamic-code.test.ts` over `out/`. Passing.
+  3. Manifests: `tests/security/manifests.test.ts` (zod strict, prototype keys). Passing.
+  4. Asset paths: `tests/security/asset-paths.test.ts` and the post-build check (vendor.lock hashes). Passing.
+  5. Frozen globals: not applicable since the legacy bridge was removed; `routes.api.spec.ts` checks it is gone.
+  6. Output never becomes HTML: `output-text`, `strip-handlers`, `dom-host` tests and `trusted-types.spec.ts`; group 7's inline SVG goes through the vdom allow-list (no links, no event attributes; tested). Passing.
+  7. CSV formula injection: `tests/security/csv-formula.test.ts` and one export test per CSV tool. Passing.
+  8. pdf.js: `isEvalSupported:false` grep test passing. The CVE-2024-4367 proof-of-concept PDF is still waiting on Sebin.
+  9. Resource limits: ZIP bomb (`zip.test.ts`, 500 MB cap), regex `(a+)+$` stopped within 1 s (`regex.test.ts`), a huge image refused ("too large for this tab", real-world tools test). Passing.
+  10. WebMCP: not added, so not applicable.
+  11. Supply chain: no CI by decision (no GitHub Actions); locally the licence check and vendor.lock hashes pass and the browser gate uses `npm ci --ignore-scripts`. `npm audit signatures` is blocked here (above).
+  12. Headers: `headers.api.spec.ts` asserts CSP, Trusted Types and `frame-ancestors`. Passing (API 167).
+- **Test changed**: `real-world/chains.spec.ts` chain 2 word counter. Before: fill the text, wait until Words is not 0, read it. After: clear the text and wait for 0 first, then fill and wait. Since group 1 counts in a worker, the old wait could read the English count (87) for the Arabic text when the machine was busy; it failed once in a full run and passed alone. The same limits (Arabic 15–40 words, English 60–120) are checked, now on the right text.

@@ -5,6 +5,7 @@ import { art, ART_KINDS } from '@/tools/uigen/art';
 import { choose, compose, fpKey, gates, heroFits, MAX_SHARED, SHAPE, shared, type Assembled } from '@/tools/uigen/compose';
 import { content, exportDoc, L, type Content } from '@/tools/uigen/gen';
 import {
+  aaAccL, oklchLum,
   FAMILY_SPECS, familyFont, GRID_IDS, HERO_IDS, isViolet, lookCss, MACROS, PAIR_IDS, PAIRS, SCHEME_IDS, secColour, VIOLET, type Fingerprint,
 } from '@/tools/uigen/look';
 import { motionCss, REVEALS } from '@/tools/uigen/motion';
@@ -216,3 +217,21 @@ describe('heroes and artwork', () => {
   });
   it('the old library is untouched for the old builder', () => expect(Object.keys(L.price)).toEqual(['cards', 'table']));
 });
+
+describe('accent contrast (group 8, WCAG AA)', () => {
+  it('luminance from OKLCH matches known colours', () => {
+    expect(oklchLum(100, 0, 0)).toBeCloseTo(1, 3);
+    expect(oklchLum(0, 0, 0)).toBeCloseTo(0, 5);
+    expect(oklchLum(62.796, 0.25768, 29.2339)).toBeCloseTo(0.2126, 2); // sRGB red
+    expect(oklchLum(86.644, 0.29483, 142.4953)).toBeCloseTo(0.7152, 2); // sRGB green
+  });
+  it('the light accent reads at 4.5:1 or better on every light surface, for every hue and family chroma', () => {
+    for (let hue = 0; hue < 360; hue += 3) for (const c of [0.06, 0.1, 0.14, 0.19, 0.24]) for (const l of [42, 47, 50, 56]) {
+      const a = aaAccL(hue, c, l), fg = oklchLum(a, c, hue);
+      expect(a).toBeLessThanOrEqual(l);
+      for (const [bl, bc] of [[99.3, 0.003], [97, 0.02], [97.5, 0.018], [94.5, 0.03], [93, 0.035], [91, 0.045]] as const)
+        expect((oklchLum(bl, bc, hue) + 0.05) / (fg + 0.05), `${hue} ${c} ${l} on ${bl}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
