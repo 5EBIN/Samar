@@ -75,4 +75,44 @@ test.describe('regressions', () => {
       await expect(page.getByText(c.sample).or(page.getByRole('heading', { name: c.sample }))).toHaveCount(0);
     });
   }
+
+  // Bug 6: Image compressor, Image converter and Resize and crop work out a new result after every change. Until it
+  // came back, Save still saved the result for the settings (or the image) before the change: in the real-world pass,
+  // "1080 wide" then Save on a 17 MB PNG saved the 320 px result of the photo before it. Encodes are held back here so
+  // the new result is still on its way when Save is checked.
+  const holdEncodes = (page: Page) => page.addInitScript(() => {
+    const w = window as unknown as { __hold: boolean; __held: (() => void)[]; __release(): void };
+    w.__hold = false; w.__held = [];
+    const toBlob = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (this: HTMLCanvasElement, ...a: Parameters<HTMLCanvasElement['toBlob']>) {
+      if (w.__hold) { w.__held.push(() => toBlob.apply(this, a)); return; }
+      toBlob.apply(this, a);
+    };
+    w.__release = () => { w.__hold = false; for (const f of w.__held.splice(0)) f(); };
+  });
+  const hold = (page: Page) => page.evaluate(() => { (window as unknown as { __hold: boolean }).__hold = true; });
+  const releaseEncodes = (page: Page) => page.evaluate(() => (window as unknown as { __release(): void }).__release());
+  const heldEncodes = (page: Page) => page.evaluate(() => (window as unknown as { __held: unknown[] }).__held.length);
+  const stale: { route: string; save: string; change(page: Page): Promise<void>; name: RegExp }[] = [
+    { route: '/image/resize-and-crop', save: 'Save', change: p => p.getByRole('button', { name: '50%' }).click(), name: /^sample-700x450\.png$/ },
+    { route: '/image/image-compressor', save: 'Save image', change: p => p.locator('#qf').selectOption('image/jpeg'), name: /^sample\.jpg$/ },
+    { route: '/image/image-converter', save: 'Save as PNG', change: p => p.locator('#vq').fill('40'), name: /^sample\.png$/ },
+  ];
+  for (const c of stale) {
+    test(`Save waits for the result of the latest change on ${c.route}`, async ({ page }) => {
+      await holdEncodes(page);
+      await page.goto(c.route);
+      const save = page.getByRole('button', { name: c.save, exact: true });
+      await expect(save).toBeEnabled({ timeout: 30_000 }); // the sample's result is ready
+      await hold(page);
+      await c.change(page);
+      await expect.poll(() => heldEncodes(page)).toBeGreaterThanOrEqual(1); // the new result is on its way
+      await expect(save).toBeDisabled();
+      await releaseEncodes(page);
+      await expect(save).toBeEnabled({ timeout: 30_000 });
+      const dl = page.waitForEvent('download');
+      await save.click();
+      expect((await dl).suggestedFilename()).toMatch(c.name);
+    });
+  }
 });

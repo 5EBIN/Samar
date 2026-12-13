@@ -14,7 +14,9 @@ export default function ImageCompressor({ name }: { name: string }) {
   const [img, setImg] = useState<LoadedImage | null>(null);
   const [quality, setQuality] = useState(72);
   const [format, setFormat] = useState<Options['format']>('image/webp');
-  const [out, setOut] = useState<{ file: OutFile; saved: number } | null>(null);
+  // The result keeps the image and settings it was made from: Save is offered only for a result that matches what is
+  // on screen, not for the one before a change that is still being worked out.
+  const [out, setOut] = useState<{ file: OutFile; saved: number; from: [LoadedImage, number, Options['format']] } | null>(null);
   const [msg, setMsg] = useState<MsgState>(null);
   const seq = useRef(0);
 
@@ -23,10 +25,11 @@ export default function ImageCompressor({ name }: { name: string }) {
     const n = ++seq.current;
     try {
       const r = await runTool(imgcompress, [i.file], { quality: q, format: f });
-      if (n === seq.current) { setOut({ file: r.files[0]!, saved: r.stats!.saved! }); setMsg(null); }
-    } catch (e) { if (n === seq.current) setMsg({ kind: 'err', text: errorText(e) }); }
+      if (n === seq.current) { setOut({ file: r.files[0]!, saved: r.stats!.saved!, from: [i, q, f] }); setMsg(null); }
+    } catch (e) { if (n === seq.current) { setOut(null); setMsg({ kind: 'err', text: errorText(e) }); } }
   }, []);
   useEffect(() => { if (img) void run(img, quality, format); }, [img, quality, format, run]);
+  const ready = !!out && out.from[0] === img && out.from[1] === quality && out.from[2] === format;
 
   return (
     <div className="page">
@@ -45,7 +48,7 @@ export default function ImageCompressor({ name }: { name: string }) {
             <div className="stat"><span>Saved</span><b>{out ? out.saved + '%' : '–'}</b></div>
           </div>
           <Bar percent={out?.saved ?? 0} label="Size saved" />
-          <button className="btn p wide" disabled={!out} onClick={() => out && saveFile(out.file.name, out.file.bytes, out.file.type)}>Save image</button>
+          <button className="btn p wide" disabled={!ready} onClick={() => ready && saveFile(out.file.name, out.file.bytes, out.file.type)}>Save image</button>
           <Msg m={msg} />
         </div>
       </div>

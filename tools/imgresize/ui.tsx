@@ -15,11 +15,14 @@ export default function ResizeAndCrop({ name }: { name: string }) {
   const [w, setW] = useState(0);
   const [h, setH] = useState(0);
   const [lock, setLock] = useState(true);
-  const [out, setOut] = useState<OutFile | null>(null);
+  // The result keeps the image and settings it was made from: Save is offered only for a result that matches what is
+  // on screen, not for the one before a change that is still being worked out.
+  const [out, setOut] = useState<(OutFile & { from: { img: LoadedImage; ratio: number; w: number; h: number } }) | null>(null);
   const [url, setUrl] = useState('');
   const [msg, setMsg] = useState<MsgState>(null);
   const seq = useRef(0);
 
+  const ready = !!out && out.from.img === img && out.from.ratio === ratio && out.from.w === w && out.from.h === h;
   const src = (r = ratio) => (img ? cropRect(img.width, img.height, r) : [0, 0, 1, 1] as const);
   const dims = (r: number) => { const [, , sw, sh] = src(r); setW(Math.round(sw)); setH(Math.round(sh)); };
   const onImage = (i: LoadedImage) => { setImg(i); setRatio(0); setW(i.width); setH(i.height); };
@@ -36,7 +39,7 @@ export default function ResizeAndCrop({ name }: { name: string }) {
         const r = await runTool(imgresize, [img.file], { ratio, width: w, height: h });
         if (n !== seq.current) return;
         const f = r.files[0]!;
-        setOut(f); setMsg(null);
+        setOut({ ...f, from: { img, ratio, w, h } }); setMsg(null);
         setUrl(old => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(new Blob([f.bytes as BlobPart], { type: f.type })); });
       } catch (e) { if (n === seq.current) { setOut(null); setMsg({ kind: 'err', text: errorText(e) }); } }
     }, 250);
@@ -63,8 +66,8 @@ export default function ResizeAndCrop({ name }: { name: string }) {
           </div>
           {url && <img className="rprev checker" src={url} alt={`Preview at ${out?.name ?? ''}`} />}
           <div className="spread">
-            <span className="tag">{out ? `${w}×${h}px · ${kb(out.bytes.length)}` : ''}</span>
-            <button className="btn p" disabled={!out} onClick={() => out && saveFile(out.name, out.bytes, out.type)}>Save</button>
+            <span className="tag">{out ? `${out.from.w}×${out.from.h}px · ${kb(out.bytes.length)}` : ''}</span>
+            <button className="btn p" disabled={!ready} onClick={() => ready && saveFile(out.name, out.bytes, out.type)}>Save</button>
           </div>
           <Msg m={msg} />
         </div>
