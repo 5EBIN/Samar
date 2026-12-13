@@ -10,11 +10,11 @@ const tool = (page: Page) => page.locator('#main > .page:not(.lk-after)');
 test.describe('ported tools', () => {
   test('Search your files: keywords, then meaning search with the self-hosted blink-8M model', async ({ page, baseURL }) => {
     test.setTimeout(120_000);
-    const off: string[] = [], models: string[] = [];
+    const off: string[] = [], models: Promise<{ path: string; range: string | null }>[] = [];
     page.on('request', r => {
       const u = new URL(r.url());
       if (u.origin !== new URL(baseURL!).origin && u.protocol !== 'blob:' && u.protocol !== 'data:') off.push(r.url());
-      if (u.pathname.startsWith('/models/')) models.push(u.pathname);
+      if (u.pathname.startsWith('/models/')) models.push(r.headerValue('range').then(range => ({ path: u.pathname, range })));
     });
     await page.goto('/featured/search-your-files');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Search your files (local RAG)');
@@ -29,9 +29,60 @@ test.describe('ported tools', () => {
     await page.getByRole('checkbox', { name: /Meaning-based search/ }).check();
     await expect(page.getByText('[1] help-centre.md · para 1–3')).toBeVisible({ timeout: 90_000 });
     await expect(page.locator('.fl.hit .tag').first()).toHaveText('meaning');
-    expect(models.sort()).toEqual(['/models/v1/blink-8M/model.safetensors', '/models/v1/blink-8M/tokenizer.json']);
+
+    // Only the two files; the tokenizer once; the weights as distinct byte ranges that cover the file exactly once
+    // (the model store downloads files of 30 MB and more in 4 parallel parts: core/model-store.ts).
+    const reqs = await Promise.all(models);
+    const W = '/models/v1/blink-8M/model.safetensors', T = '/models/v1/blink-8M/tokenizer.json';
+    expect([...new Set(reqs.map(r => r.path))].sort()).toEqual([W, T]);
+    expect(reqs.filter(r => r.path === T)).toEqual([{ path: T, range: null }]);
+    const size = fs.statSync(`out${W}`).size;
+    const parts = reqs.filter(r => r.path === W).map(r => {
+      const m = /^bytes=(\d+)-(\d+)$/.exec(r.range ?? '');
+      expect(m, `range header ${r.range}`).not.toBeNull();
+      return [Number(m![1]), Number(m![2])] as const;
+    }).sort((a, b) => a[0] - b[0]);
+    expect(parts).toHaveLength(4);
+    expect(parts[0]![0]).toBe(0);
+    for (let i = 1; i < parts.length; i++) expect(parts[i]![0], 'no gap or overlap').toBe(parts[i - 1]![1] + 1);
+    expect(parts.at(-1)![1]).toBe(size - 1);
+
+    // The assembled file passed its sha256 check before use: the store caches a file only after the check passes and
+    // before handing it to the engine (core/model-store.ts fetchModel), so the cached copy must match the pinned hash.
+    const lock = JSON.parse(fs.readFileSync('models.lock.json', 'utf8')) as Record<string, { files: Record<string, string> }>;
+    const pinned = lock['blink-8M']!.files;
+    const cached = await page.evaluate(async paths => {
+      const c = await caches.open('lk-models-v1');
+      const out: Record<string, string | null> = {};
+      for (const p of paths) {
+        const r = await c.match(p);
+        out[p] = r ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('') : null;
+      }
+      return out;
+    }, [W, T]);
+    expect(cached).toEqual({ [W]: pinned['model.safetensors'], [T]: pinned['tokenizer.json'] });
+
     await expect(page.locator('.out')).toContainText('Question: can I get a reimbursement');
     expect(off).toEqual([]);
+  });
+
+  test('Search your files: a model file that fails its sha256 check is refused and never used', async ({ page }) => {
+    test.setTimeout(120_000);
+    // Flip one byte in the first part of the weights as it arrives.
+    await page.context().route('**/models/v1/blink-8M/model.safetensors', async route => {
+      const res = await route.fetch();
+      const body = Buffer.from(await res.body());
+      if ((route.request().headers()['range'] ?? 'bytes=0-').startsWith('bytes=0-')) body[100] = body[100]! ^ 0xff;
+      await route.fulfill({ response: res, body });
+    });
+    await page.goto('/featured/search-your-files');
+    await page.getByRole('textbox', { name: 'Question' }).fill('can I get a reimbursement');
+    await page.getByRole('checkbox', { name: /Meaning-based search/ }).check();
+    // The engine's integrity message is folded into the generic load message by loadOnce (engines/types.ts).
+    await expect(tool(page).getByRole('alert')).toHaveText('This tool could not load its engine. Check your connection, then reload the page and try again.', { timeout: 90_000 });
+    await expect(page.getByRole('checkbox', { name: /Meaning-based search/ })).not.toBeChecked();
+    await expect(page.locator('.fl.hit .tag', { hasText: 'meaning' })).toHaveCount(0);
+    expect(await page.evaluate(async () => !!(await (await caches.open('lk-models-v1')).match('/models/v1/blink-8M/model.safetensors')))).toBe(false);
   });
 
   test('Landing page generator: six previews in shadow roots, exports with embedded fonts, PNG, no CSP report', async ({ page, baseURL }) => {
