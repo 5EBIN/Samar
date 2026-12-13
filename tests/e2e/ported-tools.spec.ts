@@ -370,6 +370,23 @@ test.describe('ported tools', () => {
     await expect(page.getByLabel('Text to count')).toHaveValue(/Given this schema/);
   });
 
+  test('Prompt library: a search that hides the selected template moves the editor; nothing visible clears it and disables Copy', async ({ page }) => {
+    await page.goto('/ai/prompt-library');
+    const editor = page.getByRole('heading', { level: 2 }).first();
+    const first = await editor.textContent();
+    await page.getByLabel('Search templates').fill('sql');
+    await expect(editor).toHaveText('SQL from plain English');
+    await expect(page.locator('.pc.on')).toHaveText(/SQL from plain English/);
+    await page.getByLabel('Search templates').fill('zzzz-no-such-template');
+    await expect(editor).toHaveText('No template selected');
+    await expect(page.getByRole('button', { name: 'Copy prompt' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Count tokens' })).toBeDisabled();
+    await expect(page.locator('.out')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await expect(editor).toHaveText(first!);
+    await expect(page.getByRole('button', { name: 'Copy prompt' })).toBeEnabled();
+  });
+
   test('Token counter: the sample, then cleared, then code counted as code', async ({ page }) => {
     await page.goto('/ai/token-counter');
     await expect(page.locator('.stat', { hasText: 'Words' })).toContainText('32');

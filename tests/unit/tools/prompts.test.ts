@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { promptProblems, type Prompt } from '@/lib/content/schema';
 import { PROMPTS } from '@/lib/prompts';
 import { tokRange } from '@/lib/tokens';
-import { cleanValue, fill, fillParts, fit, loopScript, prompts, score, search } from '@/tools/prompts/tool';
+import { cleanValue, fill, fillParts, fit, loopScript, prompts, score, search, shownPrompt } from '@/tools/prompts/tool';
 import { count, MAX_CHARS, SAMPLE, tokens } from '@/tools/tokens/tool';
 import { nodeCtx } from '../../helpers-tools';
 
@@ -91,5 +91,27 @@ describe('Token counter', () => {
     const r = await tokens.pipeline(nodeCtx, [], { text: 'abcd efgh' });
     expect(r.message).toBe('About 4 tokens (likely 3 to 5).');
     expect(() => count('x'.repeat(MAX_CHARS + 1))).toThrow('too long');
+  });
+});
+
+describe('prompt library: the editor follows the visible list (Sebin, 2026-12-13)', () => {
+  const sql = PROMPTS.find(p => p.title === 'SQL from plain English')!.id, first = PROMPTS[0]!.id;
+  it('keeps the selected template while it is visible', () => {
+    expect(shownPrompt(first, search(none))).toBe(first);
+    expect(shownPrompt(sql, search({ ...none, q: 'sql' }))).toBe(sql);
+  });
+  it('a filter or search that hides it selects the first visible one', () => {
+    // After a reload the selection is the first template; the Starred filter then hides it.
+    expect(first).not.toBe(sql);
+    expect(shownPrompt(first, search({ ...none, starred: [sql] }))).toBe(sql);
+    const q = search({ ...none, q: 'sql' });
+    expect(q.some(p => p.id === first)).toBe(false);
+    expect(shownPrompt(first, q)).toBe(q[0]!.id);
+  });
+  it('nothing visible: no template (the editor clears and Copy is disabled); then the first visible one again', () => {
+    expect(shownPrompt(first, search({ ...none, q: 'zzzz-no-such-template' }))).toBeNull();
+    expect(shownPrompt(sql, search({ ...none, starred: [] }))).toBeNull();
+    expect(shownPrompt(null, search(none))).toBe(first);
+    expect(shownPrompt(null, [])).toBeNull();
   });
 });

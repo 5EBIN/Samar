@@ -6,7 +6,7 @@ import { putHand, takeHandPrompt } from '@/core/handoff';
 import { copyText } from '@/core/save';
 import { PROMPTS } from '@/lib/prompts';
 import routes from '@/manifest/routes.json';
-import { BIG_VARS, CATEGORIES, fillParts, fit, loopScript, ROLES, search } from './tool';
+import { BIG_VARS, CATEGORIES, fillParts, fit, loopScript, ROLES, search, shownPrompt } from './tool';
 
 const STARS = 'stars';
 /** Starred template ids, kept in this browser only (as in the demo). Anything that is not a list of known ids is ignored. */
@@ -25,7 +25,7 @@ export default function PromptLibrary({ name }: { name: string }) {
   const [role, setRole] = useState<string | null>(null);
   const [onlyStars, setOnlyStars] = useState(false);
   const [stars, setStars] = useState<string[]>([]);
-  const [sel, setSel] = useState(PROMPTS[0]!.id);
+  const [sel, setSel] = useState<string | null>(PROMPTS[0]!.id);
   const [values, setValues] = useState<Record<string, string>>({});
   const ed = useRef<HTMLDivElement>(null);
 
@@ -42,8 +42,11 @@ export default function PromptLibrary({ name }: { name: string }) {
   };
 
   const list = useMemo(() => search({ q, category, role, starred: onlyStars ? stars : null }), [q, category, role, onlyStars, stars]);
-  const p = PROMPTS.find(x => x.id === sel) ?? PROMPTS[0]!;
-  const parts = useMemo(() => fillParts(p.body, values), [p, values]);
+  // When a filter or search hides the selected template, the editor follows the list (shownPrompt).
+  const shown = shownPrompt(sel, list);
+  useEffect(() => { if (shown !== sel) { setSel(shown); setValues({}); } }, [shown, sel]);
+  const p = shown ? PROMPTS.find(x => x.id === shown) ?? null : null;
+  const parts = useMemo(() => (p ? fillParts(p.body, values) : []), [p, values]);
   const text = parts.map(x => x.text).join(''), f = fit(text);
   const pick = (id: string) => { setSel(id); setValues({}); if (window.innerWidth < 1080) ed.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   const clear = () => { setCategory('All'); setRole(null); setOnlyStars(false); setQ(''); };
@@ -74,6 +77,14 @@ export default function PromptLibrary({ name }: { name: string }) {
           </div>
         </div>
         <div className="card" ref={ed}>
+          {!p ? <>
+            <h2>No template selected</h2>
+            <p className="sub">No template matches the filters. Clear them to pick one.</p>
+            <div className="row mt12">
+              <button type="button" className="btn p" disabled>Copy prompt</button>
+              <button type="button" className="btn" disabled>Count tokens</button>
+            </div>
+          </> : <>
           <h2>{p.title}</h2>
           <div>{[p.category, ...p.tags].map(t => <span key={t} className="tag">{t}</span>)}</div>
           <div className="vars">
@@ -107,6 +118,7 @@ export default function PromptLibrary({ name }: { name: string }) {
             <summary>Example output</summary>
             <div className="out mt10">{p.example_output}</div>
           </details>
+          </>}
         </div>
       </div>
       <p className="note">Search ranks by keyword: title first, then tags, then the template text. Stars stay in this browser.</p>

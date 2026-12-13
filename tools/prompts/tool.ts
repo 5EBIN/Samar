@@ -28,6 +28,13 @@ export function score(p: Prompt, q: string) {
 
 export type Filter = { q: string; category: string; role: string | null; starred: string[] | null };
 /** Matching templates, best first; ties keep the library's order. */
+/** The template the editor shows (Sebin, 2026-12-13): the selected one while it is in the visible list, else the first
+ *  visible one, else none (the editor clears and Copy is disabled). Applies after a reload too, since the list is
+ *  recomputed from the filters on every render. */
+export function shownPrompt(selected: string | null, visible: readonly { id: string }[]): string | null {
+  return selected && visible.some(p => p.id === selected) ? selected : visible[0]?.id ?? null;
+}
+
 export function search(f: Filter, list: readonly Prompt[] = PROMPTS): Prompt[] {
   return list.map((p, i) => ({ p, i, s: score(p, f.q) }))
     .filter(({ p, s }) => s > 0 && (f.category === 'All' || p.category === f.category) && (!f.role || p.role === f.role) && (!f.starred || f.starred.includes(p.id)))
