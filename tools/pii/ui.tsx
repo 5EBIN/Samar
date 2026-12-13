@@ -15,7 +15,7 @@ export default function PiiRedactor({ name }: { name: string }) {
   useEffect(() => { setText(takeHandText() ?? SAMPLE); }, []);
   const r = useMemo(() => { try { return { ok: redact(text, on) } as const; } catch (e) { return { err: errorText(e) } as const; } }, [text, on]);
   const toggle = (k: Kind) => setOn(on.includes(k) ? on.filter(x => x !== k) : KINDS.filter(x => x === k || on.includes(x)));
-  const parts = r.ok ? r.ok.text.split(/(\[(?:KEY|JWT|EMAIL|CARD|PHONE|IP)_\d+\])/) : [];
+  const parts = r.ok ? r.ok.text.split(/(\[(?:KEY|JWT|EMAIL|IBAN|CARD|PHONE|IP)_\d+\])/) : [];
 
   return (
     <div className="page">
@@ -38,6 +38,7 @@ export default function PiiRedactor({ name }: { name: string }) {
           </div>
           {r.err && <div className="msg err mt10" role="alert">{r.err}</div>}
           <div className="out mt10" aria-label="Redacted text">{parts.map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : <span key={i}>{p}</span>))}</div>
+          {r.ok?.notes.length ? <ul className="msg warn mt10" role="status">{r.ok.notes.map((n, i) => <li key={i}>{n}</li>)}</ul> : null}
           {r.ok && (
             <div className="stats mt12">
               {RULES.filter(([k]) => on.includes(k)).map(([k, label]) => <div key={k} className="stat"><span>{label}</span><b>{r.ok.counts[k]}</b></div>)}

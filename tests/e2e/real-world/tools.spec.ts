@@ -797,6 +797,10 @@ test.describe('AI tools', () => {
       await expect(out).not.toContainText('mariam.h@example.ae');
       await expect(out).not.toContainText('123 4567');
       await expect(out).toContainText('مرحبا، اسمي مريم.');
+      await expect(out).toContainText('الحساب [IBAN_1] شكرا.'); // was "AE[PHONE_2]" before IBAN was its own kind
+      await page.getByLabel('Your text').fill(ar.replace('AE07', 'AE08'));
+      await expect(page.getByRole('status').filter({ hasText: 'IBAN at line 1' })).toContainText("its check digits don't match (mod-97)");
+      await page.getByLabel('Your text').fill(ar);
       rec.note(`PII redactor, Arabic: "${(await out.textContent())!.trim()}"`);
     });
     await mobile(rec, page, '/ai/pii-and-secret-redactor', 'pii redactor', async () => {

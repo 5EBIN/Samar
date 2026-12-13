@@ -62,7 +62,7 @@ describe('Word counter: long text counts in the worker (Sebin, 2026-12-13)', () 
     expect(words.engines).toEqual(['textcount']);
     expect(SYNC_CHARS).toBe(50_000);
     const seen: string[] = [];
-    const ctx = fakeCtx({ 'textcount:count': (i: { text: string }) => { seen.push(i.text); return countText(i.text); } });
+    const ctx = fakeCtx({ 'textcount:count': i => { seen.push(String(i.text)); return countText(String(i.text)); } });
     const r = await words.pipeline(ctx, [], { text: 'two words' });
     expect(seen).toEqual(['two words']);
     expect(r.stats).toMatchObject({ words: 2 });

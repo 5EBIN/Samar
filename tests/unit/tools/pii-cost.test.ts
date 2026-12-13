@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { cost, EXAMPLE_ROWS, headline, money, monthly, parseSaved, ranked, type Row } from '@/tools/cost/tool';
-import { KINDS, luhn, pii, redact, SAMPLE } from '@/tools/pii/tool';
+import { checkIban, IBAN_LEN, iban97, KINDS, luhn, pii, redact, SAMPLE } from '@/tools/pii/tool';
 import { nodeCtx } from '../../helpers-tools';
 
 describe('PII redactor', () => {
   it('replaces every kind in the sample and drops the hidden character', () => {
     const r = redact(SAMPLE, KINDS);
     expect(r.text).toBe('Hi team, customer Priya Nair ([EMAIL_1], [PHONE_1]) says checkout fails.\nServer [IP_1] logs show key [KEY_1] used with card [CARD_1].\nSession: [JWT_1]');
-    expect(r.counts).toEqual({ key: 1, jwt: 1, email: 1, card: 1, phone: 1, ip: 1 });
+    expect(r.counts).toEqual({ iban: 0, key: 1, jwt: 1, email: 1, card: 1, phone: 1, ip: 1 });
+    expect(r.notes).toEqual([]);
     expect(r.hidden).toBe(1);
   });
   it('gives the same value the same placeholder, whatever its spacing', () => {
@@ -29,6 +30,51 @@ describe('PII redactor', () => {
     expect(new TextDecoder().decode(r.files[0]!.bytes)).toBe('<img src=x onerror=alert(1)> [EMAIL_1]');
     expect(r.message).toBe('Replaced 1 value. Names and street addresses are not found by these rules, so check the text.');
     await expect(pii.pipeline(nodeCtx, [], { text: 'x', kinds: ['name' as never] })).rejects.toThrow();
+  });
+});
+
+describe('PII redactor: IBAN as its own kind (Sebin, 2026-12-13)', () => {
+  it('mod-97 and the country length table (ISO 13616 examples)', () => {
+    for (const v of ['GB82WEST12345698765432', 'DE89370400440532013000', 'AE070331234567890123456', 'SA0380000000608010167519', 'FR1420041010050500013M02606', 'NO9386011117947'])
+      expect(checkIban(v), v).toEqual({ ok: true, len: v.length });
+    expect(iban97('GB82WEST12345698765433')).toBe(false);
+    expect(Object.keys(IBAN_LEN)).toHaveLength(89);
+    expect([IBAN_LEN.AE, IBAN_LEN.GB, IBAN_LEN.DE, IBAN_LEN.SA, IBAN_LEN.NO, IBAN_LEN.LC, IBAN_LEN.RU]).toEqual([23, 22, 22, 24, 15, 32, 33]);
+    expect(checkIban('ZZ82WEST12345698765432')).toBeNull();
+    expect(checkIban('GB82WEST1234569876543')).toEqual({ ok: false, len: 21, why: 'has 21 characters; GB IBANs have 22' });
+    expect(checkIban('GB83WEST12345698765432')).toMatchObject({ ok: false, why: "its check digits don't match (mod-97), so a character may be mistyped" });
+  });
+  it('redacts IBANs, written compact or in groups of four, before their digits can be taken for a phone or card', () => {
+    const r = redact('Pay to GB82 WEST 1234 5698 7654 32 or GB82WEST12345698765432; DE89 3704 0044 0532 0130 00 too. Call +971 50 123 4567.', KINDS);
+    expect(r.text).toBe('Pay to [IBAN_1] or [IBAN_1]; [IBAN_2] too. Call [PHONE_1].');
+    expect(r.counts.iban).toBe(2);
+    expect(r.notes).toEqual([]);
+    // The Arabic sample of the real-world pass, which came out as "AE[PHONE_2]" before.
+    const ar = redact('الحساب AE070331234567890123456 شكرا.', KINDS);
+    expect(ar.text).toBe('الحساب [IBAN_1] شكرا.');
+  });
+  it('stops at the country\'s length, so a code after the IBAN is kept', () => {
+    expect(redact('GB82 WEST 1234 5698 7654 32 REF 22', ['iban']).text).toBe('[IBAN_1] REF 22');
+    expect(redact('GB82WEST12345698765432 DUE', ['iban']).text).toBe('[IBAN_1] DUE');
+  });
+  it('says what is wrong and where for an IBAN that fails a check, and redacts it all the same', () => {
+    const r = redact('Hello\nOld account: GB83 WEST 1234 5698 7654 32\nShort: AE07 0331 2345 6789 0123', ['iban']);
+    expect(r.text).toBe('Hello\nOld account: [IBAN_1]\nShort: [IBAN_2]');
+    expect(r.notes).toEqual([
+      "IBAN at line 2, character 14 (GB83 WEST…): its check digits don't match (mod-97), so a character may be mistyped. Redacted anyway.",
+      'IBAN at line 3, character 8 (AE07 0331…): has 20 characters; AE IBANs have 23. Redacted anyway.',
+    ]);
+    for (const n of r.notes) expect(n).not.toMatch(/\binvalid\b/i);
+  });
+  it('leaves codes that are not IBANs: unknown country codes, lower case, short runs, and IBANs switched off', () => {
+    expect(redact('Part ZZ12ABCDEFGHIJK and QX99 1234 5678 9012', ['iban']).text).toBe('Part ZZ12ABCDEFGHIJK and QX99 1234 5678 9012');
+    expect(redact('gb82west12345698765432', ['iban']).text).toBe('gb82west12345698765432');
+    expect(redact('GB12 3456', ['iban']).text).toBe('GB12 3456');
+    expect(redact('GB82WEST12345698765432', ['email']).text).toBe('GB82WEST12345698765432');
+  });
+  it('the message carries the notes', async () => {
+    const r = await pii.pipeline(nodeCtx, [], { text: 'GB83WEST12345698765432', kinds: [...KINDS] });
+    expect(r.message).toBe("Replaced 1 value. Names and street addresses are not found by these rules, so check the text. IBAN at line 1, character 1 (GB83WEST1…): its check digits don't match (mod-97), so a character may be mistyped. Redacted anyway.");
   });
 });
 
