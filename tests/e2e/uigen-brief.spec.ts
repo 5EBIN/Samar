@@ -66,3 +66,29 @@ test('Landing page generator: the fuller brief adds hours, menu, contact links, 
   expect(text).toContain('item 2,note,30 minutes');
   expect(off).toEqual([]);
 });
+
+// Business type and style from a free-text brief, matched with blink-8M on the device (Sebin, 2026-12-13, group 3).
+test('Landing page generator: "Suggest type and style" picks the type when sure and asks when not', async ({ page, baseURL }) => {
+  test.setTimeout(120_000);
+  const off: string[] = [];
+  page.on('request', r => { const u = new URL(r.url()); if (u.origin !== new URL(baseURL!).origin && !['blob:', 'data:'].includes(u.protocol)) off.push(r.url()); });
+  await page.goto('/featured/landing-page-generator');
+  await expect(page.locator('.ugt')).toHaveCount(6);
+  const info = page.locator('.ug2 > p.note').first();
+  // Sure about both: the type switches (its sample comes in) and the style follows the style words.
+  await page.locator('#ugds').fill('family doctor and dental check-ups, moody dark luxury feel');
+  await page.getByRole('button', { name: 'Suggest type and style' }).click();
+  await expect(page.locator('.ugmt')).toContainText(/Type: Clinic \(match 0\.\d\d\)/, { timeout: 60_000 });
+  await expect(page.locator('#ugty')).toHaveValue('clinic');
+  await expect(page.locator('.ugmt')).toContainText(/Style: Elegant-dark \(match 0\.\d\d\)/);
+  await expect(info).toContainText('style: Elegant-dark (drawn with Editorial for now)');
+  // Not sure: it offers the three nearest types and the recipe's styles, and picks nothing itself.
+  await page.locator('#ugds').fill('asdf qwer zxcv');
+  await page.getByRole('button', { name: 'Suggest type and style' }).click();
+  await expect(page.locator('.ugmt')).toContainText('Which type fits best?');
+  await expect(page.locator('#ugty')).toHaveValue('clinic');
+  await expect(page.locator('.ugmt').getByRole('button')).toHaveCount(3 + 3);
+  await page.locator('.ugmt').getByRole('button', { name: 'Minimal' }).click();
+  await expect(info).toContainText('style: Minimal (drawn with Clean for now)');
+  expect(off).toEqual([]);
+});

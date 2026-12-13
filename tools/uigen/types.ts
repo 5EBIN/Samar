@@ -1,3 +1,4 @@
+import { RECIPES } from './recipes';
 // Business types for the landing page generator, each with a made-up sample brief that matches it (Sebin, 2026-12-13:
 // "samples must match the chosen business type"; the demo's finance sample is gone). Recipes (sections, order rules,
 // macrostructures, families, copy patterns) are added to the same table.
@@ -55,8 +56,11 @@ const ITEMS: Partial<Record<TypeId, [string, string]>> = {
   portfolio: ['Services', 'Services'], saas: ['Prices', 'Prices'], agency: ['Services', 'Services'], nonprofit: ['Ways to help', 'Help'],
 };
 const ABOUT: Partial<Record<TypeId, string>> = { clinic: 'Who we care for', tutor: 'Who we teach', nonprofit: 'Who we help', event: "Who it's for", agency: 'Who we work with', portfolio: 'Who I work with' };
-/** Neutral headings by business type (copy patterns; the recipes in group 3 add more). */
+/** Headings by business type: the recipe's copy patterns (recipes.ts); neutral ones with no type. */
 export const COPY = {
+  featHead: (t: TypeId | null) => (t ? RECIPES[t].copy.feat : 'What you get'),
+  ctaHead: (t: TypeId | null, name: string, short = false) => (t ? RECIPES[t].copy.cta(name) : short ? 'Get started' : `Get started with ${name}`),
+  quoteHead: (t: TypeId | null) => (t ? RECIPES[t].copy.quote : 'What customers say'),
   itemsHead: (t: TypeId | null) => (t && ITEMS[t]?.[0]) || 'Services and prices',
   itemsNav: (t: TypeId | null) => (t && ITEMS[t]?.[1]) || 'Services',
   aboutHead: (t: TypeId | null) => (t && ABOUT[t]) || "Who it's for",

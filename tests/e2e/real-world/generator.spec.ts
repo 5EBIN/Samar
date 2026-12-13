@@ -279,7 +279,8 @@ test.describe('real-world landing page generator: content only from the brief', 
     await rec.step('Clear sample: an empty brief', 'edge', async () => {
       await page.getByRole('button', { name: 'Clear sample' }).click();
       await expect(page.locator('#ugn')).toHaveValue('');
-      await expect(info(page)).toContainText('style: Clean · 4 distinct picks. Only 4 different pages fit this brief; add features, customer quotes, stats, questions, customer logos, plans, services with prices, photos or an audience for more.');
+      // Group 3 (Sebin, 12-13): the type stays SaaS, so its recipe picks the Minimal family and names its own sections (plans, questions) first.
+      await expect(info(page)).toContainText('style: Minimal (drawn with Clean for now) · 4 distinct picks. Only 4 different pages fit this brief; add features, plans, questions, customer quotes, stats, customer logos, services with prices, photos or an audience for more.');
       await expect(page.locator('.ugt')).toHaveCount(4);
       await expect(page.getByText('Sample brief')).toHaveCount(0);
     });

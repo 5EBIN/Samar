@@ -4,6 +4,7 @@
 // (patent watch, HANDOFF §21): no import of an existing page, and no trained quality model.
 import { csvCell, FORMULA_START } from '@/lib/csv';
 import { andList, parseEmail, parseHours, parseItems, parseLangs, parsePhone, parseSocial, type Tone } from './brief';
+import { keepsOrder, RECIPES, type Part, type Recipe } from './recipes';
 import { COPY, type TypeId } from './types';
 import { h, toHtml, escAttr, escText, type VNode } from './vdom';
 
@@ -138,10 +139,10 @@ export const L: Record<Kind, Record<string, Variant>> = {
     marquee: { f: 'b', d: 1, h: (c, x) => sec('lgs mq', h('div', null, [...c.logos, ...c.logos].flatMap((l, i) => i ? [h('i', null, '✦'), h('span', null, l)] : [h('span', null, l)]))) },
   },
   feat: {
-    grid: { f: 'cb', d: 3, h: (c, x) => sec(null, h('h2', null, 'What you get'), h('div', { class: `g c${cols(c.feats.length)}` }, c.feats.map(f => h('div', { class: 'cd' }, h('i', { class: 'ic' }), h('h3', null, f[0]), p(null, f[1]))))) },
-    bento: { f: 'b', d: 3, need: c => c.feats.length >= 3 && c.feats.length <= 5, h: (c, x) => sec(null, h('h2', null, 'What you get'), h('div', { class: 'bn' }, c.feats.map((f, i, all) => h('div', { class: bentoClass(i, all.length) }, h('h3', null, f[0]), p(null, f[1]))))) },
+    grid: { f: 'cb', d: 3, h: (c, x) => sec(null, h('h2', null, COPY.featHead(c.type)), h('div', { class: `g c${cols(c.feats.length)}` }, c.feats.map(f => h('div', { class: 'cd' }, h('i', { class: 'ic' }), h('h3', null, f[0]), p(null, f[1]))))) },
+    bento: { f: 'b', d: 3, need: c => c.feats.length >= 3 && c.feats.length <= 5, h: (c, x) => sec(null, h('h2', null, COPY.featHead(c.type)), h('div', { class: 'bn' }, c.feats.map((f, i, all) => h('div', { class: bentoClass(i, all.length) }, h('h3', null, f[0]), p(null, f[1]))))) },
     rows: { f: 'ceb', d: 2, need: c => c.feats.length >= 2, h: (c, x) => sec(null, h('h2', null, 'How it works'), c.feats.map((f, i) => h('div', { class: 'zr tx' }, h('div', null, h('p', { class: 'num' }, String(i + 1).padStart(2, '0')), h('h3', null, f[0])), p(null, f[1])))) },
-    list: { f: 'ce', d: 2, h: (c, x) => sec('two', h('h2', null, 'What you get'), h('dl', null, c.feats.map(f => h('div', null, h('dt', null, f[0]), f[1] ? h('dd', null, f[1]) : null)))) },
+    list: { f: 'ce', d: 2, h: (c, x) => sec('two', h('h2', null, COPY.featHead(c.type)), h('dl', null, c.feats.map(f => h('div', null, h('dt', null, f[0]), f[1] ? h('dd', null, f[1]) : null)))) },
     steps: { f: 'cb', d: 2, need: c => c.feats.length % 3 === 0, h: (c, x) => sec(null, h('h2', null, 'How it works'), h('ol', { class: 'st' }, c.feats.map((f, i) => h('li', null, h('b', null, i + 1), h('h3', null, f[0]), p(null, f[1]))))) },
   },
   about: {
@@ -169,7 +170,7 @@ export const L: Record<Kind, Record<string, Variant>> = {
   },
   quote: {
     big: { f: 'ceb', d: 1, h: (c, x) => sec('qb', h('blockquote', null, `“${c.quotes[0]![0]}”`), cite(c.quotes[0]![1], c.quotes[0]![2])) },
-    grid: { f: 'cb', d: 2, need: c => c.quotes.length >= 2, h: (c, x) => sec(null, h('h2', null, 'What customers say'), h('div', { class: `g c${cols(c.quotes.length)}` }, c.quotes.map(q => h('figure', { class: 'cd' }, h('p', null, `“${q[0]}”`), cite(q[1], q[2]))))) },
+    grid: { f: 'cb', d: 2, need: c => c.quotes.length >= 2, h: (c, x) => sec(null, h('h2', null, COPY.quoteHead(c.type)), h('div', { class: `g c${cols(c.quotes.length)}` }, c.quotes.map(q => h('figure', { class: 'cd' }, h('p', null, `“${q[0]}”`), cite(q[1], q[2]))))) },
     pull: { f: 'e', d: 1, h: (c, x) => sec('pq', h('blockquote', null, c.quotes[0]![0]), h('cite', null, [c.quotes[0]![1], c.quotes[0]![2]].filter(Boolean).join(', '))) },
   },
   price: {
@@ -184,9 +185,9 @@ export const L: Record<Kind, Record<string, Variant>> = {
     grid: { f: 'b', d: 2, h: (c, x) => sec(null, h('h2', null, 'Questions'), h('div', { class: `g c${c.faqs.length % 2 ? 1 : 2}` }, c.faqs.map(q => h('div', null, h('h3', null, q[0]), p(null, q[1]))))) },
   },
   cta: {
-    band: { f: 'ceb', d: 1, acc: 1, h: (c, x) => sec('cta', h('h2', null, 'Get started'), B1(c, x, 'b1 inv')) },
-    quiet: { f: 'ce', d: 1, h: (c, x) => sec('ctq', h('h2', null, `Get started with ${c.name}`), acts(B1(c, x), b2(c, x))) },
-    dark: { f: 'b', d: 1, dark: 1, h: (c, x) => sec('cta dk', h('h2', null, `Get started with ${c.name}`), B1(c, x)) },
+    band: { f: 'ceb', d: 1, acc: 1, h: (c, x) => sec('cta', h('h2', null, COPY.ctaHead(c.type, c.name, true)), B1(c, x, 'b1 inv')) },
+    quiet: { f: 'ce', d: 1, h: (c, x) => sec('ctq', h('h2', null, COPY.ctaHead(c.type, c.name)), acts(B1(c, x), b2(c, x))) },
+    dark: { f: 'b', d: 1, dark: 1, h: (c, x) => sec('cta dk', h('h2', null, COPY.ctaHead(c.type, c.name)), B1(c, x)) },
   },
   foot: {
     cols: { f: 'ceb', h: (c, x) => h('footer', null, h('div', null, brand(c), p(null, c.sub ? `${c.sub.split('.')[0]}.` : '')),
@@ -227,20 +228,26 @@ export function available(c: Content): Set<Slot> {
 /** Grammar: nav hero [logos] MIDDLE cta foot (the fuller brief adds who it's for, services, photos and the visit
  * section: who it's for early or after the features, photos after the services or near the end, visit last), with only the sections the content fills. Proof comes early or after the
  * features, and before pricing whenever the page has both; features, quotes and pricing always show when there is content for them. */
-export function plans(av: Set<Slot>): Slot[][] {
+export function plans(av: Set<Slot>, rec?: Recipe): Slot[][] {
   const out: Slot[][] = [], seen = new Set<string>();
-  const opt = (k: Slot) => (av.has(k) ? [0, 1] : [0]);
+  // A recipe's required sections are always placed when the brief fills them.
+  const opt = (k: Slot) => (av.has(k) ? (rec?.required.includes(k as Part) ? [1] : [0, 1]) : [0]);
   const pos = (k: Slot) => (av.has(k) ? [0, 1] : [-1]);
+  // With a recipe, services can come before the features and photos before them too, so its order rules can apply.
+  const ipos = av.has('items') ? (rec ? [0, 1] : [1]) : [-1];
+  const gpos2 = (k: Slot) => (av.has(k) ? (rec ? [2, 0, 1] : [0, 1]) : [-1]);
   for (const logos of opt('logos')) for (const stats of opt('stats')) for (const faq of opt('faq')) for (const qpos of pos('quote'))
-  for (const apos of pos('about')) for (const gpos of pos('gallery')) {
+  for (const apos of pos('about')) for (const gpos of gpos2('gallery')) for (const ip of ipos) {
     const m: Slot[] = [];
     if (logos) m.push('logos');
     if (qpos === 0) m.push('quote');
     if (apos === 0) m.push('about');
     if (stats) m.push('stats');
+    if (ip === 0) m.push('items');
+    if (gpos === 2) m.push('gallery');
     if (av.has('feat')) m.push('feat');
     if (apos === 1) m.push('about');
-    if (av.has('items')) m.push('items');
+    if (ip === 1) m.push('items');
     if (gpos === 0) m.push('gallery');
     if (qpos === 1) m.push('quote');
     if (av.has('price')) m.push('price');
@@ -248,6 +255,7 @@ export function plans(av: Set<Slot>): Slot[][] {
     if (gpos === 1) m.push('gallery');
     if (av.has('visit')) m.push('visit');
     if (m.includes('price') && m.indexOf('quote') > m.indexOf('price')) continue;
+    if (rec && !keepsOrder(rec, m)) continue;
     const k = m.join();
     if (seen.has(k)) continue;
     seen.add(k); out.push(m);
@@ -266,7 +274,10 @@ export function build(fam: FamilyId, c: Content, seed: number): Candidate[] {
   let s = seed || 1;
   const r = () => (s = s * 16807 % 2147483647) / 2147483647;
   const cands: Candidate[] = [];
-  for (const plan of plans(available(c))) {
+  const av = available(c), rec = c.type ? RECIPES[c.type] : undefined;
+  let ps = plans(av, rec);
+  if (!ps.length) ps = plans(av); // a recipe's order rules never leave a brief with no page
+  for (const plan of ps) {
     const kinds: Kind[] = ['nav', 'hero', ...plan, 'cta', 'foot'];
     const opts = kinds.map(k => ok(k));
     if (opts.some(o => !o.length)) continue;
@@ -304,8 +315,12 @@ export function build(fam: FamilyId, c: Content, seed: number): Candidate[] {
 }
 
 /** Why a set has fewer than six pages: the content that would allow more. */
+const PART_NAME: Record<Part, string> = { feat: 'features', quote: 'customer quotes', stats: 'stats', faq: 'questions', logos: 'customer logos',
+  price: 'plans', items: 'services with prices', gallery: 'photos', about: 'an audience', visit: 'opening hours, an address or a phone number' };
 export function missing(c: Content): string[] {
   const av = available(c), m: string[] = [];
+  // The recipe's own sections first: what a page for this business needs most.
+  if (c.type) for (const k of RECIPES[c.type].required) if (!av.has(k) && (k !== 'price' || c.goal === 'sell')) m.push(PART_NAME[k]);
   if (!av.has('feat')) m.push('features');
   if (!av.has('quote')) m.push('customer quotes');
   if (!av.has('stats')) m.push('stats');
@@ -315,7 +330,7 @@ export function missing(c: Content): string[] {
   if (!av.has('items')) m.push('services with prices');
   if (!av.has('gallery')) m.push('photos');
   if (!av.has('about')) m.push('an audience');
-  return m;
+  return [...new Set(m)];
 }
 
 export function css(t: Theme, F: Family, scale: number): string {

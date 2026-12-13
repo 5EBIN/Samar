@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { parseCsv } from '@/lib/csv';
 import { checkInput, ToolError, type ToolDef } from '../types';
-import { TONES } from './brief';
+import { TONES, type Tone } from './brief';
+import { FAMILIES, FAMILY_IDS, RECIPES, type FamilyKey } from './recipes';
 import { SAMPLES, TYPE_IDS, type TypeId } from './types';
 import {
   build, content, exportDoc, FAM, famFor, featuresText, fileBase, fromCsv, GOALS, hex2lch, missing, mood, page,
@@ -30,7 +31,8 @@ export const Options = z.object({
   tone: z.enum(TONES).default('auto'),
   social: z.string().max(3000).default(''),
   langs: z.string().max(300).default(''),
-  style: z.enum(['auto', 'clean', 'editorial', 'bold']),
+  /** The look: Match the brief, one of the ten families, or 'clean' (the demo's style, kept for old CSVs and tests). */
+  style: z.enum(['auto', 'clean', ...FAMILY_IDS]),
   colour: z.string().regex(/^#[0-9a-f]{6}$/i).nullable(),
   dark: z.boolean(),
   seed: z.number().int().min(1).max(MAX_SEED),
@@ -58,7 +60,7 @@ export const SHIFTS = [0, 0, 12, -12, 24, -24];
 
 const list = (x: string[]) => (x.length > 1 ? `${x.slice(0, -1).join(', ')} or ${x.at(-1)}` : x[0] ?? 'more content');
 export type Result = { cand: Candidate; page: Page };
-export type Generated = { content: Content; fam: FamilyId; results: Result[]; info: string };
+export type Generated = { content: Content; fam: FamilyId; family: FamilyKey | 'clean'; results: Result[]; info: string };
 
 /** Brief in, up to six pages out. Same brief and seed, same pages. Fewer than six only where the content allows no
  * more, and the info line says what would allow more. */
@@ -68,15 +70,25 @@ export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Im
   const c = content({ ...o, photos: md.photos, logo: md.logo, extra });
   const txt = `${o.name} ${o.sub} ${o.tag} ${o.audience}`;
   const [hue, m] = mood(txt);
-  const fam: FamilyId = o.style === 'auto' ? famFor(m, txt, o.tone) : o.style;
+  const fk = familyFor(o.style, o.tone, o.type);
+  const fam: FamilyId = fk === 'clean' ? 'clean' : FAMILIES[fk].surface;
   const cands = build(fam, c, o.seed);
   const lc = o.colour ? hex2lch(o.colour) : null, base = lc ? Math.round(lc.H) : hue;
   const results = cands.map((cand, i) => ({ cand, page: page(c, cand, fam, (base + (lc ? 0 : SHIFTS[i]!) + 360) % 360, o.dark, lc ? lc.C : null) }));
-  const info = (lc ? `Your colour (hue ${base})` : `Matched mood: ${m} (hue ${hue})`) + ` · style: ${FAM[fam].n} · ${results.length} distinct picks`
+  const info = (lc ? `Your colour (hue ${base})` : `Matched mood: ${m} (hue ${hue})`) + ` · style: ${styleName(fk, fam)} · ${results.length} distinct picks`
     + (results.length < 6 ? `. Only ${results.length} different ${results.length === 1 ? 'page fits' : 'pages fit'} this brief; add ${list(missing(c))} for more.` : '')
     + (c.left.length ? `. Left out: ${c.left.join('; ')}.` : '');
-  return { content: c, fam, results, info };
+  return { content: c, fam, family: fk, results, info };
 }
+
+/** Tone words to families (same built styles as before: playful and bold draw Bold; elegant and calm Editorial;
+ * friendly and professional Clean). */
+export const TONE_FAMILY: Record<Exclude<Tone, 'auto'>, FamilyKey> = { playful: 'playful', bold: 'bold', elegant: 'elegant-dark', calm: 'boutique', friendly: 'organic', professional: 'minimal' };
+/** The look: the user's pick, else the tone, else the recipe's first family for the business type. */
+export const familyFor = (style: Options['style'], tone: Tone, type: TypeId): FamilyKey | 'clean' =>
+  style !== 'auto' ? style : tone !== 'auto' ? TONE_FAMILY[tone] : RECIPES[type].fams[0]!;
+const styleName = (fk: FamilyKey | 'clean', fam: FamilyId) =>
+  fk === 'clean' ? FAM.clean.n : FAMILIES[fk].name === FAM[fam].n ? FAM[fam].n : `${FAMILIES[fk].name} (drawn with ${FAM[fam].n} for now)`;
 
 /** Applies an imported content CSV to the brief: like the demo, the CSV's name, headline, description and
  * features (three or more) replace the form fields, and so does its button text; stats, quotes, plans, questions and
@@ -99,7 +111,7 @@ export function applyCsv(o: Options, text: string): { opts: Options; extra: CsvC
 
 export const uigen: ToolDef<Options> = {
   id: 'uigen',
-  engines: ['html-to-image'],
+  engines: ['html-to-image', 'static-embed'],
   accepts: ['.csv', 'text/csv'],
   limits: { maxBytes: 1048576, maxFiles: 1 },
   optionsSchema: Options,

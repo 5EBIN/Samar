@@ -12,10 +12,13 @@ import { embeddedFonts, familiesOf } from './fonts';
 import { BUTTONS, cssVars, exportDoc, fileBase, sectionCount, tokens, toCsv, type CsvContent, type Img, type Page } from './gen';
 import { applyCsv, DEFAULTS, EMPTY, generate, isSample, nextSeed, sampleFields, uigen, type Media, type Options } from './tool';
 import { TONES } from './brief';
+import { matchBrief, type Match } from './match';
+import { FAMILIES, FAMILY_IDS, RECIPES, type FamilyKey } from './recipes';
 import { TYPE_IDS, TYPE_NAMES, type TypeId } from './types';
 import { IMG_SRC, toDom } from './vdom';
 
 const DESK = 1280;
+const MODEL_MB = 31;
 /** The user's own pictures (photos and logo): read on the device, never sent anywhere, at most 4 MB each. The first
  * photo leads the page; up to 7 more fill the photo section. */
 export const MAX_PHOTOS = 8;
@@ -90,6 +93,8 @@ export default function LandingPageGenerator({ name }: { name: string }) {
   const imgRef = useRef<HTMLInputElement>(null);
   const logoRef = useRef<HTMLInputElement>(null);
   const timer = useRef(0);
+  const [desc, setDesc] = useState('');
+  const [match, setMatch] = useState<Match | null>(null);
 
   const hydrated = useHydrated();
   const gen = useMemo(() => {
@@ -138,12 +143,30 @@ export default function LandingPageGenerator({ name }: { name: string }) {
   };
   const sample = isSample(opts);
   /** A new type swaps in its own sample while the form still holds a sample (or is empty); your own words stay. */
-  const pickType = (t: TypeId) => {
+  const typePatch = (t: TypeId): Partial<Options> => {
     const empty = !form.name && !form.tag && !form.sub && !form.features && !form.area && !form.hours && !form.items && !form.audience && !form.langs;
-    if (isSample(form) || empty) { setExtra(undefined); regenerate({ ...sampleFields(t) }); } else regenerate({ type: t });
+    if (isSample(form) || empty) { setExtra(undefined); return { ...sampleFields(t) }; }
+    return { type: t };
   };
+  const pickType = (t: TypeId) => regenerate(typePatch(t));
 
   useEffect(() => { const f = takeHandFile(uigen.accepts); if (f) void importCsv(f); }, []);
+
+  /** blink-8M matches the description to a type and a family; nothing else uses it (patent watch). When the nearest
+   * anchor is below 0.35, the user picks instead. */
+  const suggest = async () => {
+    if (!desc.trim()) return;
+    setBusy(`Loading the matching model (about ${MODEL_MB} MB, once)…`);
+    try {
+      const m = await matchBrief(desc, async texts => (await browserCtx.run('static-embed', { op: 'embed', texts })).vectors);
+      setMatch(m); setMsg(null);
+      // One update for both: two in a row would build the second from the form before the first.
+      const patch: Partial<Options> = { ...(m.typeSure && m.type[0]!.id !== form.type ? typePatch(m.type[0]!.id) : {}), ...(m.familySure ? { style: m.family[0]!.id } : {}) };
+      if (Object.keys(patch).length) regenerate(patch);
+    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
+    finally { setBusy(''); }
+  };
+  const famChoices: FamilyKey[] = match?.familySure ? [] : RECIPES[form.type].fams;
 
   const base = fileBase(opts.name);
   const doc = async () => r && gen.content ? exportDoc(gen.content, r.page, await embeddedFonts(document, familiesOf(r.page.F.hd, r.page.F.bd))) : '';
@@ -160,6 +183,15 @@ export default function LandingPageGenerator({ name }: { name: string }) {
       <ToolHead name={name} sub={`Describe the product. The generator assembles up to six different pages from a library of ${sectionCount()} hand-designed sections, checks them against layout rules, ranks them and keeps the most distinct. No AI model; the same brief always gives the same pages.`} />
       <div className="work ugw">
         <div className="card stack ug2">
+          <div><label htmlFor="ugds">Describe your business <span className="note inl">optional: suggests the type and style</span></label>
+            <textarea id="ugds" className="ugta" maxLength={4000} placeholder="A small coffee place by the beach with cakes and karak" value={desc} onChange={e => { setDesc(e.target.value); setMatch(null); }} />
+            <div className="row mt6"><button className="btn sm" disabled={!desc.trim() || !!busy} onClick={() => void suggest()}>{busy.startsWith('Loading the matching') ? busy : 'Suggest type and style'}</button></div>
+            {match ? <div className="ugmt" role="status">
+              {match.typeSure ? <p className="note m0">Type: {TYPE_NAMES[match.type[0]!.id]} (match {match.type[0]!.score.toFixed(2)}).</p>
+                : <div className="row"><span className="note m0">Which type fits best?</span>{match.type.slice(0, 3).map(t => <button key={t.id} className="btn sm" onClick={() => { pickType(t.id); setMatch({ ...match, typeSure: true, type: [t, ...match.type.filter(x => x !== t)] }); }}>{TYPE_NAMES[t.id]}</button>)}</div>}
+              {match.familySure ? <p className="note m0">Style: {FAMILIES[match.family[0]!.id].name} (match {match.family[0]!.score.toFixed(2)}).</p>
+                : <div className="row"><span className="note m0">Which style? Suggested for {TYPE_NAMES[form.type].toLowerCase()}:</span>{famChoices.map(f => <button key={f} className="btn sm" onClick={() => { regenerate({ style: f }); setMatch({ ...match, familySure: true, family: [{ id: f, score: 1 }, ...match.family.filter(x => x.id !== f)] }); }}>{FAMILIES[f].name}</button>)}</div>}
+            </div> : null}</div>
           <div><label htmlFor="ugty">Business type</label><select id="ugty" className="field" value={form.type} onChange={e => pickType(e.target.value as TypeId)}>{TYPE_IDS.map(t => <option key={t} value={t}>{TYPE_NAMES[t]}</option>)}</select></div>
           {sample ? <div className="spread ugsam"><p className="note m0">Sample brief ({TYPE_NAMES[opts.type]}): {opts.name} is made up. Replace it with your own.</p><button className="btn sm" onClick={() => { const e = { ...EMPTY, type: form.type, goal: form.goal }; setExtra(undefined); setForm(e); setOpts(e); setSel(0); setMsg(null); }}>Clear sample</button></div> : null}
           <div className="note m0">Every field is optional. A field you leave empty adds nothing to the page.</div>
@@ -213,7 +245,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
               <input ref={logoRef} id="uglf" type="file" accept={IMG_TYPES.join(',')} hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; void pickLogo(f); }} />
             </div></div>
           <div className="row">
-            <div className="grow"><label htmlFor="ugy">Style</label><select id="ugy" className="field" value={form.style} onChange={e => regenerate({ style: e.target.value as Options['style'] })}><option value="auto">Match the brief</option><option value="clean">Clean</option><option value="editorial">Editorial</option><option value="bold">Bold</option></select></div>
+            <div className="grow"><label htmlFor="ugy">Style</label><select id="ugy" className="field" value={form.style} onChange={e => regenerate({ style: e.target.value as Options['style'] })}><option value="auto">Match the business</option><option value="clean">Clean</option>{FAMILY_IDS.map(f => <option key={f} value={f}>{FAMILIES[f].name}</option>)}</select></div>
           </div>
           <div><label htmlFor="ugcol">Brand colour</label>
             <div className="row nowrap">
