@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import sharp from 'sharp';
 import { parseCsv } from '../../../lib/csv';
 import { AIRPORT_COLS, airportRows, XLSX_COUNTRIES } from '../../../scripts/real-world-fixtures.mjs';
-import { dropped, expect, setText, hasPhotoMetadata, made, pdfAllText, pdfInfo, pdfText, stat, test, tool, web } from './helpers';
+import { dropped, expect, hydrated, setText, hasPhotoMetadata, made, pdfAllText, pdfInfo, pdfText, stat, test, tool, web } from './helpers';
 
 test.describe('real-world chains', () => {
   test('Chain 1: photo → blur and redact → remove EXIF → 200 KB → images to PDF → compress → merge → organize → split → sign → redact → PDF to text → search → prompt with sources', async ({ page, rec, context }) => {
@@ -447,5 +447,191 @@ test.describe('real-world chains', () => {
     // 8. The recipe: every step keeps the same rows.
     rec.note(`Row counts (expected ${N} from the source CSV): ${counts.map(([k, v]) => `${k} ${v}`).join(', ')}`);
     expect(counts.filter(([, v]) => v !== N)).toEqual([]);
+  });
+
+  test('Chain 4: survey CSV → NPS, CSAT, CES → feedback analyser → Ask with sources', async ({ page, rec, context }) => {
+    test.setTimeout(600_000);
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const file = made('survey-2026-03.csv');
+    const rows = parseCsv(fs.readFileSync(file, 'utf8')).slice(1).filter(r => r.length > 1);
+    // Expected scores worked out here, by the standard definitions (NPS: % 9–10 minus % 0–6; CSAT: % 4–5; CES: % 5–7,
+    // the tool's "agree it was easy" convention; this fixture's effort column runs the other way, see the report).
+    const col = (i: number) => rows.map(r => Number(r[i]));
+    const share = (v: number[], f: (x: number) => boolean) => v.filter(f).length / v.length;
+    const npsV = col(3), csatV = col(4), cesV = col(5);
+    const want = {
+      nps: Math.round(100 * (share(npsV, x => x >= 9) - share(npsV, x => x <= 6))),
+      csat: Math.round(100 * share(csatV, x => x >= 4)),
+      ces: Math.round(100 * share(cesV, x => x >= 5)),
+    };
+    const fmtN = (x: number) => (x > 0 ? '+' : '') + x;
+
+    const got = await rec.step('NPS, CSAT and CES from the survey export, split by region', 'chain', async () => {
+      await page.goto('/research/nps-csat-and-ces-calculator');
+      await dropped(page, file);
+      await expect(page.getByText('survey-2026-03.csv')).toBeVisible();
+      await expect(page.locator('#nc')).toHaveValue('3'); // recommend_0_10 picked from its name
+      await expect(page.locator('#ns')).toHaveValue('2'); // split by region
+      const read = async () => ({ h: await tool(page).locator('h2').first().textContent(), tag: await tool(page).locator('.tag').first().textContent() });
+      const nps = await read();
+      await page.locator('#nm').selectOption('csat'); await page.locator('#nc').selectOption('4');
+      const csat = await read();
+      await page.locator('#nm').selectOption('ces'); await page.locator('#nc').selectOption('5');
+      const ces = await read();
+      const regions = await tool(page).locator('tbody tr td:first-child').allTextContents();
+      return { nps, csat, ces, regions };
+    });
+    rec.note(`Survey (240 rows): ${got.nps.h}, ${got.csat.h}, ${got.ces.h}; expected NPS ${fmtN(want.nps)}, CSAT ${want.csat}%, CES ${want.ces}%`);
+    expect(got.nps.h).toBe(`NPS ${fmtN(want.nps)}`);
+    expect(got.nps.tag).toBe('240 responses');
+    expect(got.csat.h).toBe(`CSAT ${want.csat}%`);
+    expect(got.ces.h).toBe(`CES ${want.ces}%`);
+    expect(got.regions.sort()).toEqual(['Abu Dhabi', 'Dubai', 'Mumbai', 'Sharjah']);
+    await rec.shots('chain4 nps csat ces');
+
+    // Feedback analyser on the same file: comments by sentiment and theme, then the negative ones to Search your files.
+    const nonEmpty = rows.filter(r => (r[6] ?? '').trim()).length;
+    const fa = await rec.step('Feedback analyser: comments, sentiment, themes', 'chain', async () => {
+      await page.goto('/research/feedback-and-review-analyser');
+      await dropped(page, file);
+      await expect(page.getByText('survey-2026-03.csv')).toBeVisible();
+      await expect(page.locator('#tc')).toHaveValue('6');
+      await expect(stat(page, 'Comments').locator('b')).toHaveText(String(nonEmpty), { timeout: 60_000 });
+      const n = async (k: string) => Number(await stat(page, k).locator('b').textContent());
+      return { p: await n('Positive'), ng: await n('Negative'), u: await n('Unsure'), themes: await tool(page).locator('tbody tr').count() };
+    });
+    rec.note(`Feedback analyser: ${nonEmpty} comments → ${fa.p} positive, ${fa.ng} negative, ${fa.u} unsure, ${fa.themes} themes`);
+    expect(fa.p + fa.ng + fa.u).toBe(nonEmpty);
+    expect(fa.p).toBeGreaterThan(0);
+    expect(fa.ng).toBeGreaterThan(0);
+    expect(fa.themes).toBeGreaterThan(1);
+    // "Delivery was late twice this month." and "Refund took weeks." carry no sentiment words; they may be Unsure.
+    const late = tool(page).locator('.fl.cmt').filter({ hasText: 'Support took three days to answer.' }).first();
+    rec.note(`"Support took three days to answer." was labelled ${await late.locator('.pill').textContent()}`);
+    await rec.shots('chain4 feedback analyser');
+
+    // The meaning check (blink-8M, self-hosted) as a second vote.
+    const fm = await rec.step('Feedback analyser: with the meaning check', 'chain', async () => {
+      await page.getByLabel(/Meaning check/).check();
+      await expect(page.getByLabel(/Meaning check/)).toBeEnabled({ timeout: 180_000 });
+      await expect(tool(page).locator('.fl.cmt').first()).toContainText('Meaning vote', { timeout: 180_000 });
+      const n = async (k: string) => Number(await stat(page, k).locator('b').textContent());
+      return { p: await n('Positive'), ng: await n('Negative'), u: await n('Unsure') };
+    });
+    rec.note(`Feedback analyser with the meaning check: ${fm.p} positive, ${fm.ng} negative, ${fm.u} unsure`);
+    expect(fm.p + fm.ng + fm.u).toBe(nonEmpty);
+    await rec.shots('chain4 feedback analyser meaning');
+
+    const negs: string[] = [];
+    let q = '';
+    await rec.step('Ask with sources: negative comments to Search your files', 'chain', async () => {
+      await tool(page).getByRole('button', { name: 'Negative', exact: true }).click();
+      negs.push(...await tool(page).locator('.fl.cmt p.sub').allTextContents());
+      expect(negs.length).toBeGreaterThan(0);
+      await page.getByRole('button', { name: 'Ask with sources' }).click();
+      await expect(page).toHaveURL(/\/featured\/search-your-files/);
+      await expect(page.locator('.files')).toContainText('survey-comments.csv', { timeout: 60_000 });
+      // Ask about the words of the first negative comment, so keyword search has something to match.
+      q = `What do customers say about ${negs[0]!.replace(/[.!?]+$/, '').toLowerCase()}?`;
+      await page.getByRole('textbox', { name: 'Question' }).fill(q);
+      await page.getByRole('button', { name: 'Search', exact: true }).click();
+      await expect(page.locator('.fl.hit').first()).toContainText('[1] survey-comments.csv');
+      await page.getByRole('button', { name: 'Copy prompt' }).click();
+    });
+    const prompt = await page.evaluate(() => navigator.clipboard.readText());
+    expect(prompt).toContain(q);
+    expect(prompt).toContain('[1] survey-comments.csv');
+    expect(prompt).toContain(negs[0]!);
+    // Only the comments shown (Negative) were handed over.
+    const handed = new Set(negs);
+    for (const c of ['Fast delivery and friendly staff.', 'The app is easy to use.', 'Checkout was quick.']) if (!handed.has(c)) expect(prompt).not.toContain(c);
+    rec.note(`Ask with sources prompt: ${prompt.length} characters`);
+    await rec.shots('chain4 ask with sources');
+  });
+
+  test('Chain 5: resume .docx and PDF → ATS checker (keywords, then meaning) → bullet rewrite prompt', async ({ page, rec, context }) => {
+    test.setTimeout(600_000);
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const job = fs.readFileSync(made('job-description.txt'), 'utf8');
+    const resumeInput = () => page.getByLabel(/: resume file$/);
+
+    // Word files are a known gap (mammoth deferred): the tool must say so and keep the text box as it was.
+    await rec.step('ATS: .docx resume is refused with a clear message', 'edge', async () => {
+      await page.goto('/career/ats-and-resume-checker');
+      await hydrated(page, 'input[type=file]');
+      const before = await page.locator('#ar').inputValue();
+      await resumeInput().setInputFiles(made('resume-alex-morgan.docx'));
+      await expect(tool(page).locator('.msg.err')).toHaveText('Load a PDF, .txt or .md resume. Word files are not supported yet.');
+      expect(await page.locator('#ar').inputValue()).toBe(before);
+    });
+
+    const kw = await rec.step('ATS: PDF resume against the job, keyword mode', 'chain', async () => {
+      await resumeInput().setInputFiles(made('resume-alex-morgan.pdf'));
+      await expect(page.locator('#ar')).toHaveValue(/Alex Morgan/);
+      await expect(tool(page).locator('.msg').first()).toBeVisible();
+      await setText(page.locator('#aj'), job);
+      await expect(tool(page).locator('.big')).toBeVisible();
+      return {
+        parsed: await tool(page).locator('.msg').first().textContent(),
+        score: Number(await tool(page).locator('.big').textContent()),
+        verdict: await tool(page).locator('.pill').first().textContent(),
+        hit: await tool(page).locator('.tag.hit').filter({ hasText: '✓' }).allTextContents(),
+        miss: await tool(page).locator('.tag.miss').filter({ hasText: '✗' }).allTextContents(),
+        coverage: await tool(page).locator('tbody tr').evaluateAll(rs => rs.map(r => [...r.querySelectorAll('td')].map(td => td.textContent ?? ''))),
+      };
+    });
+    rec.note(`ATS keyword mode: ${kw.score}/100 (${kw.verdict}); parse: "${kw.parsed}"; hits ${kw.hit.join(' ')}; misses ${kw.miss.join(' ')}`);
+    rec.note(`ATS coverage (keyword): ${kw.coverage.map(c => `${c[0]} → ${c[2]}`).join(' | ')}`);
+    const resumeText = await page.locator('#ar').inputValue();
+    for (const w of ['Alex Morgan', 'TypeScript', 'Playwright', 'WCAG 2.2', 'Helped with testing.']) expect(resumeText).toContain(w);
+    expect(kw.score).toBeGreaterThan(0);
+    expect(kw.score).toBeLessThanOrEqual(100);
+    expect(kw.hit.join(' ')).toMatch(/typescript/i);
+    expect(kw.hit.join(' ')).toMatch(/react/i);
+    expect(kw.miss.join(' ')).toMatch(/kubernetes/i); // not on the resume
+    expect(kw.hit.join(' ')).not.toMatch(/graphql|kubernetes/i);
+    const req = (t: RegExp) => kw.coverage.find(c => t.test(c[0]!));
+    // App bug 3: the requirement lost its leading number ("+ years of experience…").
+    expect(req(/years of experience/)?.[0]).toBe('5+ years of experience with TypeScript and React');
+    expect(req(/TypeScript and React/)?.[2]).toMatch(/Strong|Partial/);
+    expect(req(/Playwright or Cypress/)?.[2]).toMatch(/Strong/);
+    // "Nice to have" lines are not requirement lines (no requirement verb), so they never count against the score.
+    expect(kw.coverage.some(c => /Nice to have/.test(c[0]!))).toBe(false);
+    await rec.shots('chain5 ats keywords');
+
+    const mn = await rec.step('ATS: meaning mode (blink-8M)', 'chain', async () => {
+      await page.getByLabel(/Match requirements by meaning too/).check();
+      await expect(tool(page).getByText(/each requirement matched to your closest line by shared words and skills, and by meaning/i)).toBeVisible({ timeout: 180_000 });
+      return {
+        score: Number(await tool(page).locator('.big').textContent()),
+        coverage: await tool(page).locator('tbody tr').evaluateAll(rs => rs.map(r => [...r.querySelectorAll('td')].map(td => td.textContent ?? ''))),
+      };
+    });
+    rec.note(`ATS meaning mode: ${mn.score}/100; coverage: ${mn.coverage.map(c => `${c[0]} → ${c[2]}`).join(' | ')}`);
+    expect(mn.coverage.length).toBe(kw.coverage.length);
+    // Meaning can only find more evidence, not less: no requirement drops from Strong or Partial to Missing.
+    const rank = (m: string) => (/Strong/.test(m) ? 2 : /Partial/.test(m) ? 1 : 0);
+    expect(mn.coverage.filter((c, i) => rank(c[2]!) < rank(kw.coverage[i]![2]!))).toEqual([]);
+    await rec.shots('chain5 ats meaning');
+
+    // The weakest bullet goes to the rewrite prompt.
+    const flagged = await tool(page).locator('.bullet').filter({ hasText: 'Weak opening verb' }).filter({ hasText: 'No metric' }).evaluateAll(bs => bs.map(b => b.querySelector('div')?.textContent ?? ''));
+    rec.note(`ATS bullets flagged weak verb + no metric: ${flagged.join(' | ')}`);
+    expect(flagged).toContain('Helped with testing.');
+    expect(flagged.join(' ')).not.toMatch(/2 million rows|40%/); // the strong, measured bullets are not flagged
+    const weak = 'Helped with testing.';
+    await rec.step('Bullet to the rewrite prompt', 'chain', async () => {
+      await page.getByRole('button', { name: 'Rewrite bullets with a prompt' }).click();
+      await expect(page).toHaveURL(/\/ai\/prompt-library/);
+      await expect(page.getByRole('heading', { name: 'Resume bullet rewrite' })).toBeVisible();
+      await page.locator('#v_role').fill('Senior Frontend Engineer');
+      await page.locator('#v_bullet').fill(weak);
+      await page.getByRole('button', { name: 'Copy prompt' }).click();
+    });
+    const prompt = await page.evaluate(() => navigator.clipboard.readText());
+    expect(prompt).toContain('for a Senior Frontend Engineer role');
+    expect(prompt).toContain('Helped with testing.');
+    expect(prompt).not.toMatch(/\{\{|\}\}/);
+    await rec.shots('chain5 bullet prompt');
   });
 });
