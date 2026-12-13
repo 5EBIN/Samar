@@ -12,6 +12,7 @@ import { embeddedFonts, familiesOf } from './fonts';
 import { BUTTONS, cssVars, exportDoc, fileBase, sectionCount, tokens, toCsv, type CsvContent, type Img, type Page } from './gen';
 import { applyCsv, DEFAULTS, EMPTY, generate, isSample, nextSeed, sampleFields, uigen, type Media, type Options } from './tool';
 import { TONES } from './brief';
+import { aiPrompt, applyAi, MAX_ANSWER } from './ai';
 import { matchBrief, type Match } from './match';
 import { FAMILIES, FAMILY_IDS, RECIPES, type FamilyKey } from './recipes';
 import { TYPE_IDS, TYPE_NAMES, type TypeId } from './types';
@@ -94,6 +95,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
   const logoRef = useRef<HTMLInputElement>(null);
   const timer = useRef(0);
   const [desc, setDesc] = useState('');
+  const [aiText, setAiText] = useState('');
   const [match, setMatch] = useState<Match | null>(null);
 
   const hydrated = useHydrated();
@@ -114,6 +116,15 @@ export default function LandingPageGenerator({ name }: { name: string }) {
     const own = isSample(f) && ['name', 'tag', 'sub', 'features'].includes(k);
     return { ...f, ...(own ? { area: '', hours: '', items: '', audience: '', langs: '' } : {}), [k]: v };
   });
+
+  /** A chatbot's answer, pasted by the user: words are used, facts stay the user's own (tools/uigen/ai.ts). */
+  const useAnswer = () => {
+    try {
+      const { opts: o, extra: x, note } = applyAi({ ...form, colour: auto ? null : colour }, extra, aiText);
+      setExtra(x); setForm(o); setOpts({ ...o, pick: 0 }); setSel(0); setAiText('');
+      setMsg({ kind: 'ok', text: note });
+    } catch (e) { setMsg({ kind: 'err', text: e instanceof Error ? e.message : 'Could not read that answer.' }); }
+  };
 
   const importCsv = async (f: File | undefined) => {
     if (!f) return;
@@ -230,6 +241,14 @@ export default function LandingPageGenerator({ name }: { name: string }) {
           <details className="ugd" open={!!form.social || undefined}>
             <summary>Social links</summary>
             <div><label htmlFor="ugso">Links <span className="note inl">one https address per line</span></label><textarea id="ugso" className="ugta" maxLength={3000} placeholder="https://instagram.com/yourname" value={form.social} onChange={e => set('social', e.target.value)} /></div>
+          </details>
+          <details className="ugd">
+            <summary>Write it with AI</summary>
+            <p className="note m0">Copy this prompt into any chatbot, then paste its answer below. Nothing is sent from this page. The answer can write your headline, features, questions and notes; prices, hours, contact details, links and customer quotes stay yours.</p>
+            <div><label htmlFor="ugai">Prompt <span className="note inl">built from your brief</span></label><textarea id="ugai" className="ugta ugmono" readOnly rows={8} value={aiPrompt(form)} /></div>
+            <div className="row mt6"><button className="btn sm" onClick={() => void copyText(aiPrompt(form))}>Copy prompt</button></div>
+            <div><label htmlFor="ugaa">The chatbot's answer <span className="note inl">the CSV it wrote; you can also save it as a file and use Import CSV</span></label><textarea id="ugaa" className="ugta ugmono" rows={6} maxLength={MAX_ANSWER} placeholder={'section,field,text\nhero,headline,…'} value={aiText} onChange={e => setAiText(e.target.value)} /></div>
+            <div className="row mt6"><button className="btn sm" disabled={!aiText.trim()} onClick={useAnswer}>Use the answer</button></div>
           </details>
           <div><label htmlFor="ugi">Photos <span className="note inl">stay on this device; the first leads the page</span></label>
             <div className="row">

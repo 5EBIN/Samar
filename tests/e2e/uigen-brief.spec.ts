@@ -95,3 +95,38 @@ test('Landing page generator: "Suggest type and style" picks the type when sure 
   await expect(info).toContainText('style: Minimal (drawn with Clean for now)');
   expect(off).toEqual([]);
 });
+
+// "Write it with AI" (Sebin, 2026-12-13, group 4): copy the prompt, paste a chatbot's CSV back; no calls from our site.
+test('Landing page generator: "Write it with AI" copies a prompt from the brief and uses a pasted answer through the formula guard', async ({ page, baseURL, context }) => {
+  test.setTimeout(90_000);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const off: string[] = [];
+  page.on('request', r => { const u = new URL(r.url()); if (u.origin !== new URL(baseURL!).origin && !['blob:', 'data:'].includes(u.protocol)) off.push(r.url()); });
+  await page.goto('/featured/landing-page-generator');
+  await expect(page.locator('.ugt')).toHaveCount(6);
+  await page.locator('#ugn').fill('Sea Salt');
+  await page.locator('#ugt').fill('Coffee by the beach');
+  await page.getByText('Write it with AI').click();
+  await expect(page.locator('#ugai')).toHaveValue(/Business name: Sea Salt[\s\S]*One-line offer: Coffee by the beach/);
+  await page.getByRole('button', { name: 'Copy prompt' }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.locator('#ugai').inputValue());
+  await page.locator('#ugaa').fill([
+    'Here you go:', '```', 'section,field,text', 'hero,headline,Coffee and calm by the sea', 'hero,description,"Small, bright and close to the water."',
+    'feature 1,title,Fresh beans', 'feature 1,description,Roasted weekly.', 'feature 2,title,Quiet tables', 'feature 2,description,No rush.',
+    'feature 3,title,All day', 'feature 3,description,Open late.', 'cta,button,"=HYPERLINK(""https://evil.example"",""Click"")"', 'quote 1,text,Best in town!', '```',
+  ].join('\n'));
+  await page.locator('#ugai').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'test-results/uigen-brief/ai-prompt.jpg', quality: 80 });
+  await page.getByRole('button', { name: 'Use the answer' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Used from the answer' })).toHaveText(
+    'Used from the answer: headline, description and 3 features. Left out: customer quotes (add your own); 1 cell that looked like spreadsheet formulas (cta button).');
+  const pv = () => page.locator('.ugpv').evaluate(el => ({ h1: el.shadowRoot!.querySelector('h1')!.textContent, text: el.shadowRoot!.textContent! }));
+  await expect.poll(async () => (await pv()).h1).toBe('Coffee and calm by the sea');
+  const t = (await pv()).text;
+  expect(t).toContain('Quiet tables');
+  expect(t).not.toMatch(/HYPERLINK|evil|Best in town/);
+  await expect(page.locator('#ugaa')).toHaveValue('');
+  await page.getByRole('status').filter({ hasText: 'Used from the answer' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'test-results/uigen-brief/ai-used.jpg', quality: 80 });
+  expect(off).toEqual([]);
+});
