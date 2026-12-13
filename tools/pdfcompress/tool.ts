@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { baseName } from '@/core/format';
+import { baseName, kb } from '@/core/format';
 import { checkInput, ToolError, type ToolDef } from '../types';
 
 export const Options = z.discriminatedUnion('mode', [
@@ -30,12 +30,23 @@ export const pdfcompress: ToolDef<Options> = {
       if (r.numPages > this.limits.maxPages!) throw new ToolError(`Strong mode handles up to ${this.limits.maxPages} pages.`);
       bytes = (await ctx.run('pdf-lib', { op: 'compose', pages: r.pages!.map(p => ({ size: [p.ptWidth, p.ptHeight], image: p.bytes.slice().buffer, kind: 'jpg', box: { x: 0, y: 0, width: p.ptWidth, height: p.ptHeight } })) })).bytes!;
     }
+    // Never hand back a bigger file (Sebin, 2026-12-13): when the result is not smaller, the original is kept.
+    if (bytes.length >= f.size) {
+      return {
+        files: [{ name: f.name, type: 'application/pdf', bytes: new Uint8Array(f.bytes) }],
+        message: o.mode === 'strong'
+          ? `Already optimised: Strong mode came out at ${kb(bytes.length)}, not below the original ${kb(f.size)}, so your original file is kept.`
+          : 'Already optimised: your original file is kept. Strong mode may still shrink a scanned PDF.',
+        kind: 'warn',
+        stats: { before: f.size, after: f.size, saved: 0, tried: bytes.length },
+      };
+    }
     const p = savedPercent(f.size, bytes.length);
     return {
       files: [{ name: baseName(f.name) + '-compressed.pdf', type: 'application/pdf', bytes }],
-      message: p > 0 ? `${p}% smaller.` : `This file is already compact${o.mode === 'lossless' ? '; try Strong mode' : ''}.`,
-      kind: p > 0 ? 'ok' : 'warn',
-      stats: { before: f.size, after: bytes.length, saved: p },
+      message: p > 0 ? `${p}% smaller.` : `Less than 1% smaller (${kb(f.size)} to ${kb(bytes.length)}).`,
+      kind: 'ok',
+      stats: { before: f.size, after: bytes.length, saved: p, tried: bytes.length },
     };
   },
 };

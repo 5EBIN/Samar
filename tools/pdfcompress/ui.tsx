@@ -12,7 +12,8 @@ import { errorText, runTool } from '@/core/run';
 import { saveFile } from '@/core/save';
 import { pdfcompress } from './tool';
 
-type Out = { bytes: Uint8Array; saved: number };
+/** kept: the result was not smaller, so out is the original file (Sebin, 2026-12-13). */
+type Out = { bytes: Uint8Array; saved: number; name: string; kept: boolean };
 
 export default function CompressPdf({ name }: { name: string }) {
   const [file, setFile] = useState<File | null>(null);
@@ -31,7 +32,7 @@ export default function CompressPdf({ name }: { name: string }) {
     setBusy('Compressing…'); setMsg(null);
     try {
       const r = await runTool(pdfcompress, [file], mode === 'lossless' ? { mode } : { mode, quality, scale }, p => setBusy(`Compressing… ${Math.round(p * 100)}%`));
-      setOut({ bytes: r.files[0]!.bytes, saved: r.stats!.saved! });
+      setOut({ bytes: r.files[0]!.bytes, saved: r.stats!.saved!, name: r.files[0]!.name, kept: r.files[0]!.name === file.name });
       setMsg({ kind: r.kind ?? 'ok', text: r.message });
     } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
     setBusy('');
@@ -74,7 +75,7 @@ export default function CompressPdf({ name }: { name: string }) {
             </div>
           )}
           <button className="btn p wide" disabled={!file || !!busy} onClick={go}>{busy.startsWith('Compressing') ? busy : 'Compress'}</button>
-          <button className="btn wide" disabled={!out} onClick={() => out && file && saveFile(baseName(file.name) + '-compressed.pdf', out.bytes, 'application/pdf')}>Save compressed PDF</button>
+          <button className="btn wide" disabled={!out} onClick={() => out && saveFile(out.name, out.bytes, 'application/pdf')}>{out?.kept ? 'Save original PDF' : 'Save compressed PDF'}</button>
           <button className="btn wide" disabled={!!busy} onClick={sample}>{busy === 'Making sample…' ? busy : 'Try a sample PDF'}</button>
           <Msg m={msg} />
         </div>

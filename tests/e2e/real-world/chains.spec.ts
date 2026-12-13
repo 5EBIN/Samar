@@ -1,6 +1,7 @@
 // Real-world chains (Sebin, 2026-12-13): one test each; the file each step saves is the file the next step opens.
 import fs from 'node:fs';
 import sharp from 'sharp';
+import { kb } from '../../../core/format';
 import { parseCsv } from '../../../lib/csv';
 import { AIRPORT_COLS, airportRows, XLSX_COUNTRIES } from '../../../scripts/real-world-fixtures.mjs';
 import { dropped, expect, hydrated, setText, hasPhotoMetadata, made, pdfAllText, pdfInfo, pdfText, stat, test, tool, web } from './helpers';
@@ -82,17 +83,22 @@ test.describe('real-world chains', () => {
       return rec.download(() => page.getByRole('button', { name: 'Save compressed PDF' }).click());
     });
     // Strong with its default settings first: on photos the images-to-PDF step already re-encoded, it may not shrink;
-    // the tool must then say so (it still offers the file, as the demo did: listed under findings in the report).
+    // the tool must then say so and keep the original (Sebin, 2026-12-13: never a bigger file).
     const strongDefault = await rec.step('Compress PDF: strong, default settings', 'chain', async () => {
       await page.getByRole('button', { name: 'Strong' }).click();
       await page.getByRole('button', { name: 'Compress', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Compress', exact: true })).toBeEnabled({ timeout: 120_000 });
       await expect(tool(page).locator('.msg')).toBeVisible();
-      return { msg: await tool(page).locator('.msg').textContent(), saved: await stat(page, 'Saved').locator('b').textContent() };
+      return { msg: await tool(page).locator('.msg').textContent(), saved: await stat(page, 'Saved').locator('b').textContent(),
+        save: await page.getByRole('button', { name: /^Save (original|compressed) PDF$/ }).textContent(),
+        size: await stat(page, 'Compressed').locator('b').textContent() };
     });
     rec.note(`Compress PDF strong (default settings) on the 3-photo PDF: "${strongDefault.msg}", saved ${strongDefault.saved}`);
-    if (strongDefault.saved === '0%') expect(strongDefault.msg).toBe('This file is already compact.');
-    else expect(strongDefault.msg).toMatch(/^\d+% smaller\.$/);
+    if (strongDefault.msg!.startsWith('Already optimised')) {
+      expect(strongDefault.msg).toMatch(/^Already optimised: Strong mode came out at [\d.]+ (B|KB|MB), not below the original [\d.]+ (B|KB|MB), so your original file is kept\.$/);
+      expect(strongDefault.save).toBe('Save original PDF');
+      expect(strongDefault.size).toBe(kb(imgs.bytes.length));
+    } else expect(strongDefault.msg).toMatch(/^\d+% smaller\.$/);
     const strong = await rec.step('Compress PDF: strong, screen resolution', 'chain', async () => {
       await page.locator('#cdpi').selectOption('1');
       await page.getByRole('button', { name: 'Compress', exact: true }).click();
