@@ -9,11 +9,22 @@ import { browserCtx, errorText } from '@/core/run';
 import { copyText, saveFile, toast } from '@/core/save';
 import { checkInput } from '../types';
 import { embeddedFonts, familiesOf } from './fonts';
-import { cssVars, exportDoc, fileBase, sectionCount, tokens, toCsv, type CsvContent, type Page } from './gen';
-import { applyCsv, DEFAULTS, generate, nextSeed, uigen, type Options } from './tool';
-import { toDom } from './vdom';
+import { cssVars, exportDoc, fileBase, sectionCount, tokens, toCsv, type CsvContent, type Img, type Page } from './gen';
+import { applyCsv, DEFAULTS, EMPTY, generate, nextSeed, uigen, type Options } from './tool';
+import { IMG_SRC, toDom } from './vdom';
 
 const DESK = 1280;
+/** The user's own picture for the hero: read on the device, never sent anywhere, at most 4 MB. */
+export const IMG_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+export const MAX_IMG = 4 * 1024 * 1024;
+async function readImage(f: File): Promise<Img> {
+  if (!IMG_TYPES.includes(f.type)) throw new Error('Use a PNG, JPEG, WebP or GIF image.');
+  if (f.size > MAX_IMG) throw new Error('That image is over 4 MB. Use a smaller one.');
+  const src = await new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(f); });
+  if (!IMG_SRC.test(src)) throw new Error('Could not read that image.');
+  const bm = await createImageBitmap(f);
+  try { return { src, w: bm.width, h: bm.height, alt: '' }; } finally { bm.close(); }
+}
 // One constructed style sheet per page, shared by its thumbnail and the big preview. Adopted into a shadow root,
 // so the preview needs no <style> element, no style attribute and no HTML parsing.
 const sheets = new WeakMap<Page, CSSStyleSheet>();
@@ -63,20 +74,22 @@ export default function LandingPageGenerator({ name }: { name: string }) {
   const [auto, setAuto] = useState(true);
   const [colour, setColour] = useState('#2563eb');
   const [extra, setExtra] = useState<CsvContent | undefined>();
+  const [img, setImg] = useState<Img | null>(null);
   const [opts, setOpts] = useState<Options>(DEFAULTS);
   const [sel, setSel] = useState(0);
   const [view, setView] = useState<'desk' | 'phone'>('desk');
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<MsgState>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const imgRef = useRef<HTMLInputElement>(null);
   const timer = useRef(0);
 
   const hydrated = useHydrated();
   const gen = useMemo(() => {
     const t0 = performance.now();
-    try { const g = generate(opts, extra); return { ...g, ms: Math.round(performance.now() - t0), err: '' }; }
+    try { const g = generate(opts, extra, img); return { ...g, ms: Math.round(performance.now() - t0), err: '' }; }
     catch (e) { return { content: null, fam: null, results: [], info: '', ms: 0, err: errorText(e) }; }
-  }, [opts, extra]);
+  }, [opts, extra, img]);
   const r = gen.results[sel];
 
   const regenerate = (o: Partial<Options> = {}) => {
@@ -95,6 +108,13 @@ export default function LandingPageGenerator({ name }: { name: string }) {
     } catch (e) { setMsg({ kind: 'err', text: e instanceof Error && e.name === 'ToolError' ? e.message : 'Could not read that CSV.' }); }
   };
 
+  const pickImage = async (f: File | undefined) => {
+    if (!f) return;
+    try { setImg(await readImage(f)); setSel(0); setMsg(null); toast('Image added from ' + f.name); }
+    catch (e) { setMsg({ kind: 'err', text: e instanceof Error ? e.message : 'Could not read that image.' }); }
+  };
+  const sample = opts.name === DEFAULTS.name && opts.tag === DEFAULTS.tag && opts.features === DEFAULTS.features;
+
   useEffect(() => { const f = takeHandFile(uigen.accepts); if (f) void importCsv(f); }, []);
 
   const base = fileBase(opts.name);
@@ -109,15 +129,25 @@ export default function LandingPageGenerator({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub={`Describe the product. The generator assembles six different pages from a library of ${sectionCount()} hand-designed sections, checks them against layout rules, ranks them and keeps the most distinct. No AI model; the same brief always gives the same pages.`} />
+      <ToolHead name={name} sub={`Describe the product. The generator assembles up to six different pages from a library of ${sectionCount()} hand-designed sections, checks them against layout rules, ranks them and keeps the most distinct. No AI model; the same brief always gives the same pages.`} />
       <div className="work ugw">
         <div className="card stack ug2">
+          {sample ? <div className="spread ugsam"><p className="note m0">Sample brief: Ledgerly is a made-up bookkeeping app. Replace it with your own.</p><button className="btn sm" onClick={() => { setExtra(undefined); setForm(EMPTY); setOpts(EMPTY); setSel(0); setMsg(null); }}>Clear sample</button></div> : null}
           <div><label htmlFor="ugn">Product name</label><input id="ugn" className="field" maxLength={300} value={form.name} onChange={e => set('name', e.target.value)} /></div>
           <div><label htmlFor="ugt">Headline</label><input id="ugt" className="field" maxLength={300} value={form.tag} onChange={e => set('tag', e.target.value)} /></div>
           <div><label htmlFor="ugs">One-line description</label><textarea id="ugs" className="ugta" maxLength={1000} value={form.sub} onChange={e => set('sub', e.target.value)} /></div>
           <div><label htmlFor="ugf">Features <span className="note inl">one per line, Title: description</span></label><textarea id="ugf" className="ugtb" maxLength={4000} value={form.features} onChange={e => set('features', e.target.value)} /></div>
           <div className="row">
-            <div className="grow"><label htmlFor="ugg">Goal</label><select id="ugg" className="field" value={form.goal} onChange={e => regenerate({ goal: e.target.value as Options['goal'] })}><option value="sell">Sign-ups with pricing</option><option value="lead">Leads, no pricing</option></select></div>
+            <div className="grow"><label htmlFor="ugg">Goal</label><select id="ugg" className="field" value={form.goal} onChange={e => regenerate({ goal: e.target.value as Options['goal'] })}><option value="sell">Sign-ups</option><option value="lead">Leads, no pricing</option></select></div>
+            <div className="grow"><label htmlFor="ugb">Button text <span className="note inl">optional</span></label><input id="ugb" className="field" maxLength={40} placeholder={form.goal === 'sell' ? 'Start free' : 'Contact us'} value={form.button} onChange={e => set('button', e.target.value)} /></div>
+          </div>
+          <div><label htmlFor="ugi">Hero image <span className="note inl">optional, stays on this device</span></label>
+            <div className="row">
+              <button id="ugi" className="btn sm" onClick={() => imgRef.current?.click()}>{img ? 'Change image' : 'Add image'}</button>
+              {img ? <><span className="note m0">{img.w} × {img.h} px</span><button className="btn sm" onClick={() => setImg(null)}>Remove image</button></> : <span className="note m0">Without one, pages show a box marked Add your image.</span>}
+              <input ref={imgRef} type="file" accept={IMG_TYPES.join(',')} hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; void pickImage(f); }} />
+            </div></div>
+          <div className="row">
             <div className="grow"><label htmlFor="ugy">Style</label><select id="ugy" className="field" value={form.style} onChange={e => regenerate({ style: e.target.value as Options['style'] })}><option value="auto">Match the brief</option><option value="clean">Clean</option><option value="editorial">Editorial</option><option value="bold">Bold</option></select></div>
           </div>
           <div><label htmlFor="ugcol">Brand colour</label>
@@ -136,7 +166,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
             <button className="btn p" onClick={() => regenerate()}>Generate</button>
           </div>
           <p className="note">{gen.info}{gen.info && hydrated ? ` · ${gen.ms} ms` : ''}</p>
-          <p className="note">Stats, quotes, logos and prices are sample content; edit them in the exported file, or export the content as CSV, edit it and import it.</p>
+          <p className="note">Pages hold only what you give: stats, customer quotes, logos, plans and questions appear once you add them to the content CSV (Export CSV, fill it in, Import CSV).</p>
           <Msg m={msg ?? (gen.err ? { kind: 'err', text: gen.err } : null)} />
         </div>
         <div className="card ug1">

@@ -5,10 +5,14 @@
 import { csvCell, FORMULA_START } from '@/lib/csv';
 import { h, toHtml, escAttr, escText, type VNode } from './vdom';
 
+/** The user's own picture, as a data: URL with its pixel size. It stays on the device. */
+export type Img = { src: string; w: number; h: number; alt: string };
+/** What a page is made from. cta and cta2 are the buttons (by goal, the brief's button text first); button is the
+ * brief's own button text, if any. Every list holds only what the brief or the imported CSV gave. */
 export type Content = {
-  name: string; tag: string; sub: string; cta: string;
+  name: string; tag: string; sub: string; goal: Goal; button: string; cta: string; cta2: string;
   feats: [string, string][]; stats: [string, string][]; quotes: [string, string, string][];
-  plans: [string, string, string, string[]][]; faqs: [string, string][]; logos: string[];
+  plans: [string, string, string, string[]][]; faqs: [string, string][]; logos: string[]; img: Img | null;
 };
 export type FamilyId = 'clean' | 'editorial' | 'bold';
 export type Goal = 'sell' | 'lead';
@@ -34,89 +38,106 @@ export function theme(hue: number, fam: FamilyId, dark: boolean, chroma: number 
     : { bg: o(99.3, 0.003), alt: o(96.5, 0.012), ink: o(19, 0.025), mute: o(44, 0.02), acc: o(fam === 'editorial' ? 42 : 52, lux), on: '#fff', deep: o(fam === 'bold' ? 17 : 27, fam === 'bold' ? 0.03 : 0.08), line: o(90, 0.01), soft: o(93, 0.035) };
 }
 
-export const SAMPLE: Content = {
+/** The sample brief that the tool opens with (labelled as a sample in the form). Only these four fields: a generated
+ * page never takes stats, quotes, logos, prices or questions from it (Sebin, 2026-12-13). */
+export const SAMPLE_BRIEF = {
   name: 'Ledgerly', tag: 'Bookkeeping that closes itself',
   sub: 'Reconcile bank feeds, chase receipts and close the month in hours, not days. Built for small finance teams.',
-  feats: [['Auto-reconcile', 'Matches most bank lines to invoices without a click.'], ['Receipt chase', 'Nudges the right person until the receipt lands.'], ['Close checklist', 'Every month-end task, owner and due date in one place.'], ['Audit trail', 'Every change logged and exportable for your accountant.'], ['Multi-currency', 'AED, INR, USD and 30 more with daily rates.'], ['Roles', 'Approvers, preparers and read-only reviewers.']],
-  stats: [['3.2 days', 'saved per close'], ['94%', 'lines auto-matched'], ['1,200+', 'teams']],
-  quotes: [['We closed March in a day and a half. That used to take a week.', 'Priya N.', 'Finance lead, Northwind'], ['The receipt chasing alone paid for it.', 'Omar K.', 'Controller, Dunes Retail'], ['Our auditor asked what changed.', 'Lena S.', 'CFO, Halcyon Labs']],
-  plans: [['Starter', '$29', '2 users', ['Bank feeds', 'Receipt capture']], ['Team', '$79', '10 users', ['Everything in Starter', 'Close checklist', 'Roles']], ['Scale', '$199', 'Unlimited users', ['Everything in Team', 'Audit export', 'Priority support']]],
-  faqs: [['Is my data safe?', 'Data is encrypted at rest and in transit, and you can export or delete it at any time.'], ['Can I switch from spreadsheets?', 'Import a CSV of your chart of accounts and open balances in a few minutes.'], ['Do you offer a trial?', 'Every plan has a 14-day free trial with no card required.'], ['Which banks are supported?', 'Most UAE and Indian banks, plus any bank that exports CSV.']],
-  logos: ['Northwind', 'Dunes Retail', 'Halcyon', 'Meridian', 'Arcadia', 'Kestrel'], cta: 'Start free trial',
+  feats: [['Auto-reconcile', 'Matches most bank lines to invoices without a click.'], ['Receipt chase', 'Nudges the right person until the receipt lands.'], ['Close checklist', 'Every month-end task, owner and due date in one place.'], ['Audit trail', 'Every change logged and exportable for your accountant.'], ['Multi-currency', 'AED, INR, USD and 30 more with daily rates.'], ['Roles', 'Approvers, preparers and read-only reviewers.']] as [string, string][],
 };
 
-// The demo set each mock bar's width with a style attribute; classes keep the preview free of inline styles.
-const BARS = [78, 62, 90, 55, 70];
-const AMOUNTS = ['AED 4,210', 'INR 88,400', 'USD 1,950', 'AED 610', 'USD 12,300'];
-export const mock = (n = 5, wide = false) => h('div', { class: wide ? 'mk w' : 'mk' }, h('div', { class: 'mh' }, h('i', null), h('i', null), h('i', null)),
-  BARS.slice(0, n).map((x, i) => h('div', { class: 'ml' }, h('span', { class: 'w' + x }), h('em', null, AMOUNTS[i]))));
-/** Width classes for the mock bars (the demo used style attributes). */
-export const barCss = () => BARS.map(x => `.pg .ml .w${x}{width:${x}%}`).join('');
+/** Button text by goal: the brief's own button text replaces the first. */
+export const BUTTONS: Record<Goal, [string, string]> = { sell: ['Start free', 'Sign up'], lead: ['Contact us', 'Book a call'] };
+
 /** Columns for a grid of n items, so that every row is full: 3 or 2 where they divide n, five as two over three,
  * and one column otherwise (an odd count that 3 does not divide). */
 export const cols = (n: number) => (n % 3 === 0 ? 3 : n % 2 === 0 ? 2 : n === 5 ? 5 : 1);
-/** The bento holds up to five items; with four, the last one takes the whole bottom row so no cell is left empty. */
+/** The bento holds three to five items; with four, the last one takes the whole bottom row so no cell is left empty. */
 export const bentoClass = (i: number, n: number) => `cd n${i}${i === 3 && n === 4 ? ' last' : ''}`;
 
-type Variant = { f: string; d?: number; img?: number; dark?: number; acc?: number; h(c: Content): VNode };
-type Kind = 'nav' | 'hero' | 'logos' | 'feat' | 'stats' | 'quote' | 'price' | 'faq' | 'cta' | 'foot';
-const a = (cls: string | null, text: string) => h('a', cls ? { class: cls } : null, text);
-const acts = (...x: VNode[]) => h('div', { class: 'acts' }, ...x);
-const sec = (cls: string | null, ...x: (VNode | VNode[] | string)[]) => h('section', cls ? { class: cls } : null, ...x);
-const cite = (b: string, rest: string) => h('cite', null, h('b', null, b), ' ' + rest);
+/** The picture in a hero: the user's own image when given, otherwise a plain box of the intended size that says so. */
+export const SLOT: Record<string, [number, number, string]> = { split: [1200, 900, 'r43'], center: [1600, 900, 'r169'], bento: [800, 600, 'r43'], framed: [1000, 800, 'r54'] };
+export const imageSlot = (c: Content, at: keyof typeof SLOT) => {
+  const [w, hh, r] = SLOT[at]!;
+  return c.img
+    ? h('img', { class: 'im', src: c.img.src, alt: c.img.alt || c.name, width: c.img.w, height: c.img.h })
+    : h('div', { class: `slot ${r}` }, h('b', null, 'Add your image'), h('span', null, `${w} × ${hh} px`));
+};
 
-/** Section library: kind → variants. f: families (c, e, b); d: density 1–3; dark/acc: a coloured band. */
+type Ctx = { kinds: Kind[] };
+type Variant = { f: string; d?: number; img?: number; dark?: number; acc?: number; need?(c: Content): boolean; h(c: Content, x: Ctx): VNode };
+export type Kind = 'nav' | 'hero' | 'logos' | 'feat' | 'stats' | 'quote' | 'price' | 'faq' | 'cta' | 'foot';
+const a = (cls: string | null, text: string) => h('a', cls ? { class: cls } : null, text);
+const acts = (...x: (VNode | null)[]) => h('div', { class: 'acts' }, ...x);
+const sec = (cls: string | null, ...x: (VNode | VNode[] | string | null)[]) => h('section', cls ? { class: cls } : null, ...x);
+const cite = (b: string, rest: string) => h('cite', null, h('b', null, b), rest ? ' ' + rest : '');
+const p = (cls: string | null, text: string) => (text ? h('p', cls ? { class: cls } : null, text) : null);
+const b2 = (c: Content) => (c.cta2 ? a('b2', c.cta2) : null);
+/** Links to the sections the page has, in page order (nav and footer). */
+const LINK: Partial<Record<Kind, string>> = { feat: 'Features', quote: 'Reviews', price: 'Pricing', faq: 'Questions' };
+const links = (x: Ctx) => [...new Set(x.kinds.filter(k => LINK[k]))].map(k => LINK[k]!);
+const navLinks = (x: Ctx, n: number, cls = 'nl') => { const l = links(x).slice(0, n); return l.length ? h('span', { class: cls }, l.map(t => a(null, t))) : null; };
+const hasHero = (c: Content) => [h('h1', null, c.tag), p('lead', c.sub)];
+
+/** Section library: kind → variants. f: families (c, e, b); d: density 1–3; dark/acc: a coloured band; need: the
+ * content the variant cannot do without. Headings are the brief's own words or neutral ones (Sebin, 2026-12-13). */
 export const L: Record<Kind, Record<string, Variant>> = {
   nav: {
-    bar: { f: 'ceb', h: c => h('nav', { class: 'nv' }, h('b', { class: 'lg' }, c.name), h('span', { class: 'nl' }, a(null, 'Product'), a(null, 'Pricing'), a(null, 'Customers')), a('b1', c.cta)) },
-    split: { f: 'e', h: c => h('nav', { class: 'nv' }, h('span', { class: 'nl' }, a(null, 'Product'), a(null, 'Customers')), h('b', { class: 'lg' }, c.name), h('span', { class: 'nl r' }, a(null, 'Log in'), a('b2', c.cta))) },
-    pill: { f: 'b', h: c => h('nav', { class: 'nv pill' }, h('b', { class: 'lg' }, c.name), h('span', { class: 'nl' }, a(null, 'Product'), a(null, 'Pricing'), a(null, 'FAQ')), a('b1', c.cta)) },
+    bar: { f: 'ceb', h: (c, x) => h('nav', { class: 'nv' }, h('b', { class: 'lg' }, c.name), navLinks(x, 3), a('b1', c.cta)) },
+    split: { f: 'e', h: (c, x) => h('nav', { class: 'nv' }, navLinks(x, 2) ?? h('span', { class: 'nl' }), h('b', { class: 'lg' }, c.name), h('span', { class: 'nl r' }, c.cta2 ? a('lk', c.cta2) : null, a('b2', c.cta))) },
+    pill: { f: 'b', h: (c, x) => h('nav', { class: 'nv pill' }, h('b', { class: 'lg' }, c.name), navLinks(x, 3), a('b1', c.cta)) },
   },
   hero: {
-    split: { f: 'cb', d: 2, img: 1, h: c => sec('hero split', h('div', null, h('h1', null, c.tag), h('p', { class: 'lead' }, c.sub), acts(a('b1', c.cta), a('b2', 'See a demo'))), mock()) },
-    center: { f: 'c', d: 1, img: 1, h: c => sec('hero ctr', h('h1', null, c.tag), h('p', { class: 'lead' }, c.sub), acts(a('b1', c.cta), a('b2', 'See a demo')), mock(5, true)) },
-    type: { f: 'e', d: 1, img: 0, h: c => sec('hero type', h('h1', null, c.tag), h('div', { class: 'tcol' }, h('p', { class: 'lead' }, c.sub), acts(a('b1', c.cta), a('b2', 'Read how it works')))) },
-    band: { f: 'b', d: 1, img: 0, dark: 1, h: c => sec('hero band dk', h('h1', null, c.tag), h('p', { class: 'lead' }, c.sub), acts(a('b1', c.cta), a('b2', 'See a demo'))) },
-    bento: { f: 'b', d: 3, img: 1, h: c => sec('hero bh', h('div', { class: 'bm' }, h('h1', null, c.tag), h('p', { class: 'lead' }, c.sub), acts(a('b1', c.cta))), h('div', { class: 'bs a' }, h('b', null, c.stats[0]![0]), h('span', null, c.stats[0]![1])), h('div', { class: 'bs b' }, mock(3))) },
-    framed: { f: 'e', d: 2, img: 1, h: c => sec('hero fr', h('div', { class: 'frl' }, h('h1', null, c.tag), h('p', { class: 'lead' }, c.sub), a('b1', c.cta)), h('div', { class: 'frr' }, mock(4), h('p', { class: 'cap' }, `${c.quotes[0]![0]} — ${c.quotes[0]![1]}`))) },
+    split: { f: 'cb', d: 2, img: 1, h: c => sec('hero split', h('div', null, ...hasHero(c), acts(a('b1', c.cta), b2(c))), imageSlot(c, 'split')) },
+    center: { f: 'c', d: 1, img: 1, h: c => sec('hero ctr', ...hasHero(c), acts(a('b1', c.cta), b2(c)), imageSlot(c, 'center')) },
+    type: { f: 'e', d: 1, img: 0, h: c => sec('hero type', h('h1', null, c.tag), h('div', { class: 'tcol' }, p('lead', c.sub) ?? h('span', null), acts(a('b1', c.cta), b2(c)))) },
+    band: { f: 'b', d: 1, img: 0, dark: 1, h: c => sec('hero band dk', ...hasHero(c), acts(a('b1', c.cta), b2(c))) },
+    bento: { f: 'b', d: 3, img: 1, h: c => sec('hero bh', h('div', { class: 'bm' }, ...hasHero(c), acts(a('b1', c.cta))),
+      c.stats[0] ? h('div', { class: 'bs a' }, h('b', null, c.stats[0][0]), h('span', null, c.stats[0][1])) : null,
+      h('div', { class: c.stats[0] ? 'bs b' : 'bs b tall' }, imageSlot(c, 'bento'))) },
+    framed: { f: 'e', d: 2, img: 1, h: c => sec('hero fr', h('div', { class: 'frl' }, ...hasHero(c), a('b1', c.cta)),
+      h('div', { class: 'frr' }, imageSlot(c, 'framed'), c.quotes[0] ? h('p', { class: 'cap' }, `${c.quotes[0][0]} — ${c.quotes[0][1]}`) : null)) },
   },
   logos: {
-    row: { f: 'ce', d: 1, h: c => sec('lgs', h('p', { class: 'k' }, 'Trusted by finance teams at'), h('div', null, c.logos.map(l => h('span', null, l)))) },
+    row: { f: 'ce', d: 1, h: c => sec('lgs', h('p', { class: 'k' }, 'Trusted by'), h('div', null, c.logos.map(l => h('span', null, l)))) },
     marquee: { f: 'b', d: 1, h: c => sec('lgs mq', h('div', null, [...c.logos, ...c.logos].flatMap((l, i) => i ? [h('i', null, '✦'), h('span', null, l)] : [h('span', null, l)]))) },
   },
   feat: {
-    grid: { f: 'cb', d: 3, h: c => sec(null, h('h2', null, `Everything ${c.name} does for you`), h('div', { class: `g c${cols(c.feats.length)}` }, c.feats.map(f => h('div', { class: 'cd' }, h('i', { class: 'ic' }), h('h3', null, f[0]), h('p', null, f[1]))))) },
-    bento: { f: 'b', d: 3, h: c => sec(null, h('h2', null, 'Built for the whole month'), h('div', { class: 'bn' }, c.feats.slice(0, 5).map((f, i, all) => h('div', { class: bentoClass(i, all.length) }, h('h3', null, f[0]), h('p', null, f[1]), i === 0 ? mock(3) : null)))) },
-    rows: { f: 'ce', d: 2, h: c => sec(null, h('h2', null, `How ${c.name} works`), c.feats.slice(0, 3).map((f, i) => h('div', { class: i % 2 ? 'zr rv' : 'zr' }, h('div', null, h('p', { class: 'num' }, `0${i + 1}`), h('h3', null, f[0]), h('p', null, f[1])), mock(3)))) },
-    list: { f: 'e', d: 2, h: c => sec('two', h('h2', null, 'Made for small teams that want their evenings back'), h('dl', null, c.feats.map(f => h('div', null, h('dt', null, f[0]), h('dd', null, f[1]))))) },
-    steps: { f: 'cb', d: 2, h: c => sec(null, h('h2', null, 'Up and running in an afternoon'), h('ol', { class: 'st' }, ['Connect your bank feeds', 'Import your chart of accounts', 'Invite your team and close'].map((s, i) => h('li', null, h('b', null, i + 1), h('h3', null, s), h('p', null, c.feats[i]![1]))))) },
+    grid: { f: 'cb', d: 3, h: c => sec(null, h('h2', null, 'What you get'), h('div', { class: `g c${cols(c.feats.length)}` }, c.feats.map(f => h('div', { class: 'cd' }, h('i', { class: 'ic' }), h('h3', null, f[0]), p(null, f[1]))))) },
+    bento: { f: 'b', d: 3, need: c => c.feats.length >= 3 && c.feats.length <= 5, h: c => sec(null, h('h2', null, 'What you get'), h('div', { class: 'bn' }, c.feats.map((f, i, all) => h('div', { class: bentoClass(i, all.length) }, h('h3', null, f[0]), p(null, f[1]))))) },
+    rows: { f: 'ceb', d: 2, need: c => c.feats.length >= 2, h: c => sec(null, h('h2', null, 'How it works'), c.feats.map((f, i) => h('div', { class: 'zr tx' }, h('div', null, h('p', { class: 'num' }, String(i + 1).padStart(2, '0')), h('h3', null, f[0])), p(null, f[1])))) },
+    list: { f: 'ce', d: 2, h: c => sec('two', h('h2', null, 'What you get'), h('dl', null, c.feats.map(f => h('div', null, h('dt', null, f[0]), f[1] ? h('dd', null, f[1]) : null)))) },
+    steps: { f: 'cb', d: 2, need: c => c.feats.length % 3 === 0, h: c => sec(null, h('h2', null, 'How it works'), h('ol', { class: 'st' }, c.feats.map((f, i) => h('li', null, h('b', null, i + 1), h('h3', null, f[0]), p(null, f[1]))))) },
   },
   stats: {
-    row: { f: 'cb', d: 1, h: c => sec('sts', c.stats.map(s => h('div', null, h('b', null, s[0]), h('span', null, s[1])))) },
-    ruled: { f: 'e', d: 1, h: c => sec('sts rl', c.stats.map(s => h('div', null, h('b', null, s[0]), h('span', null, s[1])))) },
+    row: { f: 'cb', d: 1, h: c => sec(`sts k${c.stats.length}`, c.stats.map(s => h('div', null, h('b', null, s[0]), h('span', null, s[1])))) },
+    ruled: { f: 'e', d: 1, h: c => sec(`sts rl k${c.stats.length}`, c.stats.map(s => h('div', null, h('b', null, s[0]), h('span', null, s[1])))) },
   },
   quote: {
     big: { f: 'ceb', d: 1, h: c => sec('qb', h('blockquote', null, `“${c.quotes[0]![0]}”`), cite(c.quotes[0]![1], c.quotes[0]![2])) },
-    grid: { f: 'cb', d: 2, h: c => sec(null, h('h2', null, `Teams on ${c.name}`), h('div', { class: 'g c3' }, c.quotes.map(q => h('figure', { class: 'cd' }, h('p', null, `“${q[0]}”`), cite(q[1], q[2]))))) },
-    pull: { f: 'e', d: 1, h: c => sec('pq', h('blockquote', null, c.quotes[1]![0]), h('cite', null, `${c.quotes[1]![1]}, ${c.quotes[1]![2]}`)) },
+    grid: { f: 'cb', d: 2, need: c => c.quotes.length >= 2, h: c => sec(null, h('h2', null, 'What customers say'), h('div', { class: `g c${cols(c.quotes.length)}` }, c.quotes.map(q => h('figure', { class: 'cd' }, h('p', null, `“${q[0]}”`), cite(q[1], q[2]))))) },
+    pull: { f: 'e', d: 1, h: c => sec('pq', h('blockquote', null, c.quotes[0]![0]), h('cite', null, [c.quotes[0]![1], c.quotes[0]![2]].filter(Boolean).join(', '))) },
   },
   price: {
-    cards: { f: 'cb', d: 2, h: c => sec(null, h('h2', null, 'Simple pricing'), h('div', { class: 'g c3' }, c.plans.map((p, i) => h('div', { class: i === 1 ? 'cd hi' : 'cd' }, h('h3', null, p[0]), h('p', { class: 'pr' }, p[1], h('small', null, '/month')), h('p', null, p[2]), h('ul', null, p[3].map(x => h('li', null, x))), a(i === 1 ? 'b1' : 'b2', `Choose ${p[0]}`))))) },
-    table: { f: 'e', d: 2, h: c => sec(null, h('h2', null, 'Plans'), h('div', { class: 'sc' }, h('table', null,
-      h('thead', null, h('tr', null, h('th', null), c.plans.map(p => h('th', null, p[0], h('br', null), h('span', { class: 'pr2' }, `${p[1]}/mo`))))),
-      h('tbody', null, [...new Set(c.plans.flatMap(p => p[3]))].slice(0, 5).map((f, r) => h('tr', null, h('td', null, f), c.plans.map((_, i) => h('td', null, i >= Math.min(r, 2) ? '✓' : '–')))))))) },
+    cards: { f: 'ceb', d: 2, h: c => sec(null, h('h2', null, 'Pricing'), h('div', { class: `g c${cols(c.plans.length)}` }, c.plans.map((pl, i) => h('div', { class: i === 1 ? 'cd hi' : 'cd' }, h('h3', null, pl[0]), h('p', { class: 'pr' }, pl[1]), p(null, pl[2]), pl[3].length ? h('ul', null, pl[3].map(x => h('li', null, x))) : null, a(i === 1 ? 'b1' : 'b2', c.cta))))) },
+    // A tick only where the plan lists that item.
+    table: { f: 'e', d: 2, need: c => c.plans.some(pl => pl[3].length), h: c => sec(null, h('h2', null, 'Pricing'), h('div', { class: 'sc' }, h('table', null,
+      h('thead', null, h('tr', null, h('th', null), c.plans.map(pl => h('th', null, pl[0], h('br', null), h('span', { class: 'pr2' }, pl[1]))))),
+      h('tbody', null, [...new Set(c.plans.flatMap(pl => pl[3]))].map(f => h('tr', null, h('td', null, f), c.plans.map(pl => h('td', null, pl[3].includes(f) ? '✓' : '–')))))))) },
   },
   faq: {
-    acc: { f: 'ce', d: 2, h: c => sec('fq', h('h2', null, 'Questions'), h('div', null, c.faqs.map(q => h('details', null, h('summary', null, q[0]), h('p', null, q[1]))))) },
-    grid: { f: 'b', d: 2, h: c => sec(null, h('h2', null, 'Questions, answered'), h('div', { class: `g c${c.faqs.length % 2 ? 1 : 2}` }, c.faqs.map(q => h('div', null, h('h3', null, q[0]), h('p', null, q[1]))))) },
+    acc: { f: 'ce', d: 2, h: c => sec('fq', h('h2', null, 'Questions'), h('div', null, c.faqs.map(q => h('details', null, h('summary', null, q[0]), p(null, q[1]))))) },
+    grid: { f: 'b', d: 2, h: c => sec(null, h('h2', null, 'Questions'), h('div', { class: `g c${c.faqs.length % 2 ? 1 : 2}` }, c.faqs.map(q => h('div', null, h('h3', null, q[0]), p(null, q[1]))))) },
   },
   cta: {
-    band: { f: 'cb', d: 1, acc: 1, h: c => sec('cta', h('h2', null, 'Close next month in a day'), a('b1 inv', c.cta)) },
-    quiet: { f: 'e', d: 1, h: c => sec('ctq', h('h2', null, 'Ready when your next close is.'), acts(a('b1', c.cta), a('b2', 'Talk to us'))) },
-    dark: { f: 'b', d: 1, dark: 1, h: c => sec('cta dk', h('h2', null, 'Your evenings, back.'), a('b1', c.cta)) },
+    band: { f: 'ceb', d: 1, acc: 1, h: c => sec('cta', h('h2', null, 'Get started'), a('b1 inv', c.cta)) },
+    quiet: { f: 'ce', d: 1, h: c => sec('ctq', h('h2', null, `Get started with ${c.name}`), acts(a('b1', c.cta), b2(c))) },
+    dark: { f: 'b', d: 1, dark: 1, h: c => sec('cta dk', h('h2', null, `Get started with ${c.name}`), a('b1', c.cta)) },
   },
   foot: {
-    cols: { f: 'ceb', h: c => h('footer', null, h('div', null, h('b', { class: 'lg' }, c.name), h('p', null, `${c.sub.split('.')[0]}.`)), h('div', null, h('b', null, 'Product'), a(null, 'Features'), a(null, 'Pricing'), a(null, 'Security')), h('div', null, h('b', null, 'Company'), a(null, 'About'), a(null, 'Careers'), a(null, 'Contact')), h('small', null, `© 2026 ${c.name}. Sample page made with Localkit.`)) },
+    cols: { f: 'ceb', h: (c, x) => h('footer', null, h('div', null, h('b', { class: 'lg' }, c.name), p(null, c.sub ? `${c.sub.split('.')[0]}.` : '')),
+      links(x).length ? h('div', null, h('b', null, 'On this page'), links(x).map(t => a(null, t))) : null,
+      h('div', null, h('b', null, 'Next step'), a(null, c.cta), c.cta2 ? a(null, c.cta2) : null), h('small', null, `© ${c.name}`)) },
   },
 };
 export const sectionCount = () => Object.values(L).reduce((n, k) => n + Object.keys(k).length, 0);
@@ -130,22 +151,36 @@ export function hex2lch(hex: string) {
   return { L: Lk * 100, C: Math.hypot(A, B), H: (Math.atan2(B, A) * 180 / Math.PI + 360) % 360 };
 }
 
-type Slot = 'logos' | 'stats' | 'feat' | 'feat2' | 'quote' | 'price' | 'faq';
-/** Grammar: nav hero [logos] MIDDLE cta foot. Proof comes early or after the features, always before pricing. */
-export function plans(goal: Goal): Slot[][] {
-  const out: Slot[][] = [];
-  for (const logos of [0, 1]) for (const stats of [0, 1]) for (const two of [0, 1]) for (const faq of [0, 1]) for (const qpos of [0, 1]) {
+export type Slot = 'logos' | 'stats' | 'feat' | 'quote' | 'price' | 'faq';
+/** The optional sections this content can fill. Pricing needs plans, the sign-up goal, and a quote to come before it
+ * (proof before pricing). */
+export function available(c: Content): Set<Slot> {
+  const s = new Set<Slot>();
+  if (c.logos.length) s.add('logos');
+  if (c.stats.length) s.add('stats');
+  if (c.feats.length) s.add('feat');
+  if (c.quotes.length) s.add('quote');
+  if (c.goal === 'sell' && c.plans.length && c.quotes.length) s.add('price');
+  if (c.faqs.length) s.add('faq');
+  return s;
+}
+/** Grammar: nav hero [logos] MIDDLE cta foot, with only the sections the content fills. Proof comes early or after the
+ * features, always before pricing; features, quotes and pricing always show when there is content for them. */
+export function plans(av: Set<Slot>): Slot[][] {
+  const out: Slot[][] = [], seen = new Set<string>();
+  const opt = (k: Slot) => (av.has(k) ? [0, 1] : [0]);
+  for (const logos of opt('logos')) for (const stats of opt('stats')) for (const faq of opt('faq')) for (const qpos of av.has('quote') ? [0, 1] : [-1]) {
     const m: Slot[] = [];
     if (logos) m.push('logos');
     if (stats) m.push('stats');
-    m.push('feat');
-    if (two) m.push('feat2');
-    if (qpos) m.push('quote'); else m.splice(logos ? 1 : 0, 0, 'quote');
-    if (goal === 'sell') m.push('price');
+    if (av.has('feat')) m.push('feat');
+    if (qpos === 1) m.push('quote'); else if (qpos === 0) m.splice(logos ? 1 : 0, 0, 'quote');
+    if (av.has('price')) m.push('price');
     if (faq) m.push('faq');
     if (m.includes('price') && m.indexOf('quote') > m.indexOf('price')) continue;
-    if (m.length < 4 || m.length > 7) continue;
-    out.push(m);
+    const k = m.join();
+    if (seen.has(k)) continue;
+    seen.add(k); out.push(m);
   }
   return out;
 }
@@ -153,42 +188,39 @@ export function plans(goal: Goal): Slot[][] {
 export type Section = [Kind, string, Variant];
 export type Candidate = { secs: Section[]; e: number; key: string[] };
 
-/** All candidates that pass the hard rules, scored; then the six most distinct (MMR). Same brief and seed, same pages. */
-export function build(fam: FamilyId, goal: Goal, seed: number): Candidate[] {
-  const fl = fam[0]!, ok = (k: Kind) => Object.entries(L[k]).filter(([, v]) => v.f.includes(fl));
+/** Every page the grammar and the section library allow for this content that passes the hard rules, scored; then
+ * the six most distinct (MMR), or fewer where fewer exist. Same content and seed, same pages; the seed nudges scores
+ * so that More options brings up others. */
+export function build(fam: FamilyId, c: Content, seed: number): Candidate[] {
+  const fl = fam[0]!, ok = (k: Kind) => Object.entries(L[k]).filter(([, v]) => v.f.includes(fl) && (!v.need || v.need(c)));
   let s = seed || 1;
   const r = () => (s = s * 16807 % 2147483647) / 2147483647;
-  let cands: Candidate[] = [];
-  for (const plan of plans(goal)) for (const [hk, hv] of ok('hero')) for (let t = 0; t < 3; t++) {
-    const pick = (k: Kind) => { const o = ok(k); return o[Math.floor(r() * o.length)]!; };
-    const feats = ok('feat');
-    const f1 = feats[Math.floor(r() * feats.length)]!;
-    let f2 = feats[Math.floor(r() * feats.length)]!;
-    if (f2[0] === f1[0]) f2 = feats[(feats.indexOf(f1) + 1) % feats.length]!;
-    const secs: Section[] = [['nav', ...pick('nav')], ['hero', hk, hv]];
-    for (const k of plan) {
-      if (k === 'feat') secs.push(['feat', ...f1]);
-      else if (k === 'feat2') secs.push(['feat', ...f2]);
-      else secs.push([k, ...pick(k)]);
+  const cands: Candidate[] = [];
+  for (const plan of plans(available(c))) {
+    const kinds: Kind[] = ['nav', 'hero', ...plan, 'cta', 'foot'];
+    const opts = kinds.map(k => ok(k));
+    if (opts.some(o => !o.length)) continue;
+    const idx = kinds.map(() => 0);
+    for (;;) {
+      const secs: Section[] = kinds.map((k, i) => [k, ...opts[i]![idx[i]!]!] as Section);
+      // Hard rule: no two coloured bands in a row.
+      let bad = false;
+      for (let i = 1; i < secs.length; i++) { const p0 = secs[i - 1]![2], q = secs[i]![2]; if ((p0.dark || p0.acc) && (q.dark || q.acc)) bad = true; }
+      if (!bad) {
+        // Rule score: rhythm of density, proof, length, image hero, variety; plus a small seeded nudge.
+        const d = secs.slice(1, -1).map(x => x[2].d || 1);
+        let rh = 0;
+        for (let i = 1; i < d.length; i++) rh += Math.abs(d[i]! - d[i - 1]!);
+        const hv = secs[1]![2], nk = new Set(secs.map(x => x[1])).size, len = plan.length;
+        const e = rh + (plan.includes('quote') ? 2 : 0) + (plan.includes('logos') ? 0.8 : 0) + (hv.img ? 0.6 : 0) + nk * 0.25 - Math.abs(len - 5) * 1.2 + (plan.includes('faq') ? 0.5 : 0) + r() * 1.5;
+        cands.push({ secs, e, key: secs.map(x => x[0] + ':' + x[1]) });
+      }
+      let i = idx.length - 1;
+      while (i >= 0 && ++idx[i]! >= opts[i]!.length) idx[i--] = 0;
+      if (i < 0) break;
     }
-    secs.push(['cta', ...pick('cta')], ['foot', ...pick('foot')]);
-    // Hard rules: no two coloured bands in a row; two feature sections must differ.
-    let bad = false;
-    for (let i = 1; i < secs.length; i++) { const p = secs[i - 1]![2], q = secs[i]![2]; if ((p.dark || p.acc) && (q.dark || q.acc)) bad = true; }
-    if (secs.filter(x => x[0] === 'feat').length === 2 && f1[0] === f2[0]) bad = true;
-    if (bad) continue;
-    // Rule score: rhythm of density, proof, length, image hero, variety.
-    const d = secs.slice(1, -1).map(x => x[2].d || 1);
-    let rh = 0;
-    for (let i = 1; i < d.length; i++) rh += Math.abs(d[i]! - d[i - 1]!);
-    const kinds = new Set(secs.map(x => x[1])).size, len = plan.length;
-    const e = rh + (plan.includes('quote') ? 2 : 0) + (plan.includes('logos') ? 0.8 : 0) + (hv.img ? 0.6 : 0) + kinds * 0.25 - Math.abs(len - 5) * 1.2 + (plan.includes('faq') ? 0.5 : 0);
-    cands.push({ secs, e, key: secs.map(x => x[0] + ':' + x[1]) });
   }
   cands.sort((x, y) => y.e - x.e);
-  // The same sections can be drawn twice; keep one of each, or a set can show the same page twice (the demo did).
-  const seen = new Set<string>();
-  cands = cands.filter(x => { const k = x.key.join(); if (seen.has(k)) return false; seen.add(k); return true; });
   if (!cands.length) return [];
   // MMR: score against similarity to the pages already kept; the hero variant weighs most.
   const sim = (x: Candidate, y: Candidate) => { let n = 0; x.key.forEach(k => { if (y.key.includes(k)) n += k.startsWith('hero') ? 3 : 1; }); return n / (x.key.length + 2); };
@@ -199,6 +231,18 @@ export function build(fam: FamilyId, goal: Goal, seed: number): Candidate[] {
     ch.push(best!);
   }
   return ch;
+}
+
+/** Why a set has fewer than six pages: the content that would allow more. */
+export function missing(c: Content): string[] {
+  const av = available(c), m: string[] = [];
+  if (!av.has('feat')) m.push('features');
+  if (!av.has('quote')) m.push('customer quotes');
+  if (!av.has('stats')) m.push('stats');
+  if (!av.has('faq')) m.push('questions');
+  if (!av.has('logos')) m.push('customer logos');
+  if (c.goal === 'sell' && !c.plans.length) m.push('plans');
+  return m;
 }
 
 export function css(t: Theme, F: Family, scale: number): string {
@@ -221,7 +265,6 @@ export function css(t: Theme, F: Family, scale: number): string {
 .pg .hero.fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line);padding:0}.pg .frl{padding:${z[4]} max(6cqi,16px);border-right:1px solid var(--line)}.pg .frl .b1{margin-top:8px}.pg .frr{padding:${z[4]} max(6cqi,16px);background:var(--alt);display:grid;gap:20px;align-content:center}.pg .cap{font-style:italic}
 .pg .mk{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:16px;max-width:560px;width:100%}.pg .mk.w{max-width:860px}.pg .mh{display:flex;gap:6px;margin-bottom:8px}.pg .mh i{width:9px;height:9px;border-radius:50%;background:var(--line)}
 .pg .ml{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.pg .ml span{height:9px;border-radius:5px;background:color-mix(in oklch,var(--acc) 40%,var(--alt))}.pg .ml em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
-${barCss()}
 .pg .lgs{padding-block:${z[2]}}.pg .lgs .k{font-size:14px;margin-bottom:14px}.pg .lgs div{display:flex;flex-wrap:wrap;gap:12px 40px;font-family:${F.hd};font-size:22px;color:var(--mute);font-weight:${F.hw}}.pg .mq div{flex-wrap:nowrap;overflow:hidden;gap:28px;white-space:nowrap}.pg .mq i{color:var(--acc);font-style:normal}.pg .mq div>*{flex-shrink:0}
 .pg .g{display:grid;gap:18px}.pg .c3{grid-template-columns:repeat(3,minmax(0,1fr))}.pg .c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pg .cd{border:1px solid var(--line);border-radius:var(--r);padding:24px;background:var(--bg)}.pg .ic{display:block;width:36px;height:36px;border-radius:calc(var(--r)/2);background:color-mix(in oklch,var(--acc) 18%,var(--bg));border:1px solid color-mix(in oklch,var(--acc) 35%,var(--bg));margin-bottom:16px}
@@ -247,11 +290,23 @@ ${barCss()}
 export const fillCss = () => '.pg .c1{grid-template-columns:minmax(0,1fr)}.pg .c5{grid-template-columns:repeat(6,minmax(0,1fr))}'
   + '.pg .c5>:nth-child(-n+2){grid-column:span 3}.pg .c5>:nth-child(n+3){grid-column:span 2}.pg .bn .n3.last{grid-column:span 3}'
   + '@container (max-width:760px){.pg .c5{grid-template-columns:minmax(0,1fr)}.pg .c5>:nth-child(n),.pg .bn .n3.last{grid-column:auto}}';
+/** Rules for what replaced the demo's sample content: the image slot, text-only feature rows, two to four stats, and
+ * the split navigation's text link (Sebin, 2026-12-13). */
+export const slotCss = () => '.pg .slot{display:grid;place-content:center;gap:4px;text-align:center;width:100%;border:2px dashed var(--line);border-radius:var(--r);background:var(--alt);color:var(--mute);font-size:15px}'
+  + '.pg .slot b{color:var(--ink);font-weight:650}.pg .r43{aspect-ratio:4/3}.pg .r169{aspect-ratio:16/9}.pg .r54{aspect-ratio:5/4}'
+  + '.pg .im{display:block;width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line)}'
+  + '.pg .hero.split>.slot,.pg .hero.split>.im{max-width:560px}.pg .hero.ctr>.slot,.pg .hero.ctr>.im{max-width:860px;margin:32px auto 0}'
+  + '.pg .bs.b .slot{background:var(--bg)}.pg .hero.bh .bs.b.tall{grid-row:span 2}.pg .bn .n0 h3{font-size:clamp(22px,2.4cqi,30px)}'
+  + '.pg .zr.tx{align-items:start;margin-top:0;padding:22px 0;border-top:1px solid var(--line)}.pg .zr.tx h3{margin:0}'
+  + '.pg .sts.k1{grid-template-columns:minmax(0,1fr)}.pg .sts.k2{grid-template-columns:repeat(2,minmax(0,1fr))}.pg .sts.k4{grid-template-columns:repeat(4,minmax(0,1fr))}'
+  + '@container (max-width:760px){.pg .hero.bh .bs.b.tall{grid-row:auto}.pg .sts.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.pg .nv .nl.r a:first-child{display:revert}.pg .nv .nl.r .lk{display:none}}'
+  + '@container (max-width:520px){.pg .sts.k2,.pg .sts.k4{grid-template-columns:minmax(0,1fr)}}';
 
 export type Page = { css: string; tree: VNode; t: Theme; F: Family; sc: number; fam: FamilyId; dark: boolean };
 export function page(c: Content, cand: Candidate, fam: FamilyId, hue: number, dark: boolean, chroma: number | null): Page {
   const F = FAM[fam], t = theme(hue, fam, dark, chroma), sc = fam === 'editorial' ? 1.333 : 1.25;
-  return { css: css(t, F, sc) + fillCss(), tree: h('div', { class: 'pg' }, cand.secs.map(x => x[2].h(c))), t, F, sc, fam, dark };
+  const x = { kinds: cand.secs.map(s => s[0]) };
+  return { css: css(t, F, sc) + fillCss() + slotCss(), tree: h('div', { class: 'pg' }, cand.secs.map(s => s[2].h(c, x))), t, F, sc, fam, dark };
 }
 
 export function tokens(p: Page) {
@@ -275,7 +330,7 @@ export function exportDoc(c: Content, p: Page, fontFaces = ''): string {
  * quoted too (the demo left it bare, which split the row). */
 export { csvCell };
 export function toCsv(c: Content): string {
-  const r: string[][] = [['section', 'field', 'text'], ['brand', 'name', c.name], ['hero', 'headline', c.tag], ['hero', 'description', c.sub], ['cta', 'button', c.cta]];
+  const r: string[][] = [['section', 'field', 'text'], ['brand', 'name', c.name], ['hero', 'headline', c.tag], ['hero', 'description', c.sub], ['cta', 'button', c.button]];
   c.feats.forEach((x, i) => r.push([`feature ${i + 1}`, 'title', x[0]], [`feature ${i + 1}`, 'description', x[1]]));
   c.stats.forEach((x, i) => r.push([`stat ${i + 1}`, 'value', x[0]], [`stat ${i + 1}`, 'label', x[1]]));
   c.quotes.forEach((x, i) => r.push([`quote ${i + 1}`, 'text', x[0]], [`quote ${i + 1}`, 'name', x[1]], [`quote ${i + 1}`, 'role', x[2]]));
@@ -285,7 +340,7 @@ export function toCsv(c: Content): string {
   return r.map(x => x.map(csvCell).join(',')).join('\n') + '\n';
 }
 
-export type CsvContent = Partial<Pick<Content, 'name' | 'tag' | 'sub' | 'cta'>> & Pick<Content, 'feats' | 'stats' | 'quotes' | 'plans' | 'faqs' | 'logos'>;
+export type CsvContent = Partial<Pick<Content, 'name' | 'tag' | 'sub' | 'button'>> & Pick<Content, 'feats' | 'stats' | 'quotes' | 'plans' | 'faqs' | 'logos'>;
 /** Reads the CSV that toCsv writes. A leading apostrophe added by csvCell is taken off again. */
 export function fromCsv(rows: string[][]): CsvContent {
   const un = (t: string) => (t.startsWith("'") && FORMULA_START.test(t.slice(1)) ? t.slice(1) : t);
@@ -298,7 +353,7 @@ export function fromCsv(rows: string[][]): CsvContent {
     if (s === 'brand' && f === 'name') o.name = t;
     else if (s === 'hero' && f === 'headline') o.tag = t;
     else if (s === 'hero' && f === 'description') o.sub = t;
-    else if (s === 'cta' && f === 'button') o.cta = t;
+    else if (s === 'cta' && f === 'button') o.button = t;
     else if (m) { const i = +m[2]! - 1; if (i < 0 || i >= 50) continue; const list = (g[m[1]!] ??= []); (list[i] ??= {})[f] = t; }
   }
   const G = <T,>(k: string, fn: (x: Record<string, string>) => T) => (g[k] ?? []).filter(Boolean).map(fn);
@@ -311,9 +366,9 @@ export function fromCsv(rows: string[][]): CsvContent {
   return o;
 }
 
-// ---- The brief: form fields plus imported content, with the sample filling any gap ----
+// ---- The brief: form fields plus imported content. Nothing is filled in from a sample (Sebin, 2026-12-13) ----
 
-export type Brief = { name: string; tag: string; sub: string; features: string; extra?: Partial<Content> };
+export type Brief = { name: string; tag: string; sub: string; features: string; goal: Goal; button?: string; img?: Img | null; extra?: CsvContent };
 export const MAX_FIELD = 300;
 const clip = (s: string, n = MAX_FIELD) => s.trim().slice(0, n);
 export function features(text: string): [string, string][] {
@@ -322,24 +377,26 @@ export function features(text: string): [string, string][] {
 }
 /** The features box as a CSV import fills it: one "Title: description" line per feature. */
 export const featuresText = (f: [string, string][]) => f.slice(0, 6).map(x => x.join(': ')).join('\n').slice(0, 4000);
+const filled = <T extends unknown[]>(rows: T[] | undefined, n: number, key: (x: T) => string) => (rows ?? []).filter(x => key(x).trim()).slice(0, n);
 export function content(b: Brief): Content {
-  const lines = features(b.features), x = b.extra ?? {};
+  const lines = features(b.features), x = b.extra;
   // Imported features stay as the CSV had them while the box still holds what the import wrote: a title with a colon
   // in it ("Step 1: Book", a URL) would otherwise be split into a shorter title and a longer description.
-  const imported = x.feats && x.feats.length >= 3 && b.features === featuresText(x.feats)
-    ? x.feats.slice(0, 6).map(([t, d]) => [clip(t, 80), clip(d)] as [string, string]) : null;
-  const c: Content = {
-    ...SAMPLE,
-    ...(x.stats && x.stats.length >= 3 ? { stats: x.stats.slice(0, 3) } : {}),
-    ...(x.quotes && x.quotes.length >= 3 ? { quotes: x.quotes.slice(0, 3) } : {}),
-    ...(x.plans && x.plans.length >= 3 ? { plans: x.plans.slice(0, 3) } : {}),
-    ...(x.faqs && x.faqs.length ? { faqs: x.faqs.slice(0, 12) } : {}),
-    ...(x.logos && x.logos.length ? { logos: x.logos.slice(0, 12) } : {}),
-    ...(x.cta ? { cta: clip(x.cta, 40) } : {}),
-    name: clip(b.name, 60) || SAMPLE.name, tag: clip(b.tag, 140) || SAMPLE.tag, sub: clip(b.sub) || SAMPLE.sub,
-    feats: imported ?? (lines.length >= 3 ? lines : SAMPLE.feats),
+  const imported = x?.feats.length && b.features === featuresText(x.feats)
+    ? x.feats.slice(0, 6).map(([t, d]) => [clip(t, 80), clip(d)] as [string, string]).filter(f => f[0]) : null;
+  const name = clip(b.name, 60) || 'Your business', button = clip(b.button ?? '', 40);
+  const [def1, def2] = BUTTONS[b.goal], cta = button || def1;
+  return {
+    name, tag: clip(b.tag, 140) || name, sub: clip(b.sub), goal: b.goal, button,
+    cta, cta2: def2.toLowerCase() === cta.toLowerCase() ? '' : def2,
+    feats: imported ?? lines,
+    stats: filled(x?.stats, 4, s => s[0]),
+    quotes: filled(x?.quotes, 6, q => q[0]),
+    plans: filled(x?.plans, 4, pl => pl[0]),
+    faqs: filled(x?.faqs, 12, q => q[0]),
+    logos: (x?.logos ?? []).filter(l => l.trim()).slice(0, 12),
+    img: b.img ?? null,
   };
-  return c;
 }
 
 export const fileBase = (name: string) => (name.trim() || 'landing').toLowerCase().replace(/[^a-z0-9]+/g, '-');

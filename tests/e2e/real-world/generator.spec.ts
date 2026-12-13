@@ -9,31 +9,12 @@ import { pathToFileURL } from 'node:url';
 import type { Browser, Page } from '@playwright/test';
 import { parseCsv } from '../../../lib/csv';
 import { expect, hydrated, OUT, slug, test, type Recorder } from './helpers';
+import { BRIEFS, foreignTo, GOAL_BUTTONS, type Brief } from '../../fixtures/uigen-briefs';
 
-type Brief = { type: string; name: string; tag: string; sub: string; features: string[]; goal: 'sell' | 'lead' };
-// Written for this test; feature counts vary (3 to 6) because the grid has to divide them.
-const BRIEFS: Brief[] = [
-  { type: 'SaaS', name: 'Shiftboard', tag: 'Rotas your team can swap themselves', sub: 'Plan shifts, swap them from a phone and see labour cost before you publish. Software for restaurants and clinics with 10 to 200 staff.', goal: 'sell',
-    features: ['Drag-and-drop rota: Build next week in minutes from last week.', 'Shift swaps: Staff swap and you approve with one tap.', 'Labour cost: See wages against sales before you publish.', 'Time clock: Clock in from a shared tablet or a phone.', 'Leave: Requests and balances in one place.', 'Payroll export: CSV for the payroll tools you already use.'] },
-  { type: 'Clinic', name: 'Marina Family Clinic', tag: 'Family doctors in Dubai Marina, open seven days', sub: 'GPs, paediatrics and vaccinations for the whole family. Same-day appointments and most insurance plans accepted.', goal: 'lead',
-    features: ['Same-day appointments: Book before noon to be seen today.', 'Paediatrics: Check-ups and vaccinations from birth.', 'Insurance: Direct billing with most major plans.', 'Lab on site: Blood tests with results in 24 hours.', 'Teleconsult: Follow-ups by video from home.'] },
-  { type: 'Restaurant', name: 'Qahwa House', tag: 'Specialty coffee and breakfast in Al Seef', sub: 'A small cafe and bakery by the creek: single-origin coffee, fresh bread every morning and a quiet table to work at.', goal: 'lead',
-    features: ['Single-origin coffee: Roasted in small batches every week.', 'Bakery: Bread and pastries from 7 am.', 'Breakfast all day: Eggs, labneh and manakish.', 'Private room: Seats 12 for meetings and birthdays.'] },
-  { type: 'Retail', name: 'Loom & Leaf', tag: 'Handwoven home textiles, made to last', sub: 'Cushions, throws and table linen woven by hand in small workshops. Free delivery across the UAE on orders over AED 300.', goal: 'sell',
-    features: ['Handwoven: Every piece made on a hand loom.', 'Natural dyes: Plant-based colours that soften with time.', 'Free returns: 30 days, no questions.'] },
-  { type: 'Portfolio', name: 'Noor Rahman Studio', tag: 'Architecture for quiet, light-filled homes', sub: 'An architect studio designing villas, courtyards and small public buildings across the Gulf. Selected projects and how we work.', goal: 'lead',
-    features: ['Courtyard House: A family villa built around shade and cross-breeze.', 'Library Pavilion: A reading room for a school in Sharjah.', 'Studio process: Sketch, model, build, with you at every step.', 'Awards: Three regional design awards since 2021.'] },
-  { type: 'Agency', name: 'Brightline Agency', tag: 'Websites and campaigns that bring in customers', sub: 'A small agency for growing brands: strategy, design, build and paid campaigns, measured against your sales, not clicks.', goal: 'lead',
-    features: ['Strategy: Workshops to agree goals and audiences.', 'Brand: Logos, type and a design system you can grow.', 'Web: Fast sites built on tools your team can edit.', 'Campaigns: Search and social ads with weekly reports.', 'Content: Photo, video and copy in English and Arabic.', 'Analytics: Dashboards tied to revenue.'] },
-  { type: 'Event', name: 'Dunes Sound Festival', tag: 'Three nights of music under the desert sky', sub: 'An open-air music festival with 40 artists on three stages, food trucks and camping. 14 to 16 February.', goal: 'sell',
-    features: ['Three stages: Electronic, indie and acoustic sets each night.', 'Camping: Tents, showers and a quiet zone.', 'Food village: Thirty local food trucks.'] },
-  { type: 'Course', name: 'Code Ready Academy', tag: 'Learn to code in 16 weeks, part-time', sub: 'An evening and weekend course for beginners: web basics to your first job-ready projects, with mentors who work in tech.', goal: 'sell',
-    features: ['Live classes: Two evenings a week and Saturday mornings.', 'Mentors: Weekly one-to-one time with a working developer.', 'Projects: Build four portfolio projects.', 'Careers help: CV reviews and mock interviews.'] },
-];
 const STYLES = [['clean', 'Clean'], ['editorial', 'Editorial'], ['bold', 'Bold']] as const;
 const BRAND = '#e11d48';
-// Copy written for the bookkeeping sample that shows on every brief (a quality finding, not asserted).
-const FINANCE = ['finance teams', 'bank feeds', 'chart of accounts', 'Close next month', 'Built for the whole month', 'your next close', 'Northwind', 'Ledgerly', 'month-end', 'receipt'];
+/** A sample term found in a page's text: all-capital terms (AED) match as written, the rest in any case. */
+const sampleIn = (text: string, terms: string[]) => terms.filter(t => t === t.toUpperCase() ? text.includes(t) : text.toLowerCase().includes(t.toLowerCase()));
 
 /** Hard rules on one rendered page (.pg): proof before pricing, no two coloured bands in a row, and every item grid
  * fully filled (the cells its items take are a multiple of its columns). Runs in the app and in the exported page. */
@@ -53,7 +34,10 @@ const RULES_JS = `window.__lkRules = (pg) => {
     for (const c of g.children) { const cs = getComputedStyle(c); cells += Math.min(Math.max(span(cs.gridColumnStart), span(cs.gridColumnEnd)), cols) * Math.max(span(cs.gridRowStart), span(cs.gridRowEnd)); }
     if (cells % cols) out.push(cols + ' columns for ' + g.children.length + ' items (' + cells + ' cells) in the "' + (g.closest('section')?.querySelector('h2')?.textContent || '') + '" section');
   }
-  return { rules: out, kinds: ks };
+  // Content checks (Sebin, 2026-12-13): the page's text, its buttons, and any section with nothing in it.
+  const empty = secs.filter(el => !(el.textContent || '').trim() && !el.querySelector('img, .slot')).map((el, i) => ks[secs.indexOf(el)] + ' ' + i);
+  const buttons = [...pg.querySelectorAll('.b1, .b2')].map(b => (b.textContent || '').trim());
+  return { rules: out, kinds: ks, text: pg.textContent || '', buttons, empty, slots: pg.querySelectorAll('.slot').length, imgs: [...pg.querySelectorAll('img')].map(i => i.getAttribute('src')?.slice(0, 22)) };
 };`;
 
 /** Anything wider than the window in a standalone page (the logo marquee and the price table scroll on purpose). */
@@ -70,9 +54,19 @@ const OVERFLOW_JS = `(() => {
 
 const SHOTS = path.join(OUT, 'screenshots');
 
+type Checked = { rules: string[]; kinds: string[]; text: string; buttons: string[]; empty: string[]; slots: number; imgs: string[] };
 async function thumbRules(page: Page) {
   await page.evaluate(RULES_JS);
-  return page.locator('.ugt .ugs').evaluateAll(els => els.map(el => (window as unknown as { __lkRules: (p: Element) => { rules: string[]; kinds: string[] } }).__lkRules(el.shadowRoot!.querySelector('.pg')!)));
+  return page.locator('.ugt .ugs').evaluateAll(els => els.map(el => (window as unknown as { __lkRules: (p: Element) => Checked }).__lkRules(el.shadowRoot!.querySelector('.pg')!)));
+}
+/** What a generated page must not hold: text from the demo's sample, an empty section, a button off the goal. */
+function contentFaults(where: string, c: Checked, b: Brief, buttons: readonly string[] = GOAL_BUTTONS[b.goal]): string[] {
+  return [
+    ...sampleIn(c.text, foreignTo(b)).map(t => `${where}: sample text "${t}"`),
+    ...c.empty.map(e => `${where}: empty section (${e})`),
+    ...c.buttons.filter(x => !buttons.includes(x)).map(x => `${where}: button "${x}" is not one of ${buttons.join(', ')}`),
+    ...(c.buttons.length ? [] : [`${where}: no button`]),
+  ];
 }
 
 /** Opens an exported HTML file on its own, in a fresh context, at three widths. */
@@ -84,13 +78,16 @@ async function standalone(browser: Browser, file: string, shotName?: string) {
   pg.on('pageerror', e => errs.push(e.message));
   pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   const out: { width: number; overflow: string[]; rules: string[] }[] = [], shots: { width: number; path: string }[] = [];
+  let checked: Checked | null = null;
   for (const width of [390, 720, 1280]) {
     await pg.setViewportSize({ width, height: 900 });
     if (!out.length) await pg.goto(url, { waitUntil: 'load' });
     await pg.evaluate(() => document.fonts.ready);
     await pg.evaluate(RULES_JS);
     const overflow = await pg.evaluate(OVERFLOW_JS) as string[];
-    const { rules } = await pg.evaluate(() => (window as unknown as { __lkRules: (p: Element) => { rules: string[] } }).__lkRules(document.querySelector('.pg')!));
+    const ck = await pg.evaluate(() => (window as unknown as { __lkRules: (p: Element) => Checked }).__lkRules(document.querySelector('.pg')!));
+    const { rules } = ck;
+    checked ??= ck;
     out.push({ width, overflow, rules: width === 390 ? [] : rules });
     if (shotName && width !== 720) {
       fs.mkdirSync(SHOTS, { recursive: true });
@@ -102,7 +99,7 @@ async function standalone(browser: Browser, file: string, shotName?: string) {
   }
   const info = await pg.evaluate(() => ({ title: document.title, h1: document.querySelector('h1')?.textContent ?? '', text: document.body.innerText }));
   await ctx.close();
-  return { out, reqs, errs, shots, info };
+  return { out, reqs, errs, shots, info, checked: checked! };
 }
 
 /** The tool's current set: info line, preview background, so a test can wait for a change to show. */
@@ -174,7 +171,7 @@ test.describe('real-world landing page generator', () => {
       await rec.step(`${b.type}: brief`, 'real', () => fillBrief(page, b));
       rec.note(`${b.type}: ${await info(page).textContent()}`);
 
-      const violations: string[] = [], overflow: string[] = [], standaloneErr: string[] = [], finance = new Set<string>();
+      const violations: string[] = [], overflow: string[] = [], standaloneErr: string[] = [], faults: string[] = [];
       const firstBrand = { done: false };
       for (const [style, styleName] of STYLES) for (const dark of [false, true]) for (const brand of [false, true]) {
         const s = { style, dark, brand }, label = `${b.type} · ${styleName} · ${dark ? 'dark' : 'light'} · ${brand ? BRAND : 'brief colour'}`;
@@ -183,6 +180,7 @@ test.describe('real-world landing page generator', () => {
           const thumbs = await thumbRules(page);
           thumbs.forEach((t, i) => t.rules.forEach(r => violations.push(`${label} · option ${i + 1}: ${r}`)));
           if (b.goal === 'lead') expect(thumbs.every(t => !t.kinds.includes('price'))).toBe(true);
+          thumbs.forEach((t, i) => faults.push(...contentFaults(`${label} · option ${i + 1}`, t, b)));
           const ex = await exports(page, rec, b, s, styleName);
           const shot = !dark && !brand ? `generator ${b.type} ${styleName}` : undefined;
           const st = await standalone(browser, ex.file, shot);
@@ -191,7 +189,10 @@ test.describe('real-world landing page generator', () => {
           expect(st.reqs, `${label}: requests from the exported page`).toEqual([]);
           expect(st.info.title).toBe(b.name);
           expect(st.info.h1).toBe(b.tag);
-          for (const f of FINANCE) if (st.info.text.includes(f)) finance.add(f);
+          faults.push(...contentFaults(`${label} · exported`, st.checked, b));
+          // No image given: every image in the page is the plain box marked Add your image.
+          expect(st.checked.imgs).toEqual([]);
+          expect(st.info.text).not.toMatch(/sample/i);
           for (const x of st.shots) rec.r.shots.push({ name: shot!, width: x.width, path: x.path });
         });
       }
@@ -236,7 +237,8 @@ test.describe('real-world landing page generator', () => {
 
       // The tool itself on a phone.
       await rec.shots(`generator tool ${b.type}`);
-      if (finance.size) rec.note(`${b.type}: bookkeeping sample copy in the exported pages: ${[...finance].join(', ')}`);
+      rec.note(`${b.type}: ${faults.length} content faults (sample text, empty sections, buttons off the goal)`);
+      faults.slice(0, 20).forEach(v => rec.note(`Content: ${v}`));
       rec.note(`${b.type}: ${violations.length} hard-rule violations, ${overflow.length} overflow findings, ${standaloneErr.length} errors in the exported pages`);
       violations.slice(0, 40).forEach(v => rec.note(`Rule: ${v}`));
       rec.r.overflow.push(...overflow);
@@ -244,6 +246,100 @@ test.describe('real-world landing page generator', () => {
       expect(overflow, 'overflow in the exported pages').toEqual([]);
       expect(rec.r.overflow.filter(x => !overflow.includes(x)), 'overflow in the tool').toEqual([]);
       expect(violations, 'hard rules').toEqual([]);
+      expect(faults, 'sample text, empty sections, buttons').toEqual([]);
     });
   }
+});
+
+// Sebin, 2026-12-13: pages hold only what the brief gives. The cleared form, the brief's own button text, the user's own
+// image, and pricing that shows only with plans and a quote before it.
+test.describe('real-world landing page generator: content only from the brief', () => {
+  test('Generator: sample label, fewer pages with a reason, own button text, own image, pricing only with plans', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/featured/landing-page-generator');
+    await hydrated(page, '#ugn');
+    await expect(page.getByText('Sample brief: Ledgerly is a made-up bookkeeping app.')).toBeVisible();
+
+    const empty: Brief = { type: 'Empty', name: '', tag: '', sub: '', features: [], goal: 'sell' };
+    await rec.step('Clear sample: an empty brief', 'edge', async () => {
+      await page.getByRole('button', { name: 'Clear sample' }).click();
+      await expect(page.locator('#ugn')).toHaveValue('');
+      await expect(info(page)).toContainText('style: Clean · 4 distinct picks. Only 4 different pages fit this brief; add features, customer quotes, stats, questions, customer logos or plans for more.');
+      await expect(page.locator('.ugt')).toHaveCount(4);
+      await expect(page.getByText('Sample brief:')).toHaveCount(0);
+    });
+    let thumbs = await thumbRules(page);
+    expect(thumbs.flatMap((t, i) => contentFaults(`empty brief · option ${i + 1}`, t, empty))).toEqual([]);
+    expect(thumbs.map(t => t.kinds.join(' '))).toEqual(expect.arrayContaining(['nav hero cta foot']));
+    expect(thumbs.every(t => t.kinds.join(' ') === 'nav hero cta foot')).toBe(true);
+    rec.note(`Empty brief: ${await info(page).textContent()}`);
+
+    const clinic = BRIEFS.find(x => x.type === 'Clinic')!;
+    await rec.step('Clinic brief with its own button text', 'real', async () => {
+      await fillBrief(page, clinic);
+      await page.locator('#ugb').fill('Book an appointment');
+      await page.getByRole('button', { name: 'Generate', exact: true }).click();
+      await expect(info(page)).toContainText('6 distinct picks');
+      await expect(info(page)).not.toContainText('Only');
+    });
+    thumbs = await thumbRules(page);
+    expect(thumbs.flatMap((t, i) => contentFaults(`clinic · option ${i + 1}`, t, clinic, ['Book an appointment', 'Book a call']))).toEqual([]);
+    expect(thumbs.some(t => t.buttons.includes('Book an appointment'))).toBe(true);
+    expect(thumbs.flatMap(t => t.buttons)).not.toContain('Contact us');
+
+    const img = path.join('tests/fixtures/real-world/web/coffee.png');
+    await rec.step('Own image in the hero', 'real', async () => {
+      await page.locator(`input[type=file][accept="image/png,image/jpeg,image/webp,image/gif"]`).setInputFiles(img);
+      await expect(page.getByText('600 × 400 px')).toBeVisible();
+    });
+    thumbs = await thumbRules(page);
+    const withImg = thumbs.filter(t => t.imgs.length);
+    expect(withImg.length).toBeGreaterThan(0);
+    for (const t of thumbs) { expect(t.slots).toBe(0); for (const s of t.imgs) expect(s).toBe('data:image/png;base64,'); }
+    const html = (await rec.download(async () => {
+      const i = thumbs.findIndex(t => t.imgs.length);
+      await page.getByRole('button', { name: `Option ${i + 1}`, exact: true }).click();
+      await page.getByRole('button', { name: 'Export HTML' }).click();
+    })).bytes.toString('utf8');
+    expect(html).toMatch(/<img class="im" src="data:image\/png;base64,[A-Za-z0-9+/]+=*" alt="Marina Family Clinic" width="600" height="400">/);
+    expect(html).not.toMatch(/https?:\/\//);
+    await rec.shots('generator own image clinic');
+    await page.getByRole('button', { name: 'Remove image' }).click();
+    thumbs = await thumbRules(page);
+    expect(thumbs.every(t => !t.imgs.length)).toBe(true);
+    expect(thumbs.some(t => t.slots > 0)).toBe(true);
+
+    // A course that sells: no plans, no pricing section; with plans but no quote, still none (proof before pricing); with
+    // plans and quotes, pricing after the quote, every plan's button the goal's.
+    const course = BRIEFS.find(x => x.type === 'Course')!;
+    await fillBrief(page, course);
+    await page.locator('#ugb').fill('');
+    await page.getByRole('button', { name: 'Generate', exact: true }).click();
+    await expect(info(page)).toContainText('6 distinct picks');
+    expect((await thumbRules(page)).every(t => !t.kinds.includes('price'))).toBe(true);
+    const dir = path.join(OUT, 'files', slug(rec.r.title));
+    fs.mkdirSync(dir, { recursive: true });
+    const plansCsv = ['section,field,text', 'plan 1,name,Evening', 'plan 1,price,"6,900 per term"', 'plan 1,includes,Two evenings a week; Mentor time',
+      'plan 2,name,Weekend', 'plan 2,price,"5,400 per term"', 'plan 2,includes,Saturday mornings; Mentor time'];
+    const quotesCsv = ['quote 1,text,I got my first developer job two months after the course.', 'quote 1,name,Sara M.', 'quote 1,role,Graduate, spring cohort',
+      'quote 2,text,The mentors made the difference.', 'quote 2,name,Ravi P.', 'quote 2,role,Graduate'];
+    for (const [name, lines, price] of [['plans-only', plansCsv, false], ['plans-and-quotes', [...plansCsv, ...quotesCsv], true]] as const) {
+      const f = path.join(dir, `course-${name}.csv`);
+      fs.writeFileSync(f, lines.join('\n') + '\n');
+      await rec.step(`Course: CSV with ${name}`, 'edge', async () => {
+        await page.locator('input[type=file][accept=".csv,text/csv"]').setInputFiles(f);
+        await expect(page.getByText(`Content imported from course-${name}.csv`)).toBeVisible();
+      });
+      const t2 = await thumbRules(page);
+      expect(t2.some(t => t.kinds.includes('price'))).toBe(price);
+      for (const t of t2) {
+        if (t.kinds.includes('price')) expect(t.kinds.indexOf('quote')).toBeLessThan(t.kinds.indexOf('price'));
+        expect(t.rules).toEqual([]);
+      }
+      expect(t2.flatMap((t, i) => contentFaults(`course ${name} · option ${i + 1}`, t, course))).toEqual([]);
+      rec.note(`Course with ${name}: ${await info(page).textContent()} · ${t2.filter(t => t.kinds.includes('price')).length} of ${t2.length} with pricing`);
+    }
+    await rec.shots('generator course pricing');
+  });
 });

@@ -9,7 +9,9 @@ export type VNode = { tag: string; attrs: Attrs; children: Child[] };
 export const h = (tag: string, attrs: Attrs | null, ...children: Child[]): VNode => ({ tag, attrs: attrs ?? {}, children });
 
 const TAG = /^[a-z][a-z0-9]*$/;
-const ATTR = /^(?:class|lang|open|aria-[a-z]+|colspan)$/;
+const ATTR = /^(?:class|lang|open|aria-[a-z]+|colspan|alt|width|height|src)$/;
+/** The only image a page may hold: the user's own picture, inline. No other address, no SVG (it can carry script). */
+export const IMG_SRC = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
 const VOID = new Set(['br', 'hr', 'img', 'meta', 'input']);
 
 export const escText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -17,7 +19,11 @@ export const escAttr = (s: string) => escText(s).replace(/"/g, '&quot;');
 
 function check(n: VNode) {
   if (!TAG.test(n.tag)) throw new Error('Bad tag ' + n.tag);
-  for (const k of Object.keys(n.attrs)) if (!ATTR.test(k)) throw new Error('Attribute not allowed: ' + k);
+  for (const [k, v] of Object.entries(n.attrs)) {
+    if (!ATTR.test(k)) throw new Error('Attribute not allowed: ' + k);
+    if (k === 'src' && (n.tag !== 'img' || !IMG_SRC.test(String(v)))) throw new Error('Image source not allowed');
+    if ((k === 'width' || k === 'height') && !/^\d{1,5}$/.test(String(v))) throw new Error('Bad size');
+  }
 }
 const flat = (c: Child[]): (VNode | string)[] => c.flatMap(x => x == null || x === false ? [] : Array.isArray(x) ? flat(x) : typeof x === 'object' ? [x] : [String(x)]);
 

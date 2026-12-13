@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { parseCsv } from '@/lib/csv';
 import { checkInput, ToolError, type ToolDef } from '../types';
 import {
-  build, content, exportDoc, FAM, famFor, featuresText, fileBase, fromCsv, hex2lch, mood, page, SAMPLE,
-  type Candidate, type Content, type CsvContent, type FamilyId, type Page,
+  build, content, exportDoc, FAM, famFor, featuresText, fileBase, fromCsv, hex2lch, missing, mood, page, SAMPLE_BRIEF,
+  type Candidate, type Content, type CsvContent, type FamilyId, type Img, type Page,
 } from './gen';
 
 export const MAX_SEED = 2147483646;
@@ -13,6 +13,8 @@ export const Options = z.object({
   sub: z.string().max(1000),
   features: z.string().max(4000),
   goal: z.enum(['sell', 'lead']),
+  /** The brief's own button text; empty uses the goal's (Start free, Contact us). */
+  button: z.string().max(40),
   style: z.enum(['auto', 'clean', 'editorial', 'bold']),
   colour: z.string().regex(/^#[0-9a-f]{6}$/i).nullable(),
   dark: z.boolean(),
@@ -21,33 +23,39 @@ export const Options = z.object({
 }).strict();
 export type Options = z.infer<typeof Options>;
 
+/** The form opens on the sample brief (labelled as a sample); EMPTY is the cleared form. */
 export const DEFAULTS: Options = {
-  name: SAMPLE.name, tag: SAMPLE.tag, sub: SAMPLE.sub, features: SAMPLE.feats.map(f => f.join(': ')).join('\n'),
-  goal: 'sell', style: 'auto', colour: null, dark: false, seed: 7, pick: 0,
+  name: SAMPLE_BRIEF.name, tag: SAMPLE_BRIEF.tag, sub: SAMPLE_BRIEF.sub, features: SAMPLE_BRIEF.feats.map(f => f.join(': ')).join('\n'),
+  goal: 'sell', button: '', style: 'auto', colour: null, dark: false, seed: 7, pick: 0,
 };
+export const EMPTY: Options = { ...DEFAULTS, name: '', tag: '', sub: '', features: '' };
 /** The next set of pages: the demo's "More options" step. */
 export const nextSeed = (s: number) => s * 48271 % 2147483647;
 /** Hue offsets per option when the colour comes from the brief, so the six pages differ in colour too. */
 export const SHIFTS = [0, 0, 12, -12, 24, -24];
 
+const list = (x: string[]) => (x.length > 1 ? `${x.slice(0, -1).join(', ')} or ${x.at(-1)}` : x[0] ?? 'more content');
 export type Result = { cand: Candidate; page: Page };
 export type Generated = { content: Content; fam: FamilyId; results: Result[]; info: string };
 
-/** Brief in, up to six pages out. Same brief and seed, same pages. */
-export function generate(o: Options, extra?: CsvContent): Generated {
-  const c = content({ name: o.name, tag: o.tag, sub: o.sub, features: o.features, extra });
+/** Brief in, up to six pages out. Same brief and seed, same pages. Fewer than six only where the content allows no
+ * more, and the info line says what would allow more. */
+export function generate(o: Options, extra?: CsvContent, img?: Img | null): Generated {
+  const c = content({ name: o.name, tag: o.tag, sub: o.sub, features: o.features, goal: o.goal, button: o.button, img, extra });
   const txt = `${o.name} ${o.sub} ${o.tag}`;
   const [hue, m] = mood(txt);
   const fam: FamilyId = o.style === 'auto' ? famFor(m, txt) : o.style;
-  const cands = build(fam, o.goal, o.seed);
+  const cands = build(fam, c, o.seed);
   const lc = o.colour ? hex2lch(o.colour) : null, base = lc ? Math.round(lc.H) : hue;
   const results = cands.map((cand, i) => ({ cand, page: page(c, cand, fam, (base + (lc ? 0 : SHIFTS[i]!) + 360) % 360, o.dark, lc ? lc.C : null) }));
-  const info = (lc ? `Your colour (hue ${base})` : `Matched mood: ${m} (hue ${hue})`) + ` · style: ${FAM[fam].n} · ${results.length} distinct picks`;
+  const info = (lc ? `Your colour (hue ${base})` : `Matched mood: ${m} (hue ${hue})`) + ` · style: ${FAM[fam].n} · ${results.length} distinct picks`
+    + (results.length < 6 ? `. Only ${results.length} different ${results.length === 1 ? 'page fits' : 'pages fit'} this brief; add ${list(missing(c))} for more.` : '');
   return { content: c, fam, results, info };
 }
 
 /** Applies an imported content CSV to the brief: like the demo, the CSV's name, headline, description and
- * features (three or more) replace the form fields; stats, quotes, plans, questions, logos and the button go in `extra`. */
+ * features (three or more) replace the form fields, and so does its button text; stats, quotes, plans, questions and
+ * logos go in `extra`. */
 export function applyCsv(o: Options, text: string): { opts: Options; extra: CsvContent } {
   const x = fromCsv(parseCsv(text.replace(/^﻿/, '')));
   const opts = { ...o };
@@ -55,6 +63,7 @@ export function applyCsv(o: Options, text: string): { opts: Options; extra: CsvC
   if (x.tag) opts.tag = x.tag.slice(0, 300);
   if (x.sub) opts.sub = x.sub.slice(0, 1000);
   if (x.feats.length >= 3) opts.features = featuresText(x.feats);
+  if (x.button) opts.button = x.button.slice(0, 40);
   return { opts, extra: x };
 }
 

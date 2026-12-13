@@ -4,43 +4,46 @@ import { JSDOM } from 'jsdom';
 import { parseCsv } from '@/lib/csv';
 import { faceCss, familiesOf, toBase64, woff2Url } from '@/tools/uigen/fonts';
 import {
-  barCss, bentoClass, build, cols, content, css, csvCell, fillCss, cssVars, exportDoc, FAM, famFor, fromCsv, hex2lch, L, mood, page, plans, SAMPLE, sectionCount, theme, tokens, toCsv,
-  type Content, type FamilyId, type Goal,
+  available, bentoClass, build, BUTTONS, cols, content, css, csvCell, fillCss, cssVars, exportDoc, FAM, famFor, fromCsv, hex2lch, L, missing, mood, page, plans,
+  SAMPLE_BRIEF, sectionCount, slotCss, theme, tokens, toCsv, type Brief as GenBrief, type Content, type CsvContent, type FamilyId, type Goal,
 } from '@/tools/uigen/gen';
-import { applyCsv, DEFAULTS, generate, nextSeed, Options, uigen } from '@/tools/uigen/tool';
+import { applyCsv, DEFAULTS, EMPTY, generate, nextSeed, Options, uigen } from '@/tools/uigen/tool';
 import { h, textOf, toDom, toHtml } from '@/tools/uigen/vdom';
 import { DOM_ENGINES } from '@/engines/dom';
+import { BRIEFS, foreignTo, GOAL_BUTTONS, SAMPLE_TEXT, type Brief } from '../../fixtures/uigen-briefs';
 import { readJson } from '../../helpers';
 import { inFile, nodeCtx } from '../../helpers-tools';
 
-type Golden = { cases: { fam: FamilyId; goal: Goal; seed: number; pages: { key: string; e: number; html: [string, string] }[] }[]; css: { clean: string; editorial: string } };
+type Golden = { css: { clean: string; editorial: string } };
 const golden = readJson<Golden>('tests/fixtures/uigen-demo.golden.json');
 const sha = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
 const csvOf = (s: string) => inFile('content.csv', new TextEncoder().encode(s), 'text/csv');
+const FAMS = ['clean', 'editorial', 'bold'] as const;
+const brief = (b: Brief, extra?: CsvContent, button = ''): GenBrief => ({ name: b.name, tag: b.tag, sub: b.sub, features: b.features.join('\n'), goal: b.goal, button, extra });
+/** Proof and pricing for a test business, as an imported CSV would give them (written for the tests). */
+const PROOF: CsvContent = {
+  feats: [], stats: [['4.9', 'average rating'], ['12', 'years open'], ['3,000', 'clients served']],
+  quotes: [['They sorted it in a day.', 'Mina A.', 'Customer'], ['Friendly and quick.', 'Jon B.', ''], ['Would use again.', 'Ana C.', 'Regular']],
+  plans: [['Basic', '10 a month', 'One person', ['Item one']], ['Plus', '20 a month', 'Five people', ['Item one', 'Item two']], ['Pro', '40 a month', 'Any size', ['Item one', 'Item two', 'Item three']]],
+  faqs: [['How do I start?', 'Write to us.'], ['Can I cancel?', 'Any time.']], logos: ['Alpha Co', 'Beta Ltd', 'Gamma'],
+};
+const FULL = content(brief(BRIEFS[0]!, PROOF));
+const sampleIn = (text: string, terms: string[]) => terms.filter(t => t === t.toUpperCase() ? text.includes(t) : text.toLowerCase().includes(t.toLowerCase()));
+/** Sections of a rendered page with no text and no image (an empty section). */
+const emptySections = (c: Content, x: ReturnType<typeof build>[number]) => {
+  const { document } = new JSDOM('<!doctype html><body></body>').window;
+  const pg = toDom(page(c, x, 'clean', 250, false, null).tree, document) as HTMLElement;
+  return [...pg.children].filter(el => !el.textContent!.trim() && !el.querySelector('img, .slot')).map(el => el.tagName);
+};
+const buttonsOf = (c: Content, x: ReturnType<typeof build>[number]) => [...toHtml(page(c, x, 'clean', 250, false, null).tree).matchAll(/<a class="b[12][^"]*">([^<]*)<\/a>/g)].map(m => m[1]!.replace(/&amp;/g, '&'));
 
-describe('same pages as the demo', () => {
-  // The fixture was made by running the demo's UG code on the sample brief (see DECISIONS, 2026-12-11).
-  it.each(golden.cases.map(c => [c.fam, c.goal, c.seed, c] as const))('%s, %s, seed %i: same six pages, scores and markup', (fam, goal, seed, c) => {
-    const got = build(fam, goal, seed);
-    // Where the demo showed the same page twice, the port keeps the pages before the repeat and fills the set
-    // with the next most distinct page (DECISIONS, 2026-12-11).
-    const keys = c.pages.map(p => p.key), d = keys.findIndex((k, i) => keys.indexOf(k) < i), n = d < 0 ? 6 : d;
-    expect(got.map(x => x.key.join(' ')).slice(0, n)).toEqual(keys.slice(0, n));
-    expect(new Set(got.map(x => x.key.join())).size).toBe(got.length);
-    got.slice(0, n).forEach((x, i) => {
-      expect(x.e).toBeCloseTo(c.pages[i]!.e, 5);
-      for (const [j, dark] of [false, true].entries()) expect(sha(toHtml(page(SAMPLE, x, fam, 250, dark, null).tree))).toBe(c.pages[i]!.html[j]);
-    });
+describe('ported from the demo', () => {
+  it('same style sheet as the demo (the bar-chart widths are gone with the mock)', () => {
+    expect(sha(css(theme(250, 'clean', false, null), FAM.clean, 1.25))).toBe(golden.css.clean);
+    expect(sha(css(theme(75, 'editorial', true, 0.12), FAM.editorial, 1.333))).toBe(golden.css.editorial);
   });
-  it('same style sheet as the demo, plus the bar width classes', () => {
-    const strip = (s: string) => s.replace(barCss() + '\n', '');
-    expect(sha(strip(css(theme(250, 'clean', false, null), FAM.clean, 1.25)))).toBe(golden.css.clean);
-    expect(sha(strip(css(theme(75, 'editorial', true, 0.12), FAM.editorial, 1.333)))).toBe(golden.css.editorial);
-    expect(barCss()).toBe('.pg .ml .w78{width:78%}.pg .ml .w62{width:62%}.pg .ml .w90{width:90%}.pg .ml .w55{width:55%}.pg .ml .w70{width:70%}');
-  });
-  it('29 sections, 30 page plans for sign-ups, mood and style from the brief', () => {
+  it('29 sections, mood and style from the brief', () => {
     expect(sectionCount()).toBe(29);
-    expect(plans('sell')).toHaveLength(30);
     expect(mood('Ledgerly bookkeeping')).toEqual([250, 'trust']);
     expect(mood('nothing in particular')).toEqual([255, 'neutral']);
     expect(famFor('trust', 'Ledgerly')).toBe('clean');
@@ -52,8 +55,108 @@ describe('same pages as the demo', () => {
   });
 });
 
+describe('pages hold only what the brief gives (Sebin, 2026-12-13)', () => {
+  const cases = BRIEFS.flatMap(b => FAMS.map(f => [b.type, f, b] as const));
+  it.each(cases)('%s in %s: six distinct pages, no text from the demo sample, no empty section, buttons by goal', (_, fam, b) => {
+    const c = content(brief(b));
+    for (const seed of [7, nextSeed(7)]) {
+      const set = build(fam, c, seed);
+      expect(set).toHaveLength(6);
+      expect(new Set(set.map(x => x.key.join())).size).toBe(6);
+      for (const x of set) {
+        const text = textOf(page(c, x, fam, 250, false, null).tree);
+        expect(sampleIn(text, foreignTo(b)), x.key.join(' ')).toEqual([]);
+        expect(text).not.toMatch(/sample/i);
+        expect(emptySections(c, x)).toEqual([]);
+        const bt = buttonsOf(c, x);
+        expect(bt.length).toBeGreaterThan(0);
+        for (const t of bt) expect(GOAL_BUTTONS[b.goal]).toContain(t);
+        // Without imported proof, pricing or questions there are no such sections.
+        expect(x.key.filter(k => /^(logos|stats|quote|price|faq):/.test(k))).toEqual([]);
+      }
+    }
+  });
+  it.each(BRIEFS.map(b => [b.type, b] as const))('%s: the same with stats, quotes, plans, questions and logos imported, and the brief\'s own button', (_, b) => {
+    const c = content(brief(b, PROOF, 'Join now'));
+    expect(c.cta).toBe('Join now');
+    expect(c.cta2).toBe(BUTTONS[b.goal][1]);
+    for (const fam of FAMS) for (const x of build(fam, c, 7)) {
+      const text = textOf(page(c, x, fam, 250, true, null).tree);
+      expect(sampleIn(text, foreignTo(b))).toEqual([]);
+      expect(emptySections(c, x)).toEqual([]);
+      for (const t of buttonsOf(c, x)) expect(['Join now', BUTTONS[b.goal][1]]).toContain(t);
+      expect(x.key.some(k => k.startsWith('price:'))).toBe(b.goal === 'sell');
+    }
+  });
+  it('the sample brief stays in the tool, labelled, and only its four fields exist', () => {
+    expect(Object.keys(SAMPLE_BRIEF)).toEqual(['name', 'tag', 'sub', 'feats']);
+    expect(DEFAULTS.name).toBe('Ledgerly');
+    expect(EMPTY).toMatchObject({ name: '', tag: '', sub: '', features: '', button: '' });
+    // A page from the sample brief shows its four fields and nothing else of the demo's sample.
+    const g = generate(DEFAULTS);
+    for (const r of g.results) {
+      const text = textOf(r.page.tree);
+      for (const t of ['Priya', 'Northwind', '3.2 days', '$29', 'Is my data safe', 'Kestrel', 'Start free trial', 'See a demo', 'Close next month', 'Sample page']) expect(text).not.toContain(t);
+    }
+  });
+  it('neutral fallbacks, never the sample: empty name, headline, description and features', () => {
+    const c = content({ name: '', tag: '', sub: '', features: '', goal: 'lead' });
+    expect(c).toMatchObject({ name: 'Your business', tag: 'Your business', sub: '', cta: 'Contact us', cta2: 'Book a call', feats: [], stats: [], quotes: [], plans: [], faqs: [], logos: [], img: null });
+    const d = content({ name: 'x'.repeat(500), tag: 'Hi', sub: '', features: 'only one line', goal: 'sell' });
+    expect(d.name).toHaveLength(60);
+    expect(d.feats).toEqual([['only one line', '']]);
+    // The brief's button replaces the first; the second goes when it says the same.
+    expect(content({ name: 'A', tag: '', sub: '', features: '', goal: 'sell', button: 'sign up' })).toMatchObject({ cta: 'sign up', cta2: '' });
+    // Imported rows with nothing in them are left out.
+    const e = content({ name: 'A', tag: '', sub: '', features: '', goal: 'sell', extra: { feats: [], stats: [['', 'x']], quotes: [[' ', 'n', 'r']], plans: [], faqs: [['', 'a']], logos: [' '] } });
+    expect([e.stats, e.quotes, e.faqs, e.logos]).toEqual([[], [], [], []]);
+  });
+  it('fewer than six only when the content allows no more, and the reason names what to add', () => {
+    const none = content({ name: 'A', tag: '', sub: '', features: '', goal: 'sell' });
+    expect(build('clean', none, 7).map(x => x.key.join(' '))).toEqual(expect.arrayContaining(['nav:bar hero:split cta:band foot:cols']));
+    expect(build('clean', none, 7)).toHaveLength(4);
+    expect(build('editorial', none, 7)).toHaveLength(6);
+    expect(build('bold', none, 7)).toHaveLength(6);
+    expect(missing(none)).toEqual(['features', 'customer quotes', 'stats', 'questions', 'customer logos', 'plans']);
+    expect(generate({ ...EMPTY, style: 'clean' }).info).toBe('Matched mood: neutral (hue 255) · style: Clean · 4 distinct picks. Only 4 different pages fit this brief; add features, customer quotes, stats, questions, customer logos or plans for more.');
+    // One feature is enough for six in every style.
+    const one = content({ name: 'A', tag: '', sub: '', features: 'Only: one', goal: 'lead' });
+    for (const f of FAMS) expect(build(f, one, 7)).toHaveLength(6);
+    expect(missing(FULL)).toEqual([]);
+  });
+  it('the grammar uses only sections with content; pricing needs plans, sign-ups and a quote before it', () => {
+    expect(plans(new Set())).toEqual([[]]);
+    expect(plans(new Set(['feat']))).toEqual([['feat']]);
+    expect(plans(available(FULL))).toHaveLength(16);
+    expect(available(FULL)).toEqual(new Set(['logos', 'stats', 'feat', 'quote', 'price', 'faq']));
+    expect(available({ ...FULL, quotes: [] }).has('price')).toBe(false);
+    expect(available({ ...FULL, goal: 'lead' }).has('price')).toBe(false);
+    for (const m of plans(available(FULL))) expect(m.indexOf('quote')).toBeLessThan(m.indexOf('price'));
+  });
+  it('the image slot: the user\'s own picture, or a plain box of the intended size', () => {
+    const slot = toHtml(L.hero.split!.h(FULL, { kinds: [] }));
+    expect(slot).toContain('<div class="slot r43"><b>Add your image</b><span>1200 × 900 px</span></div>');
+    const src = 'data:image/png;base64,iVBORw0KGgo=';
+    const own = toHtml(L.hero.center!.h({ ...FULL, img: { src, w: 640, h: 480, alt: '' } }, { kinds: [] }));
+    expect(own).toContain(`<img class="im" src="${src}" alt="Shiftboard" width="640" height="480">`);
+    expect(own).not.toContain('slot');
+    expect(slotCss()).toContain('.pg .slot{');
+    // Nothing of the bar-chart mock is left in any section.
+    for (const k of Object.values(L)) for (const v of Object.values(k)) expect(toHtml(v.h(FULL, { kinds: ['feat', 'quote', 'price', 'faq'] }))).not.toMatch(/class="(mk|ml|mh)/);
+  });
+  it('nav and footer link only to the sections the page has', () => {
+    const c = content(brief(BRIEFS[1]!));
+    const x = build('clean', c, 7)[0]!;
+    const html = toHtml(page(c, x, 'clean', 250, false, null).tree);
+    expect(html).toContain('<span class="nl"><a>Features</a></span>');
+    expect(html).not.toMatch(/<a>(Pricing|Reviews|Questions|Product|Customers|Log in)<\/a>/);
+    expect(html).toContain('<small>© Marina Family Clinic</small>');
+  });
+});
+
 describe('layout rules', () => {
-  const all = (['clean', 'editorial', 'bold'] as const).flatMap(f => (['sell', 'lead'] as const).flatMap(g => [1, 7, 99, 424242].map(s => [f, g, build(f, g, s)] as const)));
+  const contents = [FULL, content(brief(BRIEFS[1]!, PROOF)), ...BRIEFS.map(b => content(brief(b)))];
+  const all = FAMS.flatMap(f => contents.flatMap(c => [1, 7, 99, 424242].map(s => [f, c, build(f, c, s)] as const)));
   it('six distinct pages, each nav and hero first, call to action and footer last', () => {
     for (const [, , cands] of all) {
       expect(cands).toHaveLength(6);
@@ -64,30 +167,32 @@ describe('layout rules', () => {
       }
     }
   });
-  it('no two coloured bands touch, two feature sections differ, proof comes before pricing, leads have no pricing', () => {
-    for (const [, goal, cands] of all) for (const c of cands) {
+  it('no two coloured bands touch, one feature section, proof comes before pricing, leads have no pricing', () => {
+    for (const [, content, cands] of all) for (const c of cands) {
       c.secs.forEach((s, i) => { if (i) { const a = c.secs[i - 1]![2], b = s[2]; expect(!!(a.dark || a.acc) && !!(b.dark || b.acc)).toBe(false); } });
-      const feats = c.key.filter(k => k.startsWith('feat:'));
-      expect(new Set(feats).size).toBe(feats.length);
+      expect(c.key.filter(k => k.startsWith('feat:'))).toHaveLength(content.feats.length ? 1 : 0);
       const q = c.key.findIndex(k => k.startsWith('quote:')), p = c.key.findIndex(k => k.startsWith('price:'));
-      expect(q).toBeGreaterThan(0);
-      if (goal === 'lead') expect(p).toBe(-1); else expect(q).toBeLessThan(p);
+      expect(q > 0).toBe(content.quotes.length > 0);
+      if (content.goal === 'lead') expect(p).toBe(-1); else if (p >= 0) expect(q).toBeLessThan(p);
     }
   });
-  it('only sections of the chosen style are used', () => {
-    for (const [fam, , cands] of all) for (const c of cands) for (const [kind, v] of c.secs) expect(L[kind][v]!.f).toContain(fam[0]);
+  it('only sections of the chosen style are used, and only where their content exists', () => {
+    for (const [fam, content, cands] of all) for (const c of cands) for (const [kind, v] of c.secs) {
+      expect(L[kind][v]!.f).toContain(fam[0]);
+      if (L[kind][v]!.need) expect(L[kind][v]!.need!(content)).toBe(true);
+    }
   });
   it('the same brief and seed give the same pages; More options gives others', () => {
-    expect(build('clean', 'sell', 7).map(c => c.key)).toEqual(build('clean', 'sell', 7).map(c => c.key));
-    expect(build('clean', 'sell', nextSeed(7)).map(c => c.key)).not.toEqual(build('clean', 'sell', 7).map(c => c.key));
+    expect(build('clean', FULL, 7).map(c => c.key)).toEqual(build('clean', FULL, 7).map(c => c.key));
+    expect(build('clean', FULL, nextSeed(7)).map(c => c.key)).not.toEqual(build('clean', FULL, 7).map(c => c.key));
     expect(nextSeed(7)).toBe(337897);
   });
 });
 
 describe('content is text, never markup', () => {
   const evil = '<script>alert(1)</script> "x" & <img src=x onerror=alert(1)>';
-  const c = content({ name: evil, tag: evil, sub: evil, features: `${evil}: ${evil}\nTwo: b\nThree: c` });
-  const p = page(c, build('bold', 'sell', 7)[0]!, 'bold', 20, false, null);
+  const c = content({ name: evil, tag: evil, sub: evil, features: `${evil}: ${evil}\nTwo: b\nThree: c`, goal: 'sell', button: evil.slice(0, 40), extra: PROOF });
+  const p = page(c, build('bold', c, 7)[0]!, 'bold', 20, false, null);
   const doc = exportDoc(c, p);
   it('escapes every field in the exported file', () => {
     const parsed = new JSDOM(doc).window.document;
@@ -103,8 +208,13 @@ describe('content is text, never markup', () => {
     expect(body.querySelectorAll('script,style,img,[style]')).toHaveLength(0);
     expect(new Set([...body.querySelectorAll('*')].flatMap(e => [...e.attributes].map(a => a.name)))).toEqual(new Set(['class']));
   });
-  it('refuses tags and attributes outside the allow-list', () => {
+  it('refuses tags and attributes outside the allow-list, and any image but an inline PNG, JPEG, WebP or GIF', () => {
     expect(() => toHtml(h('div', { onclick: 'x' }))).toThrow('Attribute not allowed');
+    for (const src of ['https://x.test/a.png', '//x.test/a.png', 'data:image/svg+xml;base64,PHN2Zz4=', 'data:text/html;base64,PGI+', 'javascript:alert(1)', 'data:image/png;base64,AA"onerror=x'])
+      expect(() => toHtml(h('img', { src }))).toThrow('Image source not allowed');
+    expect(() => toHtml(h('div', { src: 'data:image/png;base64,AA==' }))).toThrow('Image source not allowed');
+    expect(() => toHtml(h('img', { src: 'data:image/png;base64,AA==', width: '1;x' }))).toThrow('Bad size');
+    expect(toHtml(h('img', { src: 'data:image/png;base64,AA==', alt: '"x"', width: 2, height: 2 }))).toBe('<img src="data:image/png;base64,AA==" alt="&quot;x&quot;" width="2" height="2">');
     expect(() => toHtml(h('div', { style: 'color:red' }))).toThrow('Attribute not allowed');
     expect(() => toHtml(h('scr ipt', null))).toThrow('Bad tag');
   });
@@ -117,16 +227,10 @@ describe('content is text, never markup', () => {
     expect(n.textContent).toContain('<script>alert(1)</script>');
     expect(n.outerHTML).toBe(toHtml(p.tree));
   });
-  it('limits field lengths and falls back to the sample', () => {
-    const d = content({ name: 'x'.repeat(500), tag: '', sub: '', features: 'only one line' });
-    expect(d.name).toHaveLength(60);
-    expect(d.tag).toBe(SAMPLE.tag);
-    expect(d.feats).toBe(SAMPLE.feats);
-  });
 });
 
 describe('design exports', () => {
-  const p = page(SAMPLE, build('clean', 'sell', 7)[0]!, 'clean', 250, false, null);
+  const p = page(FULL, build('clean', FULL, 7)[0]!, 'clean', 250, false, null);
   it('tokens and CSS variables', () => {
     const t = tokens(p);
     expect(t).toMatchObject({ name: 'Localkit page theme', mode: 'light', style: 'Clean', type: { ratio: 1.25, sizesPx: [16, 20, 25, 31.3, 39.1] }, radius: { basePx: 14 } });
@@ -135,20 +239,23 @@ describe('design exports', () => {
     expect(cssVars(p)).toContain("  --font-heading: 'DM Sans',system-ui,sans-serif;");
   });
   it('the export holds the fonts given to it and nothing from elsewhere', () => {
-    const doc = exportDoc(SAMPLE, p, "@font-face{font-family:'DM Sans';src:url(data:font/woff2;base64,AAAA) format('woff2')}");
+    const doc = exportDoc(FULL, p, "@font-face{font-family:'DM Sans';src:url(data:font/woff2;base64,AAAA) format('woff2')}");
     expect(doc).toMatch(/<style>body\{margin:0\}@font-face\{font-family:'DM Sans'/);
     expect(doc).not.toMatch(/https?:\/\/|\/\/[a-z]/i);
   });
 });
 
 describe('content CSV', () => {
-  it('round-trips the sample', () => {
-    const back = fromCsv(parseCsv(toCsv(SAMPLE)));
-    expect(back).toEqual({ name: SAMPLE.name, tag: SAMPLE.tag, sub: SAMPLE.sub, cta: SAMPLE.cta, feats: SAMPLE.feats, stats: SAMPLE.stats, quotes: SAMPLE.quotes, plans: SAMPLE.plans, faqs: SAMPLE.faqs, logos: SAMPLE.logos });
+  it('round-trips every field, the brief\'s button text included', () => {
+    const c = { ...FULL, button: 'Join now' };
+    const back = fromCsv(parseCsv(toCsv(c)));
+    expect(back).toEqual({ name: c.name, tag: c.tag, sub: c.sub, button: 'Join now', feats: c.feats, stats: c.stats, quotes: c.quotes, plans: c.plans, faqs: c.faqs, logos: c.logos });
+    // Without its own button text the CSV keeps the cell empty, so a later change of goal still changes the button.
+    expect(toCsv(FULL)).toContain('cta,button,\n');
   });
   it.each(['=1+1', '+1', '-1', '@SUM(A1)', '\tx', '\rx'])('guards the formula cell %j and reads it back unchanged', v => {
     expect(csvCell(v).replace(/^"|"$/g, '').startsWith("'")).toBe(true);
-    const back = fromCsv(parseCsv(toCsv({ ...SAMPLE, name: v })));
+    const back = fromCsv(parseCsv(toCsv({ ...FULL, name: v })));
     expect(back.name).toBe(v);
   });
   it('ignores unknown rows and numbers past 50', () => {
@@ -189,6 +296,7 @@ describe('tool', () => {
     expect(opts.features).toBe('A: a\nB: \nC: ');
     const g = generate(opts, extra);
     expect(g.content.logos).toEqual(['Harbor Co']);
+    expect(opts.button).toBe('Book a survey');
     expect(g.content.cta).toBe('Book a survey');
     expect(g.info).toMatch(/^Matched mood: open \(hue 215\)/);
     const r = await uigen.pipeline(nodeCtx, [csvOf(csv)], DEFAULTS);
@@ -207,16 +315,16 @@ describe('tool', () => {
     expect([0, 1, 2, 3].map(i => bentoClass(i, 4))).toEqual(['cd n0', 'cd n1', 'cd n2', 'cd n3 last']);
     expect(bentoClass(3, 5)).toBe('cd n3');
     const grid = (c: Content, kind: 'feat' | 'faq') => {
-      const html = toHtml(L[kind].grid!.h(c));
+      const html = toHtml(L[kind].grid!.h(c, { kinds: [] }));
       return html.match(/class="g (c\d)"/)![1];
     };
-    const five = { ...SAMPLE, feats: SAMPLE.feats.slice(0, 5) };
+    const five = { ...FULL, feats: FULL.feats.slice(0, 5) };
     expect(grid(five, 'feat')).toBe('c5');
-    expect(grid({ ...SAMPLE, faqs: SAMPLE.faqs.slice(0, 3) }, 'faq')).toBe('c1');
-    expect(grid(SAMPLE, 'faq')).toBe('c2');
-    expect(toHtml(L.feat.bento!.h({ ...SAMPLE, feats: SAMPLE.feats.slice(0, 4) }))).toContain('class="cd n3 last"');
-    const css = page(SAMPLE, build('bold', 'sell', 7)[0]!, 'bold', 250, false, null).css;
-    expect(css.endsWith(fillCss())).toBe(true);
+    expect(grid({ ...FULL, faqs: [...FULL.faqs, ['Third?', 'Yes.']] }, 'faq')).toBe('c1');
+    expect(grid(FULL, 'faq')).toBe('c2');
+    expect(toHtml(L.feat.bento!.h({ ...FULL, feats: FULL.feats.slice(0, 4) }, { kinds: [] }))).toContain('class="cd n3 last"');
+    const css = page(FULL, build('bold', FULL, 7)[0]!, 'bold', 250, false, null).css;
+    expect(css.endsWith(fillCss() + slotCss())).toBe(true);
     expect(fillCss()).toContain('.pg .c5{grid-template-columns:repeat(6,minmax(0,1fr))}');
     expect(fillCss()).toContain('.pg .bn .n3.last{grid-column:span 3}');
   });
