@@ -95,7 +95,7 @@ test.describe('regressions', () => {
   const heldEncodes = (page: Page) => page.evaluate(() => (window as unknown as { __held: unknown[] }).__held.length);
   const stale: { route: string; save: string; change(page: Page): Promise<void>; name: RegExp }[] = [
     { route: '/image/resize-and-crop', save: 'Save', change: p => p.getByRole('button', { name: '50%' }).click(), name: /^sample-700x450\.png$/ },
-    { route: '/image/image-compressor', save: 'Save image', change: p => p.locator('#qf').selectOption('image/jpeg'), name: /^sample\.jpg$/ },
+    { route: '/image/image-compressor', save: 'Save image', change: async p => { await p.locator('#qf').selectOption('image/jpeg'); }, name: /^sample\.jpg$/ },
     { route: '/image/image-converter', save: 'Save as PNG', change: p => p.locator('#vq').fill('40'), name: /^sample\.png$/ },
   ];
   for (const c of stale) {
