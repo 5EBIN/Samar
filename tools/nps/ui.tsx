@@ -8,7 +8,7 @@ import { takeHandFile } from '@/core/handoff';
 import { browserCtx, errorText, readFiles } from '@/core/run';
 import { checkInput } from '@/tools/types';
 import { findCol, guessCol, loadTable, parseTable, SURVEY_SAMPLE, type Table } from '@/lib/table';
-import { fmt, interval, NAME, note, nps, RANGE, report, type Metric } from './tool';
+import { fmt, interval, NAME, note, nps, RANGE, report, scaleWarning, type Metric } from './tool';
 
 const pct = (x: number) => Math.round(x * 100) + '%';
 
@@ -51,6 +51,7 @@ export default function NpsCalculator({ name }: { name: string }) {
             <span className="tag">{t ? `${t.n} responses${r!.skipped ? ` · ${r!.skipped} skipped` : ''}` : ''}</span>
           </div>
           {t && <StackBar label={NAME[metric]} parts={[{ percent: t.parts[0] * 100, tone: 'ok', label: lab[0]! }, { percent: t.parts[1] * 100, tone: 'mid', label: lab[1]! }, { percent: t.parts[2] * 100, tone: 'bad', label: lab[2]! }]} />}
+          {t && scaleWarning(r!, metric) && <div className="msg warn" role="status">{scaleWarning(r!, metric)} <b>{r!.skipped} skipped</b></div>}
           {table && !t && <div className="msg warn">No values between {lo} and {hi} in “{table.h[col]}”. Pick another column or metric.</div>}
           {t && (
             <div className="stats">

@@ -191,17 +191,31 @@ test.describe('ported tools', () => {
     expect(errors).toEqual([]);
   });
 
-  test('NPS calculator: the sample scores -16 with the textbook interval, split by region, and CSAT needs a 1–5 column', async ({ page }) => {
+  test('NPS calculator: the sample scores -16 with the textbook interval, split by region; CSAT on it warns; a column with no 1–5 values; a clean 1–5 column', async ({ page }) => {
     await page.goto('/research/nps-csat-and-ces-calculator');
     await expect(tool(page).getByRole('heading', { level: 2 })).toHaveText('NPS -16');
     await expect(page.getByText('25 responses')).toBeVisible();
     await expect(page.locator('.stat').filter({ hasText: '95% interval' })).toContainText('-52 to +20');
     await expect(page.locator('tbody tr')).toHaveCount(3);
+    // Sebin, 2026-12-13: off-scale values are still skipped (as in the demo), with a warning when most are off-scale.
+    const warn = tool(page).locator('.msg.warn');
     await page.getByLabel('Metric').selectOption('csat');
-    await expect(page.getByText('No values between 1 and 5', { exact: false })).toBeVisible();
+    await expect(tool(page).getByRole('heading', { level: 2 })).toHaveText('CSAT 17%');
+    await expect(tool(page).locator('.tag', { hasText: 'responses' })).toHaveText('12 responses · 13 skipped');
+    await expect(warn).toHaveText('Most values in this column are outside 1–5. This looks like a 0–10 (NPS) column. 13 skipped');
+    // A column with no 1–5 values at all.
+    await page.locator('input[type=file]').setInputFiles({ name: 'nps-only.csv', mimeType: 'text/csv', buffer: Buffer.from('score\n8\n9\n10\n0\n') });
+    await page.getByLabel('Metric').selectOption('csat');
+    await expect(warn).toHaveText('No values between 1 and 5 in “score”. Pick another column or metric.');
+    // A clean 1–5 column: no warning.
     await page.locator('input[type=file]').setInputFiles({ name: 'cafe.tsv', mimeType: 'text/tab-separated-values', buffer: Buffer.from('rating\tbranch\n5\tNorth, upper\n4\tSouth\n2\tSouth\n') });
+    await page.getByLabel('Metric').selectOption('csat');
     await expect(tool(page).getByRole('heading', { level: 2 })).toHaveText('CSAT 67%');
+    // "branch" is not one of the auto-picked split names (region, segment, group, plan, country, city, team; same as
+    // the demo), so pick it: the quoted TSV value with a comma must survive into the split table.
+    await page.getByLabel('Split by').selectOption({ label: 'branch' });
     await expect(page.locator('tbody')).toContainText('North, upper');
+    await expect(warn).toHaveCount(0);
   });
 
   test('Sample size: 385 at 95% ±5%, and 351 for a population of 4,000', async ({ page }) => {

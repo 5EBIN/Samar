@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calc, fmt, interval, note, nps, report } from '@/tools/nps/tool';
+import { calc, fmt, interval, note, nps, report, scaleWarning } from '@/tools/nps/tool';
 import { parseTable, SURVEY_SAMPLE } from '@/lib/table';
 import { inFile, nodeCtx } from '../../helpers-tools';
 
@@ -41,6 +41,33 @@ describe('NPS, CSAT and CES', () => {
     const c = report(t, { metric: 'csat', col: 0, seg: 1 });
     expect(c.total).toBeNull();
     expect(note(99)).toMatch(/^Under about 100/); expect(note(100)).toMatch(/^Segments whose/);
+  });
+  it('warns when more than half the numbers are off the CSAT or CES scale (Sebin, 2026-12-13), and only then', () => {
+    const csat = report(sample, { metric: 'csat', col: 2, seg: -1 });
+    expect(fmt('csat', csat.total!.score)).toBe('17%');
+    expect(csat.offScale * 2).toBeGreaterThan(csat.numeric);
+    expect(scaleWarning(csat, 'csat')).toBe('Most values in this column are outside 1–5. This looks like a 0–10 (NPS) column.');
+    const ces = report(sample, { metric: 'ces', col: 2, seg: -1 });
+    expect([csat.numeric, csat.offScale, csat.skipped]).toEqual([25, 13, 13]);
+    // CES on the same sample: 12 of 25 are off 1–7, not more than half, so no warning.
+    expect([ces.numeric, ces.offScale]).toEqual([25, 12]);
+    expect(scaleWarning(ces, 'ces')).toBeNull();
+    expect(scaleWarning(report(parseTable('r\n9\n10\n8\n3\n'), { metric: 'ces', col: 0, seg: -1 }), 'ces')).toBe('Most values in this column are outside 1–7. This looks like a 0–10 (NPS) column.');
+    // Clean 1–5 and 1–7 columns, and NPS on its own scale: no warning.
+    const clean = parseTable('r\n5\n4\n2\n1\n3\n');
+    expect(scaleWarning(report(clean, { metric: 'csat', col: 0, seg: -1 }), 'csat')).toBeNull();
+    expect(scaleWarning(report(parseTable('r\n7\n6\n1\n4\n'), { metric: 'ces', col: 0, seg: -1 }), 'ces')).toBeNull();
+    expect(scaleWarning(report(sample, { metric: 'nps', col: 2, seg: -1 }), 'nps')).toBeNull();
+    // Exactly half off the scale is not "most"; more than half is. Values beyond 0–10 drop the NPS hint.
+    expect(scaleWarning(report(parseTable('r\n5\n4\n9\n10\n'), { metric: 'csat', col: 0, seg: -1 }), 'csat')).toBeNull();
+    expect(scaleWarning(report(parseTable('r\n5\n9\n10\n'), { metric: 'csat', col: 0, seg: -1 }), 'csat')).toBe('Most values in this column are outside 1–5. This looks like a 0–10 (NPS) column.');
+    expect(scaleWarning(report(parseTable('r\n5\n40\n80\n'), { metric: 'csat', col: 0, seg: -1 }), 'csat')).toBe('Most values in this column are outside 1–5.');
+    // Blank and text cells are not numbers and do not count either way.
+    expect(scaleWarning(report(parseTable('r\n5\n4\nn/a\n\nx\n9\n'), { metric: 'csat', col: 0, seg: -1 }), 'csat')).toBeNull();
+  });
+  it('the pipeline message carries the warning', async () => {
+    const out = await nps.pipeline(nodeCtx, [inFile('s.csv', new TextEncoder().encode(SURVEY_SAMPLE), 'text/csv')], { metric: 'csat', col: 2, seg: -1 });
+    expect(out.message).toMatch(/^CSAT 17% from \d+ responses, \d+ skipped\. Most values in this column are outside 1–5\. This looks like a 0–10 \(NPS\) column\.$/);
   });
   it('runs as a pipeline and exports the segment table as guarded CSV', async () => {
     const f = inFile('survey.csv', new TextEncoder().encode('who,score,branch\na,10,=HYPERLINK("x")\nb,3,Main\n'), 'text/csv');
