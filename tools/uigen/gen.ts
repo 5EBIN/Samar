@@ -52,7 +52,11 @@ export const mock = (n = 5, wide = false) => h('div', { class: wide ? 'mk w' : '
   BARS.slice(0, n).map((x, i) => h('div', { class: 'ml' }, h('span', { class: 'w' + x }), h('em', null, AMOUNTS[i]))));
 /** Width classes for the mock bars (the demo used style attributes). */
 export const barCss = () => BARS.map(x => `.pg .ml .w${x}{width:${x}%}`).join('');
-export const cols = (n: number) => (n % 3 === 0 ? 3 : n % 2 === 0 ? 2 : Math.min(n, 3));
+/** Columns for a grid of n items, so that every row is full: 3 or 2 where they divide n, five as two over three,
+ * and one column otherwise (an odd count that 3 does not divide). */
+export const cols = (n: number) => (n % 3 === 0 ? 3 : n % 2 === 0 ? 2 : n === 5 ? 5 : 1);
+/** The bento holds up to five items; with four, the last one takes the whole bottom row so no cell is left empty. */
+export const bentoClass = (i: number, n: number) => `cd n${i}${i === 3 && n === 4 ? ' last' : ''}`;
 
 type Variant = { f: string; d?: number; img?: number; dark?: number; acc?: number; h(c: Content): VNode };
 type Kind = 'nav' | 'hero' | 'logos' | 'feat' | 'stats' | 'quote' | 'price' | 'faq' | 'cta' | 'foot';
@@ -82,7 +86,7 @@ export const L: Record<Kind, Record<string, Variant>> = {
   },
   feat: {
     grid: { f: 'cb', d: 3, h: c => sec(null, h('h2', null, `Everything ${c.name} does for you`), h('div', { class: `g c${cols(c.feats.length)}` }, c.feats.map(f => h('div', { class: 'cd' }, h('i', { class: 'ic' }), h('h3', null, f[0]), h('p', null, f[1]))))) },
-    bento: { f: 'b', d: 3, h: c => sec(null, h('h2', null, 'Built for the whole month'), h('div', { class: 'bn' }, c.feats.slice(0, 5).map((f, i) => h('div', { class: `cd n${i}` }, h('h3', null, f[0]), h('p', null, f[1]), i === 0 ? mock(3) : null)))) },
+    bento: { f: 'b', d: 3, h: c => sec(null, h('h2', null, 'Built for the whole month'), h('div', { class: 'bn' }, c.feats.slice(0, 5).map((f, i, all) => h('div', { class: bentoClass(i, all.length) }, h('h3', null, f[0]), h('p', null, f[1]), i === 0 ? mock(3) : null)))) },
     rows: { f: 'ce', d: 2, h: c => sec(null, h('h2', null, `How ${c.name} works`), c.feats.slice(0, 3).map((f, i) => h('div', { class: i % 2 ? 'zr rv' : 'zr' }, h('div', null, h('p', { class: 'num' }, `0${i + 1}`), h('h3', null, f[0]), h('p', null, f[1])), mock(3)))) },
     list: { f: 'e', d: 2, h: c => sec('two', h('h2', null, 'Made for small teams that want their evenings back'), h('dl', null, c.feats.map(f => h('div', null, h('dt', null, f[0]), h('dd', null, f[1]))))) },
     steps: { f: 'cb', d: 2, h: c => sec(null, h('h2', null, 'Up and running in an afternoon'), h('ol', { class: 'st' }, ['Connect your bank feeds', 'Import your chart of accounts', 'Invite your team and close'].map((s, i) => h('li', null, h('b', null, i + 1), h('h3', null, s), h('p', null, c.feats[i]![1]))))) },
@@ -104,7 +108,7 @@ export const L: Record<Kind, Record<string, Variant>> = {
   },
   faq: {
     acc: { f: 'ce', d: 2, h: c => sec('fq', h('h2', null, 'Questions'), h('div', null, c.faqs.map(q => h('details', null, h('summary', null, q[0]), h('p', null, q[1]))))) },
-    grid: { f: 'b', d: 2, h: c => sec(null, h('h2', null, 'Questions, answered'), h('div', { class: 'g c2' }, c.faqs.map(q => h('div', null, h('h3', null, q[0]), h('p', null, q[1]))))) },
+    grid: { f: 'b', d: 2, h: c => sec(null, h('h2', null, 'Questions, answered'), h('div', { class: `g c${c.faqs.length % 2 ? 1 : 2}` }, c.faqs.map(q => h('div', null, h('h3', null, q[0]), h('p', null, q[1]))))) },
   },
   cta: {
     band: { f: 'cb', d: 1, acc: 1, h: c => sec('cta', h('h2', null, 'Close next month in a day'), a('b1 inv', c.cta)) },
@@ -238,10 +242,16 @@ ${barCss()}
 @container (max-width:520px){.pg .c2,.pg .sts{grid-template-columns:minmax(0,1fr)}.pg section,.pg nav,.pg footer{padding-block:44px}.pg .nv{padding-block:14px}.pg .nv.pill{padding:8px 8px 8px 18px}}`;
 }
 
+/** Grid rules that keep every row full (one column, five as two over three, the four-item bento's last row). Added
+ * after the demo's style sheet, which stays as it was. */
+export const fillCss = () => '.pg .c1{grid-template-columns:minmax(0,1fr)}.pg .c5{grid-template-columns:repeat(6,minmax(0,1fr))}'
+  + '.pg .c5>:nth-child(-n+2){grid-column:span 3}.pg .c5>:nth-child(n+3){grid-column:span 2}.pg .bn .n3.last{grid-column:span 3}'
+  + '@container (max-width:760px){.pg .c5{grid-template-columns:minmax(0,1fr)}.pg .c5>:nth-child(n),.pg .bn .n3.last{grid-column:auto}}';
+
 export type Page = { css: string; tree: VNode; t: Theme; F: Family; sc: number; fam: FamilyId; dark: boolean };
 export function page(c: Content, cand: Candidate, fam: FamilyId, hue: number, dark: boolean, chroma: number | null): Page {
   const F = FAM[fam], t = theme(hue, fam, dark, chroma), sc = fam === 'editorial' ? 1.333 : 1.25;
-  return { css: css(t, F, sc), tree: h('div', { class: 'pg' }, cand.secs.map(x => x[2].h(c))), t, F, sc, fam, dark };
+  return { css: css(t, F, sc) + fillCss(), tree: h('div', { class: 'pg' }, cand.secs.map(x => x[2].h(c))), t, F, sc, fam, dark };
 }
 
 export function tokens(p: Page) {

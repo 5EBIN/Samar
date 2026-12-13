@@ -4,8 +4,8 @@ import { JSDOM } from 'jsdom';
 import { parseCsv } from '@/lib/csv';
 import { faceCss, familiesOf, toBase64, woff2Url } from '@/tools/uigen/fonts';
 import {
-  barCss, build, content, css, csvCell, cssVars, exportDoc, FAM, famFor, fromCsv, hex2lch, L, mood, page, plans, SAMPLE, sectionCount, theme, tokens, toCsv,
-  type FamilyId, type Goal,
+  barCss, bentoClass, build, cols, content, css, csvCell, fillCss, cssVars, exportDoc, FAM, famFor, fromCsv, hex2lch, L, mood, page, plans, SAMPLE, sectionCount, theme, tokens, toCsv,
+  type Content, type FamilyId, type Goal,
 } from '@/tools/uigen/gen';
 import { applyCsv, DEFAULTS, generate, nextSeed, Options, uigen } from '@/tools/uigen/tool';
 import { h, textOf, toDom, toHtml } from '@/tools/uigen/vdom';
@@ -201,6 +201,24 @@ describe('tool', () => {
     expect(generate(opts, extra).content.feats).toEqual([['Step 1: Book', 'Pick a time: any day'], ['=HYPERLINK("http://x.test")', ''], ['C', 'c']]);
     // Once the box is edited, its lines are the features again.
     expect(generate({ ...opts, features: 'A: a\nB: b\nC: c' }, extra).content.feats).toEqual([['A', 'a'], ['B', 'b'], ['C', 'c']]);
+  });
+  it('fills every row of a grid: features in 3, 2, or two over three; the bento with four; an odd number of questions', () => {
+    expect([3, 4, 5, 6].map(cols)).toEqual([3, 2, 5, 3]);
+    expect([0, 1, 2, 3].map(i => bentoClass(i, 4))).toEqual(['cd n0', 'cd n1', 'cd n2', 'cd n3 last']);
+    expect(bentoClass(3, 5)).toBe('cd n3');
+    const grid = (c: Content, kind: 'feat' | 'faq') => {
+      const html = toHtml(L[kind].grid!.h(c));
+      return html.match(/class="g (c\d)"/)![1];
+    };
+    const five = { ...SAMPLE, feats: SAMPLE.feats.slice(0, 5) };
+    expect(grid(five, 'feat')).toBe('c5');
+    expect(grid({ ...SAMPLE, faqs: SAMPLE.faqs.slice(0, 3) }, 'faq')).toBe('c1');
+    expect(grid(SAMPLE, 'faq')).toBe('c2');
+    expect(toHtml(L.feat.bento!.h({ ...SAMPLE, feats: SAMPLE.feats.slice(0, 4) }))).toContain('class="cd n3 last"');
+    const css = page(SAMPLE, build('bold', 'sell', 7)[0]!, 'bold', 250, false, null).css;
+    expect(css.endsWith(fillCss())).toBe(true);
+    expect(fillCss()).toContain('.pg .c5{grid-template-columns:repeat(6,minmax(0,1fr))}');
+    expect(fillCss()).toContain('.pg .bn .n3.last{grid-column:span 3}');
   });
   it('refuses other files and more than one file', async () => {
     await expect(uigen.pipeline(nodeCtx, [inFile('a.pdf', new Uint8Array(4), 'application/pdf')], DEFAULTS)).rejects.toThrow('not a supported file');
