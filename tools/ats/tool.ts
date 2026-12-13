@@ -17,7 +17,7 @@ export const SKILLS: Readonly<Record<string, readonly string[]>> = {
   docker: ['docker', 'containers'], kubernetes: ['kubernetes', 'k8s'], 'ci/cd': ['ci/cd', 'ci', 'cd', 'github actions', 'jenkins'],
   git: ['git', 'github'], 'rest api': ['rest', 'api', 'apis', 'restful'], testing: ['testing', 'tests', 'jest', 'pytest', 'unit tests'],
   agile: ['agile', 'scrum', 'sprint'], llm: ['llm', 'llms', 'gpt', 'claude', 'langchain', 'langgraph'],
-  'machine learning': ['machine learning', 'ml'], communication: ['communication', 'stakeholders', 'presented'],
+  'machine learning': ['machine learning', 'ml'], communication: ['communication', 'communicate', 'communicated', 'communicating', 'stakeholders', 'presented'], graphql: ['graphql'],
   leadership: ['led', 'leadership', 'mentored', 'managed'],
 };
 export const STOP = new Set('a about after also an and any are as at be by for from has have in is it its of on or our that the this to we will with you your who what able about across into using use work working strong experience years year plus etc job role team'.split(' '));
@@ -45,10 +45,15 @@ export type Report = {
 
 const matchOf = (s: number): Match => (s >= 0.55 ? 'Strong' : s >= 0.25 ? 'Partial' : 'Missing');
 
-/** Requirement lines of a job description: list items that read like a requirement. */
+const LIST_ITEM = /^\s*(?:[-•*]|\d+[.)])\s+/;
+/** Requirement lines of a job description: lines that read like a requirement. When the posting has list items, only
+ * list items count, so its intro sentence ("We are hiring…") is not a requirement (real-world pass); nice-to-have and
+ * bonus lines never count against the score. */
 export function requirements(job: string): string[] {
-  return job.split('\n').map(s => s.replace(/^\s*(?:[-•*]|\d+[.)])?\s*/, '').trim())
-    .filter(s => s.length > 18 && !/^requirements?:?$/i.test(s) && /\b(experience|build|write|strong|deploy|communicat|knowledge|ability|years?|maintain|design|run|own|lead)/i.test(s));
+  const lines = job.split('\n'), listed = lines.some(l => LIST_ITEM.test(l));
+  return lines.filter(l => !listed || LIST_ITEM.test(l)).map(s => s.replace(/^\s*(?:[-•*]|\d+[.)])?\s*/, '').trim())
+    .filter(s => s.length > 18 && !/^requirements?:?$/i.test(s) && !/^(nice to have|bonus|preferred|a plus)\b/i.test(s)
+      && /\b(experience|build|write|strong|deploy|communicat|knowledge|ability|years?|maintain|design|run|own|lead)/i.test(s));
 }
 export const bulletLines = (resume: string) => resume.split('\n').filter(s => /^\s*[-•*]/.test(s)).map(s => s.replace(/^\s*[-•*]\s*/, '').trim());
 /** Lines a requirement may be matched to: bullets, then skills lines and comma lists, as in the demo. */
@@ -107,7 +112,10 @@ export function analyse(resume: string, job: string, sims?: number[][]): Report 
       const s = Math.max(w, m);
       if (s > bs) { bs = s; best = b; by = m > w ? 'meaning' : 'words'; }
     });
-    const score = Math.min(1, bs);
+    // A requirement that names a skill the resume never shows is at most Partial, so it cannot read Strong while the
+    // same skill is listed as a missing keyword (real-world pass: "communication").
+    const lacks = skills.some(([k, syn]) => has(q, syn) && kMiss.includes(k));
+    const score = lacks ? Math.min(bs, 0.54) : Math.min(1, bs);
     return { requirement: q, evidence: best, score, match: matchOf(score), by };
   });
   const cSc = coverage.length ? coverage.reduce((s, c) => s + (c.match === 'Strong' ? 1 : c.match === 'Partial' ? 0.5 : 0), 0) / coverage.length : 1;

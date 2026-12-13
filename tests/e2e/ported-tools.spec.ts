@@ -475,16 +475,16 @@ test.describe('ported tools', () => {
     await page.getByRole('button', { name: 'Count tokens' }).click();
     await expect(page.getByLabel('Text to count')).toHaveValue(/ONLY valid JSON for "Lead"/);
   });
-  test('ATS checker: the sample scores 77; a PDF resume is parsed; the meaning match loads blink-8M; bullets go to the rewrite prompt', async ({ page }) => {
+  test('ATS checker: the sample scores 73 (77 in the demo, before the missing-skill cap); a PDF resume is parsed; the meaning match loads blink-8M; bullets go to the rewrite prompt', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', r => requests.push(new URL(r.url()).pathname));
     await page.goto('/career/ats-and-resume-checker');
-    await expect(page.locator('.big')).toHaveText('77');
-    await expect(page.locator('.pill.ok', { hasText: 'Strong fit' })).toBeVisible();
+    await expect(page.locator('.big')).toHaveText('73');
+    await expect(page.locator('.pill', { hasText: 'Partial fit' })).toBeVisible();
     await expect(page.locator('tbody tr')).toHaveCount(6);
     expect(requests.some(p => p.includes('/models/'))).toBe(false);
     await page.getByLabel('Job description').fill('Product Engineer\n\nRequirements:\n- Communicate clearly with designers and product stakeholders');
-    await page.getByLabel('Resume', { exact: true }).fill('Sam Lee · sam@example.com · 0501234567\n\nEXPERIENCE\n- Worked closely with UX researchers and the product manager on every release');
+    await page.getByLabel('Resume', { exact: true }).fill('Sam Lee · sam@example.com · 0501234567\n\nSUMMARY\nKnown for clear communication in small teams.\n\nEXPERIENCE\n- Worked closely with UX researchers and the product manager on every release');
     await expect(page.locator('tbody .pill').first()).toHaveText('Partial');
     await page.getByLabel(/Match requirements by meaning too/).check();
     await expect(page.locator('tbody .pill').first()).toHaveText('Strong', { timeout: 30_000 });

@@ -13,16 +13,19 @@ const embedCtx = (seen: unknown[] = []) => fakeCtx({ 'static-embed:embed': i => 
 describe('ATS scoring (the demo\'s method)', () => {
   it('scores the demo sample the way the demo did, with every part shown', () => {
     const r = analyse(SAMPLE_RESUME, SAMPLE_JOB);
-    // The demo's own code, run on the same sample, gives 77 with these points (checked on 2026-12-11).
-    expect(r.score).toBe(77);
+    // The demo's own code gives 77 (checked 2026-12-11), with the Next.js and AWS requirements Strong while next.js and
+    // aws are listed as missing keywords. Sebin's 2026-12-13 ruling applies the real-world fix: a requirement naming a
+    // skill the resume never shows is at most Partial, so coverage drops 21 -> 17 and the score 77 -> 73.
+    expect(r.score).toBe(73);
     expect(r.parts.map(p => [p.name, p.points, p.weight])).toEqual([
-      ['Keywords', 25, 35], ['Requirement coverage', 21, 25], ['Sections', 15, 15], ['Bullet quality', 9, 15], ['Job title', 7, 10],
+      ['Keywords', 25, 35], ['Requirement coverage', 17, 25], ['Sections', 15, 15], ['Bullet quality', 9, 15], ['Job title', 7, 10],
     ]);
     expect({ score: r.score, verdict: r.verdict, parts: r.parts.map(p => p.why) }).toMatchSnapshot();
     expect(r.keywords.miss).toEqual(expect.arrayContaining(['next.js', 'aws']));
     expect(r.keywords.hit).toEqual(expect.arrayContaining(['react', 'typescript', 'docker', 'sql']));
     expect(r.coverage.map(c => c.match)).toMatchSnapshot();
     expect(r.coverage.at(-1)).toMatchObject({ requirement: 'Communicate clearly with designers and product stakeholders', match: 'Missing' });
+    expect(r.coverage.filter(c => /Next\.js|AWS/.test(c.requirement)).map(c => [c.match, c.score])).toEqual([['Partial', 0.54], ['Partial', 0.54]]);
     expect(r.bullets.map(b => [b.strongVerb, b.hasNumber])).toEqual([[true, true], [true, true], [false, false], [true, false]]);
     expect(r.meaning).toBe(false);
   });
@@ -48,6 +51,25 @@ describe('ATS scoring (the demo\'s method)', () => {
       '5+ years of experience with TypeScript', '3 years running Postgres in production', 'Strong SQL knowledge']);
     expect(evidenceLines(SAMPLE_RESUME).at(-1)).toMatch(/^JavaScript, TypeScript/);
     expect(overlap('Deploy services on AWS with Docker', 'Docker and AWS deployments')).toBeGreaterThan(0.55);
+  });
+
+  it('skips the intro sentence when the posting lists its requirements (real-world fix)', () => {
+    const job = 'We are hiring an engineer with strong experience in our product team who will build great things.\n\nRequirements:\n- Build React apps with TypeScript\n- Write tests for every feature';
+    expect(requirements(job)).toEqual(['Build React apps with TypeScript', 'Write tests for every feature']);
+    expect(requirements('We need someone with strong experience building React apps for clients.')).toHaveLength(1);
+  });
+
+  it('leaves nice-to-have and bonus lines out of the requirements (real-world fix)', () => {
+    const job = 'Requirements:\n- Build React apps with TypeScript\n- Nice to have: experience with Rust\n- Bonus: knowledge of Go\n- Preferred: years of Elixir\n- A plus: ability to design logos';
+    expect(requirements(job)).toEqual(['Build React apps with TypeScript']);
+  });
+
+  it('knows GraphQL and the verb forms of communication (real-world fix)', () => {
+    expect(has('Built a GraphQL gateway', SKILLS.graphql!)).toBe(true);
+    expect(has('graphqlish', SKILLS.graphql!)).toBe(false);
+    expect(has('Communicated release plans to sales', SKILLS.communication!)).toBe(true);
+    const r = analyse('- Built a GraphQL API\n- Communicated weekly with clients', 'Requirements:\n- Strong GraphQL experience\n- Communicate with clients');
+    expect(r.keywords.hit).toEqual(expect.arrayContaining(['graphql', 'communication']));
   });
 
   it('handles empty input and refuses very long text', () => {
@@ -80,7 +102,8 @@ describe('ATS meaning match (blink-8M)', () => {
 
   it('finds a paraphrase the word overlap misses, and keeps the sample score', async () => {
     const job = 'Product Engineer\n\nRequirements:\n- Communicate clearly with designers and product stakeholders';
-    const resume = 'Sam Lee · sam@example.com · 0501234567\n\nEXPERIENCE\n- Worked closely with UX researchers and the product manager on every release';
+    // The resume shows the skill (a summary line), so the cap for a missing skill does not apply; the next test covers it.
+    const resume = 'Sam Lee · sam@example.com · 0501234567\n\nSUMMARY\nKnown for clear communication in small teams.\n\nEXPERIENCE\n- Worked closely with UX researchers and the product manager on every release';
     const words = analyse(resume, job);
     const seen: unknown[] = [];
     const sims = await meaningSims(embedCtx(seen), resume, job);
@@ -94,6 +117,14 @@ describe('ATS meaning match (blink-8M)', () => {
     const s = analyse(SAMPLE_RESUME, SAMPLE_JOB), sm = analyse(SAMPLE_RESUME, SAMPLE_JOB, await meaningSims(embedCtx(), SAMPLE_RESUME, SAMPLE_JOB));
     expect(sm.coverage.map(c => c.match)).toEqual(s.coverage.map(c => c.match));
     expect(sm.score).toBe(s.score);
+  });
+
+  it('caps a requirement at Partial when the resume never shows the skill it names (real-world fix)', async () => {
+    const job = 'Product Engineer\n\nRequirements:\n- Communicate clearly with designers and product stakeholders';
+    const resume = 'Sam Lee · sam@example.com · 0501234567\n\nEXPERIENCE\n- Worked closely with UX researchers and the product manager on every release';
+    const r = analyse(resume, job, await meaningSims(embedCtx(), resume, job));
+    expect(r.keywords.miss).toContain('communication');
+    expect(r.coverage[0]).toMatchObject({ match: 'Partial', by: 'meaning', score: 0.54 });
   });
 
   it('does not match an unrelated line by meaning', async () => {

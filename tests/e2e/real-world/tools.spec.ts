@@ -1177,6 +1177,22 @@ test.describe('Search your files, ATS and the generator: edges and 390 px', () =
       await expect(page.locator('#ar')).toHaveValue(/Alex Morgan/);
       await setText(page.locator('#aj'), fs.readFileSync(made('job-description.txt'), 'utf8'));
       await expect(tool(page).locator('.big')).toBeVisible();
+      // Real-world fixes: the sticky score bar hides while the inputs or the score are on screen, so it never covers the
+      // job box; the coverage table stacks its cells at 390 px instead of being cut off.
+      await page.locator('#aj').scrollIntoViewIfNeeded();
+      await expect(tool(page).locator('.minibar')).toBeHidden();
+      const table = tool(page).locator('table.covt');
+      await table.scrollIntoViewIfNeeded();
+      const fit = await table.evaluate(t => ({ w: t.scrollWidth, box: t.getBoundingClientRect().right, vw: innerWidth }));
+      expect(fit.box).toBeLessThanOrEqual(fit.vw);
+      expect(fit.w).toBeLessThanOrEqual(Math.ceil(table.page().viewportSize()!.width));
+      await expect(table.locator('thead')).toBeHidden();
+      await page.mouse.wheel(0, 100_000);
+      const bar = tool(page).locator('.minibar');
+      if (await bar.isVisible()) {
+        const [b, j] = await Promise.all([bar.boundingBox(), page.locator('#aj').boundingBox()]);
+        expect(b!.y + b!.height <= j!.y || j!.y + j!.height <= b!.y).toBe(true);
+      }
     });
     noErrors(rec);
   });

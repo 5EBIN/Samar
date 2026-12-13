@@ -24,6 +24,21 @@ export default function AtsChecker({ name }: { name: string }) {
   const [msg, setMsg] = useState<MsgState>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const scoreRef = useRef<HTMLSpanElement>(null);
+  const inputsRef = useRef<HTMLDivElement>(null);
+  // The phone score bar shows only while neither the two text boxes nor the score is on screen, so it never sits over
+  // the job description you are scrolling through (real-world pass, 390 px).
+  const [onScreen, setOnScreen] = useState({ inputs: true, score: false });
+  useEffect(() => {
+    const els = [inputsRef.current, scoreRef.current];
+    if (!els[0] || !els[1] || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(es => setOnScreen(v => {
+      const n = { ...v };
+      for (const e of es) { if (e.target === els[0]) n.inputs = e.isIntersecting; else n.score = e.isIntersecting; }
+      return n;
+    }));
+    els.forEach(e => io.observe(e!));
+    return () => io.disconnect();
+  });
 
   const load = async (f: File) => {
     setParsed({ kind: 'warn', text: 'Reading…' });
@@ -65,7 +80,7 @@ export default function AtsChecker({ name }: { name: string }) {
   return (
     <div className="page">
       <ToolHead name={name} sub="See what parsing software reads, which requirements your experience covers, and a score that shows its working. Your resume never leaves this tab." />
-      <div className="two">
+      <div className="two" ref={inputsRef}>
         <div className="card">
           <div className="spread">
             <label htmlFor="ar" className="m0">Resume</label>
@@ -87,7 +102,7 @@ export default function AtsChecker({ name }: { name: string }) {
       {missing && !r.err && <p className="sub mt14">{missing}</p>}
       {rep && (
         <>
-          <div className="minibar"><span>Score {rep.score}/100</span><button type="button" onClick={() => scoreRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>See breakdown</button></div>
+          <div className="minibar" hidden={onScreen.inputs || onScreen.score}><span>Score {rep.score}/100</span><button type="button" onClick={() => scoreRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>See breakdown</button></div>
           <div className="work mt16">
             <div className="card">
               <div className="spread" aria-live="polite">
@@ -119,11 +134,11 @@ export default function AtsChecker({ name }: { name: string }) {
             <h2>Requirement coverage</h2>
             <p className="sub m0b10">Each requirement matched to your closest line by shared words and skills{rep.meaning ? ', and by meaning with a small model that runs in this tab' : ''}.</p>
             <div className="scroll">
-              <table>
+              <table className="covt">
                 <thead><tr><th>Requirement</th><th>Best evidence in resume</th><th>Match</th></tr></thead>
                 <tbody>
                   {rep.coverage.length ? rep.coverage.map((c, i) => (
-                    <tr key={i}><td className="w200">{c.requirement}</td><td className="w200 dim">{c.evidence ?? '—'}</td><td><span className={`pill ${MATCH[c.match]}`}>{c.match}</span>{c.match !== 'Missing' && c.by === 'meaning' && <span className="dim small"> by meaning</span>}</td></tr>
+                    <tr key={i}><td className="w200" data-l="Requirement">{c.requirement}</td><td className="w200 dim" data-l="Best evidence">{c.evidence ?? '—'}</td><td data-l="Match"><span className={`pill ${MATCH[c.match]}`}>{c.match}</span>{c.match !== 'Missing' && c.by === 'meaning' && <span className="dim small"> by meaning</span>}</td></tr>
                   )) : <tr><td colSpan={3} className="sub">No requirement lines found. Put each requirement on its own line.</td></tr>}
                 </tbody>
               </table>

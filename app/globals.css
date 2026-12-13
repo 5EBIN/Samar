@@ -104,3 +104,7 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .mt-mon{font-size:12px;font-weight:700;fill:var(--ink)}.mt-val{font-size:12px;fill:var(--dim)}.mt-track{fill:var(--s2)}.mt-range{fill:var(--gl)}.mt-mean{fill:var(--g)}
 /* Replacements for the last inline style attributes (CSP has no style-src 'unsafe-inline'). */
 .mt6{margin-top:6px}.mt12m{margin:12px 0 0}.ovx{overflow-x:auto}.prew{white-space:pre-wrap}
+/* ATS at phone width: the score bar hides while the text boxes or the score are on screen; the coverage table stacks
+   each row so nothing is cut at the right edge (real-world pass, 390 px). */
+.minibar[hidden]{display:none!important}
+@media(max-width:600px){.covt thead{display:none}.covt,.covt tbody,.covt tr,.covt td{display:block;width:auto}.covt tr{border-bottom:1px solid var(--bd);padding:10px 0}.covt td{border:0;padding:3px 0;min-width:0}.covt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--dim)}}
