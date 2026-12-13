@@ -1,12 +1,12 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useRef, useState } from 'react';
 import Msg, { type MsgState } from '@/components/ui/Msg';
 import ToolHead from '@/components/ui/ToolHead';
 import { putHand, takeHandFile, takeHandText } from '@/core/handoff';
-import { errorText } from '@/core/run';
+import { browserCtx, errorText } from '@/core/run';
 import routes from '@/manifest/routes.json';
-import { countText, duration, MAX_BYTES, SAMPLE } from './tool';
+import { countText, duration, MAX_BYTES, SAMPLE, SYNC_CHARS, type Counts } from './tool';
 
 export default function WordCounter({ name }: { name: string }) {
   const router = useRouter();
@@ -14,7 +14,18 @@ export default function WordCounter({ name }: { name: string }) {
   const [msg, setMsg] = useState<MsgState>(null);
   const ta = useRef<HTMLTextAreaElement>(null);
   const deferred = useDeferredValue(text);
-  const c = useMemo(() => countText(deferred), [deferred]);
+  // Short text is counted at once; long text in the worker, so a big paste never freezes the page. Only the newest count shows.
+  const [c, setC] = useState<Counts>(() => countText(SAMPLE));
+  const [counting, setCounting] = useState(false);
+  const run = useRef(0);
+  useEffect(() => {
+    const id = ++run.current;
+    if (deferred.length <= SYNC_CHARS) { setC(countText(deferred)); setCounting(false); return; }
+    setCounting(true);
+    browserCtx.run('textcount', { op: 'count', text: deferred }).then(
+      r => { if (id === run.current) { setC(r); setCounting(false); } },
+      e => { if (id === run.current) { setCounting(false); setMsg({ kind: 'err', text: errorText(e) }); } });
+  }, [deferred]);
 
   useEffect(() => {
     const t = takeHandText();
@@ -37,7 +48,8 @@ export default function WordCounter({ name }: { name: string }) {
           <Msg m={msg} />
         </div>
         <div className="card stack">
-          <div className="stats" role="group" aria-label="Counts">
+          {counting ? <p className="note m0" role="status">Counting…</p> : null}
+          <div className="stats" role="group" aria-label="Counts" aria-busy={counting}>
             {stats.map(([k, v]) => <div key={k} className="stat"><span>{k}</span><b>{v}</b></div>)}
           </div>
           <div>

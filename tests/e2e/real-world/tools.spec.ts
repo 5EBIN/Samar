@@ -728,6 +728,12 @@ test.describe('text and dev', () => {
     await rec.step('edge (huge): words-19mb.txt', 'edge', async () => {
       const big = fs.readFileSync(large('words-19mb.txt'), 'utf8');
       await setText(page.getByLabel('Text'), big);
+      // Counted in the worker (Sebin, 12-13): the page answers within a second while it counts.
+      await expect(page.getByRole('status').filter({ hasText: 'Counting…' })).toBeVisible();
+      const t0 = Date.now();
+      await page.evaluate(() => new Promise(r => setTimeout(r, 0)));
+      expect(Date.now() - t0).toBeLessThan(1000);
+      await expect(page.getByRole('status').filter({ hasText: 'Counting…' })).toHaveCount(0, { timeout: 120_000 });
       await expect(counts.locator('.stat', { hasText: 'Words' })).not.toContainText(/^Words0$/, { timeout: 120_000 });
       rec.note(`Word counter, 19 MB text: ${await counts.locator('.stat', { hasText: 'Words' }).locator('b').textContent()} words`);
     });

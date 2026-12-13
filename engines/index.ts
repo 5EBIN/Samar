@@ -4,6 +4,7 @@ import { marked } from './marked';
 import { pdfLib } from './pdf-lib';
 import { qrcodeGenerator } from './qrcode-generator';
 import { staticEmbed } from './static-embed';
+import { textcount } from './textcount';
 import { vader } from './vader';
 import type { Engine } from './types';
 
@@ -13,6 +14,7 @@ export const ENGINES = Object.freeze({
   'pdf-lib': pdfLib,
   'qrcode-generator': qrcodeGenerator,
   'static-embed': staticEmbed,
+  textcount,
   vader,
 } satisfies Record<string, Engine<never, unknown, never>>);
 export type EngineId = keyof typeof ENGINES;

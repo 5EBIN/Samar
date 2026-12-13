@@ -45,3 +45,29 @@ describe('Word and character counter', () => {
     await expect(words.pipeline(fakeCtx({}), [inFile('a.png', new Uint8Array(1), 'image/png')], {})).rejects.toThrow('not a supported');
   });
 });
+
+describe('Word counter: long text counts in the worker (Sebin, 2026-12-13)', () => {
+  it('the textcount engine gives the same counts as the page, and refuses bad input', async () => {
+    const { textcount, MAX_CHARS } = await import('@/engines/textcount');
+    const t = SAMPLE.repeat(2000);
+    expect(await textcount.run({ op: 'count', text: t }, {})).toEqual(countText(t));
+    await expect(textcount.run({ op: 'nope' } as never, {})).rejects.toThrow('Unknown operation');
+    await expect(textcount.run({ op: 'count', text: 1 } as never, {})).rejects.toThrow('Unknown operation');
+    await expect(textcount.run({ op: 'count', text: 'x'.repeat(MAX_CHARS + 1) }, {})).rejects.toThrow('Too much text');
+    const ac = new AbortController(); ac.abort();
+    await expect(textcount.run({ op: 'count', text: 'a' }, {}, ac.signal)).rejects.toThrow('Stopped');
+  });
+  it('the tool counts through the engine; the page counts short text itself and sends longer text to the worker', async () => {
+    const { SYNC_CHARS } = await import('@/tools/words/tool');
+    expect(words.engines).toEqual(['textcount']);
+    expect(SYNC_CHARS).toBe(50_000);
+    const seen: string[] = [];
+    const ctx = fakeCtx({ 'textcount:count': (i: { text: string }) => { seen.push(i.text); return countText(i.text); } });
+    const r = await words.pipeline(ctx, [], { text: 'two words' });
+    expect(seen).toEqual(['two words']);
+    expect(r.stats).toMatchObject({ words: 2 });
+    const ui = (await import('node:fs')).readFileSync('tools/words/ui.tsx', 'utf8');
+    expect(ui).toMatch(/deferred\.length <= SYNC_CHARS\) \{ setC\(countText\(deferred\)\)/);
+    expect(ui).toContain("browserCtx.run('textcount'");
+  });
+});
