@@ -6,6 +6,7 @@ import { runEngine } from '@/core/engine-client';
 import { errorText } from '@/core/run';
 import { kb } from '@/core/format';
 import { takeHandFile } from '@/core/handoff';
+import { latestOnly } from '@/core/latest';
 
 export type LoadedImage = { file: File; width: number; height: number; sample?: boolean };
 
@@ -16,23 +17,27 @@ export default function ImageInput({ onImage, sample: which = 'image', compact =
   const [sample, setSample] = useState(false);
   const [err, setErr] = useState('');
   const cb = useRef(onImage); cb.current = onImage;
+  // The sample loads by itself on open; a file dropped before it arrives must not be replaced by it.
+  const latest = useRef(latestOnly()).current;
 
-  const load = async (f: File, isSample = false) => {
+  const load = async (f: File, isSample = false, ticket = latest.next()) => {
     setErr('');
     try {
       const s = await runEngine('canvas', { op: 'size', image: await f.arrayBuffer() });
+      if (!latest.isLatest(ticket)) return;
       const li = { file: f, width: s.width, height: s.height, sample: isSample };
       setImg(li); setSample(isSample);
       setUrl(old => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(f); });
       cb.current(li);
-    } catch (e) { setErr(errorText(e)); }
+    } catch (e) { if (latest.isLatest(ticket)) setErr(errorText(e)); }
   };
   useEffect(() => {
     const f = takeHandFile(['image/']);
-    if (f) void load(f);
-    else void runEngine('canvas', { op: which === 'shot' ? 'sampleShot' : 'sampleImage' })
-      .then(r => load(new File([r.bytes! as BlobPart], which === 'shot' ? 'screenshot-sample.png' : 'sample.png', { type: 'image/png' }), true))
-      .catch(e => setErr(errorText(e)));
+    if (f) { void load(f); return; }
+    const ticket = latest.next();
+    void runEngine('canvas', { op: which === 'shot' ? 'sampleShot' : 'sampleImage' })
+      .then(r => { if (latest.isLatest(ticket)) void load(new File([r.bytes! as BlobPart], which === 'shot' ? 'screenshot-sample.png' : 'sample.png', { type: 'image/png' }), true, ticket); })
+      .catch(e => { if (latest.isLatest(ticket)) setErr(errorText(e)); });
   }, []);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
