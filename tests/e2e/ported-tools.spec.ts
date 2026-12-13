@@ -138,7 +138,9 @@ test.describe('ported tools', () => {
     page.on('request', r => { const u = new URL(r.url()); if (u.origin !== new URL(baseURL!).origin && !['blob:', 'data:'].includes(u.protocol)) off.push(r.url()); });
     page.on('console', m => { if (/Content Security Policy|TrustedHTML|Trusted Type/i.test(m.text())) csp.push(m.text()); });
     await page.goto('/featured/landing-page-generator');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Landing page generator');
+    // Playwright's locators reach into open shadow roots, so once the six previews mount there are eight h1s;
+    // the site's own h1 is the only one with this exact name.
+    await expect(page.getByRole('heading', { level: 1, name: 'Landing page generator', exact: true })).toBeVisible();
     await expect(page.locator('.ugt')).toHaveCount(6);
     // The default is the made-up café sample (Sebin, 2026-12-13: samples match the business type; a café's goal is visits;
     // group 3: with Style on "Match the business", a café's recipe picks the Boutique-warm family).
