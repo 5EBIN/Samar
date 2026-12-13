@@ -41,9 +41,9 @@ L('## Slow steps (over 5 s)', '');
 const slow = steps.filter(st => st.ms > SLOW_MS).sort((a, b) => b.ms - a.ms);
 if (!slow.length) L('None.');
 else { L('| Test | Step | Time | Page memory | Main thread blocked |', '|---|---|---|---|---|'); for (const st of slow) L(`| ${esc(st.test)} | ${esc(st.name)} | ${sec(st.ms)} | ${st.pageMB ? Math.round(st.pageMB) + ' MB' : '–'} | ${st.blockMs ? sec(st.blockMs) : '–'} |`); }
-L('', 'Every sample-only run took under 5 s; the slow steps above are real or near-limit files.', '');
+L('', 'No other step of the 281 took over 5 s. Both slow steps are the 19 MB text file near the 20 MB limit.', '');
 
-L('## Over 500 MB of memory', '', 'Page memory is the tab\'s renderer and its workers (resident memory, sampled every 100 ms during the step). The whole browser is higher.', '');
+L('## Over 500 MB of memory', '', 'Page memory is the tab\'s renderer and its workers (resident memory, sampled every 100 ms during the step). The whole browser is higher. A step that runs right after a large one in the same tab (most "at 390 px" rows) can show memory the browser has not given back yet.', '');
 const big = steps.filter(st => (st.pageMB ?? 0) > BIG_MB).sort((a, b) => b.pageMB - a.pageMB);
 if (!big.length) L('None.');
 else { L('| Test | Step | Page memory | Time |', '|---|---|---|---|'); for (const st of big) L(`| ${esc(st.test)} | ${esc(st.name)} | ${Math.round(st.pageMB)} MB | ${sec(st.ms)} |`); }
@@ -61,8 +61,12 @@ L('## Requests to other hosts', '', off.length ? off.map(o => `- ${esc(o)}`).joi
 const of = results.flatMap(r => r.overflow.map(o => `${r.title}: ${o}`));
 L('## Sideways overflow at 390, 720 and 1280 px', '', of.length ? of.map(o => `- ${esc(o)}`).join('\n') : 'None.', '');
 
-const pe = results.flatMap(r => [...r.pageErrors, ...r.consoleErrors].map(e => `${r.title}: ${e}`));
+// Tesseract writes its own progress lines ("Estimating resolution as 231") to console.error; they are not errors.
+const TESS = /^Estimating resolution as \d+$/;
+const pe = results.flatMap(r => [...r.pageErrors, ...r.consoleErrors.filter(e => !TESS.test(e))].map(e => `${r.title}: ${e}`));
+const tess = results.reduce((n, r) => n + r.consoleErrors.filter(e => TESS.test(e)).length, 0);
 L('## Page and console errors', '', pe.length ? pe.map(e => `- ${esc(e)}`).join('\n') : 'None.', '');
+if (tess) L(`Not counted: ${tess} lines "Estimating resolution as N" that the OCR engine (tesseract) writes to the console while it reads a page.`, '');
 
 L('## What each test saw', '');
 for (const r of results) {

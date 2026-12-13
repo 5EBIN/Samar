@@ -18,7 +18,9 @@ Each was found by this pass, fixed in its own commit with its own test, and the 
 
 ## Findings (not changed; need a decision or are minor)
 
-- **Word counter freezes the page on large text.** 19 MB of text took 13.6 s with the main thread blocked 12.9 s and the tab at about 1.9 GB. Counting runs on the main thread; moving it to the worker would fix the freeze. Needs your OK because it changes how the tool runs.
+- **Word counter freezes the page on large text.** 19 MB of text took 13.6 s with the main thread blocked 12.9 s and the tab at about 1.9 GB. Counting runs on the main thread; moving it to the worker would fix the freeze. Leaving the page afterwards took another 17 s with the tab at 3.7 GB (the "word counter: at 390 px" row is that reload). Needs your OK because it changes how the tool runs.
+- **CSV cleaner and Split a large CSV** block the page about 2 s on the 48 MB file (parsing on the main thread); under the 5 s mark, listed for completeness.
+- **ATS at 390 px**: the sticky "Score 78/100" bar sits over the job description box while you scroll it, and the requirement table is cut at the right edge (it scrolls inside its box, so the page itself does not overflow). Seen in the screenshots; no test catches either.
 - **PII redactor has no IBAN kind.** An Arabic sample IBAN came out as "AE[PHONE_2]". Suggest adding IBAN (with checksum) as its own kind.
 - **LLM cost calculator** treats a negative or empty price as 0 and shows a total with no message.
 - **Sample size calculator** silently uses the default when the margin or response rate is 0 (margin 0 → computed at ±5%; response rate 0 → computed at 20%), with no message.
@@ -27,7 +29,7 @@ Each was found by this pass, fixed in its own commit with its own test, and the 
 - **Excel ↔ CSV** on a cut-short .xlsx says "This file is not a ZIP-based file that can be read." (jargon; suggest "This is not an Excel file that can be read. It may be damaged.").
 - **Compress PDF** Strong mode can make a file larger and still offers it.
 - **Footer** says "Built by the Orchide team." (check against rule 4).
-- **Generator**: finance sample copy appears on every brief; lead-goal pages still show "Start free trial" and a Pricing link; mood words match inside other words ("ai" in "campaigns" and "Dubai", "food trucks" → warm, "clinics" → care). Suggest matching at word starts.
+- **Generator: the finance sample copy shows on every page, and this is the biggest quality problem you'll see in the screenshots.** Only the name, tagline, intro and feature lines come from the brief. Everything else is the demo's finance app: "Trusted by finance teams at", AED/INR/USD bar mock-ups as every picture, "Made for small teams that want their evenings back", a quote about closing March, FAQ about banks and spreadsheets, "Ready when your next close is". A clinic or a café reads as an accounting tool. Lead-goal pages also keep "Start free trial" and a Pricing link. I suggest leaving out any section the brief gives no content for, and wording buttons from the goal (book, visit, contact). Mood words also match inside other words ("ai" in "campaigns" and "Dubai", "food trucks" → warm, "clinics" → care); I suggest matching at word starts. Both change what the generator makes, so they wait for your call.
 - **Merge CSV** adds dropped files to the 3 preloaded samples.
 - **A file picked before the page has started** is ignored. No person can pick that fast; tests wait for the page.
 - **Feedback analyser** misses implied complaints, and its themes for Arabic text are stop words.
@@ -35,6 +37,10 @@ Each was found by this pass, fixed in its own commit with its own test, and the 
 - **CES**: the direction of the scale is shown only as a note.
 - **ATS**: the job's intro sentence counts as a requirement; "communication" is missed while the requirement shows Strong; GraphQL is not in the skills list.
 - **Long text paste** is slow in headless Chromium (about 9 s for 2,800 lines in any text box). Tests put long text in directly; this is the browser, not the tools.
+
+## Not run here
+
+- `check.mjs site` (tests/e2e/site-check.spec.ts) needs Playwright's own Chromium download, which this environment can't reach; it was already in SKIPPED-CHECKS.md. Everything else ran.
 
 ## Changes from the handoff
 
