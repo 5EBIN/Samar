@@ -9,6 +9,9 @@ export type Workbook = { sheets: { name: string; path: string }[]; rows(name: st
 /** Column letters to a 0-based index: A → 0, Z → 25, AA → 26. */
 export const colIndex = (ref: string) => ref.replace(/[^A-Z]/g, '').split('').reduce((a, ch) => a * 26 + ch.charCodeAt(0) - 64, 0) - 1;
 
+/** The width of a zeros-only number format ("00000", "\"\"00000", "00000;@"), else 0. */
+export const zeroPad = (code: string) => { const m = code.split(';')[0]!.replace(/\\|"/g, '').match(/^0+$/); return m ? m[0].length : 0; };
+
 export function workbookFrom(files: Record<string, Uint8Array>): Workbook {
   const td = new TextDecoder();
   const get = (n: string): XNode | null => (files[n] ? parseXml(td.decode(files[n])) : null);
@@ -24,6 +27,11 @@ export function workbookFrom(files: Record<string, Uint8Array>): Workbook {
     return { name: sh.attrs.name ?? 'Sheet', path: t };
   });
   if (!sheets.length) throw new Error('This workbook has no sheets.');
+  // Leading zeros: a number cell shown through a zeros-only format such as 00000 (ZIP codes, IDs) reads as Excel shows
+  // it, "00123", not as the stored 123 (Sebin's 2026-12-13 ruling: leading zeros stay text in every export).
+  const st = get('xl/styles.xml'), fmts: Record<string, string> = {};
+  if (st) for (const f of all(st, 'numFmt')) fmts[f.attrs.numFmtId ?? ''] = f.attrs.formatCode ?? '';
+  const cx = st ? first(st, 'cellXfs') : undefined, xfs = cx ? all(cx, 'xf').map(x => zeroPad(fmts[x.attrs.numFmtId ?? ''] ?? '')) : [];
   const rows = (name: string): string[][] => {
     const sh = sheets.find(s => s.name === name);
     const d = sh ? get(sh.path) : null;
@@ -35,6 +43,7 @@ export function workbookFrom(files: Record<string, Uint8Array>): Workbook {
       for (const c of all(r, 'c')) {
         const ref = c.attrs.r ?? '', ci = ref ? colIndex(ref) : row.length, t = c.attrs.t, v = first(c, 'v');
         if (ci < 0 || ci > 16383) continue;
+        if ((!t || t === 'n') && v) { const pad = xfs[Number(c.attrs.s ?? 0)] ?? 0, x = textOf(v); if (pad > 1 && /^\d+$/.test(x)) { row[ci] = x.padStart(pad, '0'); continue; } }
         row[ci] = t === 's' ? (strs[Number(v ? textOf(v) : NaN)] ?? '') : t === 'inlineStr' ? all(c, 't').map(textOf).join('') : t === 'b' ? (v && textOf(v) === '1' ? 'TRUE' : 'FALSE') : (v ? textOf(v) : '');
       }
       out[ri] = Array.from(row, x => x ?? '');
