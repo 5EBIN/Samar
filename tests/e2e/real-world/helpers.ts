@@ -22,7 +22,9 @@ const FILES = path.join(OUT, 'files');
 
 /** The tool's own region (the guides section and Next's route announcer sit outside it). */
 export const tool = (page: Page) => page.locator('#main > .page:not(.lk-after)');
-export const stat = (page: Page, label: string | RegExp) => page.locator('.stat').filter({ hasText: label });
+/** A stat box by its exact label ("Matched" is not "Unmatched"). */
+export const stat = (page: Page, label: string | RegExp) =>
+  page.locator('.stat').filter({ has: page.locator('span', { hasText: typeof label === 'string' ? new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) : label }) });
 export const sha256 = (b: Buffer | Uint8Array) => crypto.createHash('sha256').update(b).digest('hex');
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 
@@ -176,5 +178,25 @@ export function hasPhotoMetadata(b: Buffer) {
 }
 /** Waits for the file name to show in a drop zone (the tool has read the file). */
 export async function dropped(page: Page, file: string | string[]) {
+  await hydrated(page);
   await page.locator('input[type=file]').first().setInputFiles(file);
+}
+
+/** Waits until React has attached its handlers to the page's first file input. A file picked before that is ignored
+ * (the page has not started yet); no person can pick one that fast, but a test can, so the tests wait. Listed under
+ * findings in the report, with the time it takes. */
+export async function hydrated(page: Page, sel = 'input[type=file]') {
+  await page.waitForFunction(s => { const i = document.querySelector(s); return !!i && Object.keys(i).some(k => k.startsWith('__reactProps')); }, sel, { timeout: 30_000 });
+}
+
+/** Puts long text into a text box the way React sees a change (the value setter, then an input event). Playwright's
+ * fill types through the browser's editing command, which here takes about 9 s for 2,800 lines in any text box, the
+ * page's or a bare one; that is the browser's cost, not the tool's, so long text goes in this way and the report notes
+ * the paste cost once. */
+export async function setText(target: Locator, text: string) {
+  await target.evaluate((el, t) => {
+    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(el, t);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }, text);
 }

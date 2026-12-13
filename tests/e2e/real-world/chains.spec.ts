@@ -1,7 +1,9 @@
 // Real-world chains (Sebin, 2026-12-13): one test each; the file each step saves is the file the next step opens.
 import fs from 'node:fs';
 import sharp from 'sharp';
-import { dropped, expect, hasPhotoMetadata, made, pdfAllText, pdfInfo, pdfText, stat, test, tool, web } from './helpers';
+import { parseCsv } from '../../../lib/csv';
+import { AIRPORT_COLS, airportRows, XLSX_COUNTRIES } from '../../../scripts/real-world-fixtures.mjs';
+import { dropped, expect, setText, hasPhotoMetadata, made, pdfAllText, pdfInfo, pdfText, stat, test, tool, web } from './helpers';
 
 test.describe('real-world chains', () => {
   test('Chain 1: photo → blur and redact → remove EXIF → 200 KB → images to PDF → compress → merge → organize → split → sign → redact → PDF to text → search → prompt with sources', async ({ page, rec, context }) => {
@@ -208,5 +210,242 @@ test.describe('real-world chains', () => {
     expect(prompt).toContain('900 dirhams');
     expect(prompt).not.toContain('4.2 million');
     await rec.shots('chain1 search and prompt');
+  });
+
+  test('Chain 2: scanned PDF → OCR (English, Arabic) → word counter → PII redactor', async ({ page, rec, context }) => {
+    test.setTimeout(600_000);
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+
+    // 1. OCR the 2-page English scan and save the text.
+    const en = await rec.step('OCR: English scan (2 pages)', 'chain', async () => {
+      await page.goto('/pdf/ocr-image-or-scan-to-text');
+      await dropped(page, made('scanned-en.pdf'));
+      await expect(stat(page, 'Pages')).toContainText('2', { timeout: 300_000 });
+      await expect(page.locator('.out')).toContainText('Invoice', { timeout: 300_000 });
+      return rec.download(() => page.getByRole('button', { name: 'Save .txt' }).click());
+    });
+    expect(en.name).toBe('scanned-en-text.txt');
+    const enText = en.bytes.toString('utf8');
+    for (const w of ['Invoice 2031', 'Harbour Supplies', 'accounts@harbour.example', '+971 4 555 0199', '4111 1111 1111 1111', 'Delivery note', 'Omar Haddad']) expect(enText).toContain(w);
+    const conf = Number((await stat(page, 'Confidence').locator('b').textContent())!.replace('%', ''));
+    rec.note(`OCR English scan: ${enText.split(/\s+/).filter(Boolean).length} words, confidence ${conf}%`);
+    expect(conf).toBeGreaterThanOrEqual(70);
+    await rec.shots('chain2 ocr english');
+
+    // 2. OCR the Arabic scan with Arabic only.
+    const ar = await rec.step('OCR: Arabic scan', 'chain', async () => {
+      await page.getByRole('button', { name: 'Arabic', exact: true }).click();
+      await page.getByRole('button', { name: 'English', exact: true }).click();
+      await expect(page.getByRole('button', { name: 'Arabic', exact: true })).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByRole('button', { name: 'English', exact: true })).toHaveAttribute('aria-pressed', 'false');
+      await dropped(page, made('scanned-ar.pdf'));
+      await expect(page.getByText('scanned-ar.pdf')).toBeVisible();
+      await expect(page.locator('.out')).toContainText('فاتورة', { timeout: 300_000 });
+      return rec.download(() => page.getByRole('button', { name: 'Save .txt' }).click());
+    });
+    const arText = ar.bytes.toString('utf8');
+    for (const w of ['فاتورة', 'المستودع', 'مارس', 'الدفع']) expect(arText).toContain(w);
+    await rec.shots('chain2 ocr arabic');
+
+    // 3. Word counter on both texts.
+    const counts = async (t: string) => {
+      await page.getByRole('textbox', { name: 'Text' }).fill(t);
+      await expect(stat(page, 'Words').locator('b')).not.toHaveText('0');
+      return Object.fromEntries(await Promise.all(['Words', 'Sentences', 'Paragraphs'].map(async k => [k, Number((await stat(page, k).locator('b').first().textContent())!.replace(/,/g, ''))])));
+    };
+    const wc = await rec.step('Word counter: OCR text, English and Arabic', 'chain', async () => {
+      await page.goto('/text/word-and-character-counter');
+      const e = await counts(enText);
+      const a = await counts(arText);
+      return { e, a };
+    });
+    rec.note(`Word counter: English OCR ${JSON.stringify(wc.e)}, Arabic OCR ${JSON.stringify(wc.a)}`);
+    expect(wc.e.Words).toBeGreaterThan(60);
+    expect(wc.e.Words).toBeLessThan(120);
+    expect(wc.a.Words).toBeGreaterThan(15);
+    expect(wc.a.Words).toBeLessThan(40);
+    await rec.shots('chain2 word counter');
+
+    // 4. PII redactor on the English text.
+    await rec.step('PII redactor: OCR text', 'chain', async () => {
+      await page.goto('/ai/pii-and-secret-redactor');
+      await page.getByLabel('Your text').fill(enText);
+      await expect(page.getByLabel('Redacted text')).toContainText('[EMAIL_1]');
+      await page.getByRole('button', { name: 'Copy' }).click();
+    });
+    const safe = await page.evaluate(() => navigator.clipboard.readText());
+    expect(safe).not.toContain('accounts@harbour.example');
+    expect(safe).not.toContain('555 0199');
+    expect(safe).not.toContain('4111 1111 1111 1111');
+    expect(safe).toMatch(/\[EMAIL_1\]/);
+    expect(safe).toMatch(/\[CARD_1\]/);
+    expect(safe).toMatch(/\[PHONE_1\]/);
+    expect(safe).toContain('Invoice 2031'); // an invoice number is not personal data
+    expect(Number(await stat(page, 'Emails').locator('b').textContent())).toBe(1);
+    expect(Number(await stat(page, 'Card numbers').locator('b').textContent())).toBe(1);
+    expect(Number(await stat(page, 'Phone numbers').locator('b').textContent())).toBe(1);
+    // Names are not found yet (the tool says so on the page); recorded, not asserted as found.
+    rec.note(`PII redactor on OCR text: person name "Omar Haddad" ${safe.includes('Omar Haddad') ? 'is left in, as the page says (names are not found yet)' : 'was redacted'}`);
+    await rec.shots('chain2 pii redactor');
+  });
+
+  test('Chain 3: XLSX → Excel to CSV → cleaner → join → anonymise → split → merge back → JSON ↔ CSV → row-count checks', async ({ page, rec }) => {
+    test.setTimeout(600_000);
+    // The expected rows, worked out here from the source CSV (OurAirports, public domain), not from the app.
+    const src = airportRows() as string[][];
+    const h = src[0]!, ci = (c: string) => h.indexOf(c);
+    const want = src.slice(1).filter(r => XLSX_COUNTRIES.includes(r[ci('iso_country')]!)).map(r => (AIRPORT_COLS as string[]).map(c => r[ci(c)]!.trim()));
+    const uniq = [...new Set(want.map(r => JSON.stringify(r)))].map(s => JSON.parse(s) as string[]);
+    const N = uniq.length;
+    const byCountry = Object.fromEntries(XLSX_COUNTRIES.map((c: string) => [c, uniq.filter(r => r[4] === c).length]));
+    const types = parseCsv(fs.readFileSync(made('airport-types.csv'), 'utf8')).slice(1).map(r => r[0]);
+    const matched = uniq.filter(r => types.includes(r[1]!)).length;
+    const counts: [string, number][] = [];
+    // The 20,000-row public sample holds only some of the three countries' airports; split into the ones present.
+    const present = (XLSX_COUNTRIES as string[]).filter(c => byCountry[c]! > 0);
+    rec.note(`Workbook rows by country: ${JSON.stringify(byCountry)}`);
+    const body = (b: Buffer) => parseCsv(b.toString('utf8').replace(/^﻿/, '')).filter(r => r.some(c => c !== ''));
+
+    // 1. Excel to CSV: the Airports sheet.
+    const x = await rec.step('Excel to CSV: Airports sheet', 'chain', async () => {
+      await page.goto('/data/excel-csv');
+      await dropped(page, made('airports-ae-in-om.xlsx'));
+      await page.getByRole('button', { name: 'Airports', exact: true }).click();
+      await expect(tool(page).locator('.tag').first()).toHaveText(`${want.length.toLocaleString('en')} rows`);
+      return rec.download(() => page.getByRole('button', { name: 'Save CSV' }).click());
+    });
+    expect(x.name).toBe('Airports.csv');
+    const xr = body(x.bytes);
+    expect(xr[0]).toEqual(AIRPORT_COLS);
+    counts.push(['Excel to CSV', xr.length - 1]);
+    expect(xr.length - 1).toBe(want.length);
+    await rec.shots('chain3 excel to csv');
+
+    // 2. CSV cleaner: trim, remove duplicates and empty rows.
+    const c = await rec.step('CSV cleaner: trim, dedupe, empty rows', 'chain', async () => {
+      await page.goto('/data/csv-viewer-and-cleaner');
+      await dropped(page, x.path);
+      await expect(tool(page).getByRole('heading', { name: 'Airports.csv' })).toBeVisible();
+      await expect(tool(page).locator('.tag').first()).toHaveText(`${N.toLocaleString('en')} rows`);
+      return rec.download(() => page.getByRole('button', { name: 'Save CSV' }).click());
+    });
+    const cr = body(c.bytes);
+    counts.push(['CSV cleaner', cr.length - 1]);
+    expect(cr.length - 1).toBe(N);
+    expect(cr.slice(1).map(r => JSON.stringify(r)).sort()).toEqual(uniq.map(r => JSON.stringify(r.map(String))).sort());
+
+    // 3. Join with the airport types (key: type), keeping every main row.
+    const j = await rec.step('Join with a second CSV on type', 'chain', async () => {
+      await page.goto('/data/join-two-csvs');
+      await page.getByLabel('Main file: file').setInputFiles(c.path);
+      await page.getByLabel('Lookup file: file').setInputFiles(made('airport-types.csv'));
+      await page.locator('#kL').selectOption('type');
+      await page.locator('#kR').selectOption('type');
+      await expect(stat(page, 'Main rows').locator('b')).toHaveText(N.toLocaleString('en'));
+      return rec.download(() => page.getByRole('button', { name: 'Save CSV' }).click());
+    });
+    expect(Number((await stat(page, 'Matched').locator('b').textContent())!.replace(/,/g, ''))).toBe(matched);
+    const jr = body(j.bytes);
+    expect(jr[0]).toEqual([...AIRPORT_COLS, 'label', 'world_count']);
+    counts.push(['Join', jr.length - 1]);
+    expect(jr.length - 1).toBe(N);
+    expect(jr.find(r => r[1] === 'heliport')?.slice(8)).toEqual(['Heliport', '23338']);
+    await rec.shots('chain3 join');
+
+    // 4. Anonymise: hash the ident, pseudonym for the name, remove the town.
+    const a = await rec.step('Anonymise: hash, pseudonym, remove', 'chain', async () => {
+      await page.goto('/data/anonymise-a-csv');
+      await page.getByLabel('Data: file').setInputFiles(j.path);
+      await page.getByLabel('ident', { exact: true }).selectOption('hash');
+      await page.getByLabel('name', { exact: true }).selectOption('pseudo');
+      await page.getByLabel('municipality', { exact: true }).selectOption('drop');
+      await expect(page.getByRole('region', { name: 'Anonymised table' })).not.toContainText(jr[1]![2]!);
+      return rec.download(() => page.getByRole('button', { name: 'Save CSV' }).click());
+    });
+    const ar = body(a.bytes);
+    expect(ar[0]).toEqual(['ident', 'type', 'name', 'elevation_ft', 'iso_country', 'iso_region', 'iata_code', 'label', 'world_count']);
+    counts.push(['Anonymise', ar.length - 1]);
+    expect(ar.length - 1).toBe(N);
+    const realNames = new Set(jr.slice(1).map(r => r[2]));
+    expect(ar.slice(1).filter(r => realNames.has(r[2]!))).toEqual([]);
+    expect(ar.slice(1).filter(r => !/^[0-9a-f]{8,}$/.test(r[0]!))).toEqual([]);
+    // The same name gets the same pseudonym.
+    const pairs = new Map<string, Set<string>>();
+    jr.slice(1).forEach((r, i) => { const s = pairs.get(r[2]!) ?? new Set(); s.add(ar[i + 1]![2]!); pairs.set(r[2]!, s); });
+    expect([...pairs.values()].filter(s => s.size !== 1)).toEqual([]);
+    await rec.shots('chain3 anonymise');
+
+    // 5. Split by country.
+    const parts = await rec.step('Split by column value (country)', 'chain', async () => {
+      await page.goto('/data/split-a-large-csv');
+      await dropped(page, a.path);
+      await expect(page.getByText('anonymised.csv', { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'By column value' }).click();
+      await page.locator('#spC').selectOption('iso_country');
+      await expect(tool(page).getByRole('heading', { name: `${present.length} ${present.length === 1 ? 'part' : 'parts'}`, exact: true })).toBeVisible();
+      const out = [];
+      for (const cc of present) out.push(await rec.download(() => page.getByRole('button', { name: `Save anonymised-${cc}.csv` }).click()));
+      return out;
+    });
+    for (const [i, cc] of present.entries()) {
+      const pr = body(parts[i]!.bytes);
+      expect(pr[0]).toEqual(ar[0]);
+      expect(pr.length - 1).toBe(byCountry[cc]);
+      expect(pr.slice(1).every(r => r[4] === cc)).toBe(true);
+    }
+    counts.push([`Split (sum of ${present.length} parts)`, parts.reduce((n, p) => n + body(p.bytes).length - 1, 0)]);
+    await rec.shots('chain3 split');
+
+    // 6. Merge the parts back, without the source column.
+    const m = await rec.step('Merge the parts back', 'chain', async () => {
+      await page.goto('/data/merge-csv-files');
+      // The page opens with 3 sample files, and files you add join them (finding for Sebin: listed in the report).
+      // A person merging their own files removes the samples first, as here.
+      await expect(stat(page, 'Files').locator('b')).toHaveText('3');
+      const samples = await tool(page).getByRole('button', { name: /^Remove / }).count();
+      for (let i = 0; i < samples; i++) await tool(page).getByRole('button', { name: /^Remove / }).first().click();
+      await expect(stat(page, 'Files').locator('b')).toHaveText('0');
+      await dropped(page, parts.map(p => p.path));
+      await expect(stat(page, 'Files').locator('b')).toHaveText(String(present.length));
+      await page.getByLabel('Add a source file column').uncheck();
+      await expect(stat(page, 'Rows').locator('b')).toHaveText(N.toLocaleString('en'));
+      return rec.download(() => page.getByRole('button', { name: 'Save merged CSV' }).click());
+    });
+    const mr = body(m.bytes);
+    expect(mr[0]).toEqual(ar[0]);
+    counts.push(['Merge back', mr.length - 1]);
+    expect(mr.slice(1).map(r => JSON.stringify(r)).sort()).toEqual(ar.slice(1).map(r => JSON.stringify(r)).sort());
+
+    // 7. CSV → JSON → CSV.
+    const csvText = m.bytes.toString('utf8').replace(/^﻿/, '');
+    const js = await rec.step('CSV → JSON', 'chain', async () => {
+      await page.goto('/data/json-csv');
+      await page.getByRole('button', { name: 'CSV → JSON' }).click();
+      await setText(page.locator('#ji2'), csvText);
+      await expect(page.getByLabel('JSON result')).toContainText('"iso_country"');
+      return rec.download(() => page.getByRole('button', { name: 'Save', exact: true }).click());
+    });
+    const arr = JSON.parse(js.bytes.toString('utf8')) as Record<string, unknown>[];
+    counts.push(['CSV → JSON (objects)', arr.length]);
+    expect(arr.length).toBe(N);
+    const back = await rec.step('JSON → CSV', 'chain', async () => {
+      await page.getByRole('button', { name: 'JSON → CSV' }).click();
+      await setText(page.locator('#ji2'), js.bytes.toString('utf8'));
+      await expect(page.getByRole('region', { name: 'CSV result' })).toBeVisible();
+      return rec.download(() => page.getByRole('button', { name: 'Save', exact: true }).click());
+    });
+    const br = body(back.bytes);
+    counts.push(['JSON → CSV', br.length - 1]);
+    expect(br[0]).toEqual(mr[0]);
+    expect(br.length - 1).toBe(N);
+    // Values that look like numbers are typed in JSON (Detect numbers is on by default); the round trip must keep the text.
+    const changed = br.slice(1).flatMap((r, i) => r.map((v, k) => (v !== mr[i + 1]![k] ? `${mr[0]![k]}: "${mr[i + 1]![k]}" → "${v}"` : ''))).filter(Boolean);
+    rec.note(`JSON ↔ CSV round trip: ${changed.length} cells changed${changed.length ? ` (first: ${changed.slice(0, 5).join('; ')})` : ''}`);
+    expect(changed).toEqual([]);
+    await rec.shots('chain3 json csv');
+
+    // 8. The recipe: every step keeps the same rows.
+    rec.note(`Row counts (expected ${N} from the source CSV): ${counts.map(([k, v]) => `${k} ${v}`).join(', ')}`);
+    expect(counts.filter(([, v]) => v !== N)).toEqual([]);
   });
 });
