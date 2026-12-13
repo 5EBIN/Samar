@@ -875,3 +875,317 @@ test.describe('AI tools', () => {
     noErrors(rec);
   });
 });
+
+test.describe('files, utility and design', () => {
+  const docx = () => ({ name: 'notes.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: fs.readFileSync(made('resume-alex-morgan.docx')) });
+
+  test('ZIP: three real photos zip and open back byte for byte; a cut-short ZIP; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/files/zip-create-and-extract');
+    const photos = [web('coffee.png'), web('chelsea.png'), web('rocket.jpg')];
+    const zip = await rec.step('real: zip coffee.png, chelsea.png and rocket.jpg', 'real', async () => {
+      await dropped(page, photos);
+      await expect(stat(page, 'Files')).toContainText('3');
+      await page.getByLabel('ZIP name').fill('photos');
+      return rec.download(() => page.getByRole('button', { name: 'Create and save ZIP' }).click());
+    });
+    expect(zip.name).toBe('photos.zip');
+    await rec.step('real: open that ZIP and save rocket.jpg', 'real', async () => {
+      await page.getByRole('button', { name: 'Open ZIP' }).click();
+      await page.locator('input[type=file]').first().setInputFiles(zip.path);
+      const list = page.getByRole('list', { name: 'Files in the ZIP' });
+      await expect(list.getByRole('listitem')).toHaveCount(3);
+      const one = await rec.download(() => page.getByRole('button', { name: 'Save rocket.jpg' }).click());
+      expect(one.bytes.equals(fs.readFileSync(web('rocket.jpg'))), 'rocket.jpg comes back byte for byte').toBe(true);
+    });
+    await rec.step('edge (corrupt): the same ZIP cut in half', 'edge', async () => {
+      await page.locator('input[type=file]').first().setInputFiles(edge('cut-short.zip', zip.bytes.subarray(0, zip.bytes.length >> 1)));
+      rec.note(`ZIP, cut-short archive: "${await problem(page)}"`);
+    });
+    await mobile(rec, page, '/files/zip-create-and-extract', 'zip', async () => {
+      await dropped(page, photos);
+      await expect(stat(page, 'Files')).toContainText('3');
+    });
+    noErrors(rec);
+  });
+
+  test('Encrypt: a real PDF round trip; a wrong password and a cut-short .lkenc; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/files/encrypt-a-file-or-text');
+    const pw = 'harbour lantern ninety copper';
+    const pdf = made('handbook-12-pages.pdf');
+    const enc = await rec.step('real: encrypt handbook-12-pages.pdf', 'real', async () => {
+      await dropped(page, pdf);
+      await page.getByLabel('Password', { exact: true }).fill(pw);
+      await page.getByLabel('Repeat password').fill(pw);
+      return rec.download(() => page.getByRole('button', { name: 'Encrypt', exact: true }).last().click());
+    });
+    expect(enc.name).toBe('handbook-12-pages.pdf.lkenc');
+    expect(enc.bytes.includes(fs.readFileSync(pdf).subarray(0, 200)), 'no plain PDF bytes in the .lkenc').toBe(false);
+    await rec.step('real: decrypt it back', 'real', async () => {
+      await page.getByRole('button', { name: 'Decrypt', exact: true }).first().click();
+      await page.locator('input[type=file]').first().setInputFiles(enc.path);
+      await page.getByLabel('Password', { exact: true }).fill(pw);
+      const back = await rec.download(() => page.getByRole('button', { name: 'Decrypt', exact: true }).last().click());
+      expect(back.name).toBe('handbook-12-pages.pdf');
+      expect(back.bytes.equals(fs.readFileSync(pdf)), 'decrypted PDF is the same bytes').toBe(true);
+    });
+    await rec.step('edge: a wrong password, then the .lkenc cut to 20 bytes', 'edge', async () => {
+      await page.getByLabel('Password', { exact: true }).fill('harbour lantern ninety copperX');
+      await page.getByRole('button', { name: 'Decrypt', exact: true }).last().click();
+      await expect(tool(page).locator('.msg.err')).toHaveText('Wrong password, or the file was changed.');
+      await page.locator('input[type=file]').first().setInputFiles(edge('cut-short.pdf.lkenc', enc.bytes.subarray(0, 20)));
+      await page.getByLabel('Password', { exact: true }).fill(pw);
+      await page.getByRole('button', { name: 'Decrypt', exact: true }).last().click();
+      rec.note(`Encrypt, .lkenc cut to 20 bytes: "${await problem(page)}"`);
+    });
+    await mobile(rec, page, '/files/encrypt-a-file-or-text', 'encrypt', async () => {
+      await page.getByLabel('Password', { exact: true }).fill(pw);
+      await page.getByLabel('Repeat password').fill(pw);
+      await page.getByRole('button', { name: 'Encrypt', exact: true }).last().click();
+      await expect(page.getByRole('region', { name: 'Encrypted block' })).toBeVisible();
+    });
+    noErrors(rec);
+  });
+
+  test('QR code: a real Wi-Fi network and a long link; Arabic text; too much text at H; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/utility/qr-code-generator');
+    const img = page.getByRole('img', { name: 'QR code' });
+    const modules = () => tool(page).getByText(/^\d+×\d+ modules/).textContent();
+    await rec.step('real: a long event link, then a guest Wi-Fi', 'real', async () => {
+      await page.getByLabel('Link or text').fill('https://www.example.org/events/2026/dubai-design-week/registration?ref=poster-a3&lang=en');
+      await expect(img).toBeVisible();
+      rec.note(`QR, 104-character link: ${await modules()}`);
+      const svg = await rec.download(() => page.getByRole('button', { name: 'Save SVG' }).click());
+      expect(svg.bytes.toString()).toMatch(/^<svg|^<\?xml/);
+      await page.getByRole('button', { name: 'Wi-Fi' }).click();
+      await page.getByLabel('Network name').fill('Studio 5G');
+      await page.getByLabel('Password').fill('lantern-copper-92');
+      await expect(img).toBeVisible();
+      const png = await rec.download(() => page.getByRole('button', { name: 'Save PNG' }).click());
+      expect((await sharp(png.bytes).metadata()).format).toBe('png');
+    });
+    await rec.step('edge: Arabic text, then 1,300 characters at H', 'edge', async () => {
+      await page.getByRole('button', { name: 'Link or text' }).click();
+      await page.getByLabel('Link or text').fill('مرحبا بكم في أسبوع دبي للتصميم');
+      await expect(img).toBeVisible();
+      rec.note(`QR, Arabic text: ${await modules()}`);
+      await page.getByLabel('Error correction').selectOption('H');
+      await page.getByLabel('Link or text').fill('x'.repeat(1300));
+      rec.note(`QR, 1,300 chars at H: "${await problem(page)}"`);
+    });
+    await mobile(rec, page, '/utility/qr-code-generator', 'qr code', async () => {
+      await expect(img).toBeVisible();
+    });
+    noErrors(rec);
+  });
+
+  test('Password generator: 32 characters and a passphrase; the shortest and longest lengths; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/utility/password-generator');
+    const out = page.getByRole('status', { name: 'Password' });
+    await rec.step('real: 32 characters, then a 6-word passphrase', 'real', async () => {
+      await page.getByLabel('Length').fill('32');
+      await expect(out).toHaveText(/^.{32}$/);
+      const seen = new Set<string>();
+      for (let i = 0; i < 20; i++) { seen.add((await out.textContent())!); await page.getByRole('button', { name: 'New password' }).click(); }
+      expect(seen.size, '20 presses give 20 different passwords').toBe(20);
+      await page.getByRole('button', { name: 'Passphrase' }).click();
+      await expect(out).toHaveText(/^([a-z]+-){6}\d{1,2}$/);
+    });
+    await rec.step('edge: 3 and 12 words, then 8 and 64 characters', 'edge', async () => {
+      await page.getByLabel('Words').fill('3');
+      await expect(out).toHaveText(/^([a-z]+-){3}\d{1,2}$/);
+      rec.note(`Password, 3-word passphrase strength: ${await stat(page, 'Strength').locator('b').textContent()}`);
+      await page.getByLabel('Words').fill('12');
+      await expect(out).toHaveText(/^([a-z]+-){12}\d{1,2}$/);
+      await page.getByRole('button', { name: 'Characters', exact: true }).click();
+      await page.getByLabel('Length').fill('8');
+      await expect(out).toHaveText(/^.{8}$/);
+      rec.note(`Password, 8 characters strength: ${await stat(page, 'Strength').locator('b').textContent()}`);
+      await page.getByLabel('Length').fill('64');
+      await expect(out).toHaveText(/^.{64}$/);
+    });
+    await mobile(rec, page, '/utility/password-generator', 'password generator', async () => {
+      await expect(out).toHaveText(/^.{20}$/);
+    });
+    noErrors(rec);
+  });
+
+  test('Portfolio PDF maker: three real photos to a PDF; a Word file and an empty image; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/design/portfolio-pdf-maker');
+    const photos = [web('coffee.png'), web('chelsea.png'), web('hubble_deep_field.jpg')];
+    const out = await rec.step('real: coffee, chelsea and Hubble to a PDF under 2 MB', 'real', async () => {
+      await dropped(page, photos);
+      await expect(page.getByText('3. hubble_deep_field.jpg')).toBeVisible();
+      await page.getByLabel('Cover title').fill('Photo studies');
+      await page.getByLabel('Size limit (MB)').fill('2');
+      await page.getByRole('button', { name: 'Build PDF' }).click();
+      await expect(page.getByText(/^Fits under 2 MB/)).toBeVisible({ timeout: 120_000 });
+      return rec.download(() => page.getByRole('button', { name: 'Save PDF' }).click());
+    });
+    expect(out.name).toBe('Photo-studies.pdf');
+    expect(out.bytes.length).toBeLessThanOrEqual(2 * 1048576);
+    rec.note(`Portfolio, 3 photos: ${(await pdfInfo(out.bytes)).pages} pages, ${(out.bytes.length / 1024).toFixed(0)} KB`);
+    await rec.step('edge: a Word file, then an empty .png', 'edge', async () => {
+      await page.locator('input[type=file]').first().setInputFiles(docx());
+      await expect(tool(page).getByText('notes.docx is not an image, so it was left out.')).toBeVisible(); // app bug 7
+      await page.goto('/design/portfolio-pdf-maker');
+      await hydrated(page);
+      await page.locator('input[type=file]').first().setInputFiles({ name: 'empty.png', mimeType: 'image/png', buffer: Buffer.alloc(0) });
+      await page.getByRole('button', { name: 'Build PDF' }).click();
+      rec.note(`Portfolio, empty .png: "${await problem(page)}"`);
+    });
+    await mobile(rec, page, '/design/portfolio-pdf-maker', 'portfolio', async () => {
+      await dropped(page, photos);
+      await expect(page.getByText('3. hubble_deep_field.jpg')).toBeVisible();
+    });
+    noErrors(rec);
+  });
+
+  test('Sketch to line art: a real screenshot with text; an empty and a Word file; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/design/sketch-to-clean-line-art');
+    await rec.step('real: text.png cleans and traces', 'real', async () => {
+      await dropped(page, web('text.png'));
+      await expect(page.getByRole('img', { name: 'Clean line art' })).toBeVisible({ timeout: 60_000 });
+      await page.getByRole('button', { name: 'SVG trace' }).click();
+      const shapes = page.getByText(/^[\d,]+ shapes? · [\d.]+ (B|KB|MB) SVG$/);
+      await expect(shapes).toBeVisible({ timeout: 60_000 });
+      rec.note(`Sketch, text.png: ${await shapes.textContent()}`);
+      const svg = await rec.download(() => page.getByRole('button', { name: 'Save SVG' }).click());
+      expect(svg.name).toBe('text.svg');
+    });
+    await rec.step('edge: an empty .png, then a Word file', 'edge', async () => {
+      await page.locator('input[type=file]').first().setInputFiles({ name: 'empty.png', mimeType: 'image/png', buffer: Buffer.alloc(0) });
+      rec.note(`Sketch, empty .png: "${await problem(page)}"`);
+      await page.locator('input[type=file]').first().setInputFiles(docx());
+      await expect(tool(page).locator('.msg.err')).toHaveText('That is not an image.');
+    });
+    await mobile(rec, page, '/design/sketch-to-clean-line-art', 'sketch', async () => {
+      await dropped(page, web('text.png'));
+      await expect(page.getByRole('img', { name: 'Clean line art' })).toBeVisible({ timeout: 60_000 });
+    });
+    noErrors(rec);
+  });
+
+  test('Sun path and climate: a real TMY3 weather file; a cut-short EPW and latitude 95; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/design/sun-path-and-climate');
+    await rec.step('real: golden.epw (Golden, Colorado)', 'real', async () => {
+      await hydrated(page);
+      await page.locator('input[type=file]').setInputFiles(web('golden.epw'));
+      const ok = tool(page).getByText(/: 8,760 hourly records$/);
+      await expect(ok).toBeVisible({ timeout: 60_000 });
+      await expect(page.getByRole('img', { name: 'Wind rose' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: /^Denver Centennial/ })).toBeVisible();
+      rec.note(`Climate, golden.epw: "${await ok.textContent()}"; prevailing wind ${await stat(page, 'Prevailing wind').locator('b').textContent()}; comfortable ${await stat(page, 'Comfortable hours').locator('b').textContent()}`);
+    });
+    await rec.step('edge: the EPW cut to 50 KB, then latitude 95', 'edge', async () => {
+      await page.locator('input[type=file]').setInputFiles(edge('cut-short.epw', cut(web('golden.epw'), 50_000)));
+      await expect(tool(page).locator('.msg.err')).toHaveText('This EPW file looks incomplete.');
+      await page.getByLabel('Latitude').fill('95');
+      await expect(page.getByText('Latitude must be between −90 and 90.').first()).toBeVisible();
+      await expect(tool(page)).not.toContainText(/NaN|Infinity/);
+    });
+    await mobile(rec, page, '/design/sun-path-and-climate', 'sun path and climate', async () => {
+      await hydrated(page);
+      await page.locator('input[type=file]').setInputFiles(web('golden.epw'));
+      await expect(page.getByRole('img', { name: 'Wind rose' })).toBeVisible({ timeout: 60_000 });
+    });
+    noErrors(rec);
+  });
+
+  test('Sample size: a real survey (4,000 staff, 30% response); a margin of 0 and a population of 1; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/research/sample-size-calculator');
+    const needed = stat(page, 'Responses needed'), invite = stat(page, 'People to invite');
+    await rec.step('real: 4,000 staff, 95%, ±5%, 30% expected response', 'real', async () => {
+      await page.getByLabel(/Population size/).fill('4000');
+      await page.getByLabel(/Expected response rate/).fill('30');
+      await expect(needed).toContainText('351');
+      await expect(invite).toContainText('1,170');
+    });
+    await rec.step('edge: a margin of 0, a population of 1, a response rate of 0', 'edge', async () => {
+      await page.getByLabel(/Margin of error/).fill('0');
+      rec.note(`Sample size, margin 0: needed ${await needed.locator('b').textContent()}, "${await tool(page).locator('p.sub').first().textContent()}"`);
+      await page.getByLabel(/Margin of error/).fill('5');
+      await page.getByLabel(/Population size/).fill('1');
+      rec.note(`Sample size, population 1: needed ${await needed.locator('b').textContent()}`);
+      await page.getByLabel(/Expected response rate/).fill('0');
+      rec.note(`Sample size, response rate 0: invite ${await invite.locator('b').textContent()}`);
+      await expect(tool(page)).not.toContainText(/NaN|Infinity/);
+    });
+    await mobile(rec, page, '/research/sample-size-calculator', 'sample size', async () => {
+      await expect(needed).toContainText('385');
+    });
+    noErrors(rec);
+  });
+});
+
+test.describe('Search your files, ATS and the generator: edges and 390 px', () => {
+  test('Search your files: a Word file, an empty text file; a real CSV at 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/featured/search-your-files');
+    await rec.step('edge: a Word file, then an empty .txt', 'edge', async () => {
+      await hydrated(page);
+      await page.locator('input[type=file]').first().setInputFiles({ name: 'notes.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: fs.readFileSync(made('resume-alex-morgan.docx')) });
+      await expect(tool(page).locator('.msg.err')).toHaveText('notes.docx is not a supported file.');
+      await page.locator('input[type=file]').first().setInputFiles({ name: 'empty.txt', mimeType: 'text/plain', buffer: Buffer.alloc(0) });
+      rec.note(`Search your files, empty .txt: "${await problem(page)}"`);
+    });
+    await mobile(rec, page, '/featured/search-your-files', 'search your files', async () => {
+      await dropped(page, web('airport-codes-20k.csv'));
+      await page.getByRole('textbox', { name: 'Question' }).fill('Dubai International Airport');
+      await page.getByRole('button', { name: 'Search', exact: true }).click();
+      await expect(page.locator('.fl.hit').first()).toContainText(/Dubai/, { timeout: 60_000 });
+    });
+    noErrors(rec);
+  });
+
+  test('ATS checker: an empty job description and a resume over 60,000 characters; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/career/ats-and-resume-checker');
+    await rec.step('edge: empty job description, then 60,001 characters of resume', 'edge', async () => {
+      const score = tool(page).locator('.big');
+      await setText(page.locator('#aj'), '');
+      // App bug 11: an empty job description (or resume) scored 70/100 from "0 of 0" parts. Now there is no score.
+      await expect(tool(page).getByText('Paste a job description to see a score.')).toBeVisible();
+      await expect(score).toHaveCount(0);
+      await setText(page.locator('#ar'), 'Built TypeScript tools. '.repeat(2600).slice(0, 60_001));
+      rec.note(`ATS, 60,001-character resume: "${await problem(page, 10_000)}"`);
+      await setText(page.locator('#ar'), '');
+      await expect(tool(page).getByText('Add a resume to see a score.')).toBeVisible();
+      await expect(score).toHaveCount(0);
+    });
+    await mobile(rec, page, '/career/ats-and-resume-checker', 'ats', async () => {
+      await hydrated(page);
+      await page.getByLabel(/: resume file$/).setInputFiles(made('resume-alex-morgan.pdf'));
+      await expect(page.locator('#ar')).toHaveValue(/Alex Morgan/);
+      await setText(page.locator('#aj'), fs.readFileSync(made('job-description.txt'), 'utf8'));
+      await expect(tool(page).locator('.big')).toBeVisible();
+    });
+    noErrors(rec);
+  });
+
+  test('Landing page generator: importing a Word file and a CSV over 1 MB; 390 px', async ({ page, rec }) => {
+    test.setTimeout(300_000);
+    await page.goto('/featured/landing-page-generator');
+    const csvInput = 'input[type=file][accept=".csv,text/csv"]';
+    await rec.step('edge: a Word file, then a 1.1 MB CSV', 'edge', async () => {
+      await hydrated(page, csvInput);
+      await page.locator(csvInput).setInputFiles({ name: 'notes.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: fs.readFileSync(made('resume-alex-morgan.docx')) });
+      await expect(tool(page).locator('.msg.err')).toHaveText('notes.docx is not a supported file.');
+      const big = 'field,value\n' + 'feature,A feature line for the page\n'.repeat(32_000);
+      await page.locator(csvInput).setInputFiles({ name: 'content.csv', mimeType: 'text/csv', buffer: Buffer.from(big) });
+      await expect(tool(page).locator('.msg.err')).toHaveText('Files over 1 MB in total are too large for this tab.');
+    });
+    await mobile(rec, page, '/featured/landing-page-generator', 'landing page generator', async () => {
+      await page.getByRole('button', { name: 'Generate', exact: true }).click();
+      await expect(page.locator('.ugt')).toHaveCount(6);
+    });
+    noErrors(rec);
+  });
+});
