@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import '../../helpers-pdfjs';
 import { describe, expect, it } from 'vitest';
 import { buildStaticModel } from '@/engines/static-embed';
-import { analyse, ats, evidenceLines, fromCosine, has, meaningSims, overlap, parseWarnings, requirements, resumeText, SAMPLE_JOB, SAMPLE_RESUME, SKILLS } from '@/tools/ats/tool';
+import { analyse, ats, evidenceLines, fromCosine, has, meaningSims, missingInput, overlap, parseWarnings, requirements, resumeText, SAMPLE_JOB, SAMPLE_RESUME, SKILLS } from '@/tools/ats/tool';
 import { fakeCtx, inFile, nodeCtx, samplePdf } from '../../helpers-tools';
 
 const DIR = 'public/models/v1/blink-8M';
@@ -55,6 +55,13 @@ describe('ATS scoring (the demo\'s method)', () => {
     expect(r.coverage).toEqual([]);
     expect(r.score).toBeGreaterThanOrEqual(0);
     expect(() => analyse('x'.repeat(60_001), SAMPLE_JOB)).toThrow(/under 60,000 characters/);
+  });
+
+  it('names what is missing before a score means anything (app bug 11: an empty pair scored 70)', () => {
+    expect(missingInput('', SAMPLE_JOB)).toBe('Add a resume to see a score.');
+    expect(missingInput(SAMPLE_RESUME, '  \n')).toBe('Paste a job description to see a score.');
+    expect(missingInput('', '')).toBe('Add a resume to see a score.');
+    expect(missingInput(SAMPLE_RESUME, SAMPLE_JOB)).toBeNull();
   });
 
   it('flags long bullets and bullets with no metric', () => {
@@ -116,6 +123,7 @@ describe('ATS pipeline and parse test', () => {
     expect(r.stats!.score).toBe(analyse(SAMPLE_RESUME, SAMPLE_JOB).score);
     await expect(ats.pipeline(nodeCtx, [inFile('cv.docx', new Uint8Array(4))], { job: SAMPLE_JOB })).rejects.toThrow(/Word files are not supported yet/);
     await expect(ats.pipeline(nodeCtx, [], { job: SAMPLE_JOB, resume: '  ' })).rejects.toThrow('Add a resume.');
+    await expect(ats.pipeline(nodeCtx, [], { job: ' ', resume: SAMPLE_RESUME })).rejects.toThrow('Add a job description.');
     await expect(ats.pipeline(nodeCtx, [], { job: SAMPLE_JOB, bogus: 1 } as never)).rejects.toThrow();
   });
   it('uses the meaning model only when asked', async () => {

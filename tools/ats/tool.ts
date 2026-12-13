@@ -74,9 +74,21 @@ export function overlap(req: string, line: string): number {
 export const MEANING_SCALE = { zero: 0.2, full: 0.5 } as const;
 export const fromCosine = (c: number) => Math.max(0, Math.min(1, (c - MEANING_SCALE.zero) / (MEANING_SCALE.full - MEANING_SCALE.zero)));
 
+/** What is missing before a score means anything. With no resume or no job description every "0 of 0" part scores
+ * full marks, so an empty pair read 70/100; the page and the pipeline show no score until both are in. */
+export function missingInput(resume: string, job: string): string | null {
+  if (!resume.trim()) return 'Add a resume to see a score.';
+  if (!job.trim()) return 'Paste a job description to see a score.';
+  return null;
+}
+
 /** sims[i][j]: cosine between requirement i and evidence line j, when the meaning model is on. */
-export function analyse(resume: string, job: string, sims?: number[][]): Report {
+export function checkLength(resume: string, job: string) {
   if (resume.length > MAX_CHARS || job.length > MAX_CHARS) throw new ToolError(`Keep the resume and the job description under ${MAX_CHARS.toLocaleString('en')} characters each.`);
+}
+
+export function analyse(resume: string, job: string, sims?: number[][]): Report {
+  checkLength(resume, job);
   const r = resume, j = job, rl = r.toLowerCase();
   const skills = Object.entries(SKILLS).filter(([, s]) => has(j, s));
   const freq = new Map<string, number>();
@@ -170,6 +182,7 @@ export const ats: ToolDef<Options> = {
     if (f && f.size > this.limits.maxBytes) throw new ToolError('Resumes over 20 MB are too large.');
     const resume = f ? await resumeText(ctx, f) : (o.resume ?? '');
     if (!resume.trim()) throw new ToolError('Add a resume.');
+    if (!o.job.trim()) throw new ToolError('Add a job description.');
     const rep = analyse(resume, o.job, o.meaning ? await meaningSims(ctx, resume, o.job) : undefined);
     return {
       files: [],

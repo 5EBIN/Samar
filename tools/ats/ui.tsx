@@ -7,7 +7,7 @@ import ToolHead from '@/components/ui/ToolHead';
 import { putHand, takeHandFile } from '@/core/handoff';
 import { browserCtx, errorText, readFiles } from '@/core/run';
 import routes from '@/manifest/routes.json';
-import { analyse, ats, meaningSims, parseWarnings, resumeText, SAMPLE_JOB, SAMPLE_RESUME } from './tool';
+import { analyse, ats, checkLength, missingInput, meaningSims, parseWarnings, resumeText, SAMPLE_JOB, SAMPLE_RESUME } from './tool';
 
 const MODEL_MB = 31;
 const MATCH = { Strong: 'ok', Partial: 'warn', Missing: 'bad' } as const;
@@ -52,8 +52,12 @@ export default function AtsChecker({ name }: { name: string }) {
     return () => { live = false; clearTimeout(t); };
   }, [meaning, key, resume, job, sims?.key]);
 
+  const missing = missingInput(resume, job);
   const r = useMemo(() => {
-    try { return { ok: analyse(resume, job, meaning && sims?.key === key ? sims.v : undefined) } as const; }
+    try {
+      checkLength(resume, job);
+      if (missingInput(resume, job)) return {} as { ok?: undefined; err?: undefined };
+      return { ok: analyse(resume, job, meaning && sims?.key === key ? sims.v : undefined) } as const; }
     catch (e) { return { err: errorText(e) } as const; }
   }, [resume, job, meaning, sims, key]);
   const rep = r.ok;
@@ -80,6 +84,7 @@ export default function AtsChecker({ name }: { name: string }) {
         </div>
       </div>
       {r.err && <div className="msg err mt14" role="alert">{r.err}</div>}
+      {missing && !r.err && <p className="sub mt14">{missing}</p>}
       {rep && (
         <>
           <div className="minibar"><span>Score {rep.score}/100</span><button type="button" onClick={() => scoreRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>See breakdown</button></div>

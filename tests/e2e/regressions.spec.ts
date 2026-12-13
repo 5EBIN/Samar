@@ -175,4 +175,19 @@ test.describe('regressions', () => {
     await page.getByLabel('Prompt').fill('You are a senior editor. Rewrite as 5 bullets.');
     await expect(page.locator('.msg.warn')).toHaveCount(0);
   });
+  // Bug 11: the ATS checker scored an empty job description, or an empty resume, 70/100 ("Partial fit"): every
+  // "0 of 0" part got full marks. Now it shows no score and says what to add.
+  test('The ATS checker shows no score until both a resume and a job description are in', async ({ page }) => {
+    await page.goto('/career/ats-and-resume-checker');
+    await expect(page.locator('.big')).toBeVisible();
+    await page.locator('#aj').fill('');
+    await expect(page.getByText('Paste a job description to see a score.')).toBeVisible();
+    await expect(page.locator('.big')).toHaveCount(0);
+    await page.locator('#ar').fill('');
+    await expect(page.getByText('Add a resume to see a score.')).toBeVisible();
+    await expect(page.locator('.big')).toHaveCount(0);
+    await page.locator('#ar').fill('Alex Morgan\nExperience\n- Built TypeScript and React apps for 5 years');
+    await page.locator('#aj').fill('Requirements\n- 3+ years of TypeScript and React');
+    await expect(page.locator('.big')).toBeVisible();
+  });
 });
