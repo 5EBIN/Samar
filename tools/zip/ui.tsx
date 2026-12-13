@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Dropzone from '@/components/ui/Dropzone';
 import FileList from '@/components/ui/FileList';
 import Msg, { type MsgState } from '@/components/ui/Msg';
@@ -8,6 +8,7 @@ import ToolHead from '@/components/ui/ToolHead';
 import { runEngine } from '@/core/engine-client';
 import { kb } from '@/core/format';
 import { takeHandAnyFile, takeHandFile } from '@/core/handoff';
+import { latestOnly } from '@/core/latest';
 import { browserCtx, errorText } from '@/core/run';
 import { saveFile } from '@/core/save';
 import { SAMPLE_CUST } from '@/lib/csv';
@@ -71,20 +72,26 @@ function Open({ first }: { first: File | null }) {
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<MsgState>(null);
+  // Only the newest file counts: a ZIP dropped while the sample is still being made must not be replaced by it.
+  const latest = useRef(latestOnly()).current;
 
-  const load = async (f: File) => {
+  const load = async (f: File, ticket = latest.next()) => {
     setBusy(true); setMsg(null);
     try {
       if (f.size > MAX_INPUT) throw new Error('Over 500 MB: too large for this tab.');
-      setEntries(await openZip(browserCtx, await f.arrayBuffer())); setZipName(f.name);
-    } catch (e) { setEntries(null); setZipName(''); setMsg({ kind: 'err', text: errorText(e) }); }
-    setBusy(false);
+      const e = await openZip(browserCtx, await f.arrayBuffer());
+      if (!latest.isLatest(ticket)) return;
+      setEntries(e); setZipName(f.name);
+    } catch (e) { if (latest.isLatest(ticket)) { setEntries(null); setZipName(''); setMsg({ kind: 'err', text: errorText(e) }); } }
+    if (latest.isLatest(ticket)) setBusy(false);
   };
   const sample = async () => {
+    const ticket = latest.next();
     try {
       const z = await runEngine('fflate', { op: 'zip', files: { 'project/notes.txt': enc('Hello from a sample archive.'), 'project/data/customers.csv': enc(SAMPLE_CUST), 'readme.md': enc('# Sample\nOpened in your browser.') } });
-      await load(new File([z.bytes! as BlobPart], 'sample.zip', { type: 'application/zip' }));
-    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
+      if (!latest.isLatest(ticket)) return;
+      await load(new File([z.bytes! as BlobPart], 'sample.zip', { type: 'application/zip' }), ticket);
+    } catch (e) { if (latest.isLatest(ticket)) setMsg({ kind: 'err', text: errorText(e) }); }
   };
   useEffect(() => { void (first ? load(first) : sample()); }, []);
 

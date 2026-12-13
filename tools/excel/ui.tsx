@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import CsvBox from '@/components/ui/CsvBox';
 import Dropzone from '@/components/ui/Dropzone';
 import Msg, { type MsgState } from '@/components/ui/Msg';
@@ -7,6 +7,7 @@ import Seg from '@/components/ui/Seg';
 import TablePreview from '@/components/ui/TablePreview';
 import ToolHead from '@/components/ui/ToolHead';
 import { takeHandFile } from '@/core/handoff';
+import { latestOnly } from '@/core/latest';
 import { browserCtx, errorText, readFiles } from '@/core/run';
 import { copyText, saveFile } from '@/core/save';
 import { rowsToCsv, SAMPLE_CUST } from '@/lib/csv';
@@ -22,25 +23,30 @@ function ExcelToCsv() {
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<MsgState>(null);
   const rows = useMemo(() => (wb && sheet ? wb.rows(sheet) : []), [wb, sheet]);
+  // Only the newest file counts: a workbook dropped while the sample is still being made must not be replaced by it.
+  const latest = useRef(latestOnly()).current;
 
-  const load = async (f: File) => {
+  const load = async (f: File, ticket = latest.next()) => {
     setBusy('Reading…'); setMsg(null);
     try {
       if (/\.xls$/i.test(f.name)) throw new Error('Old .xls files are not supported; save as .xlsx first.');
       const [inf] = await readFiles([f]);
       const w = await openWorkbook(browserCtx, inf!.bytes);
+      if (!latest.isLatest(ticket)) return;
       setWb(w); setSheet(w.sheets[0]!.name);
       setMsg({ kind: 'ok', text: `${f.name}: ${w.sheets.length} sheet${w.sheets.length > 1 ? 's' : ''}` });
-    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
-    setBusy('');
+    } catch (e) { if (latest.isLatest(ticket)) setMsg({ kind: 'err', text: errorText(e) }); }
+    if (latest.isLatest(ticket)) setBusy('');
   };
   const sample = async () => {
+    const ticket = latest.next();
     setBusy('Making sample…'); setMsg(null);
     try {
       const b = await toXlsx(browserCtx, rowsOf(SAMPLE_CUST));
+      if (!latest.isLatest(ticket)) return;
       setBusy('');
-      await load(new File([b as BlobPart], 'customers-sample.xlsx', { type: XLSX_TYPE }));
-    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); setBusy(''); }
+      await load(new File([b as BlobPart], 'customers-sample.xlsx', { type: XLSX_TYPE }), ticket);
+    } catch (e) { if (latest.isLatest(ticket)) { setMsg({ kind: 'err', text: errorText(e) }); setBusy(''); } }
   };
   useEffect(() => { const f = takeHandFile(['.xlsx', '.xlsm']); void (f ? load(f) : sample()); }, []);
 

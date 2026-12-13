@@ -5,6 +5,7 @@ import Msg, { type MsgState } from '@/components/ui/Msg';
 import ToolHead from '@/components/ui/ToolHead';
 import { runEngine } from '@/core/engine-client';
 import { takeHandFile } from '@/core/handoff';
+import { latestOnly } from '@/core/latest';
 import { errorText, runTool } from '@/core/run';
 import { saveFile } from '@/core/save';
 import { initPages, move, pdforg, reset, rotate, toggle, type OrgPage } from './tool';
@@ -19,27 +20,32 @@ export default function OrganizePdf({ name }: { name: string }) {
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<MsgState>(null);
   const urls = useRef<string[]>([]);
+  // Only the newest file counts: a PDF dropped while the sample is still being made must not be replaced by it.
+  const latest = useRef(latestOnly()).current;
   const clearUrls = () => { urls.current.forEach(u => URL.revokeObjectURL(u)); urls.current = []; };
   useEffect(() => clearUrls, []);
 
-  const load = async (f: File) => {
+  const load = async (f: File, ticket = latest.next()) => {
     setBusy('Rendering pages…'); setMsg(null);
     try {
       const r = await runEngine('pdfjs', { op: 'render', pdf: await f.arrayBuffer(), scale: 0.3, type: 'image/jpeg', quality: 0.7, maxPages: THUMBS });
+      if (!latest.isLatest(ticket)) return;
       clearUrls();
       const t: Record<number, string> = {};
       for (const p of r.pages!) { const u = URL.createObjectURL(new Blob([p.bytes as BlobPart], { type: 'image/jpeg' })); urls.current.push(u); t[p.n] = u; }
       setFile(f); setThumbs(t); setPages(initPages(Math.min(r.numPages, THUMBS)));
       if (r.numPages > THUMBS) setMsg({ kind: 'warn', text: `Showing the first ${THUMBS} pages.` });
-    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
-    setBusy('');
+    } catch (e) { if (latest.isLatest(ticket)) setMsg({ kind: 'err', text: errorText(e) }); }
+    if (latest.isLatest(ticket)) setBusy('');
   };
   const sample = async () => {
+    const ticket = latest.next();
     setBusy('Making sample…');
     try {
       const r = await runEngine('pdf-lib', { op: 'sample', title: 'Handout', pages: 6, hue: [0.4, 0.2, 0.7] });
-      await load(new File([r.bytes! as BlobPart], 'Handout.pdf', { type: 'application/pdf' }));
-    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); setBusy(''); }
+      if (!latest.isLatest(ticket)) return;
+      await load(new File([r.bytes! as BlobPart], 'Handout.pdf', { type: 'application/pdf' }), ticket);
+    } catch (e) { if (latest.isLatest(ticket)) { setMsg({ kind: 'err', text: errorText(e) }); setBusy(''); } }
   };
   useEffect(() => { const f = takeHandFile(pdforg.accepts); if (f) void load(f); else void sample(); }, []);
 

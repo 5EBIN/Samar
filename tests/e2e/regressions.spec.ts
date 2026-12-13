@@ -1,5 +1,6 @@
 // Regressions for app bugs found by the real-world test pass (Sebin, 2026-12-13). Each has its own commit.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { zipSync } from 'fflate';
 
 test.describe('regressions', () => {
   // Bug 1: the image tools load a sample on open. A photo dropped before the sample arrived was replaced by the sample
@@ -28,6 +29,50 @@ test.describe('regressions', () => {
       await expect(page.getByText('coffee-with-gps.jpg').first()).toBeVisible();
       await expect(page.getByText('Sample image. Drop your own to replace it.')).toHaveCount(0);
       await expect(page.getByText(/^(sample|screenshot-sample)\.png/)).toHaveCount(0);
+    });
+  }
+
+  // Bug 2: Excel to CSV, Organize PDF and Open ZIP make a sample in the engine worker when they open. A file dropped
+  // while the sample was being made was replaced by it once it came back (seen in the real-world chain on Excel to CSV).
+  // Messages to the engine worker are held back here, so the sample is still being made when the file is dropped.
+  const holdWorker = (page: Page) => page.addInitScript(() => {
+    const w = window as unknown as { __q: [Worker, unknown, unknown][]; __hold: boolean; __release(): void };
+    w.__q = []; w.__hold = true;
+    // Only the app's engine worker (pdf.js runs its own worker for reading the dropped file, which goes on as usual).
+    const engines = new WeakSet<Worker>();
+    const W = window.Worker;
+    window.Worker = class extends W { constructor(u: string | URL, o?: WorkerOptions) { super(u, o); if (o?.name === 'localkit-engines') engines.add(this); } };
+    const post = W.prototype.postMessage as (this: Worker, m: unknown, t?: unknown) => void;
+    W.prototype.postMessage = function (this: Worker, m: unknown, t?: unknown) {
+      if (w.__hold && engines.has(this)) { w.__q.push([this, m, t]); return; }
+      post.call(this, m, t);
+    } as typeof W.prototype.postMessage;
+    w.__release = () => { w.__hold = false; for (const [k, m, t] of w.__q.splice(0)) post.call(k, m, t); };
+  });
+  const held = (page: Page) => page.evaluate(() => (window as unknown as { __q: unknown[] }).__q.length);
+  const release = (page: Page) => page.evaluate(() => (window as unknown as { __release(): void }).__release());
+  const cases: { route: string; open?: string; file: { name: string; mimeType: string; buffer: Buffer } | string; mine: RegExp; sample: RegExp }[] = [
+    { route: '/data/excel-csv', file: 'tests/fixtures/real-world/made/airports-ae-in-om.xlsx', mine: /^airports-ae-in-om\.xlsx: 2 sheets$/, sample: /customers-sample\.xlsx/ },
+    { route: '/pdf/organize-pdf-pages', file: 'tests/fixtures/real-world/made/handbook-12-pages.pdf', mine: /^12 pages$/, sample: /^6 pages$/ },
+    { route: '/files/zip-create-and-extract', open: 'Open ZIP', file: { name: 'mine.zip', mimeType: 'application/zip', buffer: Buffer.from(zipSync({ 'mine/a.txt': new TextEncoder().encode('mine') })) }, mine: /^mine\.zip$/, sample: /^sample\.zip$/ },
+  ];
+  for (const c of cases) {
+    test(`A file dropped while the sample is being made stays on ${c.route}`, async ({ page }) => {
+      await holdWorker(page);
+      await page.goto(c.route);
+      if (c.open) {
+        await page.getByRole('button', { name: c.open }).click();
+        await expect.poll(() => held(page)).toBeGreaterThanOrEqual(1);
+        // Opening the mode starts a new sample; the queue may also hold messages from the first mode's start-up.
+      } else await expect.poll(() => held(page)).toBeGreaterThanOrEqual(1);
+      await page.locator('input[type=file]').first().setInputFiles(c.file);
+      await page.waitForTimeout(500);
+      await release(page); // now the sample is made and comes back after the file was dropped
+      const mine = page.getByText(c.mine).or(page.getByRole('heading', { name: c.mine }));
+      await expect(mine.first()).toBeVisible({ timeout: 30_000 });
+      await page.waitForTimeout(1500); // time for a late sample to land
+      await expect(mine.first()).toBeVisible();
+      await expect(page.getByText(c.sample).or(page.getByRole('heading', { name: c.sample }))).toHaveCount(0);
     });
   }
 });
