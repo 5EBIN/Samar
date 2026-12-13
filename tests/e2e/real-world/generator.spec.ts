@@ -279,7 +279,7 @@ test.describe('real-world landing page generator: content only from the brief', 
     await rec.step('Clear sample: an empty brief', 'edge', async () => {
       await page.getByRole('button', { name: 'Clear sample' }).click();
       await expect(page.locator('#ugn')).toHaveValue('');
-      await expect(info(page)).toContainText('style: Clean · 4 distinct picks. Only 4 different pages fit this brief; add features, customer quotes, stats, questions, customer logos or plans for more.');
+      await expect(info(page)).toContainText('style: Clean · 4 distinct picks. Only 4 different pages fit this brief; add features, customer quotes, stats, questions, customer logos, plans, services with prices, photos or an audience for more.');
       await expect(page.locator('.ugt')).toHaveCount(4);
       await expect(page.getByText('Sample brief')).toHaveCount(0);
     });
@@ -304,8 +304,8 @@ test.describe('real-world landing page generator: content only from the brief', 
 
     const img = path.join('tests/fixtures/real-world/web/coffee.png');
     await rec.step('Own image in the hero', 'real', async () => {
-      await page.locator(`input[type=file][accept="image/png,image/jpeg,image/webp,image/gif"]`).setInputFiles(img);
-      await expect(page.getByText('600 × 400 px')).toBeVisible();
+      await page.locator('#ugif').setInputFiles(img);
+      await expect(page.getByText('1. 600 × 400 px (hero)')).toBeVisible();
     });
     thumbs = await thumbRules(page);
     const withImg = thumbs.filter(t => t.imgs.length);
@@ -319,7 +319,7 @@ test.describe('real-world landing page generator: content only from the brief', 
     expect(html).toMatch(/<img class="im" src="data:image\/png;base64,[A-Za-z0-9+/]+=*" alt="Marina Family Clinic" width="600" height="400">/);
     expect(html).not.toMatch(/https?:\/\//);
     await rec.shots('generator own image clinic');
-    await page.getByRole('button', { name: 'Remove image' }).click();
+    await page.getByRole('button', { name: 'Remove all photos' }).click();
     thumbs = await thumbRules(page);
     expect(thumbs.every(t => !t.imgs.length)).toBe(true);
     expect(thumbs.some(t => t.slots > 0)).toBe(true);

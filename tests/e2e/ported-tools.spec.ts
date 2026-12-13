@@ -140,10 +140,12 @@ test.describe('ported tools', () => {
     await page.goto('/featured/landing-page-generator');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Landing page generator');
     await expect(page.locator('.ugt')).toHaveCount(6);
-    await expect(page.getByText('Matched mood: trust (hue 250) · style: Clean · 6 distinct picks')).toBeVisible();
+    // The default is the made-up café sample (Sebin, 2026-12-13: samples match the business type; a café's goal is visits).
+    await expect(page.getByText('Matched mood: warm (hue 40) · style: Clean · 6 distinct picks')).toBeVisible();
     // The preview is built with DOM calls in a shadow root with an adopted style sheet: no <style>, no style attribute.
-    const pv = await page.locator('.ugpv').evaluate(el => ({ sheets: el.shadowRoot!.adoptedStyleSheets.length, styled: el.shadowRoot!.querySelectorAll('style,[style]').length, h1: el.shadowRoot!.querySelector('h1')!.textContent }));
-    expect(pv).toEqual({ sheets: 2, styled: 0, h1: 'Bookkeeping that closes itself' });
+    const pv = await page.locator('.ugpv').evaluate(el => ({ sheets: el.shadowRoot!.adoptedStyleSheets.length, styled: el.shadowRoot!.querySelectorAll('style,[style]').length, h1: el.shadowRoot!.querySelector('h1')!.textContent,
+      find: el.shadowRoot!.querySelector('.hero .b1')!.getAttribute('href'), visit: !!el.shadowRoot!.querySelector('#visit') }));
+    expect(pv).toEqual({ sheets: 2, styled: 0, h1: 'Coffee, fresh bakes and a quiet table', find: '#visit', visit: true });
     await page.getByRole('button', { name: 'Option 3' }).click();
     await page.getByRole('button', { name: 'Phone' }).click();
     await expect(page.locator('.ugpv.phone')).toBeVisible();

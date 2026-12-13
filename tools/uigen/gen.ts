@@ -3,6 +3,8 @@
 // ranked by a rule score, and the six most distinct are kept (MMR). Candidates are compared only with each other
 // (patent watch, HANDOFF §21): no import of an existing page, and no trained quality model.
 import { csvCell, FORMULA_START } from '@/lib/csv';
+import { andList, parseEmail, parseHours, parseItems, parseLangs, parsePhone, parseSocial, type Tone } from './brief';
+import { COPY, type TypeId } from './types';
 import { h, toHtml, escAttr, escText, type VNode } from './vdom';
 
 /** The user's own picture, as a data: URL with its pixel size. It stays on the device. */
@@ -13,9 +15,15 @@ export type Content = {
   name: string; tag: string; sub: string; goal: Goal; button: string; cta: string; cta2: string;
   feats: [string, string][]; stats: [string, string][]; quotes: [string, string, string][];
   plans: [string, string, string, string[]][]; faqs: [string, string][]; logos: string[]; img: Img | null;
+  /** The fuller brief (Sebin, 2026-12-13, group 2). Every field may be empty; an empty one adds nothing to the page. */
+  type: TypeId | null; area: string; hours: [string, string][]; phone: { show: string; tel: string } | null; email: string | null;
+  address: string; items: [string, string, string][]; audience: string; tone: Tone; logo: Img | null; gallery: Img[];
+  social: [string, string][]; langs: string[];
+  /** What the brief gave that was left out, and why ("phone: not a phone number"). */
+  left: string[];
 };
 export type FamilyId = 'clean' | 'editorial' | 'bold';
-export type Goal = 'sell' | 'lead';
+export type Goal = 'sell' | 'lead' | 'visit' | 'book';
 export type Family = { n: string; hd: string; bd: string; r: number; hw: number; ls: string };
 export type Theme = Record<'bg' | 'alt' | 'ink' | 'mute' | 'acc' | 'on' | 'deep' | 'line' | 'soft', string>;
 
@@ -42,8 +50,11 @@ export const FAM: Record<FamilyId, Family> = {
   bold: { n: 'Bold', hd: "'Space Grotesk','DM Sans',sans-serif", bd: "'DM Sans',system-ui,sans-serif", r: 22, hw: 700, ls: '-.035em' },
 };
 const STUDIO = W('studio studios agency agencies journal magazine law architect architects architecture');
-export const famFor = (m: string, txt: string): FamilyId =>
-  /luxe|solid/.test(m) || STUDIO.test(txt) ? 'editorial' : /energy|playful|tech/.test(m) ? 'bold' : 'clean';
+/** Style from the brief: the tone, when given, decides (playful and bold → Bold; elegant and calm → Editorial;
+ * friendly and professional → Clean); otherwise the mood words. */
+export const famFor = (m: string, txt: string, tone: Tone = 'auto'): FamilyId =>
+  tone === 'playful' || tone === 'bold' ? 'bold' : tone === 'elegant' || tone === 'calm' ? 'editorial' : tone !== 'auto' ? 'clean'
+    : /luxe|solid/.test(m) || STUDIO.test(txt) ? 'editorial' : /energy|playful|tech/.test(m) ? 'bold' : 'clean';
 
 export function theme(hue: number, fam: FamilyId, dark: boolean, chroma: number | null): Theme {
   const o = (l: number, c: number, hh = hue) => `oklch(${l}% ${c} ${hh})`;
@@ -54,7 +65,8 @@ export function theme(hue: number, fam: FamilyId, dark: boolean, chroma: number 
 }
 
 /** Button text by goal: the brief's own button text replaces the first. */
-export const BUTTONS: Record<Goal, [string, string]> = { sell: ['Start free', 'Sign up'], lead: ['Contact us', 'Book a call'] };
+export const BUTTONS: Record<Goal, [string, string]> = { sell: ['Start free', 'Sign up'], lead: ['Contact us', 'Book a call'], visit: ['Find us', 'Call us'], book: ['Book now', 'Call us'] };
+export const GOALS: Goal[] = ['sell', 'lead', 'visit', 'book'];
 
 /** Columns for a grid of n items, so that every row is full: 3 or 2 where they divide n, five as two over three,
  * and one column otherwise (an odd count that 3 does not divide). */
@@ -71,80 +83,117 @@ export const imageSlot = (c: Content, at: keyof typeof SLOT) => {
     : h('div', { class: `slot ${r}` }, h('b', null, 'Add your image'), h('span', null, `${w} × ${hh} px`));
 };
 
-type Ctx = { kinds: Kind[] };
+/** What a section knows of the page: its kinds in order, and where the two buttons lead. */
+type Ctx = { kinds: Kind[]; h1: string | null; h2: string | null };
 type Variant = { f: string; d?: number; img?: number; dark?: number; acc?: number; need?(c: Content): boolean; h(c: Content, x: Ctx): VNode };
-export type Kind = 'nav' | 'hero' | 'logos' | 'feat' | 'stats' | 'quote' | 'price' | 'faq' | 'cta' | 'foot';
-const a = (cls: string | null, text: string) => h('a', cls ? { class: cls } : null, text);
+export type Kind = 'nav' | 'hero' | 'logos' | 'about' | 'feat' | 'items' | 'gallery' | 'stats' | 'quote' | 'price' | 'faq' | 'visit' | 'cta' | 'foot';
+const a = (cls: string | null, text: string, href?: string | null) => h('a', { class: cls, href: href ?? null }, text);
+/** The first button leads where the goal says (x.h1); the second to its own target (x.h2). */
+const B1 = (c: Content, x: Ctx, cls = 'b1') => a(cls, c.cta, x.h1);
 const acts = (...x: (VNode | null)[]) => h('div', { class: 'acts' }, ...x);
 const sec = (cls: string | null, ...x: (VNode | VNode[] | string | null)[]) => h('section', cls ? { class: cls } : null, ...x);
 const cite = (b: string, rest: string) => h('cite', null, h('b', null, b), rest ? ' ' + rest : '');
 const p = (cls: string | null, text: string) => (text ? h('p', cls ? { class: cls } : null, text) : null);
-const b2 = (c: Content) => (c.cta2 ? a('b2', c.cta2) : null);
+const b2 = (c: Content, x: Ctx) => (c.cta2 ? a('b2', c.cta2, x.h2) : null);
 /** Links to the sections the page has, in page order (nav and footer). */
-const LINK: Partial<Record<Kind, string>> = { feat: 'Features', quote: 'Reviews', price: 'Pricing', faq: 'Questions' };
-const links = (x: Ctx) => [...new Set(x.kinds.filter(k => LINK[k]))].map(k => LINK[k]!);
-const navLinks = (x: Ctx, n: number, cls = 'nl') => { const l = links(x).slice(0, n); return l.length ? h('span', { class: cls }, l.map(t => a(null, t))) : null; };
-const hasHero = (c: Content) => [h('h1', null, c.tag), p('lead', c.sub)];
+const LINK: Partial<Record<Kind, string>> = { feat: 'Features', items: 'Services', gallery: 'Photos', quote: 'Reviews', price: 'Pricing', faq: 'Questions', visit: 'Visit' };
+/** Section ids, for the nav, the footer and the buttons. */
+export const SEC_ID: Partial<Record<Kind, string>> = { about: 'about', feat: 'features', items: 'services', gallery: 'photos', quote: 'reviews', price: 'pricing', faq: 'questions', visit: 'visit' };
+const linkName = (k: Kind, c: Content) => (k === 'items' ? COPY.itemsNav(c.type) : k === 'visit' ? COPY.visitNav(c.type) : LINK[k]!);
+const links = (x: Ctx, c: Content) => [...new Set(x.kinds.filter(k => LINK[k]))].map(k => a(null, linkName(k, c), '#' + SEC_ID[k]));
+const navLinks = (c: Content, x: Ctx, n: number, cls = 'nl') => { const l = links(x, c).slice(0, n); return l.length ? h('span', { class: cls }, l) : null; };
+/** The name, with the logo before it when the brief has one. */
+const brand = (c: Content) => h('b', { class: 'lg' }, c.logo ? h('img', { class: 'lgi', src: c.logo.src, alt: '', width: c.logo.w, height: c.logo.h }) : null, c.name);
+const hasHero = (c: Content) => [c.area ? h('p', { class: 'k' }, c.area) : null, h('h1', null, c.tag), p('lead', c.sub)];
+const hoursT = (c: Content) => (c.hours.length ? h('div', null, h('h3', null, 'Opening hours'), h('table', { class: 'hrs' }, h('tbody', null, c.hours.map(([d, t]) => h('tr', null, h('td', { colspan: t ? null : 2 }, d), t ? h('td', null, t) : null))))) : null);
+const findT = (c: Content) => (c.area || c.address ? h('div', null, h('h3', null, 'Find us'), p(null, c.address || c.area)) : null);
+const contactT = (c: Content) => (c.phone || c.email || c.langs.length ? h('div', null, h('h3', null, 'Contact'),
+  c.phone ? h('p', null, a('tl', c.phone.show, 'tel:' + c.phone.tel)) : null, c.email ? h('p', null, a('tl', c.email, 'mailto:' + c.email)) : null,
+  c.langs.length ? p('sm', `We speak ${andList(c.langs)}.`) : null) : null);
+const visitBlocks = (c: Content) => [hoursT(c), findT(c), contactT(c)].filter(Boolean);
+const photo = (c: Content, im: Img, i: number) => h('img', { class: 'ph', src: im.src, alt: im.alt || `${c.name}, photo ${i + 1}`, width: im.w, height: im.h });
+const itemList = (c: Content, cls: string) => h('ul', { class: cls }, c.items.map(([n, pr, no]) => h('li', null, h('span', { class: 'mnn' }, n, no ? h('small', null, no) : null), h('i', { class: 'ld' }), pr ? h('b', null, pr) : null)));
 
 /** Section library: kind → variants. f: families (c, e, b); d: density 1–3; dark/acc: a coloured band; need: the
  * content the variant cannot do without. Headings are the brief's own words or neutral ones (Sebin, 2026-12-13). */
 export const L: Record<Kind, Record<string, Variant>> = {
   nav: {
-    bar: { f: 'ceb', h: (c, x) => h('nav', { class: 'nv' }, h('b', { class: 'lg' }, c.name), navLinks(x, 3), a('b1', c.cta)) },
-    split: { f: 'e', h: (c, x) => h('nav', { class: 'nv' }, navLinks(x, 2) ?? h('span', { class: 'nl' }), h('b', { class: 'lg' }, c.name), h('span', { class: 'nl r' }, c.cta2 ? a('lk', c.cta2) : null, a('b2', c.cta))) },
-    pill: { f: 'b', h: (c, x) => h('nav', { class: 'nv pill' }, h('b', { class: 'lg' }, c.name), navLinks(x, 3), a('b1', c.cta)) },
+    bar: { f: 'ceb', h: (c, x) => h('nav', { class: 'nv' }, brand(c), navLinks(c, x, 3), B1(c, x)) },
+    split: { f: 'e', h: (c, x) => h('nav', { class: 'nv' }, navLinks(c, x, 2) ?? h('span', { class: 'nl' }), brand(c), h('span', { class: 'nl r' }, c.cta2 ? a('lk', c.cta2, x.h2) : null, B1(c, x, 'b2'))) },
+    pill: { f: 'b', h: (c, x) => h('nav', { class: 'nv pill' }, brand(c), navLinks(c, x, 3), B1(c, x)) },
   },
   hero: {
-    split: { f: 'cb', d: 2, img: 1, h: c => sec('hero split', h('div', null, ...hasHero(c), acts(a('b1', c.cta), b2(c))), imageSlot(c, 'split')) },
-    center: { f: 'c', d: 1, img: 1, h: c => sec('hero ctr', ...hasHero(c), acts(a('b1', c.cta), b2(c)), imageSlot(c, 'center')) },
-    type: { f: 'e', d: 1, img: 0, h: c => sec('hero type', h('h1', null, c.tag), h('div', { class: 'tcol' }, p('lead', c.sub) ?? h('span', null), acts(a('b1', c.cta), b2(c)))) },
-    band: { f: 'b', d: 1, img: 0, dark: 1, h: c => sec('hero band dk', ...hasHero(c), acts(a('b1', c.cta), b2(c))) },
-    bento: { f: 'b', d: 3, img: 1, h: c => sec('hero bh', h('div', { class: 'bm' }, ...hasHero(c), acts(a('b1', c.cta))),
+    split: { f: 'cb', d: 2, img: 1, h: (c, x) => sec('hero split', h('div', null, ...hasHero(c), acts(B1(c, x), b2(c, x))), imageSlot(c, 'split')) },
+    center: { f: 'c', d: 1, img: 1, h: (c, x) => sec('hero ctr', ...hasHero(c), acts(B1(c, x), b2(c, x)), imageSlot(c, 'center')) },
+    type: { f: 'e', d: 1, img: 0, h: (c, x) => sec('hero type', c.area ? h('p', { class: 'k' }, c.area) : null, h('h1', null, c.tag), h('div', { class: 'tcol' }, p('lead', c.sub) ?? h('span', null), acts(B1(c, x), b2(c, x)))) },
+    band: { f: 'b', d: 1, img: 0, dark: 1, h: (c, x) => sec('hero band dk', ...hasHero(c), acts(B1(c, x), b2(c, x))) },
+    bento: { f: 'b', d: 3, img: 1, h: (c, x) => sec('hero bh', h('div', { class: 'bm' }, ...hasHero(c), acts(B1(c, x))),
       c.stats[0] ? h('div', { class: 'bs a' }, h('b', null, c.stats[0][0]), h('span', null, c.stats[0][1])) : null,
       h('div', { class: c.stats[0] ? 'bs b' : 'bs b tall' }, imageSlot(c, 'bento'))) },
-    framed: { f: 'e', d: 2, img: 1, h: c => sec('hero fr', h('div', { class: 'frl' }, ...hasHero(c), a('b1', c.cta)),
+    framed: { f: 'e', d: 2, img: 1, h: (c, x) => sec('hero fr', h('div', { class: 'frl' }, ...hasHero(c), B1(c, x)),
       h('div', { class: 'frr' }, imageSlot(c, 'framed'), c.quotes[0] ? h('p', { class: 'cap' }, `${c.quotes[0][0]} — ${c.quotes[0][1]}`) : null)) },
   },
   logos: {
-    row: { f: 'ce', d: 1, h: c => sec('lgs', h('p', { class: 'k' }, 'Trusted by'), h('div', null, c.logos.map(l => h('span', null, l)))) },
-    marquee: { f: 'b', d: 1, h: c => sec('lgs mq', h('div', null, [...c.logos, ...c.logos].flatMap((l, i) => i ? [h('i', null, '✦'), h('span', null, l)] : [h('span', null, l)]))) },
+    row: { f: 'ce', d: 1, h: (c, x) => sec('lgs', h('p', { class: 'k' }, 'Trusted by'), h('div', null, c.logos.map(l => h('span', null, l)))) },
+    marquee: { f: 'b', d: 1, h: (c, x) => sec('lgs mq', h('div', null, [...c.logos, ...c.logos].flatMap((l, i) => i ? [h('i', null, '✦'), h('span', null, l)] : [h('span', null, l)]))) },
   },
   feat: {
-    grid: { f: 'cb', d: 3, h: c => sec(null, h('h2', null, 'What you get'), h('div', { class: `g c${cols(c.feats.length)}` }, c.feats.map(f => h('div', { class: 'cd' }, h('i', { class: 'ic' }), h('h3', null, f[0]), p(null, f[1]))))) },
-    bento: { f: 'b', d: 3, need: c => c.feats.length >= 3 && c.feats.length <= 5, h: c => sec(null, h('h2', null, 'What you get'), h('div', { class: 'bn' }, c.feats.map((f, i, all) => h('div', { class: bentoClass(i, all.length) }, h('h3', null, f[0]), p(null, f[1]))))) },
-    rows: { f: 'ceb', d: 2, need: c => c.feats.length >= 2, h: c => sec(null, h('h2', null, 'How it works'), c.feats.map((f, i) => h('div', { class: 'zr tx' }, h('div', null, h('p', { class: 'num' }, String(i + 1).padStart(2, '0')), h('h3', null, f[0])), p(null, f[1])))) },
-    list: { f: 'ce', d: 2, h: c => sec('two', h('h2', null, 'What you get'), h('dl', null, c.feats.map(f => h('div', null, h('dt', null, f[0]), f[1] ? h('dd', null, f[1]) : null)))) },
-    steps: { f: 'cb', d: 2, need: c => c.feats.length % 3 === 0, h: c => sec(null, h('h2', null, 'How it works'), h('ol', { class: 'st' }, c.feats.map((f, i) => h('li', null, h('b', null, i + 1), h('h3', null, f[0]), p(null, f[1]))))) },
+    grid: { f: 'cb', d: 3, h: (c, x) => sec(null, h('h2', null, 'What you get'), h('div', { class: `g c${cols(c.feats.length)}` }, c.feats.map(f => h('div', { class: 'cd' }, h('i', { class: 'ic' }), h('h3', null, f[0]), p(null, f[1]))))) },
+    bento: { f: 'b', d: 3, need: c => c.feats.length >= 3 && c.feats.length <= 5, h: (c, x) => sec(null, h('h2', null, 'What you get'), h('div', { class: 'bn' }, c.feats.map((f, i, all) => h('div', { class: bentoClass(i, all.length) }, h('h3', null, f[0]), p(null, f[1]))))) },
+    rows: { f: 'ceb', d: 2, need: c => c.feats.length >= 2, h: (c, x) => sec(null, h('h2', null, 'How it works'), c.feats.map((f, i) => h('div', { class: 'zr tx' }, h('div', null, h('p', { class: 'num' }, String(i + 1).padStart(2, '0')), h('h3', null, f[0])), p(null, f[1])))) },
+    list: { f: 'ce', d: 2, h: (c, x) => sec('two', h('h2', null, 'What you get'), h('dl', null, c.feats.map(f => h('div', null, h('dt', null, f[0]), f[1] ? h('dd', null, f[1]) : null)))) },
+    steps: { f: 'cb', d: 2, need: c => c.feats.length % 3 === 0, h: (c, x) => sec(null, h('h2', null, 'How it works'), h('ol', { class: 'st' }, c.feats.map((f, i) => h('li', null, h('b', null, i + 1), h('h3', null, f[0]), p(null, f[1]))))) },
+  },
+  about: {
+    line: { f: 'ceb', d: 1, h: (c, x) => sec('ab', h('h2', null, COPY.aboutHead(c.type)), h('p', { class: 'abt' }, c.audience)) },
+    split: { f: 'ce', d: 1, h: (c, x) => sec('ab two', h('h2', null, COPY.aboutHead(c.type)), p('abt', c.audience)) },
+  },
+  items: {
+    menu: { f: 'ce', d: 2, h: (c, x) => sec('mn', h('h2', null, COPY.itemsHead(c.type)), itemList(c, 'mnl')) },
+    cols: { f: 'eb', d: 2, need: c => c.items.length >= 4, h: (c, x) => sec('mn', h('h2', null, COPY.itemsHead(c.type)), itemList(c, 'mnl c2l')) },
+    cards: { f: 'cb', d: 3, need: c => c.items.length >= 2 && c.items.length <= 9, h: (c, x) => sec(null, h('h2', null, COPY.itemsHead(c.type)),
+      h('div', { class: `g c${cols(c.items.length)}` }, c.items.map(([n, pr, no]) => h('div', { class: 'cd' }, h('h3', null, n), pr ? h('p', { class: 'pr' }, pr) : null, p(null, no))))) },
+  },
+  gallery: {
+    grid: { f: 'ceb', d: 2, h: (c, x) => sec(`gl k${Math.min(c.gallery.length, 4)}`, c.gallery.map((im, i) => photo(c, im, i + 1))) },
+    strip: { f: 'eb', d: 1, need: c => c.gallery.length >= 2, h: (c, x) => sec('gl strip', c.gallery.map((im, i) => photo(c, im, i + 1))) },
+  },
+  visit: {
+    cols: { f: 'ce', d: 2, h: (c, x) => sec('vs', h('h2', null, COPY.visitHead(c.type, c.area)), h('div', { class: 'vg' }, visitBlocks(c))) },
+    band: { f: 'b', d: 2, dark: 1, h: (c, x) => sec('vs dk', h('h2', null, COPY.visitHead(c.type, c.area)), h('div', { class: 'vg' }, visitBlocks(c))) },
+    split: { f: 'ceb', d: 1, need: c => visitBlocks(c).length >= 2, h: (c, x) => sec('vs two', h('div', null, h('h2', null, COPY.visitHead(c.type, c.area)), findT(c), contactT(c)), hoursT(c) ?? h('span', null)) },
   },
   stats: {
-    row: { f: 'cb', d: 1, h: c => sec(`sts k${c.stats.length}`, c.stats.map(s => h('div', null, h('b', null, s[0]), h('span', null, s[1])))) },
-    ruled: { f: 'e', d: 1, h: c => sec(`sts rl k${c.stats.length}`, c.stats.map(s => h('div', null, h('b', null, s[0]), h('span', null, s[1])))) },
+    row: { f: 'cb', d: 1, h: (c, x) => sec(`sts k${c.stats.length}`, c.stats.map(s => h('div', null, h('b', null, s[0]), h('span', null, s[1])))) },
+    ruled: { f: 'e', d: 1, h: (c, x) => sec(`sts rl k${c.stats.length}`, c.stats.map(s => h('div', null, h('b', null, s[0]), h('span', null, s[1])))) },
   },
   quote: {
-    big: { f: 'ceb', d: 1, h: c => sec('qb', h('blockquote', null, `“${c.quotes[0]![0]}”`), cite(c.quotes[0]![1], c.quotes[0]![2])) },
-    grid: { f: 'cb', d: 2, need: c => c.quotes.length >= 2, h: c => sec(null, h('h2', null, 'What customers say'), h('div', { class: `g c${cols(c.quotes.length)}` }, c.quotes.map(q => h('figure', { class: 'cd' }, h('p', null, `“${q[0]}”`), cite(q[1], q[2]))))) },
-    pull: { f: 'e', d: 1, h: c => sec('pq', h('blockquote', null, c.quotes[0]![0]), h('cite', null, [c.quotes[0]![1], c.quotes[0]![2]].filter(Boolean).join(', '))) },
+    big: { f: 'ceb', d: 1, h: (c, x) => sec('qb', h('blockquote', null, `“${c.quotes[0]![0]}”`), cite(c.quotes[0]![1], c.quotes[0]![2])) },
+    grid: { f: 'cb', d: 2, need: c => c.quotes.length >= 2, h: (c, x) => sec(null, h('h2', null, 'What customers say'), h('div', { class: `g c${cols(c.quotes.length)}` }, c.quotes.map(q => h('figure', { class: 'cd' }, h('p', null, `“${q[0]}”`), cite(q[1], q[2]))))) },
+    pull: { f: 'e', d: 1, h: (c, x) => sec('pq', h('blockquote', null, c.quotes[0]![0]), h('cite', null, [c.quotes[0]![1], c.quotes[0]![2]].filter(Boolean).join(', '))) },
   },
   price: {
-    cards: { f: 'ceb', d: 2, h: c => sec(null, h('h2', null, 'Pricing'), h('div', { class: `g c${cols(c.plans.length)}` }, c.plans.map((pl, i) => h('div', { class: i === 1 ? 'cd hi' : 'cd' }, h('h3', null, pl[0]), h('p', { class: 'pr' }, pl[1]), p(null, pl[2]), pl[3].length ? h('ul', null, pl[3].map(x => h('li', null, x))) : null, a(i === 1 ? 'b1' : 'b2', c.cta))))) },
+    cards: { f: 'ceb', d: 2, h: (c, x) => sec(null, h('h2', null, 'Pricing'), h('div', { class: `g c${cols(c.plans.length)}` }, c.plans.map((pl, i) => h('div', { class: i === 1 ? 'cd hi' : 'cd' }, h('h3', null, pl[0]), h('p', { class: 'pr' }, pl[1]), p(null, pl[2]), pl[3].length ? h('ul', null, pl[3].map(x => h('li', null, x))) : null, B1(c, x, i === 1 ? 'b1' : 'b2'))))) },
     // A tick only where the plan lists that item.
-    table: { f: 'e', d: 2, need: c => c.plans.some(pl => pl[3].length), h: c => sec(null, h('h2', null, 'Pricing'), h('div', { class: 'sc' }, h('table', null,
+    table: { f: 'e', d: 2, need: c => c.plans.some(pl => pl[3].length), h: (c, x) => sec(null, h('h2', null, 'Pricing'), h('div', { class: 'sc' }, h('table', null,
       h('thead', null, h('tr', null, h('th', null), c.plans.map(pl => h('th', null, pl[0], h('br', null), h('span', { class: 'pr2' }, pl[1]))))),
       h('tbody', null, [...new Set(c.plans.flatMap(pl => pl[3]))].map(f => h('tr', null, h('td', null, f), c.plans.map(pl => h('td', null, pl[3].includes(f) ? '✓' : '–')))))))) },
   },
   faq: {
-    acc: { f: 'ce', d: 2, h: c => sec('fq', h('h2', null, 'Questions'), h('div', null, c.faqs.map(q => h('details', null, h('summary', null, q[0]), p(null, q[1]))))) },
-    grid: { f: 'b', d: 2, h: c => sec(null, h('h2', null, 'Questions'), h('div', { class: `g c${c.faqs.length % 2 ? 1 : 2}` }, c.faqs.map(q => h('div', null, h('h3', null, q[0]), p(null, q[1]))))) },
+    acc: { f: 'ce', d: 2, h: (c, x) => sec('fq', h('h2', null, 'Questions'), h('div', null, c.faqs.map(q => h('details', null, h('summary', null, q[0]), p(null, q[1]))))) },
+    grid: { f: 'b', d: 2, h: (c, x) => sec(null, h('h2', null, 'Questions'), h('div', { class: `g c${c.faqs.length % 2 ? 1 : 2}` }, c.faqs.map(q => h('div', null, h('h3', null, q[0]), p(null, q[1]))))) },
   },
   cta: {
-    band: { f: 'ceb', d: 1, acc: 1, h: c => sec('cta', h('h2', null, 'Get started'), a('b1 inv', c.cta)) },
-    quiet: { f: 'ce', d: 1, h: c => sec('ctq', h('h2', null, `Get started with ${c.name}`), acts(a('b1', c.cta), b2(c))) },
-    dark: { f: 'b', d: 1, dark: 1, h: c => sec('cta dk', h('h2', null, `Get started with ${c.name}`), a('b1', c.cta)) },
+    band: { f: 'ceb', d: 1, acc: 1, h: (c, x) => sec('cta', h('h2', null, 'Get started'), B1(c, x, 'b1 inv')) },
+    quiet: { f: 'ce', d: 1, h: (c, x) => sec('ctq', h('h2', null, `Get started with ${c.name}`), acts(B1(c, x), b2(c, x))) },
+    dark: { f: 'b', d: 1, dark: 1, h: (c, x) => sec('cta dk', h('h2', null, `Get started with ${c.name}`), B1(c, x)) },
   },
   foot: {
-    cols: { f: 'ceb', h: (c, x) => h('footer', null, h('div', null, h('b', { class: 'lg' }, c.name), p(null, c.sub ? `${c.sub.split('.')[0]}.` : '')),
-      links(x).length ? h('div', null, h('b', null, 'On this page'), links(x).map(t => a(null, t))) : null,
-      h('div', null, h('b', null, 'Next step'), a(null, c.cta), c.cta2 ? a(null, c.cta2) : null), h('small', null, `© ${c.name}`)) },
+    cols: { f: 'ceb', h: (c, x) => h('footer', null, h('div', null, brand(c), p(null, c.sub ? `${c.sub.split('.')[0]}.` : '')),
+      links(x, c).length ? h('div', null, h('b', null, 'On this page'), links(x, c)) : null,
+      h('div', null, h('b', null, 'Next step'), a(null, c.cta, x.h1), c.cta2 ? a(null, c.cta2, x.h2) : null),
+      c.social.length ? h('div', null, h('b', null, 'Follow'), c.social.map(([l, u]) => a(null, l, u))) : null,
+      h('small', null, `© ${c.name}`)) },
   },
 };
 export const sectionCount = () => Object.values(L).reduce((n, k) => n + Object.keys(k).length, 0);
@@ -158,7 +207,7 @@ export function hex2lch(hex: string) {
   return { L: Lk * 100, C: Math.hypot(A, B), H: (Math.atan2(B, A) * 180 / Math.PI + 360) % 360 };
 }
 
-export type Slot = 'logos' | 'stats' | 'feat' | 'quote' | 'price' | 'faq';
+export type Slot = 'logos' | 'about' | 'stats' | 'feat' | 'items' | 'gallery' | 'quote' | 'price' | 'faq' | 'visit';
 /** The optional sections this content can fill. Pricing needs plans and the sign-up goal; when the page has a quote,
  * the quote comes before pricing (Sebin, 2026-12-13: pricing shows without a quote too). */
 export function available(c: Content): Set<Slot> {
@@ -169,21 +218,35 @@ export function available(c: Content): Set<Slot> {
   if (c.quotes.length) s.add('quote');
   if (c.goal === 'sell' && c.plans.length) s.add('price');
   if (c.faqs.length) s.add('faq');
+  if (c.audience) s.add('about');
+  if (c.items.length) s.add('items');
+  if (c.gallery.length) s.add('gallery');
+  if (c.hours.length || c.address || c.area || c.phone || c.email) s.add('visit');
   return s;
 }
-/** Grammar: nav hero [logos] MIDDLE cta foot, with only the sections the content fills. Proof comes early or after the
+/** Grammar: nav hero [logos] MIDDLE cta foot (the fuller brief adds who it's for, services, photos and the visit
+ * section: who it's for early or after the features, photos after the services or near the end, visit last), with only the sections the content fills. Proof comes early or after the
  * features, and before pricing whenever the page has both; features, quotes and pricing always show when there is content for them. */
 export function plans(av: Set<Slot>): Slot[][] {
   const out: Slot[][] = [], seen = new Set<string>();
   const opt = (k: Slot) => (av.has(k) ? [0, 1] : [0]);
-  for (const logos of opt('logos')) for (const stats of opt('stats')) for (const faq of opt('faq')) for (const qpos of av.has('quote') ? [0, 1] : [-1]) {
+  const pos = (k: Slot) => (av.has(k) ? [0, 1] : [-1]);
+  for (const logos of opt('logos')) for (const stats of opt('stats')) for (const faq of opt('faq')) for (const qpos of pos('quote'))
+  for (const apos of pos('about')) for (const gpos of pos('gallery')) {
     const m: Slot[] = [];
     if (logos) m.push('logos');
+    if (qpos === 0) m.push('quote');
+    if (apos === 0) m.push('about');
     if (stats) m.push('stats');
     if (av.has('feat')) m.push('feat');
-    if (qpos === 1) m.push('quote'); else if (qpos === 0) m.splice(logos ? 1 : 0, 0, 'quote');
+    if (apos === 1) m.push('about');
+    if (av.has('items')) m.push('items');
+    if (gpos === 0) m.push('gallery');
+    if (qpos === 1) m.push('quote');
     if (av.has('price')) m.push('price');
     if (faq) m.push('faq');
+    if (gpos === 1) m.push('gallery');
+    if (av.has('visit')) m.push('visit');
     if (m.includes('price') && m.indexOf('quote') > m.indexOf('price')) continue;
     const k = m.join();
     if (seen.has(k)) continue;
@@ -249,6 +312,9 @@ export function missing(c: Content): string[] {
   if (!av.has('faq')) m.push('questions');
   if (!av.has('logos')) m.push('customer logos');
   if (c.goal === 'sell' && !c.plans.length) m.push('plans');
+  if (!av.has('items')) m.push('services with prices');
+  if (!av.has('gallery')) m.push('photos');
+  if (!av.has('about')) m.push('an audience');
   return m;
 }
 
@@ -309,11 +375,39 @@ export const slotCss = () => '.pg .slot{display:grid;place-content:center;gap:4p
   + '@container (max-width:760px){.pg .hero.bh .bs.b.tall{grid-row:auto}.pg .sts.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.pg .nv .nl.r a:first-child{display:revert}.pg .nv .nl.r .lk{display:none}}'
   + '@container (max-width:520px){.pg .sts.k2,.pg .sts.k4{grid-template-columns:minmax(0,1fr)}}';
 
+/** Where the buttons lead: the first by goal (sign-ups to pricing, leads to mail or phone, visits to the visit
+ * section, bookings to the phone), the second ("Call us") to the phone. A button with nowhere to go has no link. */
+export function targets(c: Content, kinds: Kind[]): { h1: string | null; h2: string | null } {
+  const tel = c.phone ? 'tel:' + c.phone.tel : null, mail = c.email ? 'mailto:' + c.email : null, visit = kinds.includes('visit') ? '#visit' : null;
+  const h1 = c.goal === 'sell' ? (kinds.includes('price') ? '#pricing' : null) : c.goal === 'lead' ? mail ?? tel ?? visit : c.goal === 'visit' ? visit ?? tel : tel ?? mail ?? visit;
+  const h2 = /call/i.test(c.cta2) ? tel : c.goal === 'lead' ? tel ?? visit : null;
+  return { h1, h2 };
+}
+/** Styles for the fuller brief's sections (group 2): logo, who it's for, services and menu, photos, visit. */
+export const briefCss = () => '.pg .lg{display:inline-flex;align-items:center;gap:10px}.pg .lgi{height:32px;width:auto;max-width:120px;object-fit:contain}'
+  + '.pg .hero .k{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:12px;font-weight:650}'
+  + '.pg .ab .abt{font:400 clamp(22px,2.6cqi,32px)/1.35 inherit;color:var(--ink);max-width:40ch}.pg .ab.two .abt{font-size:19px;color:var(--mute)}'
+  + '.pg .mnl{list-style:none;padding:0;display:grid;gap:0;max-width:820px}.pg .mnl li{display:flex;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}'
+  + '.pg .mnn{display:grid;gap:2px;font-weight:650}.pg .mnn small{font-weight:400;color:var(--mute);font-size:15px}.pg .ld{flex:1;border-bottom:1px dotted var(--line);min-width:16px;transform:translateY(-4px)}'
+  + '.pg .mnl b{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}.pg .mnl.c2l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;max-width:none}'
+  + '.pg .gl{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}.pg .gl.k1{grid-template-columns:minmax(0,1fr)}.pg .gl.k2,.pg .gl.k4{grid-template-columns:repeat(2,minmax(0,1fr))}'
+  + '.pg .ph{display:block;width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r)}.pg .gl.k1 .ph{aspect-ratio:16/9}'
+  + '.pg .gl.strip{display:flex;overflow-x:auto;gap:12px;padding-inline:0}.pg .gl.strip .ph{flex:0 0 min(70%,420px);aspect-ratio:3/4}'
+  + '.pg .vg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px}.pg .vs h3{font-size:16px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}'
+  + '.pg .hrs{border-collapse:collapse;font-size:16px;width:100%}.pg .hrs td{padding:6px 0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font-weight:400}.pg .hrs td+td{text-align:right;font-variant-numeric:tabular-nums}'
+  + '.pg .vs p{margin-bottom:6px}.pg .tl{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}.pg .dk .tl{color:#fff}.pg .sm{font-size:15px}'
+  + '.pg .vs.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}.pg .vs.two h3{margin-top:24px}'
+  + '.pg footer{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.pg footer>div:first-child{grid-column:span 2}'
+  + '@container (max-width:760px){.pg .mnl.c2l,.pg .vs.two{grid-template-columns:minmax(0,1fr)}.pg .gl{grid-template-columns:repeat(2,minmax(0,1fr))}.pg .gl.k1{grid-template-columns:minmax(0,1fr)}}'
+  + '@container (max-width:520px){.pg .gl{grid-template-columns:minmax(0,1fr)}.pg footer>div:first-child{grid-column:1/-1}}';
+
 export type Page = { css: string; tree: VNode; t: Theme; F: Family; sc: number; fam: FamilyId; dark: boolean };
 export function page(c: Content, cand: Candidate, fam: FamilyId, hue: number, dark: boolean, chroma: number | null): Page {
   const F = FAM[fam], t = theme(hue, fam, dark, chroma), sc = fam === 'editorial' ? 1.333 : 1.25;
-  const x = { kinds: cand.secs.map(s => s[0]) };
-  return { css: css(t, F, sc) + fillCss() + slotCss(), tree: h('div', { class: 'pg' }, cand.secs.map(s => s[2].h(c, x))), t, F, sc, fam, dark };
+  const kinds = cand.secs.map(s => s[0]);
+  const x: Ctx = { kinds, ...targets(c, kinds) };
+  const secs = cand.secs.map(s => { const n = s[2].h(c, x), id = SEC_ID[s[0]]; if (id && n.tag === 'section') n.attrs.id = id; return n; });
+  return { css: css(t, F, sc) + fillCss() + slotCss() + briefCss(), tree: h('div', { class: 'pg' }, secs), t, F, sc, fam, dark };
 }
 
 export function tokens(p: Page) {
@@ -344,10 +438,17 @@ export function toCsv(c: Content): string {
   c.plans.forEach((x, i) => r.push([`plan ${i + 1}`, 'name', x[0]], [`plan ${i + 1}`, 'price', x[1]], [`plan ${i + 1}`, 'users', x[2]], [`plan ${i + 1}`, 'includes', x[3].join('; ')]));
   c.faqs.forEach((x, i) => r.push([`faq ${i + 1}`, 'question', x[0]], [`faq ${i + 1}`, 'answer', x[1]]));
   c.logos.forEach((x, i) => r.push([`logo ${i + 1}`, 'name', x]));
+  // The fuller brief (group 2): single fields always, so the file shows what can be filled in; lists as they are.
+  r.push(['brand', 'type', c.type ?? ''], ['brand', 'area', c.area], ['brand', 'audience', c.audience], ['brand', 'tone', c.tone === 'auto' ? '' : c.tone],
+    ['brand', 'languages', c.langs.join(', ')], ['contact', 'phone', c.phone?.show ?? ''], ['contact', 'email', c.email ?? ''], ['contact', 'address', c.address]);
+  c.hours.forEach((x, i) => r.push([`hours ${i + 1}`, 'days', x[0]], [`hours ${i + 1}`, 'time', x[1]]));
+  c.items.forEach((x, i) => r.push([`item ${i + 1}`, 'name', x[0]], [`item ${i + 1}`, 'price', x[1]], [`item ${i + 1}`, 'note', x[2]]));
+  c.social.forEach((x, i) => r.push([`social ${i + 1}`, 'name', x[0]], [`social ${i + 1}`, 'url', x[1]]));
   return r.map(x => x.map(csvCell).join(',')).join('\n') + '\n';
 }
 
-export type CsvContent = Partial<Pick<Content, 'name' | 'tag' | 'sub' | 'button'>> & Pick<Content, 'feats' | 'stats' | 'quotes' | 'plans' | 'faqs' | 'logos'>;
+export type CsvContent = Partial<Pick<Content, 'name' | 'tag' | 'sub' | 'button'>> & Pick<Content, 'feats' | 'stats' | 'quotes' | 'plans' | 'faqs' | 'logos'>
+  & { brief?: Partial<Record<'type' | 'area' | 'audience' | 'tone' | 'languages' | 'phone' | 'email' | 'address' | 'hours' | 'items' | 'social', string>> };
 /** Reads the CSV that toCsv writes. A leading apostrophe added by csvCell is taken off again. */
 export function fromCsv(rows: string[][]): CsvContent {
   const un = (t: string) => (t.startsWith("'") && FORMULA_START.test(t.slice(1)) ? t.slice(1) : t);
@@ -356,11 +457,13 @@ export function fromCsv(rows: string[][]): CsvContent {
   for (const row of rows) {
     if (row.length < 3 || !row[0] || row[0] === 'section') continue;
     const s = row[0].replace(/^﻿/, '').trim().toLowerCase(), f = row[1]!.trim().toLowerCase(), t = un((row[2] ?? '').trim());
-    const m = s.match(/^(feature|stat|quote|plan|faq|logo) (\d+)$/);
+    const m = s.match(/^(feature|stat|quote|plan|faq|logo|hours|item|social) (\d+)$/);
     if (s === 'brand' && f === 'name') o.name = t;
     else if (s === 'hero' && f === 'headline') o.tag = t;
     else if (s === 'hero' && f === 'description') o.sub = t;
     else if (s === 'cta' && f === 'button') o.button = t;
+    else if (s === 'brand' && ['type', 'area', 'audience', 'tone', 'languages'].includes(f)) (o.brief ??= {})[f as 'area'] = t;
+    else if (s === 'contact' && ['phone', 'email', 'address'].includes(f)) (o.brief ??= {})[f as 'phone'] = t;
     else if (m) { const i = +m[2]! - 1; if (i < 0 || i >= 50) continue; const list = (g[m[1]!] ??= []); (list[i] ??= {})[f] = t; }
   }
   const G = <T,>(k: string, fn: (x: Record<string, string>) => T) => (g[k] ?? []).filter(Boolean).map(fn);
@@ -370,12 +473,24 @@ export function fromCsv(rows: string[][]): CsvContent {
   o.plans = G('plan', x => [x.name ?? '', x.price ?? '', x.users ?? '', (x.includes ?? '').split(';').map(y => y.trim()).filter(Boolean)] as [string, string, string, string[]]);
   o.faqs = G('faq', x => [x.question ?? '', x.answer ?? ''] as [string, string]);
   o.logos = G('logo', x => x.name ?? '');
+  // Lists of the fuller brief go back to the form as the lines it reads.
+  const hrs = G('hours', x => [x.days ?? '', x.time ?? ''].filter(Boolean).join(': ')).filter(Boolean);
+  const its = G('item', x => [x.name ?? '', x.price ?? '', x.note ?? ''].filter(Boolean).join(' | ')).filter(Boolean);
+  const soc = G('social', x => (x.url ? (x.name ? `${x.name}: ${x.url}` : x.url) : '')).filter(Boolean);
+  if (hrs.length) (o.brief ??= {}).hours = hrs.join('\n');
+  if (its.length) (o.brief ??= {}).items = its.join('\n');
+  if (soc.length) (o.brief ??= {}).social = soc.join('\n');
   return o;
 }
 
 // ---- The brief: form fields plus imported content. Nothing is filled in from a sample (Sebin, 2026-12-13) ----
 
-export type Brief = { name: string; tag: string; sub: string; features: string; goal: Goal; button?: string; img?: Img | null; extra?: CsvContent };
+/** The brief as typed. Text fields hold one entry per line where they are lists (hours, services, social links). */
+export type Brief = {
+  name: string; tag: string; sub: string; features: string; goal: Goal; button?: string; img?: Img | null; extra?: CsvContent;
+  type?: TypeId | null; area?: string; hours?: string; phone?: string; email?: string; address?: string; items?: string; audience?: string;
+  tone?: Tone; logo?: Img | null; photos?: Img[]; social?: string; langs?: string;
+};
 export const MAX_FIELD = 300;
 const clip = (s: string, n = MAX_FIELD) => s.trim().slice(0, n);
 export function features(text: string): [string, string][] {
@@ -392,17 +507,33 @@ export function content(b: Brief): Content {
   const imported = x?.feats.length && b.features === featuresText(x.feats)
     ? x.feats.slice(0, 6).map(([t, d]) => [clip(t, 80), clip(d)] as [string, string]).filter(f => f[0]) : null;
   const name = clip(b.name, 60) || 'Your business', button = clip(b.button ?? '', 40);
-  const [def1, def2] = BUTTONS[b.goal], cta = button || def1;
+  const left: string[] = [];
+  const phone = parsePhone(b.phone ?? ''), email = parseEmail(b.email ?? ''), social = parseSocial(b.social ?? '');
+  if ((b.phone ?? '').trim() && !phone) left.push('phone: not a phone number');
+  if ((b.email ?? '').trim() && !email) left.push('email: not an email address');
+  left.push(...social.notes.map(n => 'social link: ' + n));
+  // "Find us" and "Book now" need somewhere to lead: with no place, hours, phone or email they fall back to the
+  // lead buttons rather than point nowhere.
+  const place = !!(phone || email || (b.hours ?? '').trim() || (b.address ?? '').trim() || (b.area ?? '').trim());
+  const bgoal: Goal = (b.goal === 'visit' || b.goal === 'book') && !place ? 'lead' : b.goal;
+  if (bgoal !== b.goal) left.push(`buttons: “${BUTTONS[b.goal][0]}” needs an address, area, hours, phone or email to lead to`);
+  const [def1, def2] = BUTTONS[bgoal], cta = button || def1;
+  // "Call us" only when there is a number to call.
+  const cta2 = def2.toLowerCase() === cta.toLowerCase() || (/call us/i.test(def2) && !phone) ? '' : def2;
+  const photos = (b.photos ?? (b.img ? [b.img] : [])).slice(0, 7);
   return {
     name, tag: clip(b.tag, 140) || name, sub: clip(b.sub), goal: b.goal, button,
-    cta, cta2: def2.toLowerCase() === cta.toLowerCase() ? '' : def2,
+    cta, cta2,
     feats: imported ?? lines,
     stats: filled(x?.stats, 4, s => s[0]),
     quotes: filled(x?.quotes, 6, q => q[0]),
     plans: filled(x?.plans, 4, pl => pl[0]),
     faqs: filled(x?.faqs, 12, q => q[0]),
     logos: (x?.logos ?? []).filter(l => l.trim()).slice(0, 12),
-    img: b.img ?? null,
+    img: photos[0] ?? null,
+    type: b.type ?? null, area: clip(b.area ?? '', 80), hours: parseHours(b.hours ?? ''), phone, email, address: clip(b.address ?? '', 200),
+    items: parseItems(b.items ?? ''), audience: clip(b.audience ?? ''), tone: b.tone ?? 'auto', logo: b.logo ?? null,
+    gallery: photos.slice(1), social: social.v, langs: parseLangs(b.langs ?? ''), left,
   };
 }
 

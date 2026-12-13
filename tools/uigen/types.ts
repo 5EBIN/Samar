@@ -6,7 +6,7 @@ import type { Goal } from './gen';
 export const TYPE_IDS = ['cafe', 'restaurant', 'clinic', 'salon', 'shop', 'gym', 'tutor', 'event', 'portfolio', 'saas', 'agency', 'nonprofit'] as const;
 export type TypeId = (typeof TYPE_IDS)[number];
 
-export type SampleBrief = { name: string; tag: string; sub: string; feats: [string, string][]; goal: Goal };
+export type SampleBrief = { name: string; tag: string; sub: string; feats: [string, string][]; goal: Goal; area?: string; hours?: string; items?: string; audience?: string; langs?: string };
 
 /** Display names, in picker order. */
 export const TYPE_NAMES: Record<TypeId, string> = {
@@ -16,13 +16,18 @@ export const TYPE_NAMES: Record<TypeId, string> = {
 
 /** One made-up sample per type, written for Localkit. Names are invented; none is a real business. */
 export const SAMPLES: Record<TypeId, SampleBrief> = {
-  cafe: { name: 'Corner Bean', tag: 'Coffee, fresh bakes and a quiet table', sub: 'A neighbourhood café with single-origin coffee, pastries baked each morning and space to read or work.', goal: 'lead',
+  cafe: { name: 'Corner Bean', tag: 'Coffee, fresh bakes and a quiet table', sub: 'A neighbourhood café with single-origin coffee, pastries baked each morning and space to read or work.', goal: 'visit',
+    area: 'Old Town', hours: 'Mon–Fri: 7 am – 6 pm\nSat–Sun: 8 am – 4 pm', audience: 'Neighbours, students and anyone who works from a laptop.',
+    items: 'Flat white | 14\nCold brew | 16\nAlmond croissant | 12\nBanana bread | 10',
     feats: [['Coffee', 'Espresso, filter and cold brew from small roasters.'], ['Bakery', 'Croissants, cookies and banana bread from 7 am.'], ['Breakfast', 'Eggs, granola and toast until noon.'], ['Work-friendly', 'Wi-Fi, sockets and long tables.']] },
-  restaurant: { name: 'Olive & Ember', tag: 'Wood-fired plates to share', sub: 'A family-run restaurant cooking seasonal dishes over an open fire, with a garden terrace for long dinners.', goal: 'lead',
+  restaurant: { name: 'Olive & Ember', tag: 'Wood-fired plates to share', sub: 'A family-run restaurant cooking seasonal dishes over an open fire, with a garden terrace for long dinners.', goal: 'book',
+    area: 'Riverside', hours: 'Tue–Thu: 6 pm – 11 pm\nFri–Sun: 12 pm – 11 pm',
     feats: [['Wood-fired', 'Flatbreads, vegetables and grills from the oven.'], ['Seasonal menu', 'Changes with what the market brings.'], ['Terrace', 'Garden seating when the weather is kind.'], ['Private dining', 'A room for up to 16 guests.']] },
-  clinic: { name: 'Harbourside Clinic', tag: 'Family doctors, open seven days', sub: 'GPs and nurses for every age, with same-day appointments and on-site tests.', goal: 'lead',
+  clinic: { name: 'Harbourside Clinic', tag: 'Family doctors, open seven days', sub: 'GPs and nurses for every age, with same-day appointments and on-site tests.', goal: 'book',
+    area: 'Harbour district', hours: 'Every day: 8 am – 8 pm', audience: 'Families, older patients and anyone who needs a doctor today.',
     feats: [['Same-day visits', 'Book in the morning, be seen today.'], ['Children', 'Check-ups and vaccinations from birth.'], ['Tests on site', 'Blood tests with results the next day.'], ['Video follow-ups', 'Talk to your doctor from home.'], ['Health checks', 'Yearly check-ups for adults.'], ['Repeat requests', 'Ask for repeat prescriptions online.']] },
-  salon: { name: 'Studio Fern', tag: 'Cuts, colour and calm', sub: 'A small hair salon for precise cuts, natural colour and treatments, in a bright room with no rush.', goal: 'lead',
+  salon: { name: 'Studio Fern', tag: 'Cuts, colour and calm', sub: 'A small hair salon for precise cuts, natural colour and treatments, in a bright room with no rush.', goal: 'book',
+    hours: 'Tue–Sat: 9 am – 7 pm', items: 'Cut and finish | from 45\nGloss | 30\nBalayage | from 120',
     feats: [['Cuts', 'Restyles and trims for every hair type.'], ['Colour', 'Balayage, gloss and grey blending.'], ['Treatments', 'Repair and smoothing care.']] },
   shop: { name: 'Paper & Pine', tag: 'Stationery made to be used', sub: 'Notebooks, pens and desk goods chosen for how they write and how long they last, posted from our small shop.', goal: 'sell',
     feats: [['Notebooks', 'Dotted, lined and plain, in three sizes.'], ['Pens', 'Fountain pens, gel pens and refills.'], ['Gift wrap', 'Wrapped by hand with a note.'], ['Fast post', 'Orders leave the next working day.']] },
@@ -40,4 +45,21 @@ export const SAMPLES: Record<TypeId, SampleBrief> = {
     feats: [['Brand identity', 'Logos, type and colour that work everywhere.'], ['Websites', 'Fast sites your team can edit.'], ['Launch campaigns', 'Ads and content for the first months.'], ['Workshops', 'Agree goals and audience before we design.']] },
   nonprofit: { name: 'Green Shelf Food Bank', tag: 'Food for every neighbour who needs it', sub: 'A volunteer-run food bank collecting surplus food and sharing it with families each week.', goal: 'lead',
     feats: [['Weekly parcels', 'Food parcels for families every Saturday.'], ['Volunteer', 'Help sort, pack and deliver.'], ['Donate food', 'Drop off at our hall or a partner shop.']] },
+};
+
+/** Types with a place people come to (opening hours and "Visit us" make sense). */
+const PLACE = new Set<TypeId>(['cafe', 'restaurant', 'clinic', 'salon', 'shop', 'gym', 'tutor', 'event', 'nonprofit']);
+const ITEMS: Partial<Record<TypeId, [string, string]>> = {
+  cafe: ['On the menu', 'Menu'], restaurant: ['Menu', 'Menu'], clinic: ['Services', 'Services'], salon: ['Services and prices', 'Prices'],
+  shop: ['Products', 'Products'], gym: ['Memberships and classes', 'Prices'], tutor: ['Lessons and fees', 'Lessons'], event: ['Tickets', 'Tickets'],
+  portfolio: ['Services', 'Services'], saas: ['Prices', 'Prices'], agency: ['Services', 'Services'], nonprofit: ['Ways to help', 'Help'],
+};
+const ABOUT: Partial<Record<TypeId, string>> = { clinic: 'Who we care for', tutor: 'Who we teach', nonprofit: 'Who we help', event: "Who it's for", agency: 'Who we work with', portfolio: 'Who I work with' };
+/** Neutral headings by business type (copy patterns; the recipes in group 3 add more). */
+export const COPY = {
+  itemsHead: (t: TypeId | null) => (t && ITEMS[t]?.[0]) || 'Services and prices',
+  itemsNav: (t: TypeId | null) => (t && ITEMS[t]?.[1]) || 'Services',
+  aboutHead: (t: TypeId | null) => (t && ABOUT[t]) || "Who it's for",
+  visitHead: (t: TypeId | null, area: string) => (!t || PLACE.has(t) ? (area ? `Visit us in ${area}` : 'Visit us') : 'Contact'),
+  visitNav: (t: TypeId | null) => (!t || PLACE.has(t) ? 'Visit' : 'Contact'),
 };

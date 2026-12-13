@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom';
 import { parseCsv } from '@/lib/csv';
 import { faceCss, familiesOf, toBase64, woff2Url } from '@/tools/uigen/fonts';
 import {
-  available, bentoClass, build, BUTTONS, cols, content, css, csvCell, fillCss, cssVars, exportDoc, FAM, famFor, fromCsv, hex2lch, L, missing, mood, page, plans,
+  available, bentoClass, build, BUTTONS, cols, content, css, csvCell, fillCss, briefCss, cssVars, exportDoc, FAM, famFor, fromCsv, hex2lch, L, missing, mood, page, plans,
   sectionCount, slotCss, theme, tokens, toCsv, type Brief as GenBrief, type Content, type CsvContent, type FamilyId, type Goal,
 } from '@/tools/uigen/gen';
 import { applyCsv, DEFAULTS, EMPTY, generate, isSample, nextSeed, Options, sampleFields, uigen } from '@/tools/uigen/tool';
@@ -43,8 +43,9 @@ describe('ported from the demo', () => {
     expect(sha(css(theme(250, 'clean', false, null), FAM.clean, 1.25))).toBe(golden.css.clean);
     expect(sha(css(theme(75, 'editorial', true, 0.12), FAM.editorial, 1.333))).toBe(golden.css.editorial);
   });
-  it('29 sections, mood and style from the brief', () => {
-    expect(sectionCount()).toBe(29);
+  it('39 sections, mood and style from the brief', () => {
+    // 29 from the demo, plus 10 for the fuller brief (about 2, services or menu 3, photos 2, visit or contact 3).
+    expect(sectionCount()).toBe(39);
     expect(mood('Ledgerly bookkeeping')).toEqual([250, 'trust']);
     expect(mood('nothing in particular')).toEqual([255, 'neutral']);
     expect(famFor('trust', 'Ledgerly')).toBe('clean');
@@ -109,7 +110,8 @@ describe('pages hold only what the brief gives (Sebin, 2026-12-13)', () => {
     const names = new Set<string>();
     for (const t of TYPE_IDS) {
       const s = SAMPLES[t], f = sampleFields(t);
-      expect(Object.keys(s).sort()).toEqual(['feats', 'goal', 'name', 'sub', 'tag']);
+      expect(Object.keys(s)).toEqual(expect.arrayContaining(['feats', 'goal', 'name', 'sub', 'tag']));
+      for (const k of Object.keys(s)) expect(['feats', 'goal', 'name', 'sub', 'tag', 'area', 'hours', 'items', 'audience', 'langs']).toContain(k);
       expect(f.type).toBe(t);
       expect(isSample({ ...f })).toBe(true);
       expect(isSample({ ...f, name: f.name + 'x' })).toBe(false);
@@ -145,12 +147,16 @@ describe('pages hold only what the brief gives (Sebin, 2026-12-13)', () => {
     expect(build('clean', none, 7)).toHaveLength(4);
     expect(build('editorial', none, 7)).toHaveLength(6);
     expect(build('bold', none, 7)).toHaveLength(6);
-    expect(missing(none)).toEqual(['features', 'customer quotes', 'stats', 'questions', 'customer logos', 'plans']);
-    expect(generate({ ...EMPTY, goal: 'sell', style: 'clean' }).info).toBe('Matched mood: neutral (hue 255) · style: Clean · 4 distinct picks. Only 4 different pages fit this brief; add features, customer quotes, stats, questions, customer logos or plans for more.');
+    expect(missing(none)).toEqual(['features', 'customer quotes', 'stats', 'questions', 'customer logos', 'plans', 'services with prices', 'photos', 'an audience']);
+    expect(generate({ ...EMPTY, goal: 'sell', style: 'clean' }).info).toBe('Matched mood: neutral (hue 255) · style: Clean · 4 distinct picks. Only 4 different pages fit this brief; add features, customer quotes, stats, questions, customer logos, plans, services with prices, photos or an audience for more.');
     // One feature is enough for six in every style.
     const one = content({ name: 'A', tag: '', sub: '', features: 'Only: one', goal: 'lead' });
     for (const f of FAMS) expect(build(f, one, 7)).toHaveLength(6);
-    expect(missing(FULL)).toEqual([]);
+    // The demo's sections are all filled in FULL; the fuller brief's three are named until they are given too.
+    expect(missing(FULL)).toEqual(['services with prices', 'photos', 'an audience']);
+    const px = { src: 'data:image/png;base64,iVBORw0KGgo=', w: 800, h: 600, alt: '' };
+    const all = content({ ...brief(BRIEFS[0]!, PROOF), items: 'Setup | 99', audience: 'Small teams', photos: [px, px, px] });
+    expect(missing(all)).toEqual([]);
   });
   it('the grammar uses only sections with content; pricing needs plans and sign-ups, after the quote when there is one', () => {
     expect(plans(new Set())).toEqual([[]]);
@@ -167,22 +173,24 @@ describe('pages hold only what the brief gives (Sebin, 2026-12-13)', () => {
     for (const x of cs) expect(x.key.some(k => k.startsWith('price:'))).toBe(true);
   });
   it('the image slot: the user\'s own picture, or a plain box of the intended size', () => {
-    const slot = toHtml(L.hero.split!.h(FULL, { kinds: [] }));
+    const slot = toHtml(L.hero.split!.h(FULL, { kinds: [], h1: null, h2: null }));
     expect(slot).toContain('<div class="slot r43"><b>Add your image</b><span>1200 × 900 px</span></div>');
     const src = 'data:image/png;base64,iVBORw0KGgo=';
-    const own = toHtml(L.hero.center!.h({ ...FULL, img: { src, w: 640, h: 480, alt: '' } }, { kinds: [] }));
+    const own = toHtml(L.hero.center!.h({ ...FULL, img: { src, w: 640, h: 480, alt: '' } }, { kinds: [], h1: null, h2: null }));
     expect(own).toContain(`<img class="im" src="${src}" alt="Shiftboard" width="640" height="480">`);
     expect(own).not.toContain('slot');
     expect(slotCss()).toContain('.pg .slot{');
     // Nothing of the bar-chart mock is left in any section.
-    for (const k of Object.values(L)) for (const v of Object.values(k)) expect(toHtml(v.h(FULL, { kinds: ['feat', 'quote', 'price', 'faq'] }))).not.toMatch(/class="(mk|ml|mh)/);
+    for (const k of Object.values(L)) for (const v of Object.values(k)) expect(toHtml(v.h(FULL, { kinds: ['feat', 'quote', 'price', 'faq'], h1: null, h2: null }))).not.toMatch(/class="(mk|ml|mh)/);
   });
   it('nav and footer link only to the sections the page has', () => {
     const c = content(brief(BRIEFS[1]!));
     const x = build('clean', c, 7)[0]!;
     const html = toHtml(page(c, x, 'clean', 250, false, null).tree);
-    expect(html).toContain('<span class="nl"><a>Features</a></span>');
-    expect(html).not.toMatch(/<a>(Pricing|Reviews|Questions|Product|Customers|Log in)<\/a>/);
+    expect(html).toContain('<span class="nl"><a href="#features">Features</a></span>');
+    expect(html).not.toMatch(/>(Pricing|Reviews|Questions|Product|Customers|Log in)<\/a>/);
+    // Every link to a section lands on a section of this page.
+    for (const [, id] of html.matchAll(/href="#([a-z-]+)"/g)) expect(html).toContain(`id="${id}"`);
     expect(html).toContain('<small>© Marina Family Clinic</small>');
   });
 });
@@ -240,7 +248,12 @@ describe('content is text, never markup', () => {
   it('the page markup has no style attribute, no script and only allowed attributes', () => {
     const body = new JSDOM(toHtml(p.tree)).window.document.body;
     expect(body.querySelectorAll('script,style,img,[style]')).toHaveLength(0);
-    expect(new Set([...body.querySelectorAll('*')].flatMap(e => [...e.attributes].map(a => a.name)))).toEqual(new Set(['class']));
+    // class, plus id on sections and href on links to them (the fuller brief adds in-page links). No other address.
+    expect(new Set([...body.querySelectorAll('*')].flatMap(e => [...e.attributes].map(a => a.name)))).toEqual(new Set(['class', 'href', 'id']));
+    const hrefs = [...body.querySelectorAll('[href]')].map(e => e.getAttribute('href')!);
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const u of hrefs) { expect(u).toMatch(/^#[a-z]/); expect(body.querySelector(u)).not.toBeNull(); }
+    expect([...body.querySelectorAll('[href]')].every(e => e.tagName === 'A')).toBe(true);
   });
   it('refuses tags and attributes outside the allow-list, and any image but an inline PNG, JPEG, WebP or GIF', () => {
     expect(() => toHtml(h('div', { onclick: 'x' }))).toThrow('Attribute not allowed');
@@ -283,7 +296,8 @@ describe('content CSV', () => {
   it('round-trips every field, the brief\'s button text included', () => {
     const c = { ...FULL, button: 'Join now' };
     const back = fromCsv(parseCsv(toCsv(c)));
-    expect(back).toEqual({ name: c.name, tag: c.tag, sub: c.sub, button: 'Join now', feats: c.feats, stats: c.stats, quotes: c.quotes, plans: c.plans, faqs: c.faqs, logos: c.logos });
+    expect(back).toEqual({ name: c.name, tag: c.tag, sub: c.sub, button: 'Join now', feats: c.feats, stats: c.stats, quotes: c.quotes, plans: c.plans, faqs: c.faqs, logos: c.logos,
+      brief: { type: '', area: '', audience: '', tone: '', languages: '', phone: '', email: '', address: '' } });
     // Without its own button text the CSV keeps the cell empty, so a later change of goal still changes the button.
     expect(toCsv(FULL)).toContain('cta,button,\n');
   });
@@ -349,16 +363,16 @@ describe('tool', () => {
     expect([0, 1, 2, 3].map(i => bentoClass(i, 4))).toEqual(['cd n0', 'cd n1', 'cd n2', 'cd n3 last']);
     expect(bentoClass(3, 5)).toBe('cd n3');
     const grid = (c: Content, kind: 'feat' | 'faq') => {
-      const html = toHtml(L[kind].grid!.h(c, { kinds: [] }));
+      const html = toHtml(L[kind].grid!.h(c, { kinds: [], h1: null, h2: null }));
       return html.match(/class="g (c\d)"/)![1];
     };
     const five = { ...FULL, feats: FULL.feats.slice(0, 5) };
     expect(grid(five, 'feat')).toBe('c5');
     expect(grid({ ...FULL, faqs: [...FULL.faqs, ['Third?', 'Yes.']] }, 'faq')).toBe('c1');
     expect(grid(FULL, 'faq')).toBe('c2');
-    expect(toHtml(L.feat.bento!.h({ ...FULL, feats: FULL.feats.slice(0, 4) }, { kinds: [] }))).toContain('class="cd n3 last"');
+    expect(toHtml(L.feat.bento!.h({ ...FULL, feats: FULL.feats.slice(0, 4) }, { kinds: [], h1: null, h2: null }))).toContain('class="cd n3 last"');
     const css = page(FULL, build('bold', FULL, 7)[0]!, 'bold', 250, false, null).css;
-    expect(css.endsWith(fillCss() + slotCss())).toBe(true);
+    expect(css.endsWith(fillCss() + slotCss() + briefCss())).toBe(true);
     expect(fillCss()).toContain('.pg .c5{grid-template-columns:repeat(6,minmax(0,1fr))}');
     expect(fillCss()).toContain('.pg .bn .n3.last{grid-column:span 3}');
   });

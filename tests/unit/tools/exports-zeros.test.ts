@@ -13,7 +13,7 @@ import { excel } from '@/tools/excel/tool';
 import { jsoncsv } from '@/tools/jsoncsv/tool';
 import { nps } from '@/tools/nps/tool';
 import { forRag, toCsv as survCsv, type Comment } from '@/tools/survtext/tool';
-import { toCsv as pageCsv, type Content } from '@/tools/uigen/gen';
+import { content, toCsv as pageCsv } from '@/tools/uigen/gen';
 import { fakeCtx, inFile, nodeCtx } from '../../helpers-tools';
 
 const enc = (s: string) => new TextEncoder().encode(s);
@@ -98,9 +98,10 @@ describe('exports keep leading zeros as text and guard formulas', () => {
     }
   });
   it('Landing page generator content CSV', () => {
-    const c = { name: '007 Café', tag: '=1+1', sub: '', button: '', feats: [['01234', 'x']], stats: [], quotes: [], plans: [], faqs: [], logos: [] } as unknown as Content;
+    // Built with content() (was a hand-made partial Content), so the fuller brief's fields are checked too.
+    const c = content({ name: '007 Café', tag: '=1+1', sub: '', features: '01234: x', goal: 'lead', area: '007', address: '0042 Lane', items: '0012 | 05' });
     const cells = parseCsv(pageCsv(c)).flat();
-    expect(cells).toEqual(expect.arrayContaining(['007 Café', '01234', "'=1+1"]));
+    expect(cells).toEqual(expect.arrayContaining(['007 Café', '01234', "'=1+1", '007', '0042 Lane', '0012', '05']));
   });
   it('the shared writer guards negative numbers too (DUET check 7), so -5 is written as text', () => {
     expect(rowsToCsv([['-5', '007']])).toBe("'-5,007\n");

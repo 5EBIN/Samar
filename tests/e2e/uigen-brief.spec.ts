@@ -1,0 +1,59 @@
+import fs from 'node:fs';
+import { expect, test } from '@playwright/test';
+
+// The fuller brief (Sebin, 2026-12-13, group 2): optional fields, links that work, nothing for an empty field.
+test('Landing page generator: the fuller brief adds hours, menu, contact links, logo and photos; empty fields add nothing', async ({ page, baseURL }) => {
+  test.setTimeout(90_000);
+  const off: string[] = [];
+  page.on('request', r => { const u = new URL(r.url()); if (u.origin !== new URL(baseURL!).origin && !['blob:', 'data:'].includes(u.protocol)) off.push(r.url()); });
+  await page.goto('/featured/landing-page-generator');
+  await expect(page.locator('.ugt')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Clear sample' }).click();
+  await page.locator('#ugty').selectOption('salon');
+  await page.locator('#ugn').fill('Studio Lumen');
+  await page.locator('#ugt').fill('Hair, colour and calm in Jumeirah');
+  await page.locator('#ugf').fill('Cuts: For every hair type.\nColour: Natural tones.');
+  await page.locator('#ugg').selectOption('book');
+  await page.getByText('Place and contact').click();
+  await page.locator('#uga').fill('Jumeirah');
+  await page.locator('#ugh').fill('Tue–Sat: 9 am – 7 pm\nSun | closed');
+  await page.locator('#ugp').fill('+971 4 555 0100');
+  await page.locator('#uge').fill('hello@lumen.example');
+  await page.locator('#ugl').fill('English and Arabic');
+  await page.getByText('Services or menu with prices').click();
+  await page.locator('#ugit').fill('Cut and finish | 180\nGloss | 120 | 30 minutes');
+  await page.getByText('Social links').click();
+  await page.locator('#ugso').fill('instagram.com/lumen\njavascript:alert(1)');
+  await page.locator('#uglf').setInputFiles('tests/fixtures/real-world/web/coffee.png');
+  await page.locator('#ugif').setInputFiles(['tests/fixtures/real-world/web/coffee.png', 'tests/fixtures/real-world/web/coffee.png', 'tests/fixtures/real-world/web/coffee.png']);
+  await expect(page.getByText('3. 600 × 400 px')).toBeVisible();
+  await page.getByRole('button', { name: 'Generate', exact: true }).click();
+  await expect(page.locator('.ug2 > p.note').first()).toContainText('Left out: social link: “javascript:alert(1)” is not an https web address');
+
+  const pv = await page.locator('.ugpv').evaluate(el => {
+    const r = el.shadowRoot!;
+    return { k: r.querySelector('.hero .k')?.textContent, b1: r.querySelector('.hero .b1')?.getAttribute('href'), b1t: r.querySelector('.hero .b1')?.textContent,
+      tel: r.querySelectorAll('a[href="tel:+97145550100"]').length, mail: r.querySelectorAll('a[href="mailto:hello@lumen.example"]').length,
+      ig: r.querySelectorAll('a[href="https://instagram.com/lumen"]').length, js: r.querySelectorAll('a[href^="javascript"]').length,
+      logo: r.querySelectorAll('.lgi').length, photos: r.querySelectorAll('#photos .ph').length, visit: !!r.querySelector('#visit'), items: r.querySelector('#services')?.textContent ?? '' };
+  });
+  expect(pv).toMatchObject({ k: 'Jumeirah', b1: 'tel:+97145550100', b1t: 'Book now', js: 0, photos: 2, visit: true });
+  expect(pv.tel).toBeGreaterThan(0); expect(pv.mail).toBe(1); expect(pv.ig).toBe(1); expect(pv.logo).toBeGreaterThan(0);
+  expect(pv.items).toContain('Gloss');
+
+  const html = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export HTML' }).click();
+  const doc = fs.readFileSync((await (await html).path())!, 'utf8');
+  expect(doc).toContain('href="tel:+97145550100"');
+  expect(doc).not.toMatch(/https?:\/\/(?!instagram\.com\/lumen")/);
+  expect(doc).not.toMatch(/<script|javascript:/i);
+
+  // The content CSV carries the brief and fills the form again.
+  const csv = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export CSV' }).click();
+  const text = fs.readFileSync((await (await csv).path())!, 'utf8');
+  expect(text).toContain('brand,area,Jumeirah');
+  expect(text).toContain('hours 1,days,Tue–Sat\nhours 1,time,9 am – 7 pm');
+  expect(text).toContain('item 2,note,30 minutes');
+  expect(off).toEqual([]);
+});

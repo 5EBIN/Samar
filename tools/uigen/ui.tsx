@@ -9,13 +9,16 @@ import { browserCtx, errorText } from '@/core/run';
 import { copyText, saveFile, toast } from '@/core/save';
 import { checkInput } from '../types';
 import { embeddedFonts, familiesOf } from './fonts';
-import { cssVars, exportDoc, fileBase, sectionCount, tokens, toCsv, type CsvContent, type Img, type Page } from './gen';
-import { applyCsv, DEFAULTS, EMPTY, generate, isSample, nextSeed, sampleFields, uigen, type Options } from './tool';
+import { BUTTONS, cssVars, exportDoc, fileBase, sectionCount, tokens, toCsv, type CsvContent, type Img, type Page } from './gen';
+import { applyCsv, DEFAULTS, EMPTY, generate, isSample, nextSeed, sampleFields, uigen, type Media, type Options } from './tool';
+import { TONES } from './brief';
 import { TYPE_IDS, TYPE_NAMES, type TypeId } from './types';
 import { IMG_SRC, toDom } from './vdom';
 
 const DESK = 1280;
-/** The user's own picture for the hero: read on the device, never sent anywhere, at most 4 MB. */
+/** The user's own pictures (photos and logo): read on the device, never sent anywhere, at most 4 MB each. The first
+ * photo leads the page; up to 7 more fill the photo section. */
+export const MAX_PHOTOS = 8;
 export const IMG_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 export const MAX_IMG = 4 * 1024 * 1024;
 async function readImage(f: File): Promise<Img> {
@@ -75,7 +78,9 @@ export default function LandingPageGenerator({ name }: { name: string }) {
   const [auto, setAuto] = useState(true);
   const [colour, setColour] = useState('#2563eb');
   const [extra, setExtra] = useState<CsvContent | undefined>();
-  const [img, setImg] = useState<Img | null>(null);
+  const [photos, setPhotos] = useState<Img[]>([]);
+  const [logo, setLogo] = useState<Img | null>(null);
+  const media: Media = useMemo(() => ({ photos, logo }), [photos, logo]);
   const [opts, setOpts] = useState<Options>(DEFAULTS);
   const [sel, setSel] = useState(0);
   const [view, setView] = useState<'desk' | 'phone'>('desk');
@@ -83,21 +88,27 @@ export default function LandingPageGenerator({ name }: { name: string }) {
   const [msg, setMsg] = useState<MsgState>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const imgRef = useRef<HTMLInputElement>(null);
+  const logoRef = useRef<HTMLInputElement>(null);
   const timer = useRef(0);
 
   const hydrated = useHydrated();
   const gen = useMemo(() => {
     const t0 = performance.now();
-    try { const g = generate(opts, extra, img); return { ...g, ms: Math.round(performance.now() - t0), err: '' }; }
+    try { const g = generate(opts, extra, media); return { ...g, ms: Math.round(performance.now() - t0), err: '' }; }
     catch (e) { return { content: null, fam: null, results: [], info: '', ms: 0, err: errorText(e) }; }
-  }, [opts, extra, img]);
+  }, [opts, extra, media]);
   const r = gen.results[sel];
 
   const regenerate = (o: Partial<Options> = {}) => {
     const next = { ...form, colour: auto ? null : colour, ...o, pick: 0 };
     setForm(next); setOpts(next); setSel(0); setMsg(null);
   };
-  const set = <K extends keyof Options>(k: K, v: Options[K]) => setForm(f => ({ ...f, [k]: v }));
+  /** The first edit of a sample's name, headline, offer or features starts the user's own brief: the sample's
+   * made-up hours, menu, area, audience and languages go with it, so they never land on the user's page. */
+  const set = <K extends keyof Options>(k: K, v: Options[K]) => setForm(f => {
+    const own = isSample(f) && ['name', 'tag', 'sub', 'features'].includes(k);
+    return { ...f, ...(own ? { area: '', hours: '', items: '', audience: '', langs: '' } : {}), [k]: v };
+  });
 
   const importCsv = async (f: File | undefined) => {
     if (!f) return;
@@ -109,15 +120,26 @@ export default function LandingPageGenerator({ name }: { name: string }) {
     } catch (e) { setMsg({ kind: 'err', text: e instanceof Error && e.name === 'ToolError' ? e.message : 'Could not read that CSV.' }); }
   };
 
-  const pickImage = async (f: File | undefined) => {
+  const pickPhotos = async (fs: File[]) => {
+    if (!fs.length) return;
+    try {
+      const room = MAX_PHOTOS - photos.length;
+      if (room <= 0) throw new Error(`Up to ${MAX_PHOTOS} photos. Remove one to add another.`);
+      const add: Img[] = [];
+      for (const f of fs.slice(0, room)) add.push(await readImage(f));
+      setPhotos(p => [...p, ...add].slice(0, MAX_PHOTOS)); setSel(0); setMsg(null);
+      toast(fs.length > room ? `Added ${add.length} of ${fs.length} photos (up to ${MAX_PHOTOS}).` : add.length === 1 ? 'Photo added from ' + fs[0]!.name : `${add.length} photos added`);
+    } catch (e) { setMsg({ kind: 'err', text: e instanceof Error ? e.message : 'Could not read that image.' }); }
+  };
+  const pickLogo = async (f: File | undefined) => {
     if (!f) return;
-    try { setImg(await readImage(f)); setSel(0); setMsg(null); toast('Image added from ' + f.name); }
+    try { setLogo(await readImage(f)); setSel(0); setMsg(null); toast('Logo added from ' + f.name); }
     catch (e) { setMsg({ kind: 'err', text: e instanceof Error ? e.message : 'Could not read that image.' }); }
   };
   const sample = isSample(opts);
   /** A new type swaps in its own sample while the form still holds a sample (or is empty); your own words stay. */
   const pickType = (t: TypeId) => {
-    const empty = !form.name && !form.tag && !form.sub && !form.features;
+    const empty = !form.name && !form.tag && !form.sub && !form.features && !form.area && !form.hours && !form.items && !form.audience && !form.langs;
     if (isSample(form) || empty) { setExtra(undefined); regenerate({ ...sampleFields(t) }); } else regenerate({ type: t });
   };
 
@@ -140,19 +162,55 @@ export default function LandingPageGenerator({ name }: { name: string }) {
         <div className="card stack ug2">
           <div><label htmlFor="ugty">Business type</label><select id="ugty" className="field" value={form.type} onChange={e => pickType(e.target.value as TypeId)}>{TYPE_IDS.map(t => <option key={t} value={t}>{TYPE_NAMES[t]}</option>)}</select></div>
           {sample ? <div className="spread ugsam"><p className="note m0">Sample brief ({TYPE_NAMES[opts.type]}): {opts.name} is made up. Replace it with your own.</p><button className="btn sm" onClick={() => { const e = { ...EMPTY, type: form.type, goal: form.goal }; setExtra(undefined); setForm(e); setOpts(e); setSel(0); setMsg(null); }}>Clear sample</button></div> : null}
-          <div><label htmlFor="ugn">Product name</label><input id="ugn" className="field" maxLength={300} value={form.name} onChange={e => set('name', e.target.value)} /></div>
+          <div className="note m0">Every field is optional. A field you leave empty adds nothing to the page.</div>
+          <div><label htmlFor="ugn">Business name</label><input id="ugn" className="field" maxLength={300} value={form.name} onChange={e => set('name', e.target.value)} /></div>
           <div><label htmlFor="ugt">Headline</label><input id="ugt" className="field" maxLength={300} value={form.tag} onChange={e => set('tag', e.target.value)} /></div>
-          <div><label htmlFor="ugs">One-line description</label><textarea id="ugs" className="ugta" maxLength={1000} value={form.sub} onChange={e => set('sub', e.target.value)} /></div>
+          <div><label htmlFor="ugs">One-line offer</label><textarea id="ugs" className="ugta" maxLength={1000} value={form.sub} onChange={e => set('sub', e.target.value)} /></div>
           <div><label htmlFor="ugf">Features <span className="note inl">one per line, Title: description</span></label><textarea id="ugf" className="ugtb" maxLength={4000} value={form.features} onChange={e => set('features', e.target.value)} /></div>
           <div className="row">
-            <div className="grow"><label htmlFor="ugg">Goal</label><select id="ugg" className="field" value={form.goal} onChange={e => regenerate({ goal: e.target.value as Options['goal'] })}><option value="sell">Sign-ups</option><option value="lead">Leads, no pricing</option></select></div>
-            <div className="grow"><label htmlFor="ugb">Button text <span className="note inl">optional</span></label><input id="ugb" className="field" maxLength={40} placeholder={form.goal === 'sell' ? 'Start free' : 'Contact us'} value={form.button} onChange={e => set('button', e.target.value)} /></div>
+            <div className="grow"><label htmlFor="ugg">Goal</label><select id="ugg" className="field" value={form.goal} onChange={e => regenerate({ goal: e.target.value as Options['goal'] })}><option value="sell">Sign-ups</option><option value="lead">Leads, no pricing</option><option value="visit">Visits to your place</option><option value="book">Bookings</option></select></div>
+            <div className="grow"><label htmlFor="ugb">Button text <span className="note inl">your call to action</span></label><input id="ugb" className="field" maxLength={40} placeholder={BUTTONS[form.goal][0]} value={form.button} onChange={e => set('button', e.target.value)} /></div>
           </div>
-          <div><label htmlFor="ugi">Hero image <span className="note inl">optional, stays on this device</span></label>
+          <details className="ugd" open={!!(form.area || form.hours || form.phone || form.email || form.address || form.langs) || undefined}>
+            <summary>Place and contact</summary>
+            <div className="stack">
+              <div><label htmlFor="uga">Area or location</label><input id="uga" className="field" maxLength={300} placeholder="Old Town" value={form.area} onChange={e => set('area', e.target.value)} /></div>
+              <div><label htmlFor="ugh">Opening hours <span className="note inl">one per line, Days: times</span></label><textarea id="ugh" className="ugta" maxLength={2000} placeholder="Mon–Fri: 8 am – 6 pm" value={form.hours} onChange={e => set('hours', e.target.value)} /></div>
+              <div className="row">
+                <div className="grow"><label htmlFor="ugp">Phone</label><input id="ugp" className="field" type="tel" maxLength={60} value={form.phone} onChange={e => set('phone', e.target.value)} /></div>
+                <div className="grow"><label htmlFor="uge">Email</label><input id="uge" className="field" type="email" maxLength={200} value={form.email} onChange={e => set('email', e.target.value)} /></div>
+              </div>
+              <div><label htmlFor="ugad">Address</label><textarea id="ugad" className="ugta" maxLength={400} value={form.address} onChange={e => set('address', e.target.value)} /></div>
+              <div><label htmlFor="ugl">Languages you speak</label><input id="ugl" className="field" maxLength={300} placeholder="English, Arabic" value={form.langs} onChange={e => set('langs', e.target.value)} /></div>
+            </div>
+          </details>
+          <details className="ugd" open={!!form.items || undefined}>
+            <summary>Services or menu with prices</summary>
+            <div><label htmlFor="ugit">Items <span className="note inl">one per line, Name | price | note</span></label><textarea id="ugit" className="ugtb" maxLength={6000} placeholder="Flat white | 14" value={form.items} onChange={e => set('items', e.target.value)} /></div>
+          </details>
+          <details className="ugd" open={!!form.audience || form.tone !== 'auto' || undefined}>
+            <summary>Audience and tone</summary>
+            <div className="stack">
+              <div><label htmlFor="ugau">Who it's for</label><input id="ugau" className="field" maxLength={600} value={form.audience} onChange={e => set('audience', e.target.value)} /></div>
+              <div><label htmlFor="ugto">Tone</label><select id="ugto" className="field" value={form.tone} onChange={e => regenerate({ tone: e.target.value as Options['tone'] })}>{TONES.map(t => <option key={t} value={t}>{t === 'auto' ? 'Match the brief' : t[0]!.toUpperCase() + t.slice(1)}</option>)}</select></div>
+            </div>
+          </details>
+          <details className="ugd" open={!!form.social || undefined}>
+            <summary>Social links</summary>
+            <div><label htmlFor="ugso">Links <span className="note inl">one https address per line</span></label><textarea id="ugso" className="ugta" maxLength={3000} placeholder="https://instagram.com/yourname" value={form.social} onChange={e => set('social', e.target.value)} /></div>
+          </details>
+          <div><label htmlFor="ugi">Photos <span className="note inl">stay on this device; the first leads the page</span></label>
             <div className="row">
-              <button id="ugi" className="btn sm" onClick={() => imgRef.current?.click()}>{img ? 'Change image' : 'Add image'}</button>
-              {img ? <><span className="note m0">{img.w} × {img.h} px</span><button className="btn sm" onClick={() => setImg(null)}>Remove image</button></> : <span className="note m0">Without one, pages show a box marked Add your image.</span>}
-              <input ref={imgRef} type="file" accept={IMG_TYPES.join(',')} hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; void pickImage(f); }} />
+              <button id="ugi" className="btn sm" disabled={photos.length >= MAX_PHOTOS} onClick={() => imgRef.current?.click()}>Add photos</button>
+              {photos.length ? <button className="btn sm" onClick={() => setPhotos([])}>Remove all photos</button> : <span className="note m0">Without one, pages show a box marked Add your image.</span>}
+              <input ref={imgRef} id="ugif" type="file" multiple accept={IMG_TYPES.join(',')} hidden onChange={e => { const f = [...(e.target.files ?? [])]; e.target.value = ''; void pickPhotos(f); }} />
+            </div>
+            {photos.length ? <ul className="ugph">{photos.map((p, i) => <li key={i}><span className="note m0">{i + 1}. {p.w} × {p.h} px{i === 0 ? ' (hero)' : ''}</span><button className="btn sm" aria-label={`Remove photo ${i + 1}`} onClick={() => setPhotos(ps => ps.filter((_, j) => j !== i))}>Remove</button></li>)}</ul> : null}</div>
+          <div><label htmlFor="uglo">Logo <span className="note inl">stays on this device</span></label>
+            <div className="row">
+              <button id="uglo" className="btn sm" onClick={() => logoRef.current?.click()}>{logo ? 'Change logo' : 'Add logo'}</button>
+              {logo ? <><span className="note m0">{logo.w} × {logo.h} px</span><button className="btn sm" onClick={() => setLogo(null)}>Remove logo</button></> : null}
+              <input ref={logoRef} id="uglf" type="file" accept={IMG_TYPES.join(',')} hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; void pickLogo(f); }} />
             </div></div>
           <div className="row">
             <div className="grow"><label htmlFor="ugy">Style</label><select id="ugy" className="field" value={form.style} onChange={e => regenerate({ style: e.target.value as Options['style'] })}><option value="auto">Match the brief</option><option value="clean">Clean</option><option value="editorial">Editorial</option><option value="bold">Bold</option></select></div>
@@ -173,7 +231,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
             <button className="btn p" onClick={() => regenerate()}>Generate</button>
           </div>
           <p className="note">{gen.info}{gen.info && hydrated ? ` · ${gen.ms} ms` : ''}</p>
-          <p className="note">Pages hold only what you give: stats, customer quotes, logos, plans and questions appear once you add them to the content CSV (Export CSV, fill it in, Import CSV).</p>
+          <p className="note">Pages hold only what you give: stats, customer quotes, customer logos, plans and questions appear once you add them to the content CSV (Export CSV, fill it in, Import CSV).</p>
           <Msg m={msg ?? (gen.err ? { kind: 'err', text: gen.err } : null)} />
         </div>
         <div className="card ug1">
