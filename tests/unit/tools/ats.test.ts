@@ -43,6 +43,9 @@ describe('ATS scoring (the demo\'s method)', () => {
   it('finds requirement lines and evidence lines', () => {
     expect(requirements(SAMPLE_JOB)).toHaveLength(6);
     expect(requirements('Requirements:\n- Nice office\n- Strong Python knowledge for data work')).toEqual(['Strong Python knowledge for data work']);
+    // A number that starts the requirement stays; only the list marker (-, •, *, 1. or 1)) goes.
+    expect(requirements('- 5+ years of experience with TypeScript\n2. 3 years running Postgres in production\n3) Strong SQL knowledge')).toEqual([
+      '5+ years of experience with TypeScript', '3 years running Postgres in production', 'Strong SQL knowledge']);
     expect(evidenceLines(SAMPLE_RESUME).at(-1)).toMatch(/^JavaScript, TypeScript/);
     expect(overlap('Deploy services on AWS with Docker', 'Docker and AWS deployments')).toBeGreaterThan(0.55);
   });

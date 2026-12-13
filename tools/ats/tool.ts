@@ -47,7 +47,7 @@ const matchOf = (s: number): Match => (s >= 0.55 ? 'Strong' : s >= 0.25 ? 'Parti
 
 /** Requirement lines of a job description: list items that read like a requirement. */
 export function requirements(job: string): string[] {
-  return job.split('\n').map(s => s.replace(/^[-•*\d.)\s]+/, '').trim())
+  return job.split('\n').map(s => s.replace(/^\s*(?:[-•*]|\d+[.)])?\s*/, '').trim())
     .filter(s => s.length > 18 && !/^requirements?:?$/i.test(s) && /\b(experience|build|write|strong|deploy|communicat|knowledge|ability|years?|maintain|design|run|own|lead)/i.test(s));
 }
 export const bulletLines = (resume: string) => resume.split('\n').filter(s => /^\s*[-•*]/.test(s)).map(s => s.replace(/^\s*[-•*]\s*/, '').trim());
