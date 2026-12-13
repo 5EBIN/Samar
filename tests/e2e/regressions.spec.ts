@@ -1,5 +1,6 @@
 // Regressions for app bugs found by the real-world test pass (Sebin, 2026-12-13). Each has its own commit.
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { zipSync } from 'fflate';
 
 test.describe('regressions', () => {
@@ -113,6 +114,24 @@ test.describe('regressions', () => {
       const dl = page.waitForEvent('download');
       await save.click();
       expect((await dl).suggestedFilename()).toMatch(c.name);
+    });
+  }
+
+  // Bug 7: Merge PDF, Images to PDF, Merge CSV files and Portfolio PDF maker quietly dropped a file of the wrong type
+  // (a drag and drop ignores the picker's type filter), so the person did not know it was left out.
+  const wrong: { route: string; ok: string; says: string }[] = [
+    { route: '/pdf/merge-pdf', ok: 'tests/fixtures/real-world/made/handbook-12-pages.pdf', says: 'notes.docx is not a PDF, so it was left out.' },
+    { route: '/pdf/images-to-pdf', ok: 'tests/fixtures/real-world/web/rocket.jpg', says: 'notes.docx is not an image, so it was left out.' },
+    { route: '/data/merge-csv-files', ok: 'tests/fixtures/real-world/made/airport-types.csv', says: 'notes.docx is not a CSV or TSV file, so it was left out.' },
+    { route: '/design/portfolio-pdf-maker', ok: 'tests/fixtures/real-world/web/rocket.jpg', says: 'notes.docx is not an image, so it was left out.' },
+  ];
+  for (const c of wrong) {
+    test(`A file of the wrong type is named, not dropped quietly, on ${c.route}`, async ({ page }) => {
+      await page.goto(c.route);
+      await page.waitForFunction(() => { const i = document.querySelector('input[type=file]'); return !!i && Object.keys(i).some(k => k.startsWith('__reactProps')); });
+      await page.locator('input[type=file]').first().setInputFiles([{ name: c.ok.split('/').pop()!, mimeType: c.ok.endsWith('.pdf') ? 'application/pdf' : c.ok.endsWith('.csv') ? 'text/csv' : 'image/jpeg', buffer: readFileSync(c.ok) }, { name: 'notes.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from('PK notes') }]);
+      await expect(page.locator('.msg.warn', { hasText: c.says })).toBeVisible();
+      await expect(page.getByText(c.ok.split('/').pop()!).first()).toBeVisible();
     });
   }
 });

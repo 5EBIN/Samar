@@ -10,6 +10,7 @@ import { errorText, runTool } from '@/core/run';
 import { runEngine } from '@/core/engine-client';
 import { saveFile } from '@/core/save';
 import { accepts } from '../types';
+import { leftOut } from '@/core/left-out';
 import { pdfmerge } from './tool';
 
 const isPdf = (f: File) => accepts(pdfmerge.accepts, f);
@@ -18,6 +19,7 @@ export default function MergePdf({ name }: { name: string }) {
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState<'' | 'merge' | 'sample'>('');
   const [msg, setMsg] = useState<MsgState>(null);
+  const [left, setLeft] = useState<MsgState>(null);
   useEffect(() => { const f = takeHandFile(pdfmerge.accepts); if (f) setFiles([f]); }, []);
 
   const merge = async () => {
@@ -45,8 +47,9 @@ export default function MergePdf({ name }: { name: string }) {
       <ToolHead name={name} sub="Drop two or more PDFs, put them in order, merge. Nothing is uploaded." />
       <div className="work">
         <div className="card">
-          <Dropzone accept=".pdf,application/pdf" multiple title="Drop PDFs here" hint="or tap to choose several" onFiles={fs => setFiles(cur => [...cur, ...fs.filter(isPdf)])} />
+          <Dropzone accept=".pdf,application/pdf" multiple title="Drop PDFs here" hint="or tap to choose several" onFiles={fs => { const r = leftOut(fs, isPdf, 'a PDF'); setFiles(cur => [...cur, ...r.keep]); setLeft(r.message ? { kind: 'warn', text: r.message } : null); }} />
           <FileList files={files} reorder onChange={setFiles} />
+          <Msg m={left} />
         </div>
         <div className="card stack">
           <div className="stats">

@@ -10,6 +10,7 @@ import { errorText } from '@/core/run';
 import { saveFile } from '@/core/save';
 import { rowsToCsv } from '@/lib/csv';
 import { accepts } from '../types';
+import { leftOut } from '@/core/left-out';
 import { csvmerge, mergeCsv, sampleFiles } from './tool';
 
 const asFiles = () => sampleFiles().map(([n, t]) => new File([t], n, { type: 'text/csv' }));
@@ -19,6 +20,7 @@ export default function MergeCsv({ name }: { name: string }) {
   const [texts, setTexts] = useState<[string, string][]>([]);
   const [opts, setOpts] = useState({ source: true, dedupe: false });
   const [msg, setMsg] = useState<MsgState>(null);
+  const [left, setLeft] = useState<MsgState>(null);
   useEffect(() => { const f = takeHandFile(['.csv', 'text/csv']); setFiles(f ? [f] : asFiles()); }, []);
   useEffect(() => {
     let live = true;
@@ -44,8 +46,9 @@ export default function MergeCsv({ name }: { name: string }) {
         </div>
         <div className="card stack">
           <Dropzone accept=".csv,.tsv,text/csv" multiple title="Drop CSV files" hint="or tap to choose several"
-            onFiles={fs => setFiles(cur => [...cur, ...fs.filter(f => accepts(csvmerge.accepts, f))])} />
+            onFiles={fs => { const r = leftOut(fs, (f: File) => accepts(csvmerge.accepts, f), 'a CSV or TSV file'); setFiles(cur => [...cur, ...r.keep]); setLeft(r.message ? { kind: 'warn', text: r.message } : null); }} />
           <FileList files={files} reorder onChange={setFiles} />
+          <Msg m={left} />
           {box('source', 'Add a source file column')}
           {box('dedupe', 'Remove duplicate rows')}
           <div className="row">

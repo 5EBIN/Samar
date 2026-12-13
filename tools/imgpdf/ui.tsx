@@ -9,6 +9,7 @@ import { takeHandFile } from '@/core/handoff';
 import { errorText, runTool } from '@/core/run';
 import { saveFile } from '@/core/save';
 import { accepts } from '../types';
+import { leftOut } from '@/core/left-out';
 import { imgpdf, type Options } from './tool';
 
 const isImage = (f: File) => accepts(imgpdf.accepts, f);
@@ -20,6 +21,7 @@ export default function ImagesToPdf({ name }: { name: string }) {
   const [busy, setBusy] = useState<'' | 'make' | 'sample'>('');
   const [progress, setProgress] = useState(0);
   const [msg, setMsg] = useState<MsgState>(null);
+  const [left, setLeft] = useState<MsgState>(null);
   useEffect(() => { const f = takeHandFile(imgpdf.accepts); if (f) setFiles([f]); }, []);
 
   const make = async () => {
@@ -45,8 +47,9 @@ export default function ImagesToPdf({ name }: { name: string }) {
       <ToolHead name={name} sub="Drop photos, set the order and page size, save one PDF." />
       <div className="work">
         <div className="card">
-          <Dropzone accept="image/*" multiple title="Drop images here" hint="JPG, PNG or WebP" onFiles={fs => setFiles(cur => [...cur, ...fs.filter(isImage)])} />
+          <Dropzone accept="image/*" multiple title="Drop images here" hint="JPG, PNG or WebP" onFiles={fs => { const r = leftOut(fs, isImage, 'an image'); setFiles(cur => [...cur, ...r.keep]); setLeft(r.message ? { kind: 'warn', text: r.message } : null); }} />
           <FileList files={files} reorder onChange={setFiles} />
+          <Msg m={left} />
         </div>
         <div className="card stack">
           <div><label htmlFor="ips">Page size</label>

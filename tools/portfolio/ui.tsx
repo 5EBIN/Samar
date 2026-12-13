@@ -10,6 +10,7 @@ import { takeHandFile } from '@/core/handoff';
 import { errorText, runTool } from '@/core/run';
 import { saveFile } from '@/core/save';
 import { accepts } from '../types';
+import { leftOut } from '@/core/left-out';
 import { CAPTION, cells, fit, PAGES, pageCount, portfolio, size } from './tool';
 
 type Page = keyof typeof PAGES;
@@ -48,6 +49,7 @@ export default function PortfolioMaker({ name }: { name: string }) {
   const [busy, setBusy] = useState<'' | 'make' | 'sample'>('');
   const [progress, setProgress] = useState(0);
   const [msg, setMsg] = useState<MsgState>(null);
+  const [left, setLeft] = useState<MsgState>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   // Any change makes the last PDF out of date, so it can't be saved by mistake.
@@ -99,8 +101,9 @@ export default function PortfolioMaker({ name }: { name: string }) {
           <Msg m={msg} />
         </div>
         <div className="card stack">
-          <Dropzone accept="image/*" multiple title="Drop project images" hint="JPG or PNG, in the order you want" onFiles={fs => setFiles(cur => [...cur, ...fs.filter(isImage)])} />
+          <Dropzone accept="image/*" multiple title="Drop project images" hint="JPG or PNG, in the order you want" onFiles={fs => { const r = leftOut(fs, isImage, 'an image'); setFiles(cur => [...cur, ...r.keep]); setLeft(r.message ? { kind: 'warn', text: r.message } : null); }} />
           <FileList files={files} reorder onChange={setFiles} />
+          <Msg m={left} />
           <div className="two g10">
             <div><label htmlFor="pfp">Page</label>
               <select id="pfp" className="field" value={page} onChange={e => setPage(e.target.value as Page)}>
