@@ -5,9 +5,10 @@ import { parseCsv } from '@/lib/csv';
 import { faceCss, familiesOf, toBase64, woff2Url } from '@/tools/uigen/fonts';
 import {
   available, bentoClass, build, BUTTONS, cols, content, css, csvCell, fillCss, cssVars, exportDoc, FAM, famFor, fromCsv, hex2lch, L, missing, mood, page, plans,
-  SAMPLE_BRIEF, sectionCount, slotCss, theme, tokens, toCsv, type Brief as GenBrief, type Content, type CsvContent, type FamilyId, type Goal,
+  sectionCount, slotCss, theme, tokens, toCsv, type Brief as GenBrief, type Content, type CsvContent, type FamilyId, type Goal,
 } from '@/tools/uigen/gen';
-import { applyCsv, DEFAULTS, EMPTY, generate, nextSeed, Options, uigen } from '@/tools/uigen/tool';
+import { applyCsv, DEFAULTS, EMPTY, generate, isSample, nextSeed, Options, sampleFields, uigen } from '@/tools/uigen/tool';
+import { SAMPLES, TYPE_IDS } from '@/tools/uigen/types';
 import { h, textOf, toDom, toHtml } from '@/tools/uigen/vdom';
 import { DOM_ENGINES } from '@/engines/dom';
 import { BRIEFS, foreignTo, GOAL_BUTTONS, SAMPLE_TEXT, type Brief } from '../../fixtures/uigen-briefs';
@@ -49,6 +50,19 @@ describe('ported from the demo', () => {
     expect(famFor('trust', 'Ledgerly')).toBe('clean');
     expect(famFor('tech', 'an api')).toBe('bold');
     expect(famFor('neutral', 'a design studio')).toBe('editorial');
+  });
+  it('mood and style words match whole words only (Sebin, 2026-12-13)', () => {
+    expect(mood('Websites and campaigns in Dubai')).toEqual([255, 'neutral']); // "ai" inside "campaigns" and "Dubai"
+    expect(mood('AI tools for teams')).toEqual([275, 'tech']);
+    expect(mood('Direct billing with most insurance plans')).toEqual([250, 'trust']);
+    expect(mood('Family clinics in the Marina')).toEqual([165, 'care']);
+    expect(mood('painting and decorating')).toEqual([255, 'neutral']); // not "pay", "ai" or "plant"
+    expect(mood('Real estate agents')).toEqual([195, 'solid']);
+    expect(mood('realty')).toEqual([255, 'neutral']);
+    expect(mood('Our café, open daily')).toEqual([40, 'warm']);
+    expect(mood('coffee-shop')).toEqual([40, 'warm']);
+    expect(famFor('neutral', 'studious habits')).toBe('clean');
+    expect(famFor('neutral', 'flawless')).toBe('clean'); // not "law"
     const c = hex2lch('#2563eb');
     expect(Math.round(c.H)).toBe(263);
     expect(c.C).toBeCloseTo(0.2, 1);
@@ -88,16 +102,30 @@ describe('pages hold only what the brief gives (Sebin, 2026-12-13)', () => {
       expect(x.key.some(k => k.startsWith('price:'))).toBe(b.goal === 'sell');
     }
   });
-  it('the sample brief stays in the tool, labelled, and only its four fields exist', () => {
-    expect(Object.keys(SAMPLE_BRIEF)).toEqual(['name', 'tag', 'sub', 'feats']);
-    expect(DEFAULTS.name).toBe('Ledgerly');
+  it('each business type has its own made-up sample brief, with none of the demo\'s finance copy', () => {
+    expect(TYPE_IDS).toHaveLength(12);
+    expect(DEFAULTS).toMatchObject({ type: 'cafe', name: SAMPLES.cafe.name });
     expect(EMPTY).toMatchObject({ name: '', tag: '', sub: '', features: '', button: '' });
-    // A page from the sample brief shows its four fields and nothing else of the demo's sample.
-    const g = generate(DEFAULTS);
-    for (const r of g.results) {
-      const text = textOf(r.page.tree);
-      for (const t of ['Priya', 'Northwind', '3.2 days', '$29', 'Is my data safe', 'Kestrel', 'Start free trial', 'See a demo', 'Close next month', 'Sample page']) expect(text).not.toContain(t);
+    const names = new Set<string>();
+    for (const t of TYPE_IDS) {
+      const s = SAMPLES[t], f = sampleFields(t);
+      expect(Object.keys(s).sort()).toEqual(['feats', 'goal', 'name', 'sub', 'tag']);
+      expect(f.type).toBe(t);
+      expect(isSample({ ...f })).toBe(true);
+      expect(isSample({ ...f, name: f.name + 'x' })).toBe(false);
+      names.add(s.name);
+      const own = [s.name, s.tag, s.sub, ...s.feats.flat()].join(' ');
+      expect(SAMPLE_TEXT.filter(w => w === w.toUpperCase() ? own.includes(w) : own.toLowerCase().includes(w.toLowerCase())), t).toEqual([]);
+      // A page from the sample shows the sample's own words and nothing of the demo's sample.
+      const g = generate({ ...DEFAULTS, ...f });
+      expect(g.results.length, t).toBe(6);
+      for (const r of g.results) {
+        const text = textOf(r.page.tree);
+        expect(text).toContain(s.name);
+        expect(SAMPLE_TEXT.filter(w => !own.toLowerCase().includes(w.toLowerCase()) && (w === w.toUpperCase() ? text.includes(w) : text.toLowerCase().includes(w.toLowerCase()))), t).toEqual([]);
+      }
     }
+    expect(names.size).toBe(12);
   });
   it('neutral fallbacks, never the sample: empty name, headline, description and features', () => {
     const c = content({ name: '', tag: '', sub: '', features: '', goal: 'lead' });
@@ -118,20 +146,25 @@ describe('pages hold only what the brief gives (Sebin, 2026-12-13)', () => {
     expect(build('editorial', none, 7)).toHaveLength(6);
     expect(build('bold', none, 7)).toHaveLength(6);
     expect(missing(none)).toEqual(['features', 'customer quotes', 'stats', 'questions', 'customer logos', 'plans']);
-    expect(generate({ ...EMPTY, style: 'clean' }).info).toBe('Matched mood: neutral (hue 255) · style: Clean · 4 distinct picks. Only 4 different pages fit this brief; add features, customer quotes, stats, questions, customer logos or plans for more.');
+    expect(generate({ ...EMPTY, goal: 'sell', style: 'clean' }).info).toBe('Matched mood: neutral (hue 255) · style: Clean · 4 distinct picks. Only 4 different pages fit this brief; add features, customer quotes, stats, questions, customer logos or plans for more.');
     // One feature is enough for six in every style.
     const one = content({ name: 'A', tag: '', sub: '', features: 'Only: one', goal: 'lead' });
     for (const f of FAMS) expect(build(f, one, 7)).toHaveLength(6);
     expect(missing(FULL)).toEqual([]);
   });
-  it('the grammar uses only sections with content; pricing needs plans, sign-ups and a quote before it', () => {
+  it('the grammar uses only sections with content; pricing needs plans and sign-ups, after the quote when there is one', () => {
     expect(plans(new Set())).toEqual([[]]);
     expect(plans(new Set(['feat']))).toEqual([['feat']]);
     expect(plans(available(FULL))).toHaveLength(16);
     expect(available(FULL)).toEqual(new Set(['logos', 'stats', 'feat', 'quote', 'price', 'faq']));
-    expect(available({ ...FULL, quotes: [] }).has('price')).toBe(false);
+    expect(available({ ...FULL, quotes: [] }).has('price')).toBe(true);
     expect(available({ ...FULL, goal: 'lead' }).has('price')).toBe(false);
     for (const m of plans(available(FULL))) expect(m.indexOf('quote')).toBeLessThan(m.indexOf('price'));
+    const noq = { ...FULL, quotes: [] };
+    for (const m of plans(available(noq))) { expect(m).toContain('price'); expect(m).not.toContain('quote'); }
+    const cs = build('clean', noq, 7);
+    expect(cs.length).toBeGreaterThan(0);
+    for (const x of cs) expect(x.key.some(k => k.startsWith('price:'))).toBe(true);
   });
   it('the image slot: the user\'s own picture, or a plain box of the intended size', () => {
     const slot = toHtml(L.hero.split!.h(FULL, { kinds: [] }));
@@ -167,13 +200,14 @@ describe('layout rules', () => {
       }
     }
   });
-  it('no two coloured bands touch, one feature section, proof comes before pricing, leads have no pricing', () => {
+  it('no two coloured bands touch, one feature section, a quote comes before pricing, pricing shows with plans with or without a quote, leads have no pricing', () => {
     for (const [, content, cands] of all) for (const c of cands) {
       c.secs.forEach((s, i) => { if (i) { const a = c.secs[i - 1]![2], b = s[2]; expect(!!(a.dark || a.acc) && !!(b.dark || b.acc)).toBe(false); } });
       expect(c.key.filter(k => k.startsWith('feat:'))).toHaveLength(content.feats.length ? 1 : 0);
       const q = c.key.findIndex(k => k.startsWith('quote:')), p = c.key.findIndex(k => k.startsWith('price:'));
       expect(q > 0).toBe(content.quotes.length > 0);
-      if (content.goal === 'lead') expect(p).toBe(-1); else if (p >= 0) expect(q).toBeLessThan(p);
+      if (content.goal === 'lead') expect(p).toBe(-1); else expect(p > 0).toBe(content.plans.length > 0);
+      if (p >= 0 && q >= 0) expect(q).toBeLessThan(p);
     }
   });
   it('only sections of the chosen style are used, and only where their content exists', () => {
@@ -274,8 +308,8 @@ describe('tool', () => {
   });
   it('generates six pages, with hue shifts from the brief or one hue from a brand colour', () => {
     const g = generate(DEFAULTS);
-    expect(g.info).toBe('Matched mood: trust (hue 250) · style: Clean · 6 distinct picks');
-    expect(g.results.map(r => r.page.t.acc)).toEqual([250, 250, 262, 238, 274, 226].map(x => `oklch(52% 0.16 ${x})`));
+    expect(g.info).toBe('Matched mood: warm (hue 40) · style: Clean · 6 distinct picks');
+    expect(g.results.map(r => r.page.t.acc)).toEqual([40, 40, 52, 28, 64, 16].map(x => `oklch(52% 0.16 ${x})`));
     const own = generate({ ...DEFAULTS, colour: '#2563eb' });
     expect(own.info).toMatch(/^Your colour \(hue 263\)/);
     expect(new Set(own.results.map(r => r.page.t.acc)).size).toBe(1);
@@ -283,10 +317,10 @@ describe('tool', () => {
   it('saves the chosen page as one HTML file', async () => {
     const r = await uigen.pipeline(nodeCtx, [], { ...DEFAULTS, pick: 2 });
     expect(r.files).toHaveLength(1);
-    expect(r.files[0]!.name).toBe('ledgerly-page.html');
+    expect(r.files[0]!.name).toBe('corner-bean-page.html');
     const html = new TextDecoder().decode(r.files[0]!.bytes);
     expect(html).toMatch(/^<!doctype html>/);
-    expect(html).toContain('Bookkeeping that closes itself');
+    expect(html).toContain('Coffee, fresh bakes and a quiet table');
     expect(r.message).toBe('6 pages made. Saved option 3.');
   });
   it('takes a content CSV: its name, headline, features and proof replace the brief', async () => {

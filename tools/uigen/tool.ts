@@ -1,13 +1,16 @@
 import { z } from 'zod';
 import { parseCsv } from '@/lib/csv';
 import { checkInput, ToolError, type ToolDef } from '../types';
+import { SAMPLES, TYPE_IDS, type TypeId } from './types';
 import {
-  build, content, exportDoc, FAM, famFor, featuresText, fileBase, fromCsv, hex2lch, missing, mood, page, SAMPLE_BRIEF,
+  build, content, exportDoc, FAM, famFor, featuresText, fileBase, fromCsv, hex2lch, missing, mood, page,
   type Candidate, type Content, type CsvContent, type FamilyId, type Img, type Page,
 } from './gen';
 
 export const MAX_SEED = 2147483646;
 export const Options = z.object({
+  /** Business type: picks the sample brief (and the recipe). */
+  type: z.enum(TYPE_IDS),
   name: z.string().max(300),
   tag: z.string().max(300),
   sub: z.string().max(1000),
@@ -23,11 +26,12 @@ export const Options = z.object({
 }).strict();
 export type Options = z.infer<typeof Options>;
 
-/** The form opens on the sample brief (labelled as a sample); EMPTY is the cleared form. */
-export const DEFAULTS: Options = {
-  name: SAMPLE_BRIEF.name, tag: SAMPLE_BRIEF.tag, sub: SAMPLE_BRIEF.sub, features: SAMPLE_BRIEF.feats.map(f => f.join(': ')).join('\n'),
-  goal: 'sell', button: '', style: 'auto', colour: null, dark: false, seed: 7, pick: 0,
-};
+/** The brief fields of a type's sample (labelled as a sample in the form). */
+export const sampleFields = (t: TypeId) => { const s = SAMPLES[t]; return { type: t, name: s.name, tag: s.tag, sub: s.sub, features: s.feats.map(f => f.join(': ')).join('\n'), goal: s.goal }; };
+/** True while the form still holds the sample of its type. */
+export const isSample = (o: Pick<Options, 'type' | 'name' | 'tag' | 'sub' | 'features'>) => { const s = sampleFields(o.type); return o.name === s.name && o.tag === s.tag && o.sub === s.sub && o.features === s.features; };
+/** The form opens on the café sample (labelled as a sample); EMPTY is the cleared form. */
+export const DEFAULTS: Options = { ...sampleFields('cafe'), button: '', style: 'auto', colour: null, dark: false, seed: 7, pick: 0 };
 export const EMPTY: Options = { ...DEFAULTS, name: '', tag: '', sub: '', features: '' };
 /** The next set of pages: the demo's "More options" step. */
 export const nextSeed = (s: number) => s * 48271 % 2147483647;

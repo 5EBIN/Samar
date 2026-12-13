@@ -10,7 +10,8 @@ import { copyText, saveFile, toast } from '@/core/save';
 import { checkInput } from '../types';
 import { embeddedFonts, familiesOf } from './fonts';
 import { cssVars, exportDoc, fileBase, sectionCount, tokens, toCsv, type CsvContent, type Img, type Page } from './gen';
-import { applyCsv, DEFAULTS, EMPTY, generate, nextSeed, uigen, type Options } from './tool';
+import { applyCsv, DEFAULTS, EMPTY, generate, isSample, nextSeed, sampleFields, uigen, type Options } from './tool';
+import { TYPE_IDS, TYPE_NAMES, type TypeId } from './types';
 import { IMG_SRC, toDom } from './vdom';
 
 const DESK = 1280;
@@ -113,7 +114,12 @@ export default function LandingPageGenerator({ name }: { name: string }) {
     try { setImg(await readImage(f)); setSel(0); setMsg(null); toast('Image added from ' + f.name); }
     catch (e) { setMsg({ kind: 'err', text: e instanceof Error ? e.message : 'Could not read that image.' }); }
   };
-  const sample = opts.name === DEFAULTS.name && opts.tag === DEFAULTS.tag && opts.features === DEFAULTS.features;
+  const sample = isSample(opts);
+  /** A new type swaps in its own sample while the form still holds a sample (or is empty); your own words stay. */
+  const pickType = (t: TypeId) => {
+    const empty = !form.name && !form.tag && !form.sub && !form.features;
+    if (isSample(form) || empty) { setExtra(undefined); regenerate({ ...sampleFields(t) }); } else regenerate({ type: t });
+  };
 
   useEffect(() => { const f = takeHandFile(uigen.accepts); if (f) void importCsv(f); }, []);
 
@@ -132,7 +138,8 @@ export default function LandingPageGenerator({ name }: { name: string }) {
       <ToolHead name={name} sub={`Describe the product. The generator assembles up to six different pages from a library of ${sectionCount()} hand-designed sections, checks them against layout rules, ranks them and keeps the most distinct. No AI model; the same brief always gives the same pages.`} />
       <div className="work ugw">
         <div className="card stack ug2">
-          {sample ? <div className="spread ugsam"><p className="note m0">Sample brief: Ledgerly is a made-up bookkeeping app. Replace it with your own.</p><button className="btn sm" onClick={() => { setExtra(undefined); setForm(EMPTY); setOpts(EMPTY); setSel(0); setMsg(null); }}>Clear sample</button></div> : null}
+          <div><label htmlFor="ugty">Business type</label><select id="ugty" className="field" value={form.type} onChange={e => pickType(e.target.value as TypeId)}>{TYPE_IDS.map(t => <option key={t} value={t}>{TYPE_NAMES[t]}</option>)}</select></div>
+          {sample ? <div className="spread ugsam"><p className="note m0">Sample brief ({TYPE_NAMES[opts.type]}): {opts.name} is made up. Replace it with your own.</p><button className="btn sm" onClick={() => { const e = { ...EMPTY, type: form.type, goal: form.goal }; setExtra(undefined); setForm(e); setOpts(e); setSel(0); setMsg(null); }}>Clear sample</button></div> : null}
           <div><label htmlFor="ugn">Product name</label><input id="ugn" className="field" maxLength={300} value={form.name} onChange={e => set('name', e.target.value)} /></div>
           <div><label htmlFor="ugt">Headline</label><input id="ugt" className="field" maxLength={300} value={form.tag} onChange={e => set('tag', e.target.value)} /></div>
           <div><label htmlFor="ugs">One-line description</label><textarea id="ugs" className="ugta" maxLength={1000} value={form.sub} onChange={e => set('sub', e.target.value)} /></div>

@@ -10,6 +10,7 @@ import type { Browser, Page } from '@playwright/test';
 import { parseCsv } from '../../../lib/csv';
 import { expect, hydrated, OUT, slug, test, type Recorder } from './helpers';
 import { BRIEFS, foreignTo, GOAL_BUTTONS, type Brief } from '../../fixtures/uigen-briefs';
+import { SAMPLES, TYPE_IDS, TYPE_NAMES } from '../../../tools/uigen/types';
 
 const STYLES = [['clean', 'Clean'], ['editorial', 'Editorial'], ['bold', 'Bold']] as const;
 const BRAND = '#e11d48';
@@ -24,7 +25,7 @@ const RULES_JS = `window.__lkRules = (pg) => {
     : el.matches('.qb, .pq') || el.querySelector('figure') ? 'quote' : el.matches('.lgs') ? 'logos' : el.matches('.sts') ? 'stats'
     : el.matches('.cta, .ctq') ? 'cta' : el.matches('.hero') ? 'hero' : el.matches('.fq') || el.querySelector('details') || /Questions/.test(el.querySelector('h2')?.textContent || '') ? 'faq' : 'feat';
   const ks = secs.map(kind), pi = ks.indexOf('price');
-  if (pi >= 0 && !ks.slice(0, pi).includes('quote')) out.push('pricing before proof: ' + ks.join(' '));
+  if (pi >= 0 && ks.includes('quote') && !ks.slice(0, pi).includes('quote')) out.push('pricing before proof: ' + ks.join(' '));
   const band = e => e.matches('.dk, .cta');
   for (let i = 1; i < secs.length; i++) if (band(secs[i - 1]) && band(secs[i])) out.push('two coloured bands in a row: ' + ks[i - 1] + ', ' + ks[i]);
   const span = v => { const m = /span (\\d+)/.exec(v); return m ? +m[1] : 1; };
@@ -262,7 +263,17 @@ test.describe('real-world landing page generator: content only from the brief', 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/featured/landing-page-generator');
     await hydrated(page, '#ugn');
-    await expect(page.getByText('Sample brief: Ledgerly is a made-up bookkeeping app.')).toBeVisible();
+    await expect(page.getByText('Sample brief (Café): Corner Bean is made up.')).toBeVisible();
+    // Each business type swaps in its own sample while the form holds a sample (Sebin, 12-13).
+    await rec.step('Business type picks a matching sample', 'real', async () => {
+      for (const t of TYPE_IDS) {
+        await page.locator('#ugty').selectOption(t);
+        await expect(page.locator('#ugn')).toHaveValue(SAMPLES[t].name);
+        await expect(page.getByText(`Sample brief (${TYPE_NAMES[t]}): ${SAMPLES[t].name} is made up.`)).toBeVisible();
+        await expect(page.locator('.ugt')).toHaveCount(6);
+      }
+    });
+    await page.locator('#ugty').selectOption('saas');
 
     const empty: Brief = { type: 'Empty', name: '', tag: '', sub: '', features: [], goal: 'sell' };
     await rec.step('Clear sample: an empty brief', 'edge', async () => {
@@ -270,7 +281,7 @@ test.describe('real-world landing page generator: content only from the brief', 
       await expect(page.locator('#ugn')).toHaveValue('');
       await expect(info(page)).toContainText('style: Clean · 4 distinct picks. Only 4 different pages fit this brief; add features, customer quotes, stats, questions, customer logos or plans for more.');
       await expect(page.locator('.ugt')).toHaveCount(4);
-      await expect(page.getByText('Sample brief:')).toHaveCount(0);
+      await expect(page.getByText('Sample brief')).toHaveCount(0);
     });
     let thumbs = await thumbRules(page);
     expect(thumbs.flatMap((t, i) => contentFaults(`empty brief · option ${i + 1}`, t, empty))).toEqual([]);
@@ -313,8 +324,8 @@ test.describe('real-world landing page generator: content only from the brief', 
     expect(thumbs.every(t => !t.imgs.length)).toBe(true);
     expect(thumbs.some(t => t.slots > 0)).toBe(true);
 
-    // A course that sells: no plans, no pricing section; with plans but no quote, still none (proof before pricing); with
-    // plans and quotes, pricing after the quote, every plan's button the goal's.
+    // A course that sells: no plans, no pricing section; with plans but no quote, pricing on every page (Sebin, 12-13); with
+    // plans and quotes, pricing on every page after the quote, every plan's button the goal's.
     const course = BRIEFS.find(x => x.type === 'Course')!;
     await fillBrief(page, course);
     await page.locator('#ugb').fill('');
@@ -327,7 +338,8 @@ test.describe('real-world landing page generator: content only from the brief', 
       'plan 2,name,Weekend', 'plan 2,price,"5,400 per term"', 'plan 2,includes,Saturday mornings; Mentor time'];
     const quotesCsv = ['quote 1,text,I got my first developer job two months after the course.', 'quote 1,name,Sara M.', 'quote 1,role,Graduate, spring cohort',
       'quote 2,text,The mentors made the difference.', 'quote 2,name,Ravi P.', 'quote 2,role,Graduate'];
-    for (const [name, lines, price] of [['plans-only', plansCsv, false], ['plans-and-quotes', [...plansCsv, ...quotesCsv], true]] as const) {
+    for (const name of ['plans-only', 'plans-and-quotes'] as const) {
+      const lines = name === 'plans-only' ? plansCsv : [...plansCsv, ...quotesCsv];
       const f = path.join(dir, `course-${name}.csv`);
       fs.writeFileSync(f, lines.join('\n') + '\n');
       await rec.step(`Course: CSV with ${name}`, 'edge', async () => {
@@ -335,9 +347,10 @@ test.describe('real-world landing page generator: content only from the brief', 
         await expect(page.getByText(`Content imported from course-${name}.csv`)).toBeVisible();
       });
       const t2 = await thumbRules(page);
-      expect(t2.some(t => t.kinds.includes('price'))).toBe(price);
+      expect(t2.every(t => t.kinds.includes('price'))).toBe(true);
       for (const t of t2) {
-        if (t.kinds.includes('price')) expect(t.kinds.indexOf('quote')).toBeLessThan(t.kinds.indexOf('price'));
+        if (t.kinds.includes('quote')) expect(t.kinds.indexOf('quote')).toBeLessThan(t.kinds.indexOf('price'));
+        else expect(name).toBe('plans-only');
         expect(t.rules).toEqual([]);
       }
       expect(t2.flatMap((t, i) => contentFaults(`course ${name} · option ${i + 1}`, t, course))).toEqual([]);

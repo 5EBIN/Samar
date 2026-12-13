@@ -19,7 +19,21 @@ export type Goal = 'sell' | 'lead';
 export type Family = { n: string; hd: string; bd: string; r: number; hw: number; ls: string };
 export type Theme = Record<'bg' | 'alt' | 'ink' | 'mute' | 'acc' | 'on' | 'deep' | 'line' | 'soft', string>;
 
-export const LEX: [RegExp, number, string][] = [[/financ|bank|account|bookkeep|invoice|pay|insur|legal|law|compliance|audit/i, 250, 'trust'], [/health|clinic|care|medic|wellness|therap|pharma/i, 165, 'care'], [/eco|green|climate|solar|farm|plant|garden|sustain/i, 145, 'nature'], [/food|restaurant|cafe|coffee|bake|recipe|kitchen/i, 40, 'warm'], [/kid|child|school|learn|course|tutor|edu/i, 300, 'playful'], [/luxury|fashion|jewel|hotel|spa|wedding|beauty/i, 75, 'luxe'], [/dev|code|api|cloud|ai|data|security|infra|software/i, 275, 'tech'], [/travel|ocean|sea|boat|beach|dive/i, 215, 'open'], [/music|event|party|festival|game|sport|fitness|gym/i, 20, 'energy'], [/real estate|property|build|architect|construct/i, 195, 'solid']];
+/** Mood words, matched as whole words only (Sebin, 2026-12-13: "ai" no longer matches inside "Dubai", nor "insur"
+ * inside "insurance" for a clinic). Each list spells out the forms it accepts. */
+const W = (words: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.trim().split(/\s+/).map(w => w.replace(/_/g, '\\s+')).join('|')})(?![\\p{L}\\p{N}])`, 'iu');
+export const LEX: [RegExp, number, string][] = [
+  [W('finance finances financial fintech bank banks banking accounting accountant accountants bookkeeping invoice invoices invoicing payment payments payroll insurance insurer legal law lawyer lawyers compliance audit audits tax taxes'), 250, 'trust'],
+  [W('health healthcare clinic clinics care medical medicine doctor doctors gp gps nurse nurses dental dentist wellness therapy therapist physio pharmacy'), 165, 'care'],
+  [W('eco green climate solar farm farms plant plants garden gardens gardening sustainable sustainability organic recycling'), 145, 'nature'],
+  [W('food restaurant restaurants cafe café cafes cafés coffee bakery bakes baked baking recipe recipes kitchen menu dining brunch breakfast'), 40, 'warm'],
+  [W('kid kids child children school schools learn learning course courses tutor tutors tutoring lessons education academy'), 300, 'playful'],
+  [W('luxury fashion jewellery jewelry hotel hotels spa salon beauty wedding weddings boutique'), 75, 'luxe'],
+  [W('developer developers code coding api apis cloud ai data security infrastructure software saas app apps platform'), 275, 'tech'],
+  [W('travel ocean sea boat boats beach beaches dive diving sailing marina'), 215, 'open'],
+  [W('music event events party parties festival festivals game games sport sports fitness gym gyms concert'), 20, 'energy'],
+  [W('real_estate property properties building architect architects architecture construction'), 195, 'solid'],
+];
 export const mood = (txt: string): [number, string] => { const m = LEX.find(x => x[0].test(txt)); return m ? [m[1], m[2]] : [255, 'neutral']; };
 
 export const FAM: Record<FamilyId, Family> = {
@@ -27,8 +41,9 @@ export const FAM: Record<FamilyId, Family> = {
   editorial: { n: 'Editorial', hd: "'DM Serif Display',Georgia,serif", bd: "'DM Sans',system-ui,sans-serif", r: 4, hw: 400, ls: '-.01em' },
   bold: { n: 'Bold', hd: "'Space Grotesk','DM Sans',sans-serif", bd: "'DM Sans',system-ui,sans-serif", r: 22, hw: 700, ls: '-.035em' },
 };
+const STUDIO = W('studio studios agency agencies journal magazine law architect architects architecture');
 export const famFor = (m: string, txt: string): FamilyId =>
-  /luxe|solid/.test(m) || /studio|agency|journal|magazine|law|architect/i.test(txt) ? 'editorial' : /energy|playful|tech/.test(m) ? 'bold' : 'clean';
+  /luxe|solid/.test(m) || STUDIO.test(txt) ? 'editorial' : /energy|playful|tech/.test(m) ? 'bold' : 'clean';
 
 export function theme(hue: number, fam: FamilyId, dark: boolean, chroma: number | null): Theme {
   const o = (l: number, c: number, hh = hue) => `oklch(${l}% ${c} ${hh})`;
@@ -37,14 +52,6 @@ export function theme(hue: number, fam: FamilyId, dark: boolean, chroma: number 
     ? { bg: o(15, 0.015), alt: o(19, 0.02), ink: o(96, 0.008), mute: o(76, 0.015), acc: o(74, lux), on: o(16, 0.02), deep: o(30, 0.08), line: o(30, 0.015), soft: o(24, 0.04) }
     : { bg: o(99.3, 0.003), alt: o(96.5, 0.012), ink: o(19, 0.025), mute: o(44, 0.02), acc: o(fam === 'editorial' ? 42 : 52, lux), on: '#fff', deep: o(fam === 'bold' ? 17 : 27, fam === 'bold' ? 0.03 : 0.08), line: o(90, 0.01), soft: o(93, 0.035) };
 }
-
-/** The sample brief that the tool opens with (labelled as a sample in the form). Only these four fields: a generated
- * page never takes stats, quotes, logos, prices or questions from it (Sebin, 2026-12-13). */
-export const SAMPLE_BRIEF = {
-  name: 'Ledgerly', tag: 'Bookkeeping that closes itself',
-  sub: 'Reconcile bank feeds, chase receipts and close the month in hours, not days. Built for small finance teams.',
-  feats: [['Auto-reconcile', 'Matches most bank lines to invoices without a click.'], ['Receipt chase', 'Nudges the right person until the receipt lands.'], ['Close checklist', 'Every month-end task, owner and due date in one place.'], ['Audit trail', 'Every change logged and exportable for your accountant.'], ['Multi-currency', 'AED, INR, USD and 30 more with daily rates.'], ['Roles', 'Approvers, preparers and read-only reviewers.']] as [string, string][],
-};
 
 /** Button text by goal: the brief's own button text replaces the first. */
 export const BUTTONS: Record<Goal, [string, string]> = { sell: ['Start free', 'Sign up'], lead: ['Contact us', 'Book a call'] };
@@ -152,20 +159,20 @@ export function hex2lch(hex: string) {
 }
 
 export type Slot = 'logos' | 'stats' | 'feat' | 'quote' | 'price' | 'faq';
-/** The optional sections this content can fill. Pricing needs plans, the sign-up goal, and a quote to come before it
- * (proof before pricing). */
+/** The optional sections this content can fill. Pricing needs plans and the sign-up goal; when the page has a quote,
+ * the quote comes before pricing (Sebin, 2026-12-13: pricing shows without a quote too). */
 export function available(c: Content): Set<Slot> {
   const s = new Set<Slot>();
   if (c.logos.length) s.add('logos');
   if (c.stats.length) s.add('stats');
   if (c.feats.length) s.add('feat');
   if (c.quotes.length) s.add('quote');
-  if (c.goal === 'sell' && c.plans.length && c.quotes.length) s.add('price');
+  if (c.goal === 'sell' && c.plans.length) s.add('price');
   if (c.faqs.length) s.add('faq');
   return s;
 }
 /** Grammar: nav hero [logos] MIDDLE cta foot, with only the sections the content fills. Proof comes early or after the
- * features, always before pricing; features, quotes and pricing always show when there is content for them. */
+ * features, and before pricing whenever the page has both; features, quotes and pricing always show when there is content for them. */
 export function plans(av: Set<Slot>): Slot[][] {
   const out: Slot[][] = [], seen = new Set<string>();
   const opt = (k: Slot) => (av.has(k) ? [0, 1] : [0]);
