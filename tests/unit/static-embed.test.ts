@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import lock from '../../models.lock.json';
+import { INTEGRITY_FAILED } from '../../engines/types';
 import { buildStaticModel, f16, hamming, loadStaticModel, readSafetensors, staticEmbed, toBits, cosine } from '../../engines/static-embed';
 import { makeTokenizer, normalize, preTokenize, specFromTokenizerJson } from '../../engines/static-embed/tokenizer';
 
@@ -103,8 +104,8 @@ describe('static model', () => {
     const W = '/models/v1/test/w', T = '/models/v1/test/t';
     globalThis.fetch = (async (u: string) => new Response(new Uint8Array(u === W ? w : t))) as never;
     try {
-      await expect(loadStaticModel({ weightsUrl: W, tokenizerUrl: T, sha256: '0'.repeat(64) })).rejects.toThrow('integrity');
-      await expect(loadStaticModel({ weightsUrl: W, tokenizerUrl: T, sha256: sha(w), tokenizerSha256: '0'.repeat(64) })).rejects.toThrow('integrity');
+      await expect(loadStaticModel({ weightsUrl: W, tokenizerUrl: T, sha256: '0'.repeat(64) })).rejects.toThrow(INTEGRITY_FAILED);
+      await expect(loadStaticModel({ weightsUrl: W, tokenizerUrl: T, sha256: sha(w), tokenizerSha256: '0'.repeat(64) })).rejects.toThrow(INTEGRITY_FAILED);
       const m = await loadStaticModel({ weightsUrl: W, tokenizerUrl: T, sha256: sha(w), tokenizerSha256: sha(t) });
       const [x, y, z] = m.embed(['How do refunds work?', 'Refunds go back to the original card.', 'Book a table for two']);
       expect(cosine(x!, y!)).toBeGreaterThan(cosine(x!, z!));

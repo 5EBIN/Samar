@@ -2,6 +2,7 @@
 // every use, large files fetched in parallel byte ranges with progress and cancel. Works in the page and in workers.
 // Nothing here goes to another origin: a model URL must be same-origin and under /models/.
 import { CACHES } from '@/sw/rules';
+import { IntegrityError } from '@/engines/types';
 
 export const CHUNK_THRESHOLD = 8 * 1024 * 1024;
 export const PARTS = 4;
@@ -56,7 +57,7 @@ export async function download(path: string, size: number | undefined, o: Opts =
     try {
       const pieces = await Promise.all(Array.from({ length: parts }, async (_, i) => {
         const a = i * step, b = Math.min(size, a + step) - 1;
-        const r = await fetch(path, { headers: { Range: `bytes=${a}-${b}` }, signal: ctl.signal, credentials: 'same-origin' });
+        const r = await fetch(path, { headers: { Range: `bytes=${a}-${b}` }, signal: ctl.signal, credentials: 'same-origin', cache: 'no-store' });
         if (r.status !== 206) { await r.body?.cancel(); throw new ModelError('no-ranges'); }
         const bytes = await readAll(r, tick, ctl.signal);
         if (bytes.length !== b - a + 1) throw new ModelError(`A part of ${path} came back the wrong size.`);
@@ -71,14 +72,19 @@ export async function download(path: string, size: number | undefined, o: Opts =
       done = 0; // the server sent whole files: start again with one request
     } finally { o.signal?.removeEventListener('abort', stop); }
   }
-  const r = await fetch(path, { signal: o.signal, credentials: 'same-origin' });
+  // no-store: the Cache API is the only copy, so a reload after a failed check really downloads the file again.
+  const r = await fetch(path, { signal: o.signal, credentials: 'same-origin', cache: 'no-store' });
   if (!r.ok) throw new ModelError(`Could not download ${path} (${r.status}).`);
   return readAll(r, tick, o.signal);
 }
 
 const hasCaches = () => typeof caches !== 'undefined';
 
-/** The bytes of a model file, from the cache when present and intact, else downloaded, checked and cached. */
+/**
+ * The bytes of a model file, from the cache when present and intact, else downloaded, checked and cached.
+ * A file that fails its sha256 check, cached or downloaded, is deleted from the cache and refused with IntegrityError,
+ * with no automatic retry (Sebin, 2026-12-13): the user reloads to download it again.
+ */
 export async function fetchModel(f: ModelFile, o: Opts = {}): Promise<Uint8Array> {
   const path = checkModelUrl(f.url);
   usedModelUrls.add(path);
@@ -87,10 +93,11 @@ export async function fetchModel(f: ModelFile, o: Opts = {}): Promise<Uint8Array
   if (hit) {
     const b = new Uint8Array(await hit.arrayBuffer());
     if ((await sha256Hex(b)) === f.sha256) { o.onProgress?.(b.length, b.length); return b; }
-    await cache!.delete(path); // damaged or outdated: fetch it again
+    await cache!.delete(path);
+    throw new IntegrityError();
   }
   const bytes = await download(path, f.size, o);
-  if ((await sha256Hex(bytes)) !== f.sha256) throw new ModelError('The model file did not pass its integrity check.');
+  if ((await sha256Hex(bytes)) !== f.sha256) { await cache?.delete(path); throw new IntegrityError(); }
   await cache?.put(path, new Response(bytes as BodyInit, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(bytes.length) } }));
   return bytes;
 }

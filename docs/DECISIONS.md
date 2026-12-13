@@ -446,3 +446,30 @@ Sebin allowed a local Chromium (2026-12-12): `@sparticuz/chromium` 158 (MIT) ins
 - **Search your files.** The test now asserts: only `model.safetensors` and `tokenizer.json` are fetched; the tokenizer exactly once with no Range; the weights as 4 distinct Range requests that together cover the file once, with no gap or overlap; and the cached copies of both files match the sha256 pinned in `models.lock.json`. The model store caches a file only after its sha256 check passes and before it hands the bytes to the engine (`core/model-store.ts` fetchModel), so a matching cached copy shows the check passed before use. A second test flips one byte of the weights in transit: the model is refused, meaning search turns off, no meaning hits appear and nothing is cached. The person sees the generic "could not load its engine" message, because `loadOnce` (engines/types.ts) folds every load error into it; the engine's own "failed its integrity check" text is lost there.
 - **NPS calculator.** Off-scale values are still skipped (as in the demo). For CSAT (1–5) and CES (1–7), when more than half of the column's numbers are outside the chosen scale, a warning shows "Most values in this column are outside 1–5." plus "This looks like a 0–10 (NPS) column." when every number is a whole number from 0 to 10, with the skipped count beside it. Blank and text cells don't count. The pipeline message carries the same warning. Tests: the NPS sample under CSAT shows "CSAT 17%", "12 responses · 13 skipped" and the warning; a column with no 1–5 values shows "No values between 1 and 5"; a clean 1–5 column shows no warning; CES on the sample (12 of 25 off-scale) shows none, and a mostly 8–10 column under CES warns. The browser test also now picks "branch" in Split by: that name is not one the tool auto-picks (same list as the demo), and the old test never reached that line.
 - **Prompt library.** When a filter or search hides the selected template, the editor selects the first visible one; with none visible it shows "No template selected" and disables Copy prompt and Count tokens. The rule is `shownPrompt` in tools/prompts/tool.ts, applied on every render, so it holds after a reload. Unit tests for the rule; a new browser test for the empty case; the original browser test passes unchanged.
+
+## 2026-12-13: Integrity failures get their own message (Sebin, 06:06 UTC)
+
+- A model or language-data file that fails its sha256 check is refused with Sebin's wording (`INTEGRITY_FAILED` in
+  engines/types.ts): "This file didn't match its expected fingerprint, so it wasn't used. Reload to download it again.
+  If this keeps happening, the copy on this device or network may be altered." `IntegrityError` carries it, and
+  `loadOnce` passes it through (matched by message too, because Comlink keeps only name and message across the worker
+  boundary). Every other load failure still becomes `LOAD_FAILED`, the connection message.
+- No automatic retry: a cached copy that fails its check is deleted and refused (before, it was deleted and downloaded
+  again in the same call). A downloaded copy that fails is never cached, and the cache entry is deleted anyway.
+- Model downloads use `cache: 'no-store'`. /models is served `immutable` for a year, so without it a reload could get the
+  same bad copy back from the HTTP cache and the message's "Reload to download it again" would not hold. The Cache API
+  copy stays the only one.
+- "Make available offline" shows the same message on a failed check.
+- Where it applies: every file with a runtime sha256 check, which is the blink-8M weights and tokenizer and the three
+  Tesseract language files. Engine code under /vendor (JS and WASM) is checked against vendor.lock.json at build time
+  (postbuild) and served same-origin with CSP and Trusted Types; it has no runtime sha256 check, because a dynamic
+  `import()` or a worker script can't take one without blob URLs, which the CSP forbids. So the message can't fire for
+  those files today. Open item for Sebin if he wants a runtime check on the WASM files (they could be fetched, hashed
+  and passed as bytes the way the language data is).
+- Tests: unit (model store: downloaded mismatch, cached mismatch with no new fetch, then a later call downloads;
+  no-store; a network error is not an integrity error; loadOnce across the boundary; OCR and static-embed messages) and
+  browser (Search your files: tamper, then reload works; network abort; OCR: tamper, then network abort).
+- Changed tests, before → after: offline.test "re-fetches a damaged cached copy" asserted the automatic re-download Sebin
+  ruled out; it now asserts the refusal, zero fetches, the cache entry gone, and that the next call downloads. The OCR,
+  static-embed and Search-your-files tests asserted the old messages; they now assert the exact new text, which is
+  stricter than the earlier regex `/integrity/`.

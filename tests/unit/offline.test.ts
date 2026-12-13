@@ -8,6 +8,7 @@ import { CACHES, routeFor } from '@/sw/rules';
 import { shellFiles } from '../../scripts/sw-shell.mjs';
 import { CHUNK_THRESHOLD, checkModelUrl, clearModels, download, fetchModel, ModelError, modelsCached, usedModelUrls } from '@/core/model-store';
 import { cacheablePaths } from '@/core/offline';
+import { INTEGRITY_FAILED, IntegrityError } from '@/engines/types';
 
 const O = 'https://localkit.test';
 const req = (p: string, extra: { method?: string; mode?: string; rsc?: boolean } = {}) =>
@@ -80,7 +81,7 @@ describe('model store', () => {
   const bytes = crypto.randomBytes(CHUNK_THRESHOLD + 12345);
   const sha = crypto.createHash('sha256').update(bytes).digest('hex');
   const URL1 = '/models/v1/test/big.bin';
-  let calls: { range: string | null }[] = [];
+  let calls: { range: string | null; cache?: RequestCache }[] = [];
   let ranges = true;
   beforeEach(() => {
     calls = []; ranges = true; stores.clear();
@@ -88,7 +89,7 @@ describe('model store', () => {
     (globalThis as { location?: unknown }).location = { origin: O };
     globalThis.fetch = (async (_u: string, init?: RequestInit) => {
       const range = new Headers(init?.headers).get('Range');
-      calls.push({ range });
+      calls.push({ range, cache: init?.cache });
       const m = range && ranges ? /bytes=(\d+)-(\d+)/.exec(range) : null;
       if (m) return new Response(bytes.subarray(+m[1]!, +m[2]! + 1), { status: 206 });
       return new Response(bytes, { status: 200 });
@@ -120,14 +121,36 @@ describe('model store', () => {
     expect(Buffer.from(got).equals(bytes)).toBe(true);
     expect(calls.at(-1)!.range).toBeNull();
   });
-  it('never keeps or returns a file that fails its sha256 check, and re-fetches a damaged cached copy', async () => {
-    await expect(fetchModel({ url: URL1, sha256: '0'.repeat(64), size: bytes.length })).rejects.toThrow('integrity');
+  it('never keeps or returns a downloaded file that fails its sha256 check, and says so in the fingerprint message', async () => {
+    const e = await fetchModel({ url: URL1, sha256: '0'.repeat(64), size: bytes.length }).catch(x => x);
+    expect(e).toBeInstanceOf(IntegrityError);
+    expect(e.message).toBe(INTEGRITY_FAILED);
     expect(await modelsCached([{ url: URL1 }])).toBe(false);
-    (await fakeCaches.open(CACHES.models)).put(URL1, new Response(new Uint8Array([1, 2, 3])));
+  });
+  it('refuses a damaged cached copy, deletes it and does not download it again by itself; the next call (a reload) does', async () => {
+    await (await fakeCaches.open(CACHES.models)).put(URL1, new Response(new Uint8Array([1, 2, 3])));
     calls = [];
+    await expect(fetchModel({ url: URL1, sha256: sha, size: bytes.length })).rejects.toThrow(INTEGRITY_FAILED);
+    expect(calls.length).toBe(0);
+    expect(await modelsCached([{ url: URL1 }])).toBe(false);
     const got = await fetchModel({ url: URL1, sha256: sha, size: bytes.length });
     expect(Buffer.from(got).equals(bytes)).toBe(true);
     expect(calls.length).toBeGreaterThan(0);
+  });
+  it('downloads with cache: no-store, so a reload never gets a bad copy back from the HTTP cache', async () => {
+    calls = [];
+    await fetchModel({ url: URL1, sha256: sha, size: bytes.length });
+    expect(calls.length).toBeGreaterThan(0);
+    expect(calls.every(c => c.cache === 'no-store')).toBe(true);
+  });
+  it('a network failure is not an integrity failure', async () => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (async () => { throw new TypeError('Failed to fetch'); }) as never;
+    try {
+      const e = await fetchModel({ url: URL1, sha256: sha, size: bytes.length }).catch(x => x);
+      expect(e).toBeInstanceOf(TypeError);
+      expect(e).not.toBeInstanceOf(IntegrityError);
+    } finally { globalThis.fetch = real; }
   });
   it('can be cancelled, and keeps nothing', async () => {
     const c = new AbortController(); c.abort();

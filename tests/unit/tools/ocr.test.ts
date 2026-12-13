@@ -8,6 +8,7 @@ import { deflateSync, inflateSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import lock from '@/models.lock.json';
 import { checkedData, closeTesseract, configureTesseract, langKey, tesseract, type Lang } from '@/engines/tesseract';
+import { INTEGRITY_FAILED, LOAD_FAILED } from '@/engines/types';
 import { DEFAULTS, ocr, Options, RETRY_BELOW } from '@/tools/ocr/tool';
 import { NO_CDN, patchedNodeWorker, patchTesseract } from '../../../scripts/tesseract-patch.mjs';
 import { fakeCtx, inFile } from '../../helpers-tools';
@@ -158,13 +159,14 @@ describe('OCR language data integrity', () => {
 
   it('refuses language data whose sha256 does not match, and runs no OCR', async () => {
     configureTesseract({ workerPath: patchedNodeWorker(root), fetchData: async l => { const b = new Uint8Array(fs.readFileSync(path.join(DATA, `${l}.traineddata`))); b[1000] = b[1000]! ^ 1; return b; } });
-    await expect(checkedData('eng')).rejects.toThrow('The language data did not pass its integrity check');
-    await expect(tesseract.run({ op: 'recognize', image: fixture('english.png'), langs: ['eng'] }, {})).rejects.toThrow('integrity check');
+    await expect(checkedData('eng')).rejects.toThrow(INTEGRITY_FAILED);
+    await expect(tesseract.run({ op: 'recognize', image: fixture('english.png'), langs: ['eng'] }, {})).rejects.toThrow(INTEGRITY_FAILED);
   });
 
   it('turns a failed download into the plain load message', async () => {
     configureTesseract({ fetchData: async () => { throw new Error('offline'); } });
-    await expect(checkedData('hin')).rejects.toThrow('This tool could not load its engine.');
+    await expect(checkedData('hin')).rejects.toThrow(LOAD_FAILED);
+    await expect(checkedData('hin')).rejects.not.toThrow(INTEGRITY_FAILED);
   });
 });
 

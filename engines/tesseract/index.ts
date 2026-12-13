@@ -7,8 +7,8 @@
 // The worker is the patched copy from scripts/tesseract-patch.mjs (upstream bug with { code, data } languages).
 import lock from '../../models.lock.json';
 import MODELS from '../../.generated/models.json';
-import { fetchModel, ModelError } from '@/core/model-store';
-import { checkAbort, EngineError, LOAD_FAILED, type Engine } from '../types';
+import { fetchModel } from '@/core/model-store';
+import { checkAbort, EngineError, IntegrityError, isIntegrityError, LOAD_FAILED, type Engine } from '../types';
 
 export const TESSERACT_VERSION = '7.0.0';
 export const LANGS = ['eng', 'ara', 'hin'] as const;
@@ -55,10 +55,10 @@ export async function checkedData(lang: Lang): Promise<Uint8Array> {
   if (!want) throw new EngineError('That language is not available.');
   let bytes: Uint8Array;
   try { bytes = await config.fetchData(lang); } catch (e) {
-    if (e instanceof ModelError && /integrity/.test(e.message)) throw new EngineError('The language data did not pass its integrity check, so OCR did not run. Reload the page and try again.');
+    if (isIntegrityError(e)) throw new IntegrityError();
     throw new EngineError(LOAD_FAILED);
   }
-  if ((await sha256Hex(bytes)) !== want) throw new EngineError('The language data did not pass its integrity check, so OCR did not run. Reload the page and try again.');
+  if ((await sha256Hex(bytes)) !== want) throw new IntegrityError();
   return bytes;
 }
 

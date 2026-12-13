@@ -3,9 +3,9 @@
 // The model files are self-hosted under /models/v1 and checked against models.lock.json before use.
 // Golden-tested against Python model2vec 0.12.1 (tests/unit/static-embed-golden.test.ts, models/golden/).
 import MODELS from '../../.generated/models.json';
-import { fetchModel, ModelError } from '@/core/model-store';
+import { fetchModel } from '@/core/model-store';
 import lock from '../../models.lock.json';
-import { checkAbort, EngineError, type Engine } from '../types';
+import { checkAbort, EngineError, IntegrityError, isIntegrityError, type Engine } from '../types';
 import { makeTokenizer, specFromTokenizerJson } from './tokenizer';
 
 export interface StaticModelFiles {
@@ -88,7 +88,7 @@ export async function loadStaticModel(f: StaticModelFiles): Promise<StaticEmbedd
   // From the Cache API when already downloaded (core/model-store.ts), which checks each sha256 before use.
   const size = (url: string) => (MODELS as Record<string, { size: number }>)[new URL(url, 'http://x').pathname]?.size;
   const get = (url: string, sha256: string) => fetchModel({ url, sha256, size: size(url) })
-    .catch(e => { throw new Error(e instanceof ModelError && /integrity/.test(e.message) ? 'Model file failed its integrity check' : 'The search model could not be loaded.'); });
+    .catch(e => { throw isIntegrityError(e) ? new IntegrityError() : new Error('The search model could not be loaded.'); });
   const buf = await get(f.weightsUrl, f.sha256);
   let tj: unknown;
   if (f.tokenizerSha256) tj = JSON.parse(new TextDecoder().decode(await get(f.tokenizerUrl, f.tokenizerSha256)));
@@ -119,7 +119,7 @@ export const staticEmbed: Engine<StaticEmbedInput, StaticEmbedOutput> = {
     model ??= loadStaticModel({
       weightsUrl: BLINK_URL + 'model.safetensors', sha256: BLINK.files['model.safetensors'],
       tokenizerUrl: BLINK_URL + 'tokenizer.json', tokenizerSha256: BLINK.files['tokenizer.json'],
-    }).catch(e => { model = null; throw new EngineError(e instanceof Error && /integrity/.test(e.message) ? e.message : 'The search model could not be loaded.'); });
+    }).catch(e => { model = null; throw isIntegrityError(e) ? new IntegrityError() : new EngineError('The search model could not be loaded.'); });
     await model;
   },
   async run(input, _opts, signal, progress) {

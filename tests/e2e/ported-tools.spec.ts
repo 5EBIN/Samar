@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { INTEGRITY_FAILED, LOAD_FAILED } from '../../engines/types';
 
 // The tool's own region: the first .page in <main>. The page also has a "Guides for this tool" section (its own h2)
 // and Next's route announcer (role=alert, outside <main>), which made unscoped heading/alert locators ambiguous.
@@ -66,10 +67,13 @@ test.describe('ported tools', () => {
     expect(off).toEqual([]);
   });
 
-  test('Search your files: a model file that fails its sha256 check is refused and never used', async ({ page }) => {
-    test.setTimeout(120_000);
+  test('Search your files: a model file that fails its sha256 check is refused, deleted from the cache and never used; a reload downloads it again', async ({ page }) => {
+    test.setTimeout(180_000);
     // Flip one byte in the first part of the weights as it arrives.
-    await page.context().route('**/models/v1/blink-8M/model.safetensors', async route => {
+    const W = '**/models/v1/blink-8M/model.safetensors';
+    let parts = 0;
+    await page.context().route(W, async route => {
+      parts++;
       const res = await route.fetch();
       const body = Buffer.from(await res.body());
       if ((route.request().headers()['range'] ?? 'bytes=0-').startsWith('bytes=0-')) body[100] = body[100]! ^ 0xff;
@@ -78,11 +82,54 @@ test.describe('ported tools', () => {
     await page.goto('/featured/search-your-files');
     await page.getByRole('textbox', { name: 'Question' }).fill('can I get a reimbursement');
     await page.getByRole('checkbox', { name: /Meaning-based search/ }).check();
-    // The engine's integrity message is folded into the generic load message by loadOnce (engines/types.ts).
-    await expect(tool(page).getByRole('alert')).toHaveText('This tool could not load its engine. Check your connection, then reload the page and try again.', { timeout: 90_000 });
+    await expect(tool(page).getByRole('alert')).toHaveText(INTEGRITY_FAILED, { timeout: 90_000 });
     await expect(page.getByRole('checkbox', { name: /Meaning-based search/ })).not.toBeChecked();
     await expect(page.locator('.fl.hit .tag', { hasText: 'meaning' })).toHaveCount(0);
     expect(await page.evaluate(async () => !!(await (await caches.open('lk-models-v1')).match('/models/v1/blink-8M/model.safetensors')))).toBe(false);
+    // No automatic retry: one download of 4 parts, then nothing more.
+    await page.waitForTimeout(1500);
+    expect(parts).toBe(4);
+    // Reload with the network fixed: the file is downloaded again, checked and used.
+    await page.context().unroute(W);
+    await page.reload();
+    await page.getByRole('textbox', { name: 'Question' }).fill('can I get a reimbursement');
+    await page.getByRole('checkbox', { name: /Meaning-based search/ }).check();
+    await expect(page.locator('.fl.hit .tag', { hasText: 'meaning' }).first()).toBeVisible({ timeout: 90_000 });
+    expect(await page.evaluate(async () => !!(await (await caches.open('lk-models-v1')).match('/models/v1/blink-8M/model.safetensors')))).toBe(true);
+  });
+
+  test('Search your files: a network failure while downloading the model shows the connection message, not the fingerprint one', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.context().route('**/models/v1/blink-8M/model.safetensors', route => route.abort('internetdisconnected'));
+    await page.goto('/featured/search-your-files');
+    await page.getByRole('textbox', { name: 'Question' }).fill('can I get a reimbursement');
+    await page.getByRole('checkbox', { name: /Meaning-based search/ }).check();
+    await expect(tool(page).getByRole('alert')).toHaveText(LOAD_FAILED, { timeout: 90_000 });
+    await expect(page.getByText(INTEGRITY_FAILED)).toHaveCount(0);
+    expect(await page.evaluate(async () => !!(await (await caches.open('lk-models-v1')).match('/models/v1/blink-8M/model.safetensors')))).toBe(false);
+  });
+
+  test('OCR: language data that fails its sha256 check is refused and not cached; a network failure shows the connection message', async ({ page }) => {
+    test.setTimeout(180_000);
+    const ENG = '**/models/v1/tesseract/4.0.0_best_int/eng.traineddata';
+    await page.context().route(ENG, async route => {
+      const res = await route.fetch();
+      const body = Buffer.from(await res.body());
+      if ((route.request().headers()['range'] ?? 'bytes=0-').startsWith('bytes=0-')) body[1000] = body[1000]! ^ 0xff;
+      await route.fulfill({ response: res, body });
+    });
+    await page.goto('/pdf/ocr-image-or-scan-to-text');
+    await page.locator('input[type=file]').setInputFiles('tests/fixtures/ocr/english.png');
+    await expect(tool(page).getByRole('alert')).toHaveText(INTEGRITY_FAILED, { timeout: 120_000 });
+    await expect(page.locator('.out')).not.toContainText('INVOICE');
+    expect(await page.evaluate(async () => !!(await (await caches.open('lk-models-v1')).match('/models/v1/tesseract/4.0.0_best_int/eng.traineddata')))).toBe(false);
+
+    await page.context().unroute(ENG);
+    await page.context().route(ENG, route => route.abort('internetdisconnected'));
+    await page.reload();
+    await page.locator('input[type=file]').setInputFiles('tests/fixtures/ocr/english.png');
+    await expect(tool(page).getByRole('alert')).toHaveText(LOAD_FAILED, { timeout: 120_000 });
+    await expect(page.getByText(INTEGRITY_FAILED)).toHaveCount(0);
   });
 
   test('Landing page generator: six previews in shadow roots, exports with embedded fonts, PNG, no CSP report', async ({ page, baseURL }) => {

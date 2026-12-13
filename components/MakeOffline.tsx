@@ -8,6 +8,7 @@ import Msg, { type MsgState } from '@/components/ui/Msg';
 import { fetchModel, modelsCached, type ModelFile } from '@/core/model-store';
 import { requestPersist } from '@/core/offline';
 import { mb } from '@/lib/bytes';
+import { INTEGRITY_FAILED, isIntegrityError } from '@/engines/types';
 
 export default function MakeOffline({ files, what }: { files: Required<ModelFile>[]; what: string }) {
   const total = files.reduce((n, f) => n + f.size, 0);
@@ -30,7 +31,7 @@ export default function MakeOffline({ files, what }: { files: Required<ModelFile
     } catch (e) {
       setState('idle');
       setM(c.signal.aborted ? { kind: 'warn', text: 'Download cancelled. Nothing was kept that failed its check.' }
-        : { kind: 'err', text: e instanceof Error && /integrity/.test(e.message) ? 'A file did not pass its integrity check, so it was not kept. Try again.' : 'The download did not finish. Check your connection and try again.' });
+        : { kind: 'err', text: isIntegrityError(e) ? INTEGRITY_FAILED : 'The download did not finish. Check your connection and try again.' });
     } finally { ctl.current = null; }
   }
 
