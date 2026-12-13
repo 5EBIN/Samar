@@ -146,4 +146,18 @@ test.describe('regressions', () => {
       await expect(page.locator('.msg.warn', { hasText: 'empty.csv is empty.' })).toBeVisible();
     });
   }
+
+  // Bug 9: the feedback analyser read Arabic or Hindi comments as all Unsure without saying why (its sentiment reads
+  // English only).
+  test('Comments not in English are named as such in the feedback analyser', async ({ page }) => {
+    await page.goto('/research/feedback-and-review-analyser');
+    await page.waitForFunction(() => { const i = document.querySelector('input[type=file]'); return !!i && Object.keys(i).some(k => k.startsWith('__reactProps')); });
+    const csv = 'id,comment\n1,التطبيق ممتاز جدا\n2,डिलीवरी बहुत धीमी है\n3,The courier was late again.\n';
+    await page.locator('input[type=file]').first().setInputFiles({ name: 'mixed.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+    await expect(page.locator('.msg.warn', { hasText: '2 of 3 comments are not in English. Sentiment here reads English only, so they show as Unsure.' })).toBeVisible();
+    // An English-only file shows no such note.
+    await page.locator('input[type=file]').first().setInputFiles({ name: 'en.csv', mimeType: 'text/csv', buffer: Buffer.from('id,comment\n1,Great service\n2,Too slow\n') });
+    await expect(page.getByText('Too slow')).toBeVisible();
+    await expect(page.locator('.msg.warn', { hasText: 'not in English' })).toHaveCount(0);
+  });
 });

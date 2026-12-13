@@ -134,6 +134,11 @@ export async function analyse(ctx: Ctx, t: Table, o: Pick<Options, 'col' | 'seg'
   return { comments, meaning: o.meaning && !tooMany, tooMany };
 }
 
+/** Comments written with no Latin letters (Arabic, Hindi and so on). VADER and the meaning check read English, so these
+ * all come out Unsure; the page says so rather than showing a quiet wall of Unsure (real-world pass, 2026-12-13). */
+export const notLatin = (cs: Pick<Comment, 't'>[]) => cs.filter(c => /\p{L}/u.test(c.t) && !/\p{Script=Latin}/u.test(c.t)).length;
+export const notLatinNote = (n: number, total: number) =>
+  `${n === total ? (n === 1 ? 'This comment is' : `All ${n} comments are`) : `${n} of ${total} comments are`} not in English. Sentiment here reads English only, so ${n === 1 ? 'it shows' : 'they show'} as Unsure.`;
 export const applyFixes = (cs: Comment[], fixes: Record<string, Label>): Comment[] =>
   cs.map(x => { const f = fixes[String(x.i)]; return f && f !== x.auto ? { ...x, label: f, fixed: true } : { ...x, label: x.auto, fixed: false }; });
 

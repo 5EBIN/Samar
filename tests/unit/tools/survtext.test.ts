@@ -129,3 +129,14 @@ describe('pipeline', () => {
     expect(r.stats).toMatchObject({ comments: 2, positive: 1, negative: 1, meaning: 0 });
   });
 });
+
+describe('comments not in English', () => {
+  it('counts comments with letters but no Latin ones, and says they show as Unsure', async () => {
+    const { notLatin, notLatinNote } = await import('@/tools/survtext/tool');
+    const cs = ['The app keeps logging me out.', 'التطبيق ممتاز', 'डिलीवरी बहुत धीमी है', '5/5', 'Great, شكرا'].map(t => ({ t }));
+    expect(notLatin(cs)).toBe(2); // '5/5' has no letters; the mixed one has Latin letters
+    expect(notLatinNote(2, 5)).toBe('2 of 5 comments are not in English. Sentiment here reads English only, so they show as Unsure.');
+    expect(notLatinNote(40, 40)).toBe('All 40 comments are not in English. Sentiment here reads English only, so they show as Unsure.');
+    expect(notLatinNote(1, 1)).toBe('This comment is not in English. Sentiment here reads English only, so it shows as Unsure.');
+  });
+});

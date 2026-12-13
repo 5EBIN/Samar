@@ -12,7 +12,7 @@ import { saveFile } from '@/core/save';
 import { findCol, fromLines, guessCol, loadTable, parseTable, SURVEY_SAMPLE, type Table } from '@/lib/table';
 import routes from '@/manifest/routes.json';
 import { checkInput } from '../types';
-import { analyse, applyFixes, counts, forRag, LABELS, MEANING_MAX, survtext, themeTable, toCsv, type Analysis, type Label } from './tool';
+import { analyse, applyFixes, counts, forRag, LABELS, MEANING_MAX, notLatin, notLatinNote, survtext, themeTable, toCsv, type Analysis, type Label } from './tool';
 
 const MODEL_MB = 31;
 const SHOWN = 200;
@@ -67,6 +67,7 @@ export default function FeedbackAnalyser({ name }: { name: string }) {
   const cs = useMemo(() => (a ? applyFixes(a.comments, fixes) : []), [a, fixes]);
   const themes = useMemo(() => themeTable(cs), [cs]);
   const k = counts(cs);
+  const foreign = notLatin(cs);
   const shown = cs.filter(x => (fT === 'all' || x.theme === fT) && (fS === 'all' || x.label === fS));
   const change = (c: number, s: number, m: boolean) => { setCol(c); setSeg(s); setMeaning(m); setFixes({}); setFT('all'); if (table) void run(table, c, s, m); };
   const fix = (i: number, l: Label) => setFixes(f => ({ ...f, [String(i)]: l }));
@@ -82,6 +83,7 @@ export default function FeedbackAnalyser({ name }: { name: string }) {
       <div className="work">
         <div className="card stack">
           <div className="stats">{([['Comments', k.n], ['Positive', k.p], ['Negative', k.ng], ['Unsure', k.u]] as const).map(([l, v]) => <div className="stat" key={l}><span>{l}</span><b>{v}</b></div>)}</div>
+          {foreign > 0 && <Msg m={{ kind: 'warn', text: notLatinNote(foreign, cs.length) }} />}
           {busy ? <div><p className="note m0">{busy}</p>{progress ? <Bar percent={progress * 100} label="Reading comments" /> : null}</div> : null}
           <div className="scroll">
             <table>
