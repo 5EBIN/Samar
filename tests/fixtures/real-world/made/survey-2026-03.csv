@@ -1,0 +1,241 @@
+response_id,submitted,region,recommend_0_10,satisfaction_1_5,effort_1_7,comment
+R0001,2026-03-02,Abu Dhabi,6,3,5,The app keeps logging me out.
+R0002,2026-03-03,Sharjah,4,2,6,Too expensive for what you get.
+R0003,2026-03-04,Mumbai,6,3,4,Too expensive for what you get.
+R0004,2026-03-05,Dubai,5,3,6,Support took three days to answer.
+R0005,2026-03-06,Abu Dhabi,10,5,2,The app is easy to use.
+R0006,2026-03-07,Sharjah,10,5,2,The app is easy to use.
+R0007,2026-03-08,Mumbai,3,1,7,Delivery was late twice this month.
+R0008,2026-03-09,Dubai,7,4,4,It was fine.
+R0009,2026-03-10,Abu Dhabi,4,2,6,Too expensive for what you get.
+R0010,2026-03-11,Sharjah,8,4,4,Average experience overall.
+R0011,2026-03-12,Mumbai,10,5,2,
+R0012,2026-03-13,Dubai,8,4,3,Average experience overall.
+R0013,2026-03-14,Abu Dhabi,6,3,5,Refund took weeks.
+R0014,2026-03-15,Sharjah,5,3,5,Too expensive for what you get.
+R0015,2026-03-16,Mumbai,10,5,2,Checkout was quick.
+R0016,2026-03-17,Dubai,7,4,4,It was fine.
+R0017,2026-03-18,Abu Dhabi,7,4,4,"डिलीवरी समय पर हुई, धन्यवाद"
+R0018,2026-03-19,Sharjah,6,3,5,The app keeps logging me out.
+R0019,2026-03-20,Mumbai,5,3,6,Too expensive for what you get.
+R0020,2026-03-21,Dubai,5,3,6,Support took three days to answer.
+R0021,2026-03-22,Abu Dhabi,9,5,3,The app is easy to use.
+R0022,2026-03-23,Sharjah,10,5,3,
+R0023,2026-03-24,Mumbai,10,5,2,Checkout was quick.
+R0024,2026-03-25,Dubai,4,2,6,Delivery was late twice this month.
+R0025,2026-03-26,Abu Dhabi,5,3,5,Support took three days to answer.
+R0026,2026-03-27,Sharjah,4,2,6,The app keeps logging me out.
+R0027,2026-03-28,Mumbai,7,3,4,Average experience overall.
+R0028,2026-03-01,Dubai,7,3,4,It was fine.
+R0029,2026-03-02,Abu Dhabi,5,3,5,Delivery was late twice this month.
+R0030,2026-03-03,Sharjah,10,5,3,Fast delivery and friendly staff.
+R0031,2026-03-04,Mumbai,10,5,2,The app is easy to use.
+R0032,2026-03-05,Dubai,4,3,6,Refund took weeks.
+R0033,2026-03-06,Abu Dhabi,9,5,2,
+R0034,2026-03-07,Sharjah,4,2,6,"डिलीवरी समय पर हुई, धन्यवाद"
+R0035,2026-03-08,Mumbai,5,3,5,The app keeps logging me out.
+R0036,2026-03-09,Dubai,5,3,5,Support took three days to answer.
+R0037,2026-03-10,Abu Dhabi,6,4,5,Support took three days to answer.
+R0038,2026-03-11,Sharjah,6,3,5,Refund took weeks.
+R0039,2026-03-12,Mumbai,7,3,4,It was fine.
+R0040,2026-03-13,Dubai,5,2,5,Delivery was late twice this month.
+R0041,2026-03-14,Abu Dhabi,9,4,3,The app is easy to use.
+R0042,2026-03-15,Sharjah,8,4,3,It was fine.
+R0043,2026-03-16,Mumbai,10,5,2,Support solved my problem in minutes.
+R0044,2026-03-17,Dubai,7,4,4,
+R0045,2026-03-18,Abu Dhabi,6,3,5,Delivery was late twice this month.
+R0046,2026-03-19,Sharjah,4,2,6,Refund took weeks.
+R0047,2026-03-20,Mumbai,9,5,3,Support solved my problem in minutes.
+R0048,2026-03-21,Dubai,8,4,3,Nothing special.
+R0049,2026-03-22,Abu Dhabi,10,5,2,The app is easy to use.
+R0050,2026-03-23,Sharjah,10,5,2,Checkout was quick.
+R0051,2026-03-24,Mumbai,10,5,2,"डिलीवरी समय पर हुई, धन्यवाद"
+R0052,2026-03-25,Dubai,4,2,6,Delivery was late twice this month.
+R0053,2026-03-26,Abu Dhabi,10,5,2,The app is easy to use.
+R0054,2026-03-27,Sharjah,10,5,2,Fast delivery and friendly staff.
+R0055,2026-03-28,Mumbai,7,4,4,
+R0056,2026-03-01,Dubai,10,5,2,Checkout was quick.
+R0057,2026-03-02,Abu Dhabi,10,5,2,The app is easy to use.
+R0058,2026-03-03,Sharjah,8,5,3,It was fine.
+R0059,2026-03-04,Mumbai,7,3,5,Average experience overall.
+R0060,2026-03-05,Dubai,4,2,6,Too expensive for what you get.
+R0061,2026-03-06,Abu Dhabi,9,5,2,The app is easy to use.
+R0062,2026-03-07,Sharjah,5,3,5,Refund took weeks.
+R0063,2026-03-08,Mumbai,4,2,6,Support took three days to answer.
+R0064,2026-03-09,Dubai,10,5,2,Great value for the price.
+R0065,2026-03-10,Abu Dhabi,5,3,5,Support took three days to answer.
+R0066,2026-03-11,Sharjah,10,5,2,
+R0067,2026-03-12,Mumbai,9,4,3,Fast delivery and friendly staff.
+R0068,2026-03-13,Dubai,5,3,5,التوصيل كان سريعا والخدمة ممتازة
+R0069,2026-03-14,Abu Dhabi,9,5,3,Great value for the price.
+R0070,2026-03-15,Sharjah,5,3,5,Support took three days to answer.
+R0071,2026-03-16,Mumbai,8,4,4,Average experience overall.
+R0072,2026-03-17,Dubai,7,4,4,It was fine.
+R0073,2026-03-18,Abu Dhabi,7,4,4,Nothing special.
+R0074,2026-03-19,Sharjah,5,3,6,Delivery was late twice this month.
+R0075,2026-03-20,Mumbai,6,3,4,Support took three days to answer.
+R0076,2026-03-21,Dubai,7,4,4,It was fine.
+R0077,2026-03-22,Abu Dhabi,6,4,5,
+R0078,2026-03-23,Sharjah,10,5,3,The app is easy to use.
+R0079,2026-03-24,Mumbai,6,3,5,Delivery was late twice this month.
+R0080,2026-03-25,Dubai,9,5,3,Support solved my problem in minutes.
+R0081,2026-03-26,Abu Dhabi,8,4,4,It was fine.
+R0082,2026-03-27,Sharjah,9,5,3,The app is easy to use.
+R0083,2026-03-28,Mumbai,4,2,6,Too expensive for what you get.
+R0084,2026-03-01,Dubai,7,4,4,Average experience overall.
+R0085,2026-03-02,Abu Dhabi,6,3,4,التطبيق بطيء جدا
+R0086,2026-03-03,Sharjah,5,3,5,Support took three days to answer.
+R0087,2026-03-04,Mumbai,6,3,4,Refund took weeks.
+R0088,2026-03-05,Dubai,9,4,3,
+R0089,2026-03-06,Abu Dhabi,10,5,2,Fast delivery and friendly staff.
+R0090,2026-03-07,Sharjah,4,2,6,Refund took weeks.
+R0091,2026-03-08,Mumbai,8,4,3,Nothing special.
+R0092,2026-03-09,Dubai,4,2,6,The app keeps logging me out.
+R0093,2026-03-10,Abu Dhabi,8,4,3,Nothing special.
+R0094,2026-03-11,Sharjah,8,4,3,It was fine.
+R0095,2026-03-12,Mumbai,7,4,4,Nothing special.
+R0096,2026-03-13,Dubai,10,5,2,Support solved my problem in minutes.
+R0097,2026-03-14,Abu Dhabi,10,5,2,The app is easy to use.
+R0098,2026-03-15,Sharjah,6,3,4,Delivery was late twice this month.
+R0099,2026-03-16,Mumbai,10,5,2,
+R0100,2026-03-17,Dubai,8,4,3,Average experience overall.
+R0101,2026-03-18,Abu Dhabi,10,5,2,Fast delivery and friendly staff.
+R0102,2026-03-19,Sharjah,10,5,2,التطبيق بطيء جدا
+R0103,2026-03-20,Mumbai,10,5,2,Fast delivery and friendly staff.
+R0104,2026-03-21,Dubai,7,4,4,Nothing special.
+R0105,2026-03-22,Abu Dhabi,10,5,3,Great value for the price.
+R0106,2026-03-23,Sharjah,4,2,6,Delivery was late twice this month.
+R0107,2026-03-24,Mumbai,3,2,6,Refund took weeks.
+R0108,2026-03-25,Dubai,8,4,3,Nothing special.
+R0109,2026-03-26,Abu Dhabi,4,2,6,Delivery was late twice this month.
+R0110,2026-03-27,Sharjah,9,5,3,
+R0111,2026-03-28,Mumbai,6,4,4,The app keeps logging me out.
+R0112,2026-03-01,Dubai,9,4,3,Checkout was quick.
+R0113,2026-03-02,Abu Dhabi,4,2,6,Refund took weeks.
+R0114,2026-03-03,Sharjah,9,5,3,Great value for the price.
+R0115,2026-03-04,Mumbai,5,2,5,Support took three days to answer.
+R0116,2026-03-05,Dubai,10,5,3,Support solved my problem in minutes.
+R0117,2026-03-06,Abu Dhabi,10,5,2,Support solved my problem in minutes.
+R0118,2026-03-07,Sharjah,8,4,4,It was fine.
+R0119,2026-03-08,Mumbai,9,5,2,"डिलीवरी समय पर हुई, धन्यवाद"
+R0120,2026-03-09,Dubai,4,3,6,Support took three days to answer.
+R0121,2026-03-10,Abu Dhabi,9,5,3,
+R0122,2026-03-11,Sharjah,4,2,6,Too expensive for what you get.
+R0123,2026-03-12,Mumbai,10,5,2,Checkout was quick.
+R0124,2026-03-13,Dubai,6,3,4,Refund took weeks.
+R0125,2026-03-14,Abu Dhabi,6,3,5,The app keeps logging me out.
+R0126,2026-03-15,Sharjah,7,3,4,Nothing special.
+R0127,2026-03-16,Mumbai,9,5,3,The app is easy to use.
+R0128,2026-03-17,Dubai,7,3,4,Average experience overall.
+R0129,2026-03-18,Abu Dhabi,6,3,4,Delivery was late twice this month.
+R0130,2026-03-19,Sharjah,6,3,5,Refund took weeks.
+R0131,2026-03-20,Mumbai,5,3,6,Too expensive for what you get.
+R0132,2026-03-21,Dubai,9,5,3,
+R0133,2026-03-22,Abu Dhabi,6,4,5,The app keeps logging me out.
+R0134,2026-03-23,Sharjah,10,5,3,Support solved my problem in minutes.
+R0135,2026-03-24,Mumbai,7,4,4,Nothing special.
+R0136,2026-03-25,Dubai,4,2,6,ऐप बार बार बंद हो जाता है
+R0137,2026-03-26,Abu Dhabi,10,5,2,Fast delivery and friendly staff.
+R0138,2026-03-27,Sharjah,8,4,4,Average experience overall.
+R0139,2026-03-28,Mumbai,6,3,5,Too expensive for what you get.
+R0140,2026-03-01,Dubai,6,4,5,Refund took weeks.
+R0141,2026-03-02,Abu Dhabi,9,5,3,Great value for the price.
+R0142,2026-03-03,Sharjah,6,4,5,Too expensive for what you get.
+R0143,2026-03-04,Mumbai,8,5,3,
+R0144,2026-03-05,Dubai,9,4,3,Fast delivery and friendly staff.
+R0145,2026-03-06,Abu Dhabi,4,2,6,Support took three days to answer.
+R0146,2026-03-07,Sharjah,4,2,6,Too expensive for what you get.
+R0147,2026-03-08,Mumbai,8,5,4,Average experience overall.
+R0148,2026-03-09,Dubai,4,2,6,Support took three days to answer.
+R0149,2026-03-10,Abu Dhabi,9,5,2,Checkout was quick.
+R0150,2026-03-11,Sharjah,7,4,4,Average experience overall.
+R0151,2026-03-12,Mumbai,10,5,2,The app is easy to use.
+R0152,2026-03-13,Dubai,4,3,6,The app keeps logging me out.
+R0153,2026-03-14,Abu Dhabi,5,3,5,التوصيل كان سريعا والخدمة ممتازة
+R0154,2026-03-15,Sharjah,6,3,5,
+R0155,2026-03-16,Mumbai,9,5,3,Checkout was quick.
+R0156,2026-03-17,Dubai,8,4,4,It was fine.
+R0157,2026-03-18,Abu Dhabi,6,3,5,Support took three days to answer.
+R0158,2026-03-19,Sharjah,4,3,6,Refund took weeks.
+R0159,2026-03-20,Mumbai,9,5,3,Great value for the price.
+R0160,2026-03-21,Dubai,9,4,3,Support solved my problem in minutes.
+R0161,2026-03-22,Abu Dhabi,10,5,3,Fast delivery and friendly staff.
+R0162,2026-03-23,Sharjah,5,2,6,Delivery was late twice this month.
+R0163,2026-03-24,Mumbai,5,3,5,Delivery was late twice this month.
+R0164,2026-03-25,Dubai,10,5,2,Checkout was quick.
+R0165,2026-03-26,Abu Dhabi,5,3,5,
+R0166,2026-03-27,Sharjah,10,5,2,Checkout was quick.
+R0167,2026-03-28,Mumbai,4,3,6,Support took three days to answer.
+R0168,2026-03-01,Dubai,10,5,2,Checkout was quick.
+R0169,2026-03-02,Abu Dhabi,9,5,3,The app is easy to use.
+R0170,2026-03-03,Sharjah,10,5,3,التطبيق بطيء جدا
+R0171,2026-03-04,Mumbai,10,5,3,The app is easy to use.
+R0172,2026-03-05,Dubai,8,4,4,It was fine.
+R0173,2026-03-06,Abu Dhabi,10,5,2,Fast delivery and friendly staff.
+R0174,2026-03-07,Sharjah,8,4,3,Nothing special.
+R0175,2026-03-08,Mumbai,8,4,3,It was fine.
+R0176,2026-03-09,Dubai,6,3,5,
+R0177,2026-03-10,Abu Dhabi,9,5,2,Support solved my problem in minutes.
+R0178,2026-03-11,Sharjah,4,3,6,Too expensive for what you get.
+R0179,2026-03-12,Mumbai,4,2,6,The app keeps logging me out.
+R0180,2026-03-13,Dubai,10,5,2,Checkout was quick.
+R0181,2026-03-14,Abu Dhabi,5,2,6,Too expensive for what you get.
+R0182,2026-03-15,Sharjah,6,3,5,Refund took weeks.
+R0183,2026-03-16,Mumbai,7,4,4,It was fine.
+R0184,2026-03-17,Dubai,5,3,5,Delivery was late twice this month.
+R0185,2026-03-18,Abu Dhabi,8,4,3,It was fine.
+R0186,2026-03-19,Sharjah,5,3,5,Support took three days to answer.
+R0187,2026-03-20,Mumbai,9,5,3,
+R0188,2026-03-21,Dubai,6,3,4,Support took three days to answer.
+R0189,2026-03-22,Abu Dhabi,7,4,4,Average experience overall.
+R0190,2026-03-23,Sharjah,10,5,2,Checkout was quick.
+R0191,2026-03-24,Mumbai,5,3,6,The app keeps logging me out.
+R0192,2026-03-25,Dubai,8,4,4,It was fine.
+R0193,2026-03-26,Abu Dhabi,8,4,3,Average experience overall.
+R0194,2026-03-27,Sharjah,10,5,2,Great value for the price.
+R0195,2026-03-28,Mumbai,6,3,4,Support took three days to answer.
+R0196,2026-03-01,Dubai,6,3,4,The app keeps logging me out.
+R0197,2026-03-02,Abu Dhabi,10,5,3,The app is easy to use.
+R0198,2026-03-03,Sharjah,10,5,2,
+R0199,2026-03-04,Mumbai,8,4,4,Nothing special.
+R0200,2026-03-05,Dubai,10,5,2,Support solved my problem in minutes.
+R0201,2026-03-06,Abu Dhabi,5,3,5,Support took three days to answer.
+R0202,2026-03-07,Sharjah,9,5,3,Great value for the price.
+R0203,2026-03-08,Mumbai,3,2,7,The app keeps logging me out.
+R0204,2026-03-09,Dubai,10,5,2,التوصيل كان سريعا والخدمة ممتازة
+R0205,2026-03-10,Abu Dhabi,5,2,5,The app keeps logging me out.
+R0206,2026-03-11,Sharjah,7,4,5,Nothing special.
+R0207,2026-03-12,Mumbai,6,4,5,Delivery was late twice this month.
+R0208,2026-03-13,Dubai,4,2,6,The app keeps logging me out.
+R0209,2026-03-14,Abu Dhabi,10,5,3,
+R0210,2026-03-15,Sharjah,9,5,3,Fast delivery and friendly staff.
+R0211,2026-03-16,Mumbai,7,3,4,It was fine.
+R0212,2026-03-17,Dubai,10,5,3,Great value for the price.
+R0213,2026-03-18,Abu Dhabi,7,3,5,It was fine.
+R0214,2026-03-19,Sharjah,4,2,6,Support took three days to answer.
+R0215,2026-03-20,Mumbai,10,5,2,The app is easy to use.
+R0216,2026-03-21,Dubai,7,4,4,Average experience overall.
+R0217,2026-03-22,Abu Dhabi,8,4,3,Nothing special.
+R0218,2026-03-23,Sharjah,6,3,4,Support took three days to answer.
+R0219,2026-03-24,Mumbai,7,4,4,Nothing special.
+R0220,2026-03-25,Dubai,10,5,2,
+R0221,2026-03-26,Abu Dhabi,8,4,4,التطبيق بطيء جدا
+R0222,2026-03-27,Sharjah,4,2,6,Delivery was late twice this month.
+R0223,2026-03-28,Mumbai,7,3,4,Nothing special.
+R0224,2026-03-01,Dubai,8,4,3,Nothing special.
+R0225,2026-03-02,Abu Dhabi,4,2,6,Too expensive for what you get.
+R0226,2026-03-03,Sharjah,7,3,4,It was fine.
+R0227,2026-03-04,Mumbai,4,3,6,Refund took weeks.
+R0228,2026-03-05,Dubai,4,3,6,Too expensive for what you get.
+R0229,2026-03-06,Abu Dhabi,9,5,3,The app is easy to use.
+R0230,2026-03-07,Sharjah,10,5,2,The app is easy to use.
+R0231,2026-03-08,Mumbai,7,3,4,
+R0232,2026-03-09,Dubai,9,5,3,The app is easy to use.
+R0233,2026-03-10,Abu Dhabi,10,5,3,Fast delivery and friendly staff.
+R0234,2026-03-11,Sharjah,10,5,2,The app is easy to use.
+R0235,2026-03-12,Mumbai,8,4,4,Average experience overall.
+R0236,2026-03-13,Dubai,5,3,5,Too expensive for what you get.
+R0237,2026-03-14,Abu Dhabi,4,2,6,Support took three days to answer.
+R0238,2026-03-15,Sharjah,6,4,5,التوصيل كان سريعا والخدمة ممتازة
+R0239,2026-03-16,Mumbai,6,3,5,Delivery was late twice this month.
+R0240,2026-03-17,Dubai,7,3,4,It was fine.

@@ -12,3 +12,4 @@ next-env.d.ts
 .cache/
 models/phase4/
 public/licenses/
+tests/fixtures/real-world/large/

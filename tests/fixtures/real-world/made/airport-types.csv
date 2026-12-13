@@ -1,0 +1,8 @@
+type,label,world_count
+small_airport,Small Airport,42810
+heliport,Heliport,23338
+closed,Closed,13744
+medium_airport,Medium Airport,4109
+seaplane_base,Seaplane Base,1281
+large_airport,Large Airport,1173
+balloonport,Balloonport,62

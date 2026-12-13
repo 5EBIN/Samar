@@ -1,0 +1,11 @@
+Senior Frontend Engineer
+
+We are hiring a senior frontend engineer to build data tools in the browser.
+
+Requirements:
+- 5+ years of experience with TypeScript and React
+- Experience with Next.js and server rendering
+- Strong testing habits with Playwright or Cypress
+- Communicate clearly with designers and product stakeholders
+- Accessibility (WCAG) experience
+- Nice to have: GraphQL and Kubernetes
