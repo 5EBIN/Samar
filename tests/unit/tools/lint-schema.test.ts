@@ -112,3 +112,14 @@ Input:
     expect(r.message).toBe('Prompt ready for "<img src=x onerror=alert(1)>", with 1 field.');
   });
 });
+
+describe('prompt linter: prompts not in English', () => {
+  it('flags a prompt with letters but no Latin ones, and nothing else', async () => {
+    const { notEnglish } = await import('@/tools/lint/tool');
+    expect(notEnglish('أنت محرر. أعد كتابة النص التالي في خمس نقاط.')).toBe(true);
+    expect(notEnglish('आप एक संपादक हैं।')).toBe(true);
+    expect(notEnglish('You are an editor. أعد كتابة النص')).toBe(false);
+    expect(notEnglish('')).toBe(false);
+    expect(notEnglish('123 456')).toBe(false);
+  });
+});

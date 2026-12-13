@@ -6,7 +6,8 @@ import { putHand, takeHandText } from '@/core/handoff';
 import { errorText } from '@/core/run';
 import { copyText } from '@/core/save';
 import routes from '@/manifest/routes.json';
-import { check, SAMPLE, structure } from './tool';
+import Msg from '@/components/ui/Msg';
+import { check, NOT_ENGLISH, notEnglish, SAMPLE, structure } from './tool';
 
 const PILL = { Strong: 'ok', 'Needs work': 'warn', Vague: 'bad' } as const;
 
@@ -33,7 +34,10 @@ export default function PromptLinter({ name }: { name: string }) {
         </div>
         <div className="card">
           {r.err && <div className="msg err" role="alert">{r.err}</div>}
-          {r.ok && (
+          {/* An empty box gets no score: there is nothing to judge yet. */}
+          {r.ok && !text.trim() && <p className="sub m0">Type or paste a prompt to see its score.</p>}
+          {r.ok && text.trim() && notEnglish(text) && <Msg m={{ kind: 'warn', text: NOT_ENGLISH }} />}
+          {r.ok && text.trim() && (
             <>
               <div className="spread" aria-live="polite">
                 <div><span className="big">{r.ok.score}</span><span className="faint"> /100</span></div>

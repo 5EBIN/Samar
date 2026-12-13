@@ -30,6 +30,10 @@ export const RULES: readonly Rule[] = [
 
 export const SAMPLE = 'Write something good about our new app for social media, make it interesting etc. Also make a few hashtags and also a short version??';
 
+/** The rules look for English wording ("You are", "Answer as" and so on), so a prompt with letters but no Latin ones
+ * always scores low; the page says so (real-world pass, 2026-12-13). */
+export const notEnglish = (text: string) => /\p{L}/u.test(text) && !/\p{Script=Latin}/u.test(text);
+export const NOT_ENGLISH = 'These checks look for English wording, so a prompt in another language scores low even when it is clear.';
 export type Verdict = 'Strong' | 'Needs work' | 'Vague';
 export function check(text: string) {
   if (text.length > MAX_CHARS) throw new ToolError(`That prompt is longer than ${MAX_CHARS.toLocaleString('en')} characters.`);

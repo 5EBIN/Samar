@@ -160,4 +160,19 @@ test.describe('regressions', () => {
     await expect(page.getByText('Too slow')).toBeVisible();
     await expect(page.locator('.msg.warn', { hasText: 'not in English' })).toHaveCount(0);
   });
+
+  // Bug 10: the prompt linter gave an empty box a score of 44, and scored a prompt in Arabic or Hindi low without saying
+  // its checks look for English wording.
+  test('The prompt linter scores nothing for an empty box and names a prompt not in English', async ({ page }) => {
+    await page.goto('/ai/prompt-linter');
+    await expect(page.locator('.big')).toHaveText('33');
+    await page.getByLabel('Prompt').fill('');
+    await expect(page.getByText('Type or paste a prompt to see its score.')).toBeVisible();
+    await expect(page.locator('.big')).toHaveCount(0);
+    await page.getByLabel('Prompt').fill('أنت محرر. أعد كتابة النص التالي في خمس نقاط، أقل من ٨٠ كلمة.');
+    await expect(page.locator('.msg.warn')).toHaveText('These checks look for English wording, so a prompt in another language scores low even when it is clear.');
+    await expect(page.locator('.big')).toBeVisible();
+    await page.getByLabel('Prompt').fill('You are a senior editor. Rewrite as 5 bullets.');
+    await expect(page.locator('.msg.warn')).toHaveCount(0);
+  });
 });
