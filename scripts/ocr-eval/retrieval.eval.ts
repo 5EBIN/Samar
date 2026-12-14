@@ -28,6 +28,9 @@ afterAll(closeTesseract);
 /** Character trigrams after folding case, marks and spacing, so OCR noise costs a little, not everything. */
 const grams = (s: string) => { const t = s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); const g = new Set<string>(); for (let i = 0; i + 3 <= t.length; i++) g.add(t.slice(i, i + 3)); return g; };
 /** A passage holds the answer if it is from the right page and contains most of the answer sentence (trigrams). */
+/** Stricter: the answer itself survives, as written (after folding case, spacing, Arabic letter forms and digits). */
+const fold = (t: string) => t.normalize('NFKC').toLowerCase().replace(/\u0640/g, '').replace(/[\u0622\u0623\u0625]/g, '\u0627').replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x660)).replace(/[\u0966-\u096f]/g, d => String(d.charCodeAt(0) - 0x966)).replace(/\s+/g, ' ');
+const exact = (c: Chunk, q: Q) => c.src === q.page && fold(c.text).includes(fold(q.a));
 const holds = (c: Chunk, q: Q) => { if (c.src !== q.page) return false; const s = grams(q.sentence), t = grams(c.text); let n = 0; for (const g of s) if (t.has(g)) n++; return n / s.size >= 0.6; };
 
 async function ocrBlocks(file: string, lang: Lang): Promise<{ blocks: OcrBlock[]; ms: number }> {
@@ -63,13 +66,18 @@ it.skipIf(!man)('recall@5 on ground truth vs OCR text', async () => {
     };
     result[v] = {};
     for (const [m, f] of Object.entries(rank)) {
-      const by: Record<string, number[]> = { all: [], eng: [], ara: [], hin: [] };
-      for (const q of man!.questions) { const hit = f(q.q).some(c => holds(c, q)) ? 1 : 0; by.all!.push(hit); by[q.lang]!.push(hit); }
-      result[v]![m] = Object.fromEntries(Object.entries(by).map(([k, a]) => [k, Math.round(1000 * a.reduce((s, x) => s + x, 0) / a.length) / 10]));
+      const by: Record<string, number[]> = { all: [], eng: [], ara: [], hin: [] }, ex: Record<string, number[]> = { all: [], eng: [], ara: [], hin: [] };
+      for (const q of man!.questions) {
+        const top = f(q.q), hit = top.some(c => holds(c, q)) ? 1 : 0, hx = top.some(c => exact(c, q)) ? 1 : 0;
+        by.all!.push(hit); by[q.lang]!.push(hit); ex.all!.push(hx); ex[q.lang]!.push(hx);
+      }
+      const rate = (o: Record<string, number[]>) => Object.fromEntries(Object.entries(o).map(([k, a]) => [k, Math.round(1000 * a.reduce((s, x) => s + x, 0) / a.length) / 10]));
+      result[v]![m] = rate(by);
+      result[v]![`${m} (answer intact)`] = rate(ex);
     }
     result[v]!.passages = { all: chunks.length };
   }
-  const out = { date: new Date().toISOString().slice(0, 10), questions: man!.questions.length, k: 5, relevance: 'passage from the answer page holding at least 60% of the answer sentence\'s character trigrams', lowConfidencePassages: Object.fromEntries(Object.entries(lowShare).map(([k, [a, b]]) => [k, `${a} of ${b}`])), recall: result };
+  const out = { date: new Date().toISOString().slice(0, 10), questions: man!.questions.length, k: 5, relevance: 'passage from the answer page holding at least 60% of the answer sentence\'s character trigrams; "answer intact": a passage from the answer page that contains the answer itself (case, spacing, Arabic letter forms and digits folded)', lowConfidencePassages: Object.fromEntries(Object.entries(lowShare).map(([k, [a, b]]) => [k, `${a} of ${b}`])), recall: result };
   fs.mkdirSync(path.join(root, 'docs/ocr-eval'), { recursive: true });
   fs.writeFileSync(path.join(root, 'docs/ocr-eval/retrieval.json'), JSON.stringify(out, null, 1) + '\n');
   console.log(JSON.stringify(out, null, 1));

@@ -1,0 +1,135 @@
+{
+ "date": "2026-12-14",
+ "questions": 40,
+ "k": 5,
+ "relevance": "passage from the answer page holding at least 60% of the answer sentence's character trigrams; \"answer intact\": a passage from the answer page that contains the answer itself (case, spacing, Arabic letter forms and digits folded)",
+ "lowConfidencePassages": {
+  "scan": "0 of 104",
+  "photo": "11 of 73"
+ },
+ "recall": {
+  "truth": {
+   "bm25": {
+    "all": 100,
+    "eng": 100,
+    "ara": 100,
+    "hin": 100
+   },
+   "bm25 (answer intact)": {
+    "all": 100,
+    "eng": 100,
+    "ara": 100,
+    "hin": 100
+   },
+   "blink": {
+    "all": 92.5,
+    "eng": 100,
+    "ara": 60,
+    "hin": 80
+   },
+   "blink (answer intact)": {
+    "all": 92.5,
+    "eng": 100,
+    "ara": 60,
+    "hin": 80
+   },
+   "hybrid": {
+    "all": 100,
+    "eng": 100,
+    "ara": 100,
+    "hin": 100
+   },
+   "hybrid (answer intact)": {
+    "all": 100,
+    "eng": 100,
+    "ara": 100,
+    "hin": 100
+   },
+   "passages": {
+    "all": 115
+   }
+  },
+  "scan": {
+   "bm25": {
+    "all": 100,
+    "eng": 100,
+    "ara": 100,
+    "hin": 100
+   },
+   "bm25 (answer intact)": {
+    "all": 90,
+    "eng": 100,
+    "ara": 60,
+    "hin": 60
+   },
+   "blink": {
+    "all": 95,
+    "eng": 96.7,
+    "ara": 80,
+    "hin": 100
+   },
+   "blink (answer intact)": {
+    "all": 87.5,
+    "eng": 96.7,
+    "ara": 60,
+    "hin": 60
+   },
+   "hybrid": {
+    "all": 97.5,
+    "eng": 100,
+    "ara": 80,
+    "hin": 100
+   },
+   "hybrid (answer intact)": {
+    "all": 90,
+    "eng": 100,
+    "ara": 60,
+    "hin": 60
+   },
+   "passages": {
+    "all": 104
+   }
+  },
+  "photo": {
+   "bm25": {
+    "all": 100,
+    "eng": 100,
+    "ara": 100,
+    "hin": 100
+   },
+   "bm25 (answer intact)": {
+    "all": 82.5,
+    "eng": 86.7,
+    "ara": 80,
+    "hin": 60
+   },
+   "blink": {
+    "all": 95,
+    "eng": 100,
+    "ara": 60,
+    "hin": 100
+   },
+   "blink (answer intact)": {
+    "all": 77.5,
+    "eng": 86.7,
+    "ara": 40,
+    "hin": 60
+   },
+   "hybrid": {
+    "all": 100,
+    "eng": 100,
+    "ara": 100,
+    "hin": 100
+   },
+   "hybrid (answer intact)": {
+    "all": 82.5,
+    "eng": 86.7,
+    "ara": 80,
+    "hin": 60
+   },
+   "passages": {
+    "all": 73
+   }
+  }
+ }
+}
