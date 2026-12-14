@@ -733,7 +733,7 @@ Lighthouse is not installed. If anyone wants it locally, `npx lighthouse` can be
 7. Section semantics: recipes declare which section types each content field may fill. "How it works" only for real steps; the café's three points are "Why people stay".
 8. Nav links use the section names (Services, Menu, Hours, Visit); "Features" is gone.
 9. Trust types (clinic, finance and the like): no mono headlines; mono only for labels and body.
-10. Timestamp and Sun path tests wait for the tool's ready signal (`html[data-tool-ready]`, set after hydration) and a visible field before filling. 20 full-suite runs: see the results below.
+10. Timestamp and Sun path tests wait for the tool's ready signal (`html[data-tool-ready]`, set after hydration) and a visible field before filling. **20 full-suite runs (12-14, build 19cdedd plus the two test updates): 20 of 20 green, 218 passed, 0 failed, 1 skipped each** (the pdf.js CVE test, waiting on the PoC file). No retries are configured, so a flaky test would have failed. Each run is the whole Chromium project except the gates and the OCR benchmark, which run separately: integration (offline, pdf.js CVE, Trusted Types, zero network) and every e2e spec, 3 workers, 4.3 to 4.6 min.
 New sheets: same clinic and café briefs, 12 options each, at 1280 and 390, with fingerprints (`fingerprints.txt` beside the pictures); 0 layout faults on all 24 pages.
 
 ## 2026-12-14: OCR version, benchmark and scanned files in RAG (Sebin, 13:41 UTC, group 9 part 3)
@@ -768,3 +768,5 @@ New sheets: same clinic and café briefs, 12 options each, at 1280 and 390, with
 - **Watch list**:
   - OCRia-nano-1.5 (LlamaIndex): not usable. Its licence is a modified Open RAIL-M that restricts use in competing OCR or document-parsing services. Re-check if the licence changes.
   - PaddleOCR (Apache-2.0), run through ONNX on our onnxruntime-web: evaluate only if real-world results show a gap Tesseract cannot close. To note when evaluating: model sizes (detection plus recognition per script), Arabic and Devanagari recognition models, and no layout or reading-order output without its separate layout model. Not added.
+
+**Group 9 wrap-up (12-14):** unit 1,029/1,029 (security checks 219 of them); API 167/167; browser 218/218 in 20 of 20 runs; axe, byte budgets, vitals 52/52 per device and layout 14/14 gates green; typecheck and lint clean; npm audit 0; licences 438 packages, 15 listed exceptions, 0 failures. Security checks: 1 to 4, 6, 7, 9 and 12 pass; 5 and 10 not applicable; 8 passes its grep test with the PoC test still skipped (no PoC file); 11 as recorded (no CI, `npm audit signatures` blocked here). No deploy, no public repo.
