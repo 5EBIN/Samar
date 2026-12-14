@@ -720,6 +720,7 @@ Lighthouse is not installed. If anyone wants it locally, `npx lighthouse` can be
   - `uigen-recipes.test.ts` restaurant families: before exactly the recipe's three; after the three plus Bold, and exactly one family outside the recipe. Sebin's wildcard rule; the check is as exact as before.
   - `uigen-variety.test.ts`: "share at most 3 of 6" became "at most 3 of 7" (section order added, same limit, so stricter); secondary hue for elegant-dark was 85 (a +65° shift), now 55 for every family (the computed harmony colour, +35°, or −35° where +35° is violet). 8 new tests for items 1 to 9.
   - `ported-tools.spec.ts` Timestamp and Sun path, `real-world/tools.spec.ts` Timestamps: before, fill right after `goto`; after, wait for the page's ready signal (`html[data-tool-ready]`, set once the tool has hydrated) and the field to be visible, then fill. The fill raced the hydration effect that sets the current time; the same values are asserted.
+  - `ported-tools.spec.ts` generator and `real-world/generator.spec.ts` SaaS brief: the style note. Before `Boutique-warm, Organic, Playful` and `Minimal, Swiss, Bold`; after `Boutique-warm, Organic, Playful, Bold` and `Minimal, Swiss, Bold, Editorial`. Sebin's wildcard rule adds one family outside the type's list; the strings are still exact.
   - `ported.test.ts` UI map: the pattern that reads `tools/ported.tsx` now accepts the `.then(r)` wrapper that adds the ready signal. Same 49 ids, same id-equals-folder check.
 
 ## 2026-12-14: Contact-sheet fixes (Sebin, 13:41 UTC, group 9 part 2)
