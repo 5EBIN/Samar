@@ -7,6 +7,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 
 const root = path.resolve(import.meta.dirname, '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -14,6 +15,18 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
   '.xml': 'application/xml', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff',
   '.wasm': 'application/wasm', '.bcmap': 'application/octet-stream', '.pfb': 'application/octet-stream', '.ttf': 'font/ttf', '.icc': 'application/vnd.iccprofile',
   '.md': 'text/plain; charset=utf-8', '.safetensors': 'application/octet-stream' };
+
+// Vercel compresses text responses (gzip or Brotli) for any client that accepts it, so this server gzips the same
+// kinds of file; the throttled-network vitals test would otherwise measure raw bytes no visitor downloads (12-14).
+const COMPRESS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest', '.txt', '.xml', '.svg', '.md']);
+/** @type {Map<string, Buffer>} */
+const gzCache = new Map();
+function gzipped(file) {
+  const st = fs.statSync(file), key = `${file}:${st.mtimeMs}:${st.size}`;
+  let b = gzCache.get(key);
+  if (!b) { b = zlib.gzipSync(fs.readFileSync(file), { level: 6 }); gzCache.set(key, b); }
+  return b;
+}
 
 /** vercel.json "source" patterns used here: literal text plus (regex) groups. */
 export function sourceToRegExp(source) {
@@ -73,6 +86,13 @@ export function createServer(dir, config, testPages = null) {
       res.writeHead(206, { 'Content-Range': `bytes ${a}-${b}/${size}`, 'Content-Length': b - a + 1 });
       if (req.method === 'HEAD') return res.end();
       return fs.createReadStream(file, { start: a, end: b }).pipe(res);
+    }
+    if (COMPRESS.has(path.extname(file)) && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''))) {
+      const gz = gzipped(file);
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Content-Length', gz.length);
+      return res.end(req.method === 'HEAD' ? undefined : gz);
     }
     res.setHeader('Content-Length', size);
     if (req.method === 'HEAD') return res.end();

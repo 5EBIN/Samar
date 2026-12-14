@@ -47,7 +47,7 @@ export default function ImageInput({ onImage, sample: which = 'image', compact =
         ? <Dropzone accept="image/*" title={img.file.name} hint={`${img.width}×${img.height} · ${kb(img.file.size)}`} onFiles={fs => void load(fs[0]!)} preview={url && !compact ? <img src={url} alt={`Preview of ${img.file.name}`} /> : null} />
         : <Dropzone accept="image/*" title="Drop an image" hint="JPG, PNG, WebP or GIF" onFiles={fs => void load(fs[0]!)} />}
       {err && <div className="msg err" role="alert">{err}</div>}
-      <p className="note mt8">{img ? (sample ? 'Sample image. Drop your own to replace it.' : 'Drop another image to replace it.') : ''}</p>
+      <p className="note mt8">{img ? (sample ? 'Sample image. Drop your own to replace it.' : 'Drop another image to replace it.') : '\u00a0'}</p>
     </div>
   );
 }

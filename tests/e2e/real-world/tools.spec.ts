@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import type { Page } from '@playwright/test';
-import { dropped, expect, hydrated, setText, hasPhotoMetadata, large, made, OUT, pdfInfo, pdfText, stat, test, tool, web, type Recorder } from './helpers';
+import { dropped, expect, hydrated, setText, hasPhotoMetadata, large, made, OUT, pdfInfo, pdfText, stat, test, tool, toolReady, web, type Recorder } from './helpers';
 
 const EDGE = path.join(OUT, 'edge');
 /** Small broken files made from the real ones: empty, cut short, or the wrong kind under a right-looking name. */
@@ -667,6 +667,7 @@ test.describe('text and dev', () => {
   test('Timestamps: a real date from the survey; a value out of range; 390 px', async ({ page, rec }) => {
     test.setTimeout(300_000);
     await page.goto('/dev/timestamp-and-time-zones');
+    await toolReady(page, 'Unix timestamp');
     const h2 = tool(page).getByRole('heading', { level: 2 });
     await rec.step('real: 2026-03-02 09:30 Dubai (first survey response) as Unix', 'real', async () => {
       await page.getByLabel('Unix timestamp').fill(String(Date.parse('2026-03-02T09:30:00+04:00') / 1000));

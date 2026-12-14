@@ -10,8 +10,9 @@ import { parseSchema, SAMPLE, toPrompt } from './tool';
 
 export default function SchemaToPrompt({ name }: { name: string }) {
   const router = useRouter();
-  const [text, setText] = useState('');
-  useEffect(() => { setText(takeHandText() ?? SAMPLE); }, []);
+  const [text, setText] = useState(SAMPLE);
+  // The sample renders on the server, so nothing moves when the page starts; handed text replaces it (vitals gate, 12-14).
+  useEffect(() => { const h = takeHandText(); if (h != null) setText(h); }, []);
   const r = useMemo(() => { if (!text.trim()) return {} as const; try { return { ok: toPrompt(parseSchema(text)) } as const; } catch (e) { return { err: errorText(e) } as const; } }, [text]);
 
   return (

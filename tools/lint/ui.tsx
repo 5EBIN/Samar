@@ -13,8 +13,9 @@ const PILL = { Strong: 'ok', 'Needs work': 'warn', Vague: 'bad' } as const;
 
 export default function PromptLinter({ name }: { name: string }) {
   const router = useRouter();
-  const [text, setText] = useState('');
-  useEffect(() => { setText(takeHandText() ?? SAMPLE); }, []);
+  const [text, setText] = useState(SAMPLE);
+  // The sample renders on the server, so nothing moves when the page starts; handed text replaces it (vitals gate, 12-14).
+  useEffect(() => { const h = takeHandText(); if (h != null) setText(h); }, []);
   const r = useMemo(() => { try { return { ok: check(text) } as const; } catch (e) { return { err: errorText(e) } as const; } }, [text]);
   const skeleton = structure(text);
 

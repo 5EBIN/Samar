@@ -22,6 +22,11 @@ const FILES = path.join(OUT, 'files');
 
 /** The tool's own region (the guides section and Next's route announcer sit outside it). */
 export const tool = (page: Page) => page.locator('#main > .page:not(.lk-after)');
+/** Waits until the tool's UI has hydrated (<html data-tool-ready>) and the field is visible, before typing (12-14). */
+export async function toolReady(page: Page, label: string) {
+  await expect(page.locator('html[data-tool-ready]')).toBeAttached({ timeout: 30_000 });
+  await expect(page.getByLabel(label)).toBeVisible();
+}
 /** A stat box by its exact label ("Matched" is not "Unmatched"). */
 export const stat = (page: Page, label: string | RegExp) =>
   page.locator('.stat').filter({ has: page.locator('span', { hasText: typeof label === 'string' ? new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) : label }) });

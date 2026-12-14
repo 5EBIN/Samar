@@ -123,7 +123,7 @@ export default function SunAndClimate({ name }: { name: string }) {
     ['Day length', facts.length !== null ? hm(facts.length) : '—'], ['Solar noon', hm(facts.noon)], ['Max altitude', f1(facts.maxAlt) + '°'],
     ['Sun now', now[0] > 0 ? `${f1(now[0])}° at ${now[1].toFixed(0)}°` : 'Below horizon'],
     ['Shadow', sh ? `${sh.length > 999 ? '> 999 m' : f1(sh.length) + ' m'} to ${sh.dir}` : '—'],
-  ] : [];
+  ] : !bad && !date ? ['Sunrise', 'Sunset', 'Day length', 'Solar noon', 'Max altitude', 'Sun now', 'Shadow'].map(k => [k, '—'] as [string, string]) : [];
   const s = epw ? shares(epw) : null;
 
   return (
@@ -132,7 +132,7 @@ export default function SunAndClimate({ name }: { name: string }) {
       <div className="work">
         <div className="card">
           <div className="spread"><h2 className="m0">{title}</h2><span className="tag">Polar sun path</span></div>
-          <div className="spbox">{ready ? <SunPath lat={la} lon={lo} tz={z} y={Y!} m={M! - 1} d={D!} min={min} /> : <p className="note">{bad ?? 'Pick a date.'}</p>}</div>
+          <div className="spbox">{ready ? <SunPath lat={la} lon={lo} tz={z} y={Y!} m={M! - 1} d={D!} min={min} /> : <p className={`note${!bad && !date ? ' spwait' : ''}`}>{bad ?? (date ? 'Pick a date.' : 'Reading today’s date…')}</p>}</div>
         </div>
         <div className="card stack">
           <div><label htmlFor="cpc">Place</label>

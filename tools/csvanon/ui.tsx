@@ -47,7 +47,9 @@ export default function CsvAnon({ name }: { name: string }) {
               <button type="button" className="btn sm p" disabled={!csv} onClick={() => saveFile('anonymised.csv', new Blob([csv], { type: 'text/csv' }))}>Save CSV</button>
             </div>
           </div>
-          <div className="mt10">{err ? <div className="msg err" role="alert">{err}</div> : out.length ? <TablePreview rows={out} label="Anonymised table" /> : null}</div>
+          <div className="mt10 anres">{err ? <div className="msg err" role="alert">{err}</div> : out.length ? <TablePreview rows={out} label="Anonymised table" />
+            // Hashing runs after the page starts: hold the table's place with dots so nothing below it moves (vitals gate, 12-14).
+            : rows.length > 1 ? <TablePreview rows={[header, ...rows.slice(1).map(r => r.map(() => '…'))]} label="Anonymised table" /> : null}</div>
         </div>
         <div className="card stack">
           <CsvBox id="ani" label="Data" value={text} onChange={t => { setText(t); setModes(new Map()); }} />

@@ -16,14 +16,15 @@ import { addFiles, csvmerge, mergeCsv, sampleFiles } from './tool';
 const asFiles = () => sampleFiles().map(([n, t]) => new File([t], n, { type: 'text/csv' }));
 
 export default function MergeCsv({ name }: { name: string }) {
-  const [files, setFiles] = useState<File[]>([]);
+  // The sample renders on the server, so nothing moves when the page starts (vitals gate, 12-14).
+  const [files, setFiles] = useState<File[]>(asFiles);
   /** True while the list holds the sample files: your first files replace them (Sebin, 2026-12-13). */
-  const [isSample, setIsSample] = useState(false);
-  const [texts, setTexts] = useState<[string, string][]>([]);
+  const [isSample, setIsSample] = useState(true);
+  const [texts, setTexts] = useState<[string, string][]>(() => sampleFiles());
   const [opts, setOpts] = useState({ source: true, dedupe: false });
   const [msg, setMsg] = useState<MsgState>(null);
   const [left, setLeft] = useState<MsgState>(null);
-  useEffect(() => { const f = takeHandFile(['.csv', 'text/csv']); setFiles(f ? [f] : asFiles()); setIsSample(!f); }, []);
+  useEffect(() => { const f = takeHandFile(['.csv', 'text/csv']); if (f) { setFiles([f]); setIsSample(false); } }, []);
   useEffect(() => {
     let live = true;
     const total = files.reduce((s, f) => s + f.size, 0);

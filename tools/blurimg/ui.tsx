@@ -80,6 +80,8 @@ export default function BlurImage({ name }: { name: string }) {
       <ToolHead name={name} sub="Drag over faces, names, numbers or addresses. Use solid boxes for text: pixelated text can sometimes be reconstructed." />
       <div className="work">
         <div className="card">
+          {/* Holds the sample's place (1200×760) until it is drawn after the page starts, so nothing moves (vitals gate, 12-14). */}
+          {!img && <div className="bic bicwait" aria-hidden="true" />}
           <canvas ref={cv} className="bic" aria-label="Image to redact: drag to add a box" hidden={!img}
             onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; paint(); }} />
           <p className="note mt8">Drag to add a box. The saved copy also drops all photo metadata.</p>

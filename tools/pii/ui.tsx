@@ -10,9 +10,10 @@ import { KINDS, redact, RULES, SAMPLE, type Kind } from './tool';
 
 export default function PiiRedactor({ name }: { name: string }) {
   const router = useRouter();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(SAMPLE);
   const [on, setOn] = useState<Kind[]>([...KINDS]);
-  useEffect(() => { setText(takeHandText() ?? SAMPLE); }, []);
+  // The sample renders on the server, so nothing moves when the page starts; handed text replaces it (vitals gate, 12-14).
+  useEffect(() => { const h = takeHandText(); if (h != null) setText(h); }, []);
   const r = useMemo(() => { try { return { ok: redact(text, on) } as const; } catch (e) { return { err: errorText(e) } as const; } }, [text, on]);
   const toggle = (k: Kind) => setOn(on.includes(k) ? on.filter(x => x !== k) : KINDS.filter(x => x === k || on.includes(x)));
   const parts = r.ok ? r.ok.text.split(/(\[(?:KEY|JWT|EMAIL|IBAN|CARD|PHONE|IP)_\d+\])/) : [];

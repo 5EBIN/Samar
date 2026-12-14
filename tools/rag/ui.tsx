@@ -12,21 +12,29 @@ import { copyText } from '@/core/save';
 import { tok } from '@/lib/tokens';
 import routes from '@/manifest/routes.json';
 import { checkInput } from '../types';
-import { buildIndex, buildPrompt, markParts, SAMPLE, SAMPLE_QUESTION, type Dense, type Hit, type Index } from './search';
+import { buildIndex, buildPrompt, markParts, SAMPLE, SAMPLE_QUESTION, search, type Dense, type Hit, type Index } from './search';
 import { chunkAll, embedChunks, find, rag, readSources } from './tool';
 
 const MODEL_MB = 31;
+
+/** The sample index and its first results, built while rendering, so the server sends the page as it looks once
+ * started and nothing moves (vitals gate, 12-14). Keyword search only, as on a first visit. */
+function sampleStart() {
+  const chunks = chunkAll(SAMPLE), ix = buildIndex(chunks);
+  return { ix, words: chunks.reduce((a, c) => a + c.text.split(/\s+/).length, 0), hits: search(ix, SAMPLE_QUESTION.trim(), 4) };
+}
 
 export default function SearchYourFiles({ name }: { name: string }) {
   const router = useRouter();
   const [q, setQ] = useState(SAMPLE_QUESTION);
   const [k, setK] = useState(4);
-  const [ix, setIx] = useState<Index | null>(null);
+  const [start] = useState(sampleStart);
+  const [ix, setIx] = useState<Index | null>(start.ix);
   const [dense, setDense] = useState<Dense | null>(null);
   const [semantic, setSemantic] = useState(false);
-  const [sources, setSources] = useState<{ name: string; size: number }[]>([]);
-  const [stats, setStats] = useState({ words: 0, ms: 0 });
-  const [hits, setHits] = useState<Hit[] | null>(null);
+  const [sources, setSources] = useState<{ name: string; size: number }[]>(() => SAMPLE.map(([n, t]) => ({ name: n, size: t.length })));
+  const [stats, setStats] = useState({ words: start.words, ms: 0 });
+  const [hits, setHits] = useState<Hit[] | null>(start.hits);
   const [took, setTook] = useState('');
   const [busy, setBusy] = useState('');
   const [progress, setProgress] = useState(0);
@@ -52,11 +60,12 @@ export default function SearchYourFiles({ name }: { name: string }) {
     finally { setBusy(''); }
   };
 
-  const build = async (texts: [string, string][], sizes: { name: string; size: number }[]) => {
+  /** clear: false keeps the results on screen while they are found again (the sample on first load), so nothing jumps. */
+  const build = async (texts: [string, string][], sizes: { name: string; size: number }[], clear = true) => {
     const t0 = performance.now();
     const chunks = chunkAll(texts);
     const index = buildIndex(chunks);
-    setIx(index); setSources(sizes); setHits(null);
+    setIx(index); setSources(sizes); if (clear) setHits(null);
     setStats({ words: chunks.reduce((a, c) => a + c.text.split(/\s+/).length, 0), ms: Math.max(1, Math.round(performance.now() - t0)) });
     if (!index.N) { setMsg({ kind: 'warn', text: 'No text was found in these files.' }); setDense(null); return; }
     const d = semantic ? await embed(index) : null;
@@ -87,7 +96,7 @@ export default function SearchYourFiles({ name }: { name: string }) {
   useEffect(() => {
     const f = takeHandFile(rag.accepts);
     if (f) void load([f]);
-    else void build(SAMPLE, SAMPLE.map(([n, t]) => ({ name: n, size: t.length })));
+    else void build(SAMPLE, SAMPLE.map(([n, t]) => ({ name: n, size: t.length })), false);
   }, []);
 
   return (
@@ -115,7 +124,7 @@ export default function SearchYourFiles({ name }: { name: string }) {
           <div className="stats">
             <div className="stat"><span>Passages</span><b>{(ix?.N ?? 0).toLocaleString()}</b></div>
             <div className="stat"><span>Words</span><b>{stats.words.toLocaleString()}</b></div>
-            <div className="stat"><span>Indexed in</span><b>{ix ? `${stats.ms} ms` : '–'}</b></div>
+            <div className="stat"><span>Indexed in</span><b>{ix && stats.ms ? `${stats.ms} ms` : '–'}</b></div>
           </div>
           <div><label htmlFor="rk">Passages to include</label>
             <input type="range" id="rk" min={1} max={10} value={k} onChange={e => { const n = +e.target.value; setK(n); void run(ix, dense, q, n); }} />

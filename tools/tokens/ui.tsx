@@ -8,9 +8,10 @@ import { count, SAMPLE } from './tool';
 const n = (x: number) => x.toLocaleString('en');
 
 export default function TokenCounter({ name }: { name: string }) {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(SAMPLE);
   const ta = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { setText(takeHandText() ?? SAMPLE); }, []);
+  // The sample renders on the server, so nothing moves when the page starts; handed text replaces it (vitals gate, 12-14).
+  useEffect(() => { const h = takeHandText(); if (h != null) setText(h); }, []);
   let c: ReturnType<typeof count> | null = null, err = '';
   try { c = count(text); } catch (e) { err = errorText(e); }
 

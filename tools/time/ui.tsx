@@ -16,17 +16,20 @@ export default function TimeTool({ name }: { name: string }) {
   };
   useEffect(() => set(new Date()), []);
   const ok = d && !Number.isNaN(d.getTime()) ? d : null;
+  // Before the page starts there is no clock to read: the server renders the same card with dashes, so nothing moves
+  // when the time arrives (vitals gate, 12-14).
+  const rows = ok ? zoneRows(ok) : d ? [] : zoneRows(new Date(0)).map(([n]) => [n, '—'] as const);
 
   return (
     <div className="page">
       <ToolHead name={name} sub="Unix seconds or milliseconds to readable dates, and back, across the time zones you work in." />
       <div className="work">
         <div className="card">
-          <h2>{ok ? `${iso(ok)} · ${relative(ok)}` : d ? 'Not a valid date' : ''}</h2>
+          <h2>{ok ? `${iso(ok)} · ${relative(ok)}` : d ? 'Not a valid date' : 'Reading your clock…'}</h2>
           <div className="scroll">
             <table aria-label="Time zones">
               <thead><tr><th>Zone</th><th>Date and time</th></tr></thead>
-              <tbody>{ok && zoneRows(ok).map(([n, t]) => <tr key={n}><td><b>{n}</b></td><td className="mono">{t}</td></tr>)}</tbody>
+              <tbody>{rows.map(([n, t]) => <tr key={n}><td><b>{n}</b></td><td className="mono">{t}</td></tr>)}</tbody>
             </table>
           </div>
         </div>
@@ -38,8 +41,8 @@ export default function TimeTool({ name }: { name: string }) {
             <button type="button" className="btn" disabled={!ok} onClick={() => ok && void copyText(ok.toISOString())}>Copy ISO</button>
           </div>
           <div className="stats">
-            <div className="stat"><span>Seconds</span><b className="mono f18">{ok ? Math.floor(ok.getTime() / 1000) : ''}</b></div>
-            <div className="stat"><span>Milliseconds</span><b className="mono f18">{ok ? ok.getTime() : ''}</b></div>
+            <div className="stat"><span>Seconds</span><b className="mono f18">{ok ? Math.floor(ok.getTime() / 1000) : d ? '' : '—'}</b></div>
+            <div className="stat"><span>Milliseconds</span><b className="mono f18">{ok ? ok.getTime() : d ? '' : '—'}</b></div>
           </div>
         </div>
       </div>

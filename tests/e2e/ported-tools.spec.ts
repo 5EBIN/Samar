@@ -5,6 +5,12 @@ import { INTEGRITY_FAILED, LOAD_FAILED } from '../../engines/types';
 // The tool's own region: the first .page in <main>. The page also has a "Guides for this tool" section (its own h2)
 // and Next's route announcer (role=alert, outside <main>), which made unscoped heading/alert locators ambiguous.
 const tool = (page: Page) => page.locator('#main > .page:not(.lk-after)');
+/** Waits until the tool's UI has hydrated (<html data-tool-ready>) and the first field is visible: a value typed before
+ * then is replaced when the page starts, which made two tests flaky (12-14). */
+async function ready(page: Page, label: string) {
+  await expect(page.locator('html[data-tool-ready]')).toBeAttached({ timeout: 30_000 });
+  await expect(page.getByLabel(label)).toBeVisible();
+}
 
 // Ported tools in a real browser (runs in the pre-launch gate; the sandbox has no Chromium).
 // Each flow also checks that no request leaves the site's origin.
@@ -719,6 +725,7 @@ test.describe('ported tools', () => {
   });
   test('Timestamp and time zones: a timestamp shows every zone; milliseconds; a bad value; Now', async ({ page }) => {
     await page.goto('/dev/timestamp-and-time-zones');
+    await ready(page, 'Unix timestamp');
     await page.getByLabel('Unix timestamp').fill('1765300000');
     await expect(tool(page).getByRole('heading', { level: 2 })).toContainText('2025-12-09T17:06:40Z');
     await expect(page.getByRole('row', { name: /Dubai/ })).toContainText('9 Dec 2025');
@@ -881,6 +888,7 @@ test.describe('ported tools', () => {
 
   test('Sun path and climate: Dubai sun facts, a polar city, bad coordinates, and an EPW file', async ({ page }) => {
     await page.goto('/design/sun-path-and-climate');
+    await ready(page, 'Date');
     await page.getByLabel('Date').fill('2026-12-21');
     await expect(page.getByRole('heading', { name: 'Dubai, 21 Dec 2026' })).toBeVisible();
     await expect(page.getByRole('img', { name: 'Sun path diagram' })).toBeVisible();

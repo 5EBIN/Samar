@@ -12,18 +12,22 @@ import { fmt, interval, NAME, note, nps, RANGE, report, scaleWarning, type Metri
 
 const pct = (x: number) => Math.round(x * 100) + '%';
 
+const SCORE_RE = /nps|score|rating|recommend|csat|ces/i, SEG_RE = /region|segment|group|plan|country|city|team/i;
+const SAMPLE_TABLE = parseTable(SURVEY_SAMPLE), SAMPLE_LABEL = 'Sample: 25 grocery-delivery responses (invented)';
+
 export default function NpsCalculator({ name }: { name: string }) {
-  const [table, setTable] = useState<Table | null>(null);
-  const [file, setFile] = useState('');
+  // The sample renders on the server, so nothing moves when the page starts (vitals gate, 12-14).
+  const [table, setTable] = useState<Table | null>(SAMPLE_TABLE);
+  const [file, setFile] = useState(SAMPLE_LABEL);
   const [metric, setMetric] = useState<Metric>('nps');
-  const [col, setCol] = useState(0);
-  const [seg, setSeg] = useState(-1);
+  const [col, setCol] = useState(() => guessCol(SAMPLE_TABLE.h, SCORE_RE));
+  const [seg, setSeg] = useState(() => findCol(SAMPLE_TABLE.h, SEG_RE));
   const [msg, setMsg] = useState<MsgState>(null);
 
   const use = (t: Table, label: string) => {
     setTable(t); setFile(label); setMsg(null);
-    setCol(guessCol(t.h, /nps|score|rating|recommend|csat|ces/i));
-    setSeg(findCol(t.h, /region|segment|group|plan|country|city|team/i));
+    setCol(guessCol(t.h, SCORE_RE));
+    setSeg(findCol(t.h, SEG_RE));
   };
   const load = async (f: File) => {
     try { const [inf] = await readFiles([f]); checkInput(nps, [inf!]); use(await loadTable(browserCtx, inf!), f.name); }
@@ -31,7 +35,7 @@ export default function NpsCalculator({ name }: { name: string }) {
   };
   useEffect(() => {
     const f = takeHandFile(nps.accepts);
-    if (f) void load(f); else use(parseTable(SURVEY_SAMPLE), 'Sample: 25 grocery-delivery responses (invented)');
+    if (f) void load(f);
   }, []);
 
   const r = useMemo(() => {
