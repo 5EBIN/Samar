@@ -84,6 +84,14 @@ export default function Ocr({ name }: { name: string }) {
           </div>
           <button className="btn wide" disabled={!!busy} onClick={sample}>{busy === 'Making sample…' ? busy : 'Try a sample screenshot'}</button>
           <Msg m={msg} />
+          <div className="note mt8">
+            <p className="m0">Works best on clear printed text. Multi-column pages may come out in the wrong order; tables come out as plain text.</p>
+            <ul className="ocrtips">
+              <li>Crop to the text.</li>
+              <li>Photograph the page flat, in good light.</li>
+              <li>Pick the right language.</li>
+            </ul>
+          </div>
           <p className="note mt8">The first read downloads the reading engine (about 4 MB) and each language you pick (English 5 MB, Arabic 2.5 MB, Hindi 1.7 MB). Your browser keeps them for next time. A PDF is read up to {DEFAULTS.maxPages} pages.</p>
         </div>
       </div>

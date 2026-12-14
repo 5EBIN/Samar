@@ -8,7 +8,7 @@ import { DOM_ENGINES } from '@/engines/dom';
 import { read, readJson } from '../helpers';
 
 const manifest = readJson<{ tools: { id: string; legacyId?: string }[] }>('manifest/tools.json');
-const uiMap = [...read('tools/ported.tsx').matchAll(/^\s+(\w+): dynamic\(\(\) => import\('\.\/(\w+)\/ui'\)\)/gm)].map(m => [m[1], m[2]]);
+const uiMap = [...read('tools/ported.tsx').matchAll(/^\s+(\w+): dynamic\(\(\) => import\('\.\/(\w+)\/ui'\)(?:\.then\(r\))?\)/gm)].map(m => [m[1], m[2]]);
 
 describe('ported tools', () => {
   it('the UI map matches PORTED_IDS', () => {

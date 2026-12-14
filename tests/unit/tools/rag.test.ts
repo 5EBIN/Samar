@@ -4,10 +4,12 @@ import { buildStaticModel } from '@/engines/static-embed';
 import { tokRange } from '@/lib/tokens';
 import {
   bm25, buildIndex, buildPrompt, chunkCsv, chunkFile, chunkJson, chunkText, denseIndex, denseRank, htmlToText, hybrid, markParts,
-  MIN_COS, parseCsv, RRF_K, SAMPLE, SAMPLE_QUESTION, search, stem, tokens,
+  chunkOcrPage, isLow, LOW_CONF, MIN_COS, parseCsv, RRF_K, SAMPLE, SAMPLE_QUESTION, search, stem, tokens,
 } from '@/tools/rag/search';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { rag } from '@/tools/rag/tool';
 import type { Ctx } from '@/tools/types';
+import '../../helpers-pdfjs';
 import '../../helpers-pdfjs';
 import { fakeCtx, inFile, samplePdf } from '../../helpers-tools';
 
@@ -155,5 +157,52 @@ describe('rag pipeline', () => {
     await expect(rag.pipeline(embedCtx(), [ok], { question: 'x', k: 1, semantic: false, extra: 1 } as never)).rejects.toThrow();
     await expect(rag.pipeline(embedCtx(), [inFile('a.exe', new Uint8Array(1), 'application/x-msdownload')], { question: 'x', k: 1, semantic: false })).rejects.toThrow('not a supported file');
     await expect(rag.pipeline(embedCtx(), [inFile('e.txt', new Uint8Array(0), 'text/plain')], { question: 'x', k: 1, semantic: false })).rejects.toThrow('No text was found');
+  });
+});
+
+describe('scanned files (OCR pages, group 9)', () => {
+  const para = (text: string, conf: number) => ({ text, conf: text.split(' ').map(() => conf) });
+  it('keeps blocks apart, in order, with their mean word confidence', () => {
+    // Block 1: six words at 90 and three at 80, so the mean is 780 / 9 = 86.7, shown as 87.
+    const c = chunkOcrPage('scan.pdf', 4, [
+      { paras: [para('Returns are accepted within 30 days.', 90), para('Keep the receipt.', 80)] },
+      { paras: [para('Opening hours: 9 to 5.', 50)] },
+    ]);
+    expect(c).toEqual([
+      { src: 'scan.pdf', loc: 'page 4 (OCR), block 1', text: 'Returns are accepted within 30 days.\n\nKeep the receipt.', conf: 87 },
+      { src: 'scan.pdf', loc: 'page 4 (OCR), block 2', text: 'Opening hours: 9 to 5.', conf: 50 },
+    ]);
+    expect(c.map(isLow)).toEqual([false, true]);
+    expect(isLow({ conf: LOW_CONF })).toBe(false);
+    expect(isLow({})).toBe(false); // text from the file itself is never marked
+  });
+  it('splits a long block but never joins two blocks', () => {
+    const long = Array.from({ length: 90 }, (_, i) => `w${i}`).join(' ');
+    const c = chunkOcrPage('a.pdf', 1, [{ paras: [para(long, 90), para(long, 90)] }, { paras: [para('tail', 90)] }]);
+    expect(c.map(x => x.loc)).toEqual(['page 1 (OCR), block 1', 'page 1 (OCR), block 1', 'page 1 (OCR), block 2']);
+  });
+  it('marks low-confidence passages in the prompt with sources', () => {
+    const p = buildPrompt('Q?', [{ src: 's.pdf', loc: 'page 2 (OCR), block 1', text: 'A', conf: 55 }, { src: 's.pdf', loc: 'page 3 (OCR), block 1', text: 'B', conf: 91 }]);
+    expect(p).toContain('[1] s.pdf, page 2 (OCR), block 1 (low confidence: read with OCR at 55%, may contain misread words)\nA');
+    expect(p).toContain('[2] s.pdf, page 3 (OCR), block 1\nB');
+  });
+  it('reads a PDF page without a text layer with OCR and says so; text pages keep their own text', async () => {
+    const doc = await PDFDocument.create(), font = await doc.embedFont(StandardFonts.Helvetica);
+    doc.addPage([400, 400]).drawText('Gift cards cannot be returned.', { x: 40, y: 300, size: 14, font });
+    doc.addPage([400, 400]); // a scan: no text layer
+    const pdf = inFile('mixed.pdf', await doc.save(), 'application/pdf');
+    const seen: Record<string, unknown>[] = [];
+    const ctx = fakeCtx({
+      'pdfjs:render': i => ({ numPages: 2, pages: (i.pages as number[]).map(n => ({ n, bytes: new Uint8Array([1]), width: 1, height: 1, ptWidth: 1, ptHeight: 1 })) }),
+      'tesseract:recognize': () => ({ text: 'x', confidence: 60, blocks: [{ paras: [para('Headphones can be returned within 14 days.', 60)] }] }),
+    }, seen as unknown[]);
+    const r = await rag.pipeline(ctx, [pdf], { question: 'return headphones', k: 2, semantic: false, ocrLangs: ['ara'] });
+    expect(seen.filter(x => x.op === 'render').map(x => x.pages)).toEqual([[2]]);
+    expect(seen.find(x => x.op === 'recognize')).toMatchObject({ langs: ['ara'], detail: true });
+    expect(r.message).toBe('2 passages found. mixed.pdf: Page 2 read with OCR.');
+    const t = new TextDecoder().decode(r.files[0]!.bytes);
+    expect(t).toContain('[1] mixed.pdf, page 2 (OCR), block 1 (low confidence: read with OCR at 60%, may contain misread words)\nHeadphones can be returned within 14 days.');
+    expect(t).toContain('mixed.pdf, page 1, para 1\nGift cards cannot be returned.');
+    expect(r.stats).toMatchObject({ passages: 2, hits: 2, lowConfidence: 1 });
   });
 });

@@ -12,7 +12,9 @@ import { copyText } from '@/core/save';
 import { tok } from '@/lib/tokens';
 import routes from '@/manifest/routes.json';
 import { checkInput } from '../types';
-import { buildIndex, buildPrompt, markParts, SAMPLE, SAMPLE_QUESTION, search, type Dense, type Hit, type Index } from './search';
+import { LANGS, type Lang } from '@/engines/tesseract';
+import { LANG_NAMES } from '../ocr/tool';
+import { buildIndex, buildPrompt, isLow, markParts, SAMPLE, SAMPLE_QUESTION, search, type Chunk, type Dense, type Hit, type Index } from './search';
 import { chunkAll, embedChunks, find, rag, readSources } from './tool';
 
 const MODEL_MB = 31;
@@ -32,6 +34,7 @@ export default function SearchYourFiles({ name }: { name: string }) {
   const [ix, setIx] = useState<Index | null>(start.ix);
   const [dense, setDense] = useState<Dense | null>(null);
   const [semantic, setSemantic] = useState(false);
+  const [ocrLang, setOcrLang] = useState<Lang>('eng');
   const [sources, setSources] = useState<{ name: string; size: number }[]>(() => SAMPLE.map(([n, t]) => ({ name: n, size: t.length })));
   const [stats, setStats] = useState({ words: start.words, ms: 0 });
   const [hits, setHits] = useState<Hit[] | null>(start.hits);
@@ -61,9 +64,9 @@ export default function SearchYourFiles({ name }: { name: string }) {
   };
 
   /** clear: false keeps the results on screen while they are found again (the sample on first load), so nothing jumps. */
-  const build = async (texts: [string, string][], sizes: { name: string; size: number }[], clear = true) => {
+  const build = async (texts: [string, string][], sizes: { name: string; size: number }[], clear = true, extra: Chunk[] = []) => {
     const t0 = performance.now();
-    const chunks = chunkAll(texts);
+    const chunks = [...chunkAll(texts), ...extra];
     const index = buildIndex(chunks);
     setIx(index); setSources(sizes); if (clear) setHits(null);
     setStats({ words: chunks.reduce((a, c) => a + c.text.split(/\s+/).length, 0), ms: Math.max(1, Math.round(performance.now() - t0)) });
@@ -77,11 +80,13 @@ export default function SearchYourFiles({ name }: { name: string }) {
     setMsg(null);
     try { checkInput(rag, files.map(f => ({ name: f.name, type: f.type, size: f.size, bytes: new ArrayBuffer(0) }))); }
     catch (e) { setMsg({ kind: 'err', text: errorText(e) }); return; }
-    setBusy('Reading files…');
-    const { texts, failed } = await readSources(browserCtx, await readFiles(files));
-    setBusy('');
-    if (failed.length) setMsg({ kind: 'warn', text: `Could not read ${failed.join(', ')}.` });
-    if (texts.length) await build(texts, texts.map(([n, t]) => ({ name: n, size: files.find(f => f.name === n)?.size ?? t.length })));
+    setBusy('Reading files…'); setProgress(0);
+    const { texts, chunks, failed, notes } = await readSources(browserCtx, await readFiles(files), [ocrLang], p => { setBusy('Reading scanned pages with OCR…'); setProgress(p); });
+    setBusy(''); setProgress(0);
+    const said = [...notes, ...(failed.length ? [`Could not read ${failed.join(', ')}.`] : [])];
+    if (said.length) setMsg({ kind: failed.length ? 'warn' : 'ok', text: said.join(' ') });
+    const names = [...new Set([...texts.map(([n]) => n), ...chunks.map(c => c.src)])];
+    if (names.length) await build(texts, names.map(n => ({ name: n, size: files.find(f => f.name === n)?.size ?? 0 })), true, chunks);
   };
 
   const toggle = async (on: boolean) => {
@@ -112,7 +117,7 @@ export default function SearchYourFiles({ name }: { name: string }) {
             <p className="note m0">{hits.length} passages · {took} ms</p>
             {hits.map((h, i) => (
               <div className="fl hit" key={i}>
-                <div className="spread"><b>[{i + 1}] {h.src} · {h.loc}</b><span className="tag">{h.via === 'keywords' && !dense ? `score ${h.score.toFixed(2)}` : h.via === 'both' ? 'words + meaning' : h.via === 'meaning' ? 'meaning' : 'words'}</span></div>
+                <div className="spread"><b>[{i + 1}] {h.src} · {h.loc}</b><span className="row g6">{isLow(h) ? <span className="tag warn" title={`Read with OCR at ${h.conf}% confidence: check the words before you rely on them.`}>low confidence</span> : null}<span className="tag">{h.via === 'keywords' && !dense ? `score ${h.score.toFixed(2)}` : h.via === 'both' ? 'words + meaning' : h.via === 'meaning' ? 'meaning' : 'words'}</span></span></div>
                 <p className="sub pre mt8">{markParts(h.text.length > 600 ? h.text.slice(0, 600) + '…' : h.text, h.terms).map((p, j) => p.hit ? <mark key={j}>{p.text}</mark> : p.text)}</p>
               </div>
             ))}
@@ -129,6 +134,11 @@ export default function SearchYourFiles({ name }: { name: string }) {
           <div><label htmlFor="rk">Passages to include</label>
             <input type="range" id="rk" min={1} max={10} value={k} onChange={e => { const n = +e.target.value; setK(n); void run(ix, dense, q, n); }} />
             <span className="note m0">{k}</span></div>
+          <div><label htmlFor="rol">Language of scanned pages</label>
+            <select id="rol" className="field" value={ocrLang} onChange={e => setOcrLang(e.target.value as Lang)}>
+              {LANGS.map(l => <option key={l} value={l}>{LANG_NAMES[l]}</option>)}
+            </select>
+            <p className="note m0 mt6">PDF pages with no text layer (scans) are read with OCR in this language, and the results say which pages were.</p></div>
           <label className="ck"><input type="checkbox" checked={semantic} disabled={!!busy} onChange={e => void toggle(e.target.checked)} /> Meaning-based search (blink-8M, about {MODEL_MB} MB the first time)</label>
           <p className="note mt8">Keyword search (BM25) finds passages that share words with your question. Meaning-based search adds a small embedding model that runs in this tab and merges both rankings, so “send it back” also finds “returns”.</p>
           {busy ? <div><p className="note m0">{busy}</p>{progress ? <Bar percent={progress * 100} label="Reading passages" /> : null}</div> : null}

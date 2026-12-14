@@ -46,6 +46,7 @@ export default function SplitCsv({ name }: { name: string }) {
     return () => { clearTimeout(t); c.abort(); };
   }, [file, mode, n, col]);
 
+  const waitingSample = !res && !msg && (!file || file.name === 'orders-sample.csv') && mode === 'n' && n === 1000;
   const names = res ? partNames(file?.name ?? 'parts', res.parts) : [];
   const total = res ? res.parts.reduce((s, p) => s + p.blob.size, 0) : 0;
   const zipAll = async () => {
@@ -76,6 +77,11 @@ export default function SplitCsv({ name }: { name: string }) {
                 </div>
               ))}
               {res.parts.length > SHOW && <p className="note">Showing {SHOW} of {res.parts.length.toLocaleString('en')} parts; Save all as ZIP has every part.</p>}
+            </div>
+          ) : waitingSample ? (
+            // The sample (2,500 rows) is split once the page's scripts run; until then its parts keep their place.
+            <div className="files" aria-hidden="true">
+              {[1, 2, 3].map(i => <div className="fl" key={i}><span>Part {i}</span><em>… rows</em><button type="button" className="btn sm" disabled tabIndex={-1}>Save</button></div>)}
             </div>
           ) : busy === null ? <p className="sub">Drop a CSV to split it.</p> : null}
         </div>

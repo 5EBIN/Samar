@@ -82,6 +82,15 @@ describe('OCR with Tesseract (real engine, Node)', () => {
     expect(r.message).toBe(`Read ${r.stats!.words} words.`);
   });
 
+  it('returns blocks, paragraphs and word confidences on request (for search over scans)', async () => {
+    const r = await tesseract.run({ op: 'recognize', image: fixture('english.png'), langs: ['eng'], detail: true }, {});
+    expect(r.blocks!.length).toBeGreaterThan(0);
+    const paras = r.blocks!.flatMap(b => b.paras);
+    expect(paras.map(p => p.text).join(' ')).toContain('INVOICE 1042');
+    for (const p of paras) { expect(p.conf.length).toBe(p.text.split(' ').length); for (const c of p.conf) expect(c).toBeGreaterThanOrEqual(0); }
+    expect((await tesseract.run({ op: 'recognize', image: fixture('english.png'), langs: ['eng'] }, {})).blocks).toBeUndefined();
+  });
+
   it('reads Arabic, right to left', async () => {
     const t = await text(await run('arabic.png', ['ara']));
     for (const w of ['فاتورة', 'رقم', 'المبلغ', 'المستحق', 'ومئتان', 'وخمسون', 'درهم', 'شكرا', 'لتعاملكم', 'معنا']) expect(t).toContain(w);

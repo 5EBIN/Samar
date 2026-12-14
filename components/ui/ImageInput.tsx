@@ -7,6 +7,7 @@ import { errorText } from '@/core/run';
 import { kb } from '@/core/format';
 import { takeHandFile } from '@/core/handoff';
 import { latestOnly } from '@/core/latest';
+import SampleArt from './SampleArt';
 
 export type LoadedImage = { file: File; width: number; height: number; sample?: boolean };
 
@@ -41,13 +42,18 @@ export default function ImageInput({ onImage, sample: which = 'image', compact =
   }, []);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
+  // The sample picture is on screen from the first paint (drawn as SVG); the PNG the tool works on arrives a moment later.
+  const art = which === 'image' && !compact;
+  const waiting = !img && art && !err;
   return (
     <div className="card">
       {img
-        ? <Dropzone accept="image/*" title={img.file.name} hint={`${img.width}×${img.height} · ${kb(img.file.size)}`} onFiles={fs => void load(fs[0]!)} preview={url && !compact ? <img src={url} alt={`Preview of ${img.file.name}`} /> : null} />
-        : <Dropzone accept="image/*" title="Drop an image" hint="JPG, PNG, WebP or GIF" onFiles={fs => void load(fs[0]!)} />}
+        ? <Dropzone accept="image/*" title={img.file.name} hint={`${img.width}×${img.height} · ${kb(img.file.size)}`} onFiles={fs => void load(fs[0]!)} preview={compact ? null : sample && art ? <SampleArt label={`Preview of ${img.file.name}`} /> : url ? <img src={url} alt={`Preview of ${img.file.name}`} /> : null} />
+        : waiting
+          ? <Dropzone accept="image/*" title="sample.png" hint="1400×900" onFiles={fs => void load(fs[0]!)} preview={<SampleArt label="Preview of sample.png" />} />
+          : <Dropzone accept="image/*" title="Drop an image" hint="JPG, PNG, WebP or GIF" onFiles={fs => void load(fs[0]!)} />}
       {err && <div className="msg err" role="alert">{err}</div>}
-      <p className="note mt8">{img ? (sample ? 'Sample image. Drop your own to replace it.' : 'Drop another image to replace it.') : '\u00a0'}</p>
+      <p className="note mt8">{img ? (sample ? 'Sample image. Drop your own to replace it.' : 'Drop another image to replace it.') : waiting ? 'Sample image. Drop your own to replace it.' : '\u00a0'}</p>
     </div>
   );
 }

@@ -1,27 +1,59 @@
 import { z } from 'zod';
 import { checkInput, ToolError, type Ctx, type InFile, type ToolDef } from '../types';
-import { buildIndex, buildPrompt, chunkFile, denseIndex, hybrid, search, type Chunk, type Dense, type Hit, type Index } from './search';
+import { LANGS, type Lang } from '@/engines/tesseract';
+import { buildIndex, buildPrompt, chunkFile, chunkOcrPage, chunkText, denseIndex, hybrid, isLow, search, type Chunk, type Dense, type Hit, type Index } from './search';
 
 export const MAX_PDF_PAGES = 300;
 export const Options = z.object({
   question: z.string().max(2000),
   k: z.number().int().min(1).max(10),
   semantic: z.boolean(),
+  /** Languages for scanned PDF pages (read with OCR); English when left out. */
+  ocrLangs: z.array(z.enum(LANGS)).min(1).max(LANGS.length).optional(),
 }).strict();
 export type Options = z.infer<typeof Options>;
 
-/** Reads each file to text: PDFs through pdf.js (first 300 pages), everything else as UTF-8. Unreadable files are listed, not fatal. */
-export async function readSources(ctx: Ctx, files: InFile[]): Promise<{ texts: [string, string][]; failed: string[] }> {
-  const texts: [string, string][] = [], failed: string[] = [];
+/** A PDF page with fewer visible characters than this has no text layer (a scan) and is read with OCR. */
+export const MIN_PAGE_TEXT = 16;
+/** Scanned pages read with OCR per search, so a large scan can't stall the tab for long. */
+export const MAX_OCR_PAGES = 50;
+
+export type Sources = { texts: [string, string][]; chunks: Chunk[]; failed: string[]; notes: string[] };
+const pageList = (ns: number[]) => ns.length === 1 ? `Page ${ns[0]}` : `Pages ${ns.slice(0, -1).join(', ')} and ${ns.at(-1)}`;
+
+/**
+ * Reads each file to text: PDFs through pdf.js (first 300 pages), everything else as UTF-8. A PDF page without a text
+ * layer is rendered and read with OCR (Tesseract, in the languages given), and the note says which pages were. Pages
+ * keep their own passages there (page N, …); OCR passages follow Tesseract's blocks and carry their word confidence.
+ * Unreadable files are listed, not fatal.
+ */
+export async function readSources(ctx: Ctx, files: InFile[], ocrLangs: Lang[] = ['eng'], onProgress?: (p: number) => void): Promise<Sources> {
+  const texts: [string, string][] = [], chunks: Chunk[] = [], failed: string[] = [], notes: string[] = [];
   for (const f of files) {
     try {
       if (f.name.toLowerCase().endsWith('.pdf') || f.type === 'application/pdf') {
-        const r = await ctx.run('pdfjs', { op: 'text', pdf: f.bytes, maxPages: MAX_PDF_PAGES });
-        texts.push([f.name, (r.text ?? []).join('\n\n')]);
+        // A copy each time: pdf.js takes the bytes it is given (the buffer is detached), and scanned pages are rendered after.
+        const r = await ctx.run('pdfjs', { op: 'text', pdf: f.bytes.slice(0), maxPages: MAX_PDF_PAGES });
+        const pages = r.text ?? [];
+        const scanned = pages.map((t, i) => [t, i + 1] as const).filter(([t]) => t.replace(/\s/g, '').length < MIN_PAGE_TEXT).map(([, n]) => n);
+        if (!scanned.length) { texts.push([f.name, pages.join('\n\n')]); continue; }
+        const read = scanned.slice(0, MAX_OCR_PAGES), done: number[] = [];
+        for (const [i, t] of pages.entries()) {
+          const n = i + 1;
+          if (!scanned.includes(n)) { chunks.push(...chunkText(f.name, t).map(c => ({ ...c, loc: `page ${n}, ${c.loc}` }))); continue; }
+          if (!read.includes(n)) continue;
+          const img = await ctx.run('pdfjs', { op: 'render', pdf: f.bytes.slice(0), scale: 2, type: 'image/png', pages: [n] });
+          const o = await ctx.run('tesseract', { op: 'recognize', image: img.pages![0]!.bytes, langs: ocrLangs, detail: true });
+          chunks.push(...chunkOcrPage(f.name, n, o.blocks ?? []));
+          done.push(n);
+          onProgress?.(done.length / read.length);
+        }
+        if (done.length) notes.push(`${f.name}: ${pageList(done)} read with OCR.`);
+        if (scanned.length > read.length) notes.push(`${f.name}: only the first ${MAX_OCR_PAGES} scanned pages were read.`);
       } else texts.push([f.name, new TextDecoder().decode(f.bytes)]);
     } catch { failed.push(f.name); }
   }
-  return { texts, failed };
+  return { texts, chunks, failed, notes };
 }
 
 export const chunkAll = (texts: [string, string][]): Chunk[] => texts.flatMap(([n, t]) => chunkFile(n, t));
@@ -40,7 +72,7 @@ export async function find(ctx: Ctx, ix: Index, dense: Dense | null, q: string, 
 
 export const rag: ToolDef<Options> = {
   id: 'rag',
-  engines: ['pdfjs', 'static-embed'],
+  engines: ['pdfjs', 'static-embed', 'tesseract'],
   accepts: ['.pdf', '.csv', '.tsv', '.txt', '.md', '.json', '.html', '.htm', 'application/pdf', 'text/'],
   limits: { maxBytes: 200 * 1048576, maxFiles: 50, maxPages: MAX_PDF_PAGES },
   optionsSchema: Options,
@@ -49,17 +81,17 @@ export const rag: ToolDef<Options> = {
     checkInput(this, files);
     const o = Options.parse(opts);
     if (!files.length) throw new ToolError('Add a file to search.');
-    const { texts, failed } = await readSources(ctx, files);
-    const ix = buildIndex(chunkAll(texts));
+    const { texts, chunks, failed, notes } = await readSources(ctx, files, o.ocrLangs);
+    const ix = buildIndex([...chunkAll(texts), ...chunks]);
     if (!ix.N) throw new ToolError('No text was found in these files.');
     const dense = o.semantic ? await embedChunks(ctx, ix.chunks, onProgress) : null;
     const hits = await find(ctx, ix, dense, o.question.trim(), o.k);
     const prompt = buildPrompt(o.question.trim(), hits);
     return {
       files: [{ name: 'prompt-with-sources.txt', type: 'text/plain', bytes: new TextEncoder().encode(prompt) }],
-      message: (hits.length ? `${hits.length} passages found.` : 'No passage matches that question.') + (failed.length ? ` Could not read ${failed.join(', ')}.` : ''),
+      message: [hits.length ? `${hits.length} passages found.` : 'No passage matches that question.', ...notes, ...(failed.length ? [`Could not read ${failed.join(', ')}.`] : [])].join(' '),
       kind: hits.length && !failed.length ? 'ok' : 'warn',
-      stats: { passages: ix.N, hits: hits.length },
+      stats: { passages: ix.N, hits: hits.length, lowConfidence: hits.filter(isLow).length },
     };
   },
 };

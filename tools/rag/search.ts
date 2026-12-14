@@ -4,7 +4,38 @@
 import { parseCsv } from '@/lib/csv';
 
 export { parseCsv };
-export type Chunk = { src: string; loc: string; text: string };
+/** conf: mean word confidence (0-100) when the passage was read with OCR; absent for text from the file itself. */
+export type Chunk = { src: string; loc: string; text: string; conf?: number };
+/** OCR passages whose mean word confidence is below this are marked "low confidence" (Sebin, 12-14). */
+export const LOW_CONF = 70;
+export const isLow = (c: { conf?: number }) => c.conf !== undefined && c.conf < LOW_CONF;
+/** One layout block from OCR, its paragraphs in reading order with each word's confidence. */
+export type OcrBlockIn = { paras: { text: string; conf: number[] }[] };
+
+/**
+ * Passages from one page read with OCR. Blocks are kept in Tesseract's reading order and a passage never joins text
+ * from two blocks (columns, captions and table cells stay apart); paragraphs inside a block are grouped up to about
+ * 120 words. Each passage keeps the mean confidence of its words.
+ */
+export function chunkOcrPage(name: string, page: number, blocks: OcrBlockIn[]): Chunk[] {
+  const out: Chunk[] = [];
+  blocks.forEach((b, bi) => {
+    let buf: OcrBlockIn['paras'] = [], n = 0;
+    const flush = () => {
+      if (!buf.length) return;
+      const conf = buf.flatMap(p => p.conf);
+      out.push({ src: name, loc: `page ${page} (OCR), block ${bi + 1}`, text: buf.map(p => p.text).join('\n\n'), conf: conf.length ? Math.round(conf.reduce((a, c) => a + c, 0) / conf.length) : 0 });
+      buf = []; n = 0;
+    };
+    for (const p of b.paras) {
+      const w = words(p.text);
+      if (n + w > 120 && buf.length) flush();
+      buf.push(p); n += w;
+    }
+    flush();
+  });
+  return out;
+}
 export type Hit = Chunk & { score: number; terms: string[]; via: 'keywords' | 'meaning' | 'both' };
 
 export const STOP = new Set('a an and are as at be by can do does for from has have how i if in into is it its me my of on or our so than that the their them then there these they this to was we what when where which who why will with you your'.split(' '));
@@ -165,7 +196,7 @@ export function markParts(text: string, terms: string[]): { text: string; hit: b
 
 /** The grounded prompt, word for word as in the demo. */
 export function buildPrompt(q: string, hits: Chunk[]): string {
-  return `Answer the question using only the sources below.\n- Cite sources like [1] after each claim.\n- If the sources do not contain the answer, say "Not in the provided sources" and stop.\n- Do not use outside knowledge.\n\nQuestion: ${q}\n\nSources:\n${hits.map((h, i) => `[${i + 1}] ${h.src}, ${h.loc}\n${h.text}`).join('\n\n') || '(none found)'}`;
+  return `Answer the question using only the sources below.\n- Cite sources like [1] after each claim.\n- If the sources do not contain the answer, say "Not in the provided sources" and stop.\n- Do not use outside knowledge.\n\nQuestion: ${q}\n\nSources:\n${hits.map((h, i) => `[${i + 1}] ${h.src}, ${h.loc}${isLow(h) ? ` (low confidence: read with OCR at ${h.conf}%, may contain misread words)` : ''}\n${h.text}`).join('\n\n') || '(none found)'}`;
 }
 
 export const SAMPLE_QUESTION = 'Can I return a gift card or headphones after a month?';

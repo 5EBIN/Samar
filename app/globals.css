@@ -86,7 +86,7 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 /* Offline status, offline page and settings */
 .lk-off{margin:8px 0 0}.lk-off .pill:not(.ok){background:var(--gs);color:var(--dim)}
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;font-size:14px}.kv dt{color:var(--dim)}.kv dd{margin:0}
-.anrow{padding:6px 0;border-bottom:1px solid var(--bd)}.anres td{white-space:nowrap}.anrow b{font-size:14px}.field.auto{width:auto;min-height:38px;padding:6px 10px}
+.tag.warn{color:var(--am);background:var(--ams);border-color:transparent}.anrow{padding:6px 0;border-bottom:1px solid var(--bd)}.anres td{white-space:nowrap}.anrow b{font-size:14px}.field.auto{width:auto;min-height:38px;padding:6px 10px}
 .rxslash{font-family:var(--m);font-size:18px;color:var(--faint)}.small13{font-size:13px}.mono.dim,td.dim{color:var(--dim)}
 .g6{gap:6px}.fw5{font-weight:500}.field.slim{width:9em;min-height:36px;padding:6px 10px}.ta360{min-height:360px}.mh520{max-height:520px}
 .f18{font-size:18px}
@@ -112,3 +112,4 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
    each row so nothing is cut at the right edge (real-world pass, 390 px). */
 .minibar[hidden]{display:none!important}
 @media(max-width:600px){.covt thead{display:none}.covt,.covt tbody,.covt tr,.covt td{display:block;width:auto}.covt tr{border-bottom:1px solid var(--bd);padding:10px 0}.covt td{border:0;padding:3px 0;min-width:0}.covt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--dim)}}
+.ocrtips{margin:6px 0 0;padding-left:18px}.ocrtips li{margin:2px 0}

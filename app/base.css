@@ -60,6 +60,7 @@ label{font-size:14px;font-weight:600;display:block;margin-bottom:6px}
 .drop{border:1.5px dashed var(--bd2);border-radius:12px;background:var(--sunk);min-height:200px;display:grid;place-items:center;text-align:center;padding:20px;cursor:pointer;overflow:hidden}
 .drop.over{border-color:var(--g);background:var(--gs)}.drop img,.drop canvas{max-height:280px;max-width:100%;border-radius:8px}
 .drop b{font-size:17px}
+.drop .sampleart{display:block;width:min(100%,435px);height:auto;aspect-ratio:1400/900;border-radius:8px;margin:0 auto}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px}
 .stat{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
 .stat span{font-size:12px;color:var(--faint);font-weight:600}

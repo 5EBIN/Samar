@@ -17,9 +17,12 @@ export const isLang = (s: unknown): s is Lang => typeof s === 'string' && (LANGS
 const HASHES = lock.tesseract.files as Record<string, string>;
 export const DATA_PATH = lock.tesseract.path;
 
-export type TesseractInput = { op: 'recognize'; image: Uint8Array; langs: Lang[] };
+/** detail: also return the page's blocks and paragraphs in Tesseract's reading order, with each word's confidence. */
+export type TesseractInput = { op: 'recognize'; image: Uint8Array; langs: Lang[]; detail?: boolean };
+/** One layout block; its paragraphs in order. conf holds each word's confidence, 0 to 100. */
+export type OcrBlock = { paras: { text: string; conf: number[] }[] };
 /** confidence is Tesseract's mean word confidence, 0 to 100 (0 when no text was found). */
-export type TesseractOutput = { text: string; confidence: number };
+export type TesseractOutput = { text: string; confidence: number; blocks?: OcrBlock[] };
 
 export type TesseractConfig = {
   /** Script the worker starts with. In the browser, Localkit's worker entry (Trusted Types policy, then the patched worker). */
@@ -115,6 +118,19 @@ export async function closeTesseract() {
   if (c) await c.worker.then(w => w.terminate(), () => {});
 }
 
+type RawWord = { text?: string; confidence?: number };
+type RawBlock = { paragraphs?: { text?: string; lines?: { words?: RawWord[] }[] }[] };
+/** Keeps only what the search needs from tesseract.js's block tree: paragraph text and word confidences. */
+export function toBlocks(raw: unknown): OcrBlock[] {
+  if (!Array.isArray(raw)) return [];
+  return (raw as RawBlock[]).map(b => ({
+    paras: (b.paragraphs ?? []).map(p => ({
+      text: (p.text ?? '').replace(/\s+/g, ' ').trim(),
+      conf: (p.lines ?? []).flatMap(l => (l.words ?? []).filter(w => (w.text ?? '').trim()).map(w => Math.round(w.confidence ?? 0))),
+    })).filter(p => p.text),
+  })).filter(b => b.paras.length);
+}
+
 export const tesseract: Engine<TesseractInput, TesseractOutput> = {
   id: 'tesseract',
   license: 'Apache-2.0',
@@ -134,9 +150,11 @@ export const tesseract: Engine<TesseractInput, TesseractOutput> = {
       signal?.addEventListener('abort', stop, { once: true });
     });
     try {
-      const r = await Promise.race([worker.recognize(input.image as never, { rotateAuto: true }, { text: true }), aborted]);
+      const r = await Promise.race([worker.recognize(input.image as never, { rotateAuto: true }, { text: true, blocks: !!input.detail }), aborted]);
       const text = (r.data.text ?? '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-      return { text, confidence: text ? Math.round(r.data.confidence ?? 0) : 0 };
+      const out: TesseractOutput = { text, confidence: text ? Math.round(r.data.confidence ?? 0) : 0 };
+      if (input.detail) out.blocks = toBlocks(r.data.blocks);
+      return out;
     } catch (e) {
       if (e instanceof EngineError) throw e;
       throw new EngineError('Could not read that image.');
