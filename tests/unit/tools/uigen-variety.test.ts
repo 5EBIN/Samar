@@ -2,14 +2,14 @@
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import { art, ART_KINDS } from '@/tools/uigen/art';
-import { choose, compose, fpKey, gates, heroFits, MAX_SHARED, SHAPE, shared, type Assembled } from '@/tools/uigen/compose';
-import { content, exportDoc, L, type Content } from '@/tools/uigen/gen';
+import { choose, compose, fpKey, gates, heroFits, macroPlans, MAX_SHARED, MIN_WORDS, sameOrder, SHAPE, shared, type Assembled } from '@/tools/uigen/compose';
+import { content, exportDoc, featSteps, L, stepsLike, type Content } from '@/tools/uigen/gen';
 import {
   aaAccL, oklchLum,
   FAMILY_SPECS, familyFont, GRID_IDS, HERO_IDS, isViolet, lookCss, MACROS, PAIR_IDS, PAIRS, SCHEME_IDS, secColour, VIOLET, type Fingerprint,
 } from '@/tools/uigen/look';
 import { motionCss, REVEALS } from '@/tools/uigen/motion';
-import { FAMILY_IDS, MACRO_IDS, RECIPES } from '@/tools/uigen/recipes';
+import { FAMILY_IDS, fieldSecs, keepsOrder, MACRO_IDS, RECIPES } from '@/tools/uigen/recipes';
 import { DEFAULTS, EMPTY, generate, nextSeed, sampleFields, seenWith, type Generated, type Options } from '@/tools/uigen/tool';
 import { TYPE_IDS } from '@/tools/uigen/types';
 import { BRIEFS as RW_BRIEFS } from '../../fixtures/uigen-briefs';
@@ -18,7 +18,8 @@ import { CAFE, CLINIC } from '../../fixtures/uigen-full-briefs';
 
 const maxShared = (g: Generated) => {
   let m = 0;
-  g.results.forEach((x, i) => g.results.forEach((y, j) => { if (i < j) m = Math.max(m, shared(x.fp, y.fp)); }));
+  // Seven axes since 12-14 (Sebin): the six fingerprint choices plus the section order.
+  g.results.forEach((x, i) => g.results.forEach((y, j) => { if (i < j) m = Math.max(m, shared(x.fp, y.fp, x.order, y.order)); }));
   return m;
 };
 /** The gates, recomputed from what was rendered (not from the composer's own record). */
@@ -34,7 +35,7 @@ const BRIEFS: [string, Options, Parameters<typeof generate>[1]][] = [
 ];
 
 describe('fingerprints', () => {
-  it('six options share at most 3 of the 6 values pairwise, for every type, light and dark, any style or shape, several seeds', () => {
+  it('six options share at most 3 of the 7 values (6 choices + section order) pairwise, for every type, light and dark, any style or shape, several seeds', () => {
     let runs = 0;
     for (const [, o, x] of BRIEFS) for (const dark of [false, true]) for (const seed of [7, 11, 99991]) for (const style of ['auto', 'swiss', 'organic'] as const) {
       const g = generate({ ...o, dark, seed, style }, x);
@@ -195,7 +196,9 @@ describe('heroes and artwork', () => {
       const el = toDom(art(k, 'seed-a'), document) as HTMLElement;
       expect(el.querySelector('svg')!.namespaceURI).toBe('http://www.w3.org/2000/svg');
     }
-    expect(secColour('elegant-dark', 20, false)).toContain(' 85)');
+    // Artwork's second colour is the one harmony colour, 35° on from the brand hue (Sebin, 12-14), for every family.
+    for (const f of FAMILY_IDS) expect(secColour(f, 20, false)).toMatch(/ 55\)$/);
+    expect(secColour('minimal', 250, false)).toMatch(/ 215\)$/); // 285 would be violet: 35° back instead
   });
   it('exported pages stay script-free and load nothing', () => {
     for (const b of [CLINIC, CAFE]) for (const r of generate(b.opts, b.extra).results) {
@@ -235,3 +238,99 @@ describe('accent contrast (group 8, WCAG AA)', () => {
   });
 });
 
+
+// Contact-sheet fixes (Sebin, 2026-12-14, part 2).
+describe('contact-sheet fixes (12-14)', () => {
+  const sets = (b: { opts: Options; extra: Parameters<typeof generate>[1] }) => {
+    const g1 = generate(b.opts, b.extra), g2 = generate({ ...b.opts, seed: nextSeed(b.opts.seed) }, b.extra, null, seenWith(new Set(), g1));
+    return [g1, g2];
+  };
+  it('each shape has its own section order, and options rarely open the same way', () => {
+    // Every shape names every middle section once.
+    for (const id of MACRO_IDS) expect([...MACROS[id].order].sort()).toEqual(['about', 'faq', 'feat', 'gallery', 'items', 'logos', 'price', 'quote', 'stats', 'visit']);
+    // No two shapes share an order.
+    expect(new Set(MACRO_IDS.map(id => MACROS[id].order.join())).size).toBe(MACRO_IDS.length);
+    for (const b of [CLINIC, CAFE]) for (const g of sets(b)) {
+      for (const r of g.results) expect(keepsOrder(RECIPES[b.opts.type], r.order)).toBe(true);
+      const firsts = new Set(g.results.map(r => r.order[0]));
+      expect(firsts.size, g.results.map(r => r.order.join(' ')).join('\n')).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it('a page keeps its shape\'s order, moved only as the recipe rules need', () => {
+    const av = new Set(['items', 'feat', 'about', 'faq', 'visit'] as const);
+    expect(macroPlans(MACROS['service-list'].order, av, RECIPES.clinic)[0]).toEqual(['about', 'feat', 'items', 'faq', 'visit']);
+    expect(macroPlans(MACROS['schedule'].order, av, RECIPES.clinic)[0]).toEqual(['visit', 'about', 'feat', 'items', 'faq']);
+    expect(sameOrder(['a', 'b', 'c', 'd'], ['a', 'b', 'd', 'c'])).toBe(true);
+    expect(sameOrder(['a', 'b', 'c', 'd'], ['b', 'a', 'c', 'd'])).toBe(false);
+    expect(sameOrder(['a', 'b'], ['a', 'b'])).toBe(false); // fewer than three: no order to compare
+  });
+  it('each set of six carries one family from outside the type\'s three; More options brings the next', () => {
+    for (const b of [CLINIC, CAFE]) {
+      const [g1, g2] = sets(b), fams = RECIPES[b.opts.type].fams;
+      const w1 = g1!.results.filter(r => !fams.includes(r.fp.family)).map(r => r.fp.family);
+      const w2 = g2!.results.filter(r => !fams.includes(r.fp.family)).map(r => r.fp.family);
+      expect(w1.length).toBeGreaterThanOrEqual(1); expect(w2.length).toBeGreaterThanOrEqual(1);
+      expect(w1[0]).not.toBe(w2[0]);
+    }
+    // The sheets show Elegant-dark, Bold, Editorial and Retro between them.
+    const shown = new Set([CLINIC, CAFE].flatMap(b => sets(b).flatMap(g => g.results.map(r => r.fp.family))));
+    for (const f of ['elegant-dark', 'bold', 'editorial', 'retro'] as const) expect(shown).toContain(f);
+    // A fixed style has no wildcard.
+    expect(new Set(generate({ ...CAFE.opts, style: 'swiss' }, CAFE.extra).results.map(r => r.fp.family))).toEqual(new Set(['swiss']));
+  });
+  it('one hue: every option and CTA in the brand hue; artwork in the brand hue, the harmony hue or a neutral', () => {
+    for (const b of [CLINIC, CAFE, { opts: { ...CAFE.opts, colour: '#e11d48' }, extra: CAFE.extra }]) for (const g of sets(b)) {
+      const hues = new Set(g.results.map(r => r.page.t.acc.split(' ').at(-1)));
+      expect(hues.size).toBe(1);
+      for (const r of g.results) {
+        const brand = Number([...hues][0]!.replace(')', '')), har = Number(/--har-h:(\d+)/.exec(r.page.css)![1]);
+        const d = Math.min(Math.abs(har - brand), 360 - Math.abs(har - brand));
+        expect(d).toBe(35);
+        expect(r.page.css).toContain(`--sec:oklch(`);
+        expect(/--sec:oklch\([^)]* (\d+)\)/.exec(r.page.css)![1]).toBe(String(har));
+      }
+    }
+  });
+  it('"How it works" only for real steps; café and clinic features are reasons', () => {
+    expect(stepsLike([['1. Book', ''], ['2. Visit', '']])).toBe(true);
+    expect(stepsLike([['Roasted here', ''], ['Bread at 7', ''], ['Quiet mornings', '']])).toBe(false);
+    expect(featSteps({ type: 'cafe', feats: [['1. Order', ''], ['2. Collect', '']] })).toBe(false); // café does not take steps
+    expect(featSteps({ type: 'saas', feats: [['1. Sign up', ''], ['2. Invite', '']] })).toBe(true);
+    for (const b of [CLINIC, CAFE]) for (const g of sets(b)) for (const r of g.results) {
+      const html = exportDoc(g.content, r.page);
+      expect(html).not.toContain('How it works');
+      expect(html).not.toMatch(/>Features</);
+      const allow = fieldSecs(b.opts.type);
+      for (const [, f, t] of html.matchAll(/data-f="(\w+)" data-sec="(\w+)"/g)) expect(allow[f!], `${f} as ${t}`).toContain(t);
+      expect(html.match(/data-sec="/g)!.length).toBe(r.order.length);
+    }
+    // Café's features read as reasons, under its own heading.
+    expect(exportDoc(sets(CAFE)[0]!.content, sets(CAFE)[0]!.results.find(r => r.order.includes('feat'))!.page)).toContain('Why people stay');
+  });
+  it('nav links name real sections; the nav button never shrinks and turns into an icon button under 360 px', () => {
+    for (const b of [CLINIC, CAFE]) for (const r of generate(b.opts, b.extra).results) {
+      const nav = /<nav[^>]*>.*?<\/nav>/.exec(exportDoc(generate(b.opts, b.extra).content, r.page))![0];
+      for (const [, t] of nav.matchAll(/<a href="#[a-z-]+">([^<]+)<\/a>/g)) expect(['Care', 'Why us', 'Services', 'Menu', 'Visit', 'Reviews', 'Questions', 'Photos', 'Pricing']).toContain(t);
+      expect(nav).toMatch(/class="b[12] nb" href="[^"]*" aria-label="[^"]+"><span class="bt">/);
+      expect(r.page.css).toContain('@container (max-width:359px){.pg .nv .nb{');
+    }
+  });
+  it('trust types never get monospace headlines', () => {
+    for (const t of ['clinic', 'tutor', 'nonprofit'] as const) for (const seed of [7, 11, 99991]) for (const style of ['auto', 'utility', 'retro'] as const) {
+      for (const r of generate({ ...DEFAULTS, ...sampleFields(t), seed, style }).results) expect(PAIRS[r.fp.pair].hd, `${t} ${style}`).not.toContain('Mono');
+    }
+    // Others still may.
+    expect(generate({ ...DEFAULTS, ...sampleFields('gym'), style: 'utility' }).results.some(r => r.fp.pair === 'mono')).toBe(true);
+  });
+  it('thin sections are compact strips, one column', () => {
+    for (const b of [CLINIC, CAFE]) for (const g of sets(b)) for (const r of g.results) {
+      const doc = new JSDOM(exportDoc(g.content, r.page)).window.document;
+      for (const s of doc.querySelectorAll('.pg > section.mid')) {
+        const w = doc.createTreeWalker(s, 4); let n = 0;
+        for (let t = w.nextNode(); t; t = w.nextNode()) n += (t.textContent!.match(/[\p{L}\p{N}][\p{L}\p{N}'’.-]*/gu) ?? []).length;
+        if (n < MIN_WORDS) { expect(s.classList.contains('strip'), s.outerHTML.slice(0, 120)).toBe(true); expect(s.className).not.toMatch(/\b(two|t2a|t2b)\b/); }
+        else expect(s.classList.contains('strip')).toBe(false);
+      }
+    }
+  });
+});

@@ -299,7 +299,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
               <button className={i === sel ? 'ugt on' : 'ugt'} aria-pressed={i === sel} onClick={() => setSel(i)}>
                 <Shadow p={x.page} width={DESK} className="ugs" still /><span>Option {i + 1}</span>
               </button>
-              <small className="ugfp">{x.cand.secs.length} sections · {fpText(x.fp)}</small>
+              <small className="ugfp">{x.cand.secs.length} sections · {fpText(x.fp, x.order)}</small>
             </div>))}</div>
           <div className="spread ugbar">
             <Seg label="Preview width" value={view} onChange={setView} options={[['desk', 'Desktop'], ['phone', 'Phone']]} />

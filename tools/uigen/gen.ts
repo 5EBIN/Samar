@@ -87,22 +87,33 @@ export const imageSlot = (c: Content, at: keyof typeof SLOT) => {
 };
 
 /** What a section knows of the page: its kinds in order, and where the two buttons lead. */
-export type Ctx = { kinds: Kind[]; h1: string | null; h2: string | null };
+export type Ctx = { kinds: Kind[]; h1: string | null; h2: string | null; /** The generator's nav button (never truncated). */ nb?: boolean };
 export type Variant = { f: string; d?: number; img?: number; dark?: number; acc?: number; need?(c: Content): boolean; h(c: Content, x: Ctx): VNode };
 export type Kind = 'nav' | 'hero' | 'logos' | 'about' | 'feat' | 'items' | 'gallery' | 'stats' | 'quote' | 'price' | 'faq' | 'visit' | 'cta' | 'foot';
 export const a = (cls: string | null, text: string, href?: string | null) => h('a', { class: cls, href: href ?? null }, text);
 /** The first button leads where the goal says (x.h1); the second to its own target (x.h2). */
 export const B1 = (c: Content, x: Ctx, cls = 'b1') => a(cls, c.cta, x.h1);
 export const acts = (...x: (VNode | null)[]) => h('div', { class: 'acts' }, ...x);
+/** The nav's button (Sebin, 12-14): never truncated; the name wraps instead, and in a page narrower than 360 px it
+ * becomes an icon button, its name kept as the label. */
+export const NB = (c: Content, x: Ctx, cls = 'b1') => h('a', { class: cls + ' nb', href: x.h1 ?? null, 'aria-label': c.cta }, h('span', { class: 'bt' }, c.cta),
+  h('svg', { class: 'bi', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, h('path', { d: 'M5 11L15.6 11L11.3 6.7L12.7 5.3L19.4 12L12.7 18.7L11.3 17.3L15.6 13L5 13Z' })));
 export const sec = (cls: string | null, ...x: (VNode | VNode[] | string | null)[]) => h('section', cls ? { class: cls } : null, ...x);
 export const cite = (b: string, rest: string) => h('cite', null, h('b', null, b), rest ? ' ' + rest : '');
 export const p = (cls: string | null, text: string) => (text ? h('p', cls ? { class: cls } : null, text) : null);
 export const b2 = (c: Content, x: Ctx) => (c.cta2 ? a('b2', c.cta2, x.h2) : null);
 /** Links to the sections the page has, in page order (nav and footer). */
-const LINK: Partial<Record<Kind, string>> = { feat: 'Features', items: 'Services', gallery: 'Photos', quote: 'Reviews', price: 'Pricing', faq: 'Questions', visit: 'Visit' };
+const LINK: Partial<Record<Kind, string>> = { feat: 'What you get', items: 'Services', gallery: 'Photos', quote: 'Reviews', price: 'Pricing', faq: 'Questions', visit: 'Visit' };
+/** Features that read as steps: two or more, each titled with a number or a step word ("1. Book", "Step 2", "Then"). */
+export const stepsLike = (f: [string, string][]) => f.length >= 2 && f.every(([t]) => /^(?:\d+[.):]?\s|step\b|first\b|then\b|next\b|finally\b)/i.test(t.trim()));
+/** "How it works" only for real steps (Sebin, 12-14): the type must allow steps and the brief's features must read as them. */
+export const featSteps = (c: Pick<Content, 'type' | 'feats'>) => (!c.type || RECIPES[c.type].feats.includes('steps')) && stepsLike(c.feats);
+/** The features' heading and nav name: the section's own name, never "Features". */
+const featHead = (c: Content) => (featSteps(c) ? 'How it works' : COPY.featHead(c.type));
+const featNav = (c: Content) => (featSteps(c) ? 'How it works' : c.type ? RECIPES[c.type].copy.featNav : COPY.featHead(null));
 /** Section ids, for the nav, the footer and the buttons. */
 export const SEC_ID: Partial<Record<Kind, string>> = { about: 'about', feat: 'features', items: 'services', gallery: 'photos', quote: 'reviews', price: 'pricing', faq: 'questions', visit: 'visit' };
-const linkName = (k: Kind, c: Content) => (k === 'items' ? COPY.itemsNav(c.type) : k === 'visit' ? COPY.visitNav(c.type) : LINK[k]!);
+const linkName = (k: Kind, c: Content) => (k === 'items' ? COPY.itemsNav(c.type) : k === 'visit' ? COPY.visitNav(c.type) : k === 'feat' ? featNav(c) : LINK[k]!);
 const links = (x: Ctx, c: Content) => [...new Set(x.kinds.filter(k => LINK[k]))].map(k => a(null, linkName(k, c), '#' + SEC_ID[k]));
 const navLinks = (c: Content, x: Ctx, n: number, cls = 'nl') => { const l = links(x, c).slice(0, n); return l.length ? h('span', { class: cls }, l) : null; };
 /** The name, with the logo before it when the brief has one. */
@@ -121,9 +132,9 @@ const itemList = (c: Content, cls: string) => h('ul', { class: cls }, c.items.ma
  * content the variant cannot do without. Headings are the brief's own words or neutral ones (Sebin, 2026-12-13). */
 export const L: Record<Kind, Record<string, Variant>> = {
   nav: {
-    bar: { f: 'ceb', h: (c, x) => h('nav', { class: 'nv' }, brand(c), navLinks(c, x, 3), B1(c, x)) },
-    split: { f: 'e', h: (c, x) => h('nav', { class: 'nv' }, navLinks(c, x, 2) ?? h('span', { class: 'nl' }), brand(c), h('span', { class: 'nl r' }, c.cta2 ? a('lk', c.cta2, x.h2) : null, B1(c, x, 'b2'))) },
-    pill: { f: 'b', h: (c, x) => h('nav', { class: 'nv pill' }, brand(c), navLinks(c, x, 3), B1(c, x)) },
+    bar: { f: 'ceb', h: (c, x) => h('nav', { class: 'nv' }, brand(c), navLinks(c, x, 3), (x.nb ? NB(c, x) : B1(c, x))) },
+    split: { f: 'e', h: (c, x) => h('nav', { class: 'nv' }, navLinks(c, x, 2) ?? h('span', { class: 'nl' }), brand(c), h('span', { class: 'nl r' }, c.cta2 ? a('lk', c.cta2, x.h2) : null, (x.nb ? NB(c, x, 'b2') : B1(c, x, 'b2')))) },
+    pill: { f: 'b', h: (c, x) => h('nav', { class: 'nv pill' }, brand(c), navLinks(c, x, 3), (x.nb ? NB(c, x) : B1(c, x))) },
   },
   hero: {
     split: { f: 'cb', d: 2, img: 1, h: (c, x) => sec('hero split', h('div', null, ...hasHero(c), acts(B1(c, x), b2(c, x))), imageSlot(c, 'split')) },
@@ -141,11 +152,12 @@ export const L: Record<Kind, Record<string, Variant>> = {
     marquee: { f: 'b', d: 1, h: (c, x) => sec('lgs mq', h('div', null, [...c.logos, ...c.logos].flatMap((l, i) => i ? [h('i', null, '✦'), h('span', null, l)] : [h('span', null, l)]))) },
   },
   feat: {
-    grid: { f: 'cb', d: 3, h: (c, x) => sec(null, h('h2', null, COPY.featHead(c.type)), h('div', { class: `g c${cols(c.feats.length)}` }, c.feats.map(f => h('div', { class: 'cd' }, h('i', { class: 'ic' }), h('h3', null, f[0]), p(null, f[1]))))) },
-    bento: { f: 'b', d: 3, need: c => c.feats.length >= 3 && c.feats.length <= 5, h: (c, x) => sec(null, h('h2', null, COPY.featHead(c.type)), h('div', { class: 'bn' }, c.feats.map((f, i, all) => h('div', { class: bentoClass(i, all.length) }, h('h3', null, f[0]), p(null, f[1]))))) },
-    rows: { f: 'ceb', d: 2, need: c => c.feats.length >= 2, h: (c, x) => sec(null, h('h2', null, 'How it works'), c.feats.map((f, i) => h('div', { class: 'zr tx' }, h('div', null, h('p', { class: 'num' }, String(i + 1).padStart(2, '0')), h('h3', null, f[0])), p(null, f[1])))) },
-    list: { f: 'ce', d: 2, h: (c, x) => sec('two', h('h2', null, COPY.featHead(c.type)), h('dl', null, c.feats.map(f => h('div', null, h('dt', null, f[0]), f[1] ? h('dd', null, f[1]) : null)))) },
-    steps: { f: 'cb', d: 2, need: c => c.feats.length % 3 === 0, h: (c, x) => sec(null, h('h2', null, 'How it works'), h('ol', { class: 'st' }, c.feats.map((f, i) => h('li', null, h('b', null, i + 1), h('h3', null, f[0]), p(null, f[1]))))) },
+    grid: { f: 'cb', d: 3, h: (c, x) => sec(null, h('h2', null, featHead(c)), h('div', { class: `g c${cols(c.feats.length)}` }, c.feats.map(f => h('div', { class: 'cd' }, h('i', { class: 'ic' }), h('h3', null, f[0]), p(null, f[1]))))) },
+    bento: { f: 'b', d: 3, need: c => c.feats.length >= 3 && c.feats.length <= 5, h: (c, x) => sec(null, h('h2', null, featHead(c)), h('div', { class: 'bn' }, c.feats.map((f, i, all) => h('div', { class: bentoClass(i, all.length) }, h('h3', null, f[0]), p(null, f[1]))))) },
+    // Numbered only when the features are steps; otherwise the same rows, marked, under the type's own heading.
+    rows: { f: 'ceb', d: 2, need: c => c.feats.length >= 2, h: (c, x) => sec(null, h('h2', null, featHead(c)), c.feats.map((f, i) => h('div', { class: 'zr tx' }, h('div', null, featSteps(c) ? h('p', { class: 'num' }, String(i + 1).padStart(2, '0')) : h('i', { class: 'ic' }), h('h3', null, f[0])), p(null, f[1])))) },
+    list: { f: 'ce', d: 2, h: (c, x) => sec('two', h('h2', null, featHead(c)), h('dl', null, c.feats.map(f => h('div', null, h('dt', null, f[0]), f[1] ? h('dd', null, f[1]) : null)))) },
+    steps: { f: 'cb', d: 2, need: c => featSteps(c) && c.feats.length % 3 === 0, h: (c, x) => sec(null, h('h2', null, 'How it works'), h('ol', { class: 'st' }, c.feats.map((f, i) => h('li', null, h('b', null, i + 1), h('h3', null, f[0]), p(null, f[1]))))) },
   },
   about: {
     line: { f: 'ceb', d: 1, h: (c, x) => sec('ab', h('h2', null, COPY.aboutHead(c.type)), h('p', { class: 'abt' }, c.audience)) },

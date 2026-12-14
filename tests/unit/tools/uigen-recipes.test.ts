@@ -76,10 +76,12 @@ describe('recipes', () => {
     const g = generate({ ...DEFAULTS, type: 'restaurant', style: 'auto' });
     expect([g.family, g.fam]).toEqual(['elegant-dark', FAMILIES['elegant-dark'].surface]);
     // Group 7 draws each family itself: with Match, the six options come from the tone's or recipe's family first,
-    // then the recipe's others, and the info line names the families used.
-    expect(g.info).toContain('style: Elegant-dark, Editorial, Boutique-warm ·');
+    // then the recipe's others, and the info line names the families used. Since 12-14 (Sebin) each set also carries
+    // one wildcard from outside the recipe's three: the restaurant's first is Bold.
+    expect(g.info).toContain('style: Elegant-dark, Editorial, Boutique-warm, Bold ·');
     expect(g.results[0]!.fp.family).toBe('elegant-dark');
-    expect(new Set(g.results.map(r => r.fp.family))).toEqual(new Set(['elegant-dark', 'editorial', 'boutique']));
+    expect(new Set(g.results.map(r => r.fp.family))).toEqual(new Set(['elegant-dark', 'editorial', 'boutique', 'bold']));
+    expect(g.results.filter(r => !RECIPES.restaurant.fams.includes(r.fp.family))).toHaveLength(1);
     const fixed = generate({ ...DEFAULTS, type: 'restaurant', style: 'retro' });
     expect(fixed.info).toContain('style: Retro ·');
     expect(fixed.results.every(r => r.fp.family === 'retro' && r.page.F.n === 'Retro')).toBe(true);

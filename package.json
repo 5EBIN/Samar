@@ -9,7 +9,7 @@
   "scripts": {
     "prepare-content": "node scripts/vendor.mjs && node scripts/build-content.mjs",
     "dev": "npm run prepare-content && NEXT_TELEMETRY_DISABLED=1 next dev",
-    "build": "npm run prepare-content && NEXT_TELEMETRY_DISABLED=1 next build && node scripts/externalize-inline-scripts.mjs out && node scripts/build-sw.mjs out && node scripts/postbuild-check.mjs out && node scripts/html-style-check.mjs out",
+    "build": "npm run prepare-content && NEXT_TELEMETRY_DISABLED=1 next build && node scripts/externalize-inline-scripts.mjs out && node scripts/build-sw.mjs out && node scripts/postbuild-check.mjs out && node scripts/html-style-check.mjs out && node scripts/byte-budget.mjs out",
     "serve": "node scripts/serve-with-headers.mjs out",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json",
     "lint": "rm -rf .lint-out && tsc -p tsconfig.json --noEmit false --outDir .lint-out --jsx preserve --declaration false --sourceMap false && eslint . --max-warnings 0",
@@ -22,6 +22,8 @@
     "gate": "bash scripts/run-browser-checks.sh",
     "check:all": "npm run build && npm run lint && npm run typecheck && npm test && node scripts/check-all-browser.mjs",
     "licenses": "node scripts/license-check.mjs",
+    "check:budgets": "node scripts/byte-budget.mjs out",
+    "budgets:write": "node scripts/byte-budget.mjs out --write",
     "models": "node models/fetch-models.mjs"
   },
   "dependencies": {

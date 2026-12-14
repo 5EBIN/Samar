@@ -157,36 +157,42 @@ export type MacroSpec = {
   place: Place; body: Body; divider: Divider; image: ImageT; reveal: Reveal;
   /** Sections moved to the front, in this order, where the page has them (the order rules still apply). */
   lead: Part[]; heroes: HeroId[]; grids: GridId[];
+  /** The shape's own section order (Sebin, 12-14): every middle section, in the order this shape tells its story.
+   * A page keeps it for the sections it has, moved only as far as the recipe's order rules need. */
+  order: Part[];
   /** Least content the shape needs to show: middle sections, and parts it is built around. */
   min: number; needs?: Part[]; needsAny?: Part[];
 };
 export const MACROS: Record<MacroId, MacroSpec> = {
-  poster: { place: 'poster', body: 'plain', divider: 'thick', image: 'bleed', reveal: 'zoom', lead: [], heroes: ['type', 'art', 'stamp', 'stat'], grids: ['wide', 'narrow'], min: 0 },
-  'split-story': { place: 'top', body: 'zig', divider: 'rule', image: 'round', reveal: 'rise', lead: ['about'], heroes: ['split', 'quote', 'type'], grids: ['wide', 'offset'], min: 2 },
-  bento: { place: 'inset', body: 'tiles', divider: 'none', image: 'round', reveal: 'cascade', lead: ['stats', 'feat'], heroes: ['stat', 'split', 'art'], grids: ['wide'], min: 3 },
-  'editorial-column': { place: 'top', body: 'ruled', divider: 'rule', image: 'frame', reveal: 'fade', lead: ['about', 'quote'], heroes: ['type', 'quote', 'split'], grids: ['narrow', 'rail'], min: 0 },
-  'magazine-grid': { place: 'stack', body: 'ruled', divider: 'thick', image: 'square', reveal: 'fade', lead: ['gallery', 'quote', 'feat'], heroes: ['art', 'split', 'type'], grids: ['duo', 'wide'], min: 2 },
-  'colour-bands': { place: 'top', body: 'bands', divider: 'none', image: 'bleed', reveal: 'wipe', lead: ['stats'], heroes: ['art', 'type', 'stat'], grids: ['wide', 'offset'], min: 2 },
-  'card-stack': { place: 'inset', body: 'cards', divider: 'none', image: 'round', reveal: 'cascade', lead: ['feat'], heroes: ['split', 'offer', 'card'], grids: ['narrow', 'wide'], min: 2 },
-  timeline: { place: 'top', body: 'timeline', divider: 'none', image: 'circle', reveal: 'cascade', lead: ['about', 'feat'], heroes: ['type', 'split', 'stamp'], grids: ['rail', 'narrow'], min: 3 },
-  'menu-board': { place: 'top', body: 'board', divider: 'ornament', image: 'arch', reveal: 'fade', lead: ['items', 'gallery'], heroes: ['offer', 'split', 'stamp'], grids: ['wide', 'rail'], min: 1, needs: ['items'] },
-  'service-list': { place: 'top', body: 'numbered', divider: 'rule', image: 'round', reveal: 'rise', lead: ['items', 'feat'], heroes: ['split', 'card', 'type'], grids: ['rail', 'offset'], min: 2, needsAny: ['items', 'feat'] },
-  'gallery-wall': { place: 'stack', body: 'wall', divider: 'none', image: 'square', reveal: 'zoom', lead: ['gallery', 'quote'], heroes: ['art', 'split'], grids: ['wide', 'duo'], min: 1, needs: ['gallery'] },
-  schedule: { place: 'top', body: 'ruled', divider: 'thick', image: 'round', reveal: 'rise', lead: ['visit', 'items'], heroes: ['type', 'split', 'stamp'], grids: ['rail', 'wide'], min: 1, needs: ['visit'] },
-  curriculum: { place: 'side', body: 'numbered', divider: 'space', image: 'round', reveal: 'cascade', lead: ['about', 'items', 'feat'], heroes: ['type', 'stat', 'split'], grids: ['narrow', 'rail'], min: 3 },
-  'product-tour': { place: 'top', body: 'zig', divider: 'scallop', image: 'round', reveal: 'rise', lead: ['feat', 'logos'], heroes: ['split', 'art', 'stat'], grids: ['wide', 'offset'], min: 2, needs: ['feat'] },
-  'local-card': { place: 'top', body: 'cards', divider: 'none', image: 'arch', reveal: 'rise', lead: ['visit', 'items'], heroes: ['card', 'offer', 'split'], grids: ['wide', 'duo'], min: 0, needs: ['visit'] },
-  'long-letter': { place: 'side', body: 'plain', divider: 'ornament', image: 'frame', reveal: 'fade', lead: ['about', 'quote'], heroes: ['type', 'quote', 'stamp'], grids: ['narrow'], min: 0 },
-  'pricing-led': { place: 'top', body: 'plain', divider: 'rule', image: 'round', reveal: 'rise', lead: ['quote', 'price', 'faq'], heroes: ['type', 'split', 'stat'], grids: ['wide', 'offset'], min: 1, needs: ['price'] },
-  'proof-wall': { place: 'top', body: 'wall', divider: 'zigzag', image: 'circle', reveal: 'cascade', lead: ['quote', 'stats', 'logos'], heroes: ['quote', 'stat', 'type'], grids: ['wide', 'duo'], min: 2, needsAny: ['quote', 'stats', 'logos'] },
+  poster: { place: 'poster', body: 'plain', divider: 'thick', image: 'bleed', reveal: 'zoom', lead: [], heroes: ['type', 'art', 'stamp', 'stat'], grids: ['wide', 'narrow'], order: ['stats', 'feat', 'gallery', 'items', 'quote', 'about', 'price', 'faq', 'visit', 'logos'], min: 0 },
+  'split-story': { place: 'top', body: 'zig', divider: 'rule', image: 'round', reveal: 'rise', lead: ['about'], heroes: ['split', 'quote', 'type'], grids: ['wide', 'offset'], order: ['about', 'feat', 'gallery', 'quote', 'items', 'stats', 'price', 'visit', 'faq', 'logos'], min: 2 },
+  bento: { place: 'inset', body: 'tiles', divider: 'none', image: 'round', reveal: 'cascade', lead: ['stats', 'feat'], heroes: ['stat', 'split', 'art'], grids: ['wide'], order: ['stats', 'feat', 'items', 'gallery', 'quote', 'price', 'logos', 'about', 'faq', 'visit'], min: 3 },
+  'editorial-column': { place: 'top', body: 'ruled', divider: 'rule', image: 'frame', reveal: 'fade', lead: ['about', 'quote'], heroes: ['type', 'quote', 'split'], grids: ['narrow', 'rail'], order: ['about', 'quote', 'feat', 'items', 'gallery', 'stats', 'price', 'faq', 'visit', 'logos'], min: 0 },
+  'magazine-grid': { place: 'stack', body: 'ruled', divider: 'thick', image: 'square', reveal: 'fade', lead: ['gallery', 'quote', 'feat'], heroes: ['art', 'split', 'type'], grids: ['duo', 'wide'], order: ['gallery', 'quote', 'feat', 'about', 'items', 'stats', 'logos', 'price', 'visit', 'faq'], min: 2 },
+  'colour-bands': { place: 'top', body: 'bands', divider: 'none', image: 'bleed', reveal: 'wipe', lead: ['stats'], heroes: ['art', 'type', 'stat'], grids: ['wide', 'offset'], order: ['stats', 'about', 'feat', 'quote', 'items', 'gallery', 'price', 'faq', 'visit', 'logos'], min: 2 },
+  'card-stack': { place: 'inset', body: 'cards', divider: 'none', image: 'round', reveal: 'cascade', lead: ['feat'], heroes: ['split', 'offer', 'card'], grids: ['narrow', 'wide'], order: ['feat', 'items', 'price', 'quote', 'faq', 'about', 'stats', 'gallery', 'visit', 'logos'], min: 2 },
+  timeline: { place: 'top', body: 'timeline', divider: 'none', image: 'circle', reveal: 'cascade', lead: ['about', 'feat'], heroes: ['type', 'split', 'stamp'], grids: ['rail', 'narrow'], order: ['about', 'feat', 'items', 'stats', 'quote', 'gallery', 'price', 'faq', 'visit', 'logos'], min: 3 },
+  'menu-board': { place: 'top', body: 'board', divider: 'ornament', image: 'arch', reveal: 'fade', lead: ['items', 'gallery'], heroes: ['offer', 'split', 'stamp'], grids: ['wide', 'rail'], order: ['items', 'gallery', 'quote', 'feat', 'about', 'visit', 'faq', 'stats', 'price', 'logos'], min: 1, needs: ['items'] },
+  'service-list': { place: 'top', body: 'numbered', divider: 'rule', image: 'round', reveal: 'rise', lead: ['items', 'feat'], heroes: ['split', 'card', 'type'], grids: ['rail', 'offset'], order: ['items', 'feat', 'faq', 'about', 'quote', 'stats', 'price', 'visit', 'gallery', 'logos'], min: 2, needsAny: ['items', 'feat'] },
+  'gallery-wall': { place: 'stack', body: 'wall', divider: 'none', image: 'square', reveal: 'zoom', lead: ['gallery', 'quote'], heroes: ['art', 'split'], grids: ['wide', 'duo'], order: ['gallery', 'quote', 'items', 'about', 'feat', 'stats', 'visit', 'faq', 'price', 'logos'], min: 1, needs: ['gallery'] },
+  schedule: { place: 'top', body: 'ruled', divider: 'thick', image: 'round', reveal: 'rise', lead: ['visit', 'items'], heroes: ['type', 'split', 'stamp'], grids: ['rail', 'wide'], order: ['visit', 'items', 'feat', 'faq', 'quote', 'about', 'stats', 'price', 'gallery', 'logos'], min: 1, needs: ['visit'] },
+  curriculum: { place: 'side', body: 'numbered', divider: 'space', image: 'round', reveal: 'cascade', lead: ['about', 'items', 'feat'], heroes: ['type', 'stat', 'split'], grids: ['narrow', 'rail'], order: ['about', 'items', 'feat', 'price', 'faq', 'quote', 'stats', 'gallery', 'visit', 'logos'], min: 3 },
+  'product-tour': { place: 'top', body: 'zig', divider: 'scallop', image: 'round', reveal: 'rise', lead: ['feat', 'logos'], heroes: ['split', 'art', 'stat'], grids: ['wide', 'offset'], order: ['feat', 'logos', 'stats', 'quote', 'price', 'faq', 'items', 'about', 'gallery', 'visit'], min: 2, needs: ['feat'] },
+  'local-card': { place: 'top', body: 'cards', divider: 'none', image: 'arch', reveal: 'rise', lead: ['visit', 'items'], heroes: ['card', 'offer', 'split'], grids: ['wide', 'duo'], order: ['visit', 'items', 'quote', 'feat', 'gallery', 'about', 'faq', 'stats', 'price', 'logos'], min: 0, needs: ['visit'] },
+  'long-letter': { place: 'side', body: 'plain', divider: 'ornament', image: 'frame', reveal: 'fade', lead: ['about', 'quote'], heroes: ['type', 'quote', 'stamp'], grids: ['narrow'], order: ['about', 'quote', 'feat', 'stats', 'items', 'gallery', 'visit', 'faq', 'price', 'logos'], min: 0 },
+  'pricing-led': { place: 'top', body: 'plain', divider: 'rule', image: 'round', reveal: 'rise', lead: ['quote', 'price', 'faq'], heroes: ['type', 'split', 'stat'], grids: ['wide', 'offset'], order: ['price', 'quote', 'faq', 'feat', 'items', 'logos', 'stats', 'about', 'gallery', 'visit'], min: 1, needs: ['price'] },
+  'proof-wall': { place: 'top', body: 'wall', divider: 'zigzag', image: 'circle', reveal: 'cascade', lead: ['quote', 'stats', 'logos'], heroes: ['quote', 'stat', 'type'], grids: ['wide', 'duo'], order: ['quote', 'stats', 'logos', 'feat', 'items', 'price', 'gallery', 'about', 'faq', 'visit'], min: 2, needsAny: ['quote', 'stats', 'logos'] },
 };
 /** Shapes any business can use besides its recipe's own four. */
 export const GENERIC_MACROS: MacroId[] = ['poster', 'split-story', 'editorial-column', 'card-stack', 'colour-bands', 'bento', 'timeline', 'long-letter', 'magazine-grid', 'proof-wall', 'product-tour'];
 
-/** The secondary colour, for artwork and decoration only (never text). */
+/** The one harmony colour's hue (Sebin, 12-14): analogous, 35° on from the brand hue, or 35° back where that would
+ * land in the indigo-violet band. Every accent and every piece of artwork is the brand hue, this hue or a neutral. */
+export const harmonyHue = (hue: number) => { const up = (hue + 35) % 360; return isViolet(up) && !isViolet(hue) ? (hue + 325) % 360 : up; };
+/** The secondary colour, in the harmony hue: for artwork and decoration only (never text). */
 export function secColour(fk: FamilyKey, hue: number, dark: boolean): string {
-  const s = FAMILY_SPECS[fk].sec, hh = typeof s === 'number' ? ((hue + s) % 360 + 360) % 360 : s.abs;
-  return `oklch(${dark ? 44 : 82}% ${typeof s === 'number' && s === 0 ? 0.06 : 0.11} ${hh})`;
+  const s = FAMILY_SPECS[fk].sec;
+  return `oklch(${dark ? 44 : 82}% ${typeof s === 'number' && s === 0 ? 0.06 : 0.11} ${Math.round(harmonyHue(hue))})`;
 }
 
 /** A family drawn in one of its type pairs, as the section library's font record. */
@@ -230,7 +236,7 @@ function macroCss(m: MacroSpec): string {
       + '.pg.lk.p-poster>.hero h1{font-size:calc(clamp(40px,9cqi,124px)*var(--h1s));max-width:13ch;line-height:.96}',
     inset: '.pg.p-inset>.hero{margin:12px max(3cqi,10px) 0;border-radius:calc(var(--r) + 14px);background-color:var(--soft);padding:clamp(40px,6cqi,88px) max(5cqi,18px)}',
     side: '@container (min-width:980px){.pg.p-side>.hero{float:left;width:38%;min-height:720px;background-color:var(--alt);padding:64px 40px;display:block}.pg.p-side>.hero>*+*{margin-top:22px}'
-      + '.pg.p-side>.hero .tcol{grid-template-columns:minmax(0,1fr)}.pg.p-side>section:not(.hero){margin-left:38%}.pg.p-side>footer{clear:both}.pg.p-side>.hero h1{font-size:calc(clamp(34px,3.8cqi,56px)*var(--h1s))}.pg.p-side>.hero :is(.art,.im){max-width:none}}',
+      + '.pg.p-side>.hero .tcol{grid-template-columns:minmax(0,1fr)}.pg.p-side>section:not(.hero){margin-left:38%;--pl:max(4cqi,24px);--pr:max(4cqi,24px)}.pg.p-side>footer{clear:both}.pg.p-side>.hero h1{font-size:calc(clamp(34px,3.8cqi,56px)*var(--h1s))}.pg.p-side>.hero :is(.art,.im){max-width:none}}',
     stack: '.pg.p-stack>.hero.split{grid-template-columns:minmax(0,1fr);gap:36px}.pg.p-stack>.hero.split>:is(.im,.art){max-width:none;aspect-ratio:21/9}.pg.p-stack>.hero.hart{min-height:clamp(460px,52cqi,720px)}',
   };
   const BD: Record<Body, string> = {
@@ -284,7 +290,7 @@ function schemeCss(s: SchemeId): string {
   if (s !== 'split') return '';
   const W = 'color-mix(in oklch,#fff 82%,var(--deep))';
   return '.pg.s-split>.hero,.pg.s-split>.ctq{background-color:var(--deep);color:#fff}.pg.s-split>.cta{background:var(--deep)!important;color:#fff}'
-    + `.pg.s-split>:is(.hero,.ctq) p{color:${W}}.pg.s-split>.hero .k{color:${W}}.pg.s-split>:is(.hero,.ctq,.cta) .b2{color:#fff;border-color:color-mix(in oklch,#fff 35%,transparent)}`
+    + `.pg.s-split>:is(.hero,.ctq) :is(p,cite){color:${W}}.pg.s-split>.hero .k{color:${W}}.pg.s-split>:is(.hero,.ctq,.cta) .b2{color:#fff;border-color:color-mix(in oklch,#fff 35%,transparent)}`
     + '.pg.s-split>.hero .htx{background:color-mix(in oklch,var(--deep) 88%,transparent)}.pg.s-split>.hero .hsn div{background:color-mix(in oklch,#fff 10%,var(--deep))}.pg.s-split>.hero .hsn span{color:' + W + '}'
     + '.pg.s-split>.hero .hsn b{color:#fff}.pg.s-split>.hero .hqb p{color:#fff}.pg.s-split>.hero cite b{color:#fff}.pg.s-split>.hero .hol{border-top-color:#fff}.pg.s-split>.hero .hol li span{color:' + W + '}'
     + '.pg.s-split>.hero .stmp{color:#fff;border-color:#fff}.pg.s-split>.hero .hol li{border-bottom-color:color-mix(in oklch,#fff 25%,transparent)}';

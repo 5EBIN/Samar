@@ -4,7 +4,7 @@ import { checkInput, ToolError, type ToolDef } from '../types';
 import { TONES, type Tone } from './brief';
 import { choose, fpKey } from './compose';
 import { isViolet, type Fingerprint } from './look';
-import { FAMILIES, FAMILY_IDS, MACRO_IDS, MACRO_NAMES, RECIPES, type FamilyKey } from './recipes';
+import { FAMILIES, FAMILY_IDS, MACRO_IDS, MACRO_NAMES, RECIPES, type FamilyKey, type Part } from './recipes';
 import { SAMPLES, TYPE_IDS, type TypeId } from './types';
 import {
   content, exportDoc, featuresText, fileBase, fromCsv, GOALS, hex2lch, missing, mood,
@@ -60,11 +60,12 @@ export const DEFAULTS: Options = { ...sampleFields('cafe'), button: '', tone: 'a
 export const EMPTY: Options = { ...DEFAULTS, name: '', tag: '', sub: '', features: '', area: '', hours: '', items: '', audience: '', langs: '' };
 /** The next set of pages: the demo's "More options" step. */
 export const nextSeed = (s: number) => s * 48271 % 2147483647;
-/** Hue offsets per option when the colour comes from the brief, so the six pages differ in colour too. */
-export const SHIFTS = [0, 0, 12, -12, 24, -24];
+/** Hue offsets per option. All zero since 12-14 (Sebin): every option and every CTA uses the brand colour; options
+ * differ in scheme, family and shape, and the one harmony colour (look.ts) is the only other hue. */
+export const SHIFTS = [0, 0, 0, 0, 0, 0];
 
 const list = (x: string[]) => (x.length > 1 ? `${x.slice(0, -1).join(', ')} or ${x.at(-1)}` : x[0] ?? 'more content');
-export type Result = { cand: Candidate; page: Page; fp: Fingerprint };
+export type Result = { cand: Candidate; page: Page; fp: Fingerprint; order: Part[] };
 export type Generated = { content: Content; fam: FamilyId; family: FamilyKey; results: Result[]; info: string };
 
 /** A hue for each business type, used when the brief has no mood words (it was one blue-violet for everyone). */
@@ -90,9 +91,9 @@ export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Im
   const lc = o.colour ? hex2lch(o.colour) : null;
   const base = lc ? Math.round(lc.H) : m === 'neutral' ? TYPE_HUE[o.type] : safeHue(hue);
   const fixed = o.style !== 'auto', shape = o.shape === 'auto' ? null : o.shape;
-  const picks = choose(c, { family: fixed ? fk : null, families: [fk, ...RECIPES[o.type].fams], macro: shape, dark: o.dark, seed: o.seed, avoid,
+  const picks = choose(c, { family: fixed ? fk : null, families: [fk, ...RECIPES[o.type].fams], wild: wildFor(o.type, fk, avoid), macro: shape, dark: o.dark, seed: o.seed, avoid,
     hue: i => (lc ? base : shiftHue(base, i)), chroma: lc ? lc.C : null });
-  const results = picks.map(p => ({ cand: p.cand, page: p.page, fp: p.fp }));
+  const results = picks.map(p => ({ cand: p.cand, page: p.page, fp: p.fp, order: p.order }));
   const used = [...new Set(results.map(r => FAMILIES[r.fp.family].name))];
   const n = results.length;
   const fewer = n >= 6 ? ''
@@ -103,6 +104,13 @@ export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Im
     + ` · style: ${fixed ? FAMILIES[fk].name : used.join(', ') || FAMILIES[fk].name}` + (shape ? ` · shape: ${MACRO_NAMES[shape]}` : '') + ` · ${n} distinct picks`
     + fewer + (fewer ? '.' : '') + (c.left.length ? `${fewer ? ' ' : '. '}Left out: ${c.left.join('; ')}.` : '');
   return { content: c, fam: FAMILIES[fk].surface, family: fk, results, info };
+}
+/** The wildcard family for a set (Sebin, 12-14): the type's best-fitting outsider not yet shown this session, so More
+ * options brings the next one; when all have been shown, the round starts again. */
+export function wildFor(type: TypeId, fk: FamilyKey, avoid?: ReadonlySet<string>): FamilyKey | null {
+  const shown = new Set([...(avoid ?? [])].map(k => k.split('|')[1]));
+  const list = RECIPES[type].wild.filter(f => f !== fk && !RECIPES[type].fams.includes(f));
+  return list.find(f => !shown.has(f)) ?? list[0] ?? null;
 }
 /** The session's shown fingerprints plus these results', for the next More options. */
 export const seenWith = (seen: ReadonlySet<string>, g: Generated) => new Set([...seen, ...g.results.map(r => fpKey(r.fp))]);

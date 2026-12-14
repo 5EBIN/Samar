@@ -191,7 +191,9 @@ describe('pages hold only what the brief gives (Sebin, 2026-12-13)', () => {
     const c = content(brief(BRIEFS[1]!));
     const x = build('clean', c, 7)[0]!;
     const html = toHtml(page(c, x, 'clean', 250, false, null).tree);
-    expect(html).toContain('<span class="nl"><a href="#features">Features</a></span>');
+    // Nav links use the section's own name, never "Features" (Sebin, 12-14).
+    expect(html).toContain('<span class="nl"><a href="#features">What you get</a></span>');
+    expect(html).not.toContain('>Features<');
     expect(html).not.toMatch(/>(Pricing|Reviews|Questions|Product|Customers|Log in)<\/a>/);
     // Every link to a section lands on a section of this page.
     for (const [, id] of html.matchAll(/href="#([a-z-]+)"/g)) expect(html).toContain(`id="${id}"`);
@@ -324,14 +326,14 @@ describe('tool', () => {
     expect(() => Options.parse({ ...DEFAULTS, colour: 'red' })).toThrow();
     expect(() => Options.parse({ ...DEFAULTS, pick: 6 })).toThrow();
   });
-  it('generates six pages, with hue shifts from the brief or one hue from a brand colour', () => {
+  it('generates six pages, all in the brand hue (from the brief or a brand colour)', () => {
     const g = generate(DEFAULTS);
     // The café recipe's families, Boutique-warm first (group 3), each drawn with its own accent lightness and chroma
-    // (group 7). The hue shifts are the same as before.
-    expect(g.info).toBe('Matched mood: warm (hue 40) · style: Boutique-warm, Organic, Playful · 6 distinct picks');
+    // (group 7), plus one wildcard (Bold). Since 12-14 (Sebin) there are no per-option hue shifts: every option and
+    // every CTA uses the brand hue.
+    expect(g.info).toBe('Matched mood: warm (hue 40) · style: Boutique-warm, Organic, Playful, Bold · 6 distinct picks');
     expect([g.family, g.fam]).toEqual(['boutique', 'editorial']);
-    expect(g.results.map(r => r.page.t.acc)).toEqual(['oklch(46% 0.1 40)', 'oklch(46% 0.1 40)', 'oklch(46% 0.1 52)', 'oklch(50% 0.18 28)', 'oklch(46% 0.1 64)', 'oklch(46% 0.1 16)']);
-    expect(g.results.map(r => r.page.t.acc.split(' ').at(-1)!.replace(')', ''))).toEqual(['40', '40', '52', '28', '64', '16']);
+    expect(g.results.map(r => r.page.t.acc.split(' ').at(-1)!.replace(')', ''))).toEqual(['40', '40', '40', '40', '40', '40']);
     const own = generate({ ...DEFAULTS, colour: '#2563eb' });
     expect(own.info).toMatch(/^Your colour \(hue 263\)/);
     expect(new Set(own.results.map(r => r.page.t.acc)).size).toBe(1);

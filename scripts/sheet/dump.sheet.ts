@@ -25,7 +25,7 @@ it('dump', () => {
     man[name] = [...g1.results, ...g2.results].map((r, i) => {
       const file = join(OUT, name, `${String(i + 1).padStart(2, '0')}.html`);
       writeFileSync(file, exportDoc(g1.content, r.page, FACES));
-      return { file, fp: fpText(r.fp), secs: r.cand.secs.length };
+      return { file, fp: fpText(r.fp, r.order), secs: r.cand.secs.length };
     });
     console.log(name, g1.info, '|', g2.info);
   }

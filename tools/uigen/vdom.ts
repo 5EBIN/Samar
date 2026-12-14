@@ -9,7 +9,7 @@ export type VNode = { tag: string; attrs: Attrs; children: Child[] };
 export const h = (tag: string, attrs: Attrs | null, ...children: Child[]): VNode => ({ tag, attrs: attrs ?? {}, children });
 
 const TAG = /^[a-z][a-z0-9]*$/;
-const ATTR = /^(?:class|lang|open|aria-[a-z]+|colspan|alt|width|height|src|href|id|dir)$/;
+const ATTR = /^(?:class|lang|open|aria-[a-z]+|colspan|alt|width|height|src|href|id|dir|data-(?:sec|f))$/;
 /** Links a page may hold: https addresses, phone and mail links the user typed, and links to its own sections. Never
  * javascript:, data: or http: (Sebin, 2026-12-13: phone, email and social links in the brief). */
 export const HREF = /^(?:https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?::\d{2,5})?(?:[/?#][^\s"'<>\\]*)?|tel:\+?[0-9]{3,20}|mailto:[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|#[a-z][a-z0-9-]{0,30})$/i;
