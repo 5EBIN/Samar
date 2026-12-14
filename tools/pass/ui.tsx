@@ -30,7 +30,7 @@ export default function PasswordGenerator({ name }: { name: string }) {
       <ToolHead name={name} sub="Made with your browser's cryptographic random generator. Nothing is stored or sent." />
       <div className="work">
         <div className="card">
-          <div className="out f20 mh60" aria-live="polite" aria-label="Password" role="status">{made?.password ?? ''}</div>
+          <div className="out f20 mh60" aria-live="polite" aria-label="Password" role="status" tabIndex={0}>{made?.password ?? ''}</div>
           <div className="stats mt12">
             <div className="stat"><span>Length</span><b>{made?.password.length ?? '–'}</b></div>
             <div className="stat"><span>Entropy</span><b>{made ? `${Math.round(made.bits)} bits` : '–'}</b></div>

@@ -66,7 +66,7 @@ export default function Ocr({ name }: { name: string }) {
               <button className="btn sm" disabled={!text || !file} onClick={() => file && saveFile(`${baseName(file.name)}-text.txt`, new Blob([text + '\n'], { type: 'text/plain' }))}>Save .txt</button>
             </div>
           </div>
-          <div className="out tall mt10" dir="auto" aria-live="polite">{busy.startsWith('Reading') ? busy : out ? (text || 'No text found.') : 'Drop an image or a scanned PDF to see its text here.'}</div>
+          <div className="out tall mt10" dir="auto" aria-live="polite" tabIndex={0}>{busy.startsWith('Reading') ? busy : out ? (text || 'No text found.') : 'Drop an image or a scanned PDF to see its text here.'}</div>
         </div>
         <div className="card stack">
           <Dropzone accept="image/*,.pdf,application/pdf" title={file ? file.name : 'Drop an image or scanned PDF'} hint={file ? 'drop another to replace' : 'or tap to choose'} onFiles={fs => void read(fs[0]!, langs)} />

@@ -26,7 +26,7 @@ export default function PromptLinter({ name }: { name: string }) {
           <label htmlFor="lt">Prompt</label>
           <textarea id="lt" value={text} onChange={e => setText(e.target.value)} />
           <h3 className="mt14">Suggested structure</h3>
-          <div className="out" aria-label="Suggested structure">{skeleton}</div>
+          <div role="region" className="out" aria-label="Suggested structure" tabIndex={0}>{skeleton}</div>
           <div className="row mt10">
             <button type="button" className="btn sm" onClick={() => void copyText(skeleton)}>Copy structure</button>
             <button type="button" className="btn sm" disabled={!text.trim()} onClick={() => { putHand({ text }); router.push(routes.tokens); }}>Count tokens</button>

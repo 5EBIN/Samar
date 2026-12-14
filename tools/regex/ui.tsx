@@ -60,7 +60,7 @@ export default function RegexTester({ name }: { name: string }) {
           </div>
           <details className="more">
             <summary>Quick reference</summary>
-            <div className="out mt8 small13">{'\\d digit   \\w word   \\s space   .  any\n*  0+   +  1+   ?  0-1   {2,4} range\n^ start   $ end   \\b word edge\n(x) group   (?:x) no capture   a|b either'}</div>
+            <div className="out mt8 small13" tabIndex={0}>{'\\d digit   \\w word   \\s space   .  any\n*  0+   +  1+   ?  0-1   {2,4} range\n^ start   $ end   \\b word edge\n(x) group   (?:x) no capture   a|b either'}</div>
           </details>
         </div>
       </div>

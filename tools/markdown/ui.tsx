@@ -51,7 +51,7 @@ export default function MarkdownToHtml({ name }: { name: string }) {
           </div>
           <div className="mt10 wrapany" role="region" aria-label={view === 'p' ? 'Preview' : 'HTML source'}>
             {/* Cleaned by the dompurify engine, then written as TrustedHTML (core/trusted-html.ts). */}
-            {view === 'p' ? <SafeHtml className="mdp" html={html} profile="markdown" /> : <div className="out">{html}</div>}
+            {view === 'p' ? <SafeHtml className="mdp" html={html} profile="markdown" /> : <div className="out" tabIndex={0}>{html}</div>}
           </div>
           {removed > 0 && <Msg m={{ kind: 'warn', text: `The cleaner removed ${removed} unsafe ${removed === 1 ? 'item' : 'items'} (scripts, event handlers, unsafe links or forms).` }} />}
           <Msg m={msg} />

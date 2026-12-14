@@ -79,7 +79,7 @@ export default function EncryptTool({ name }: { name: string }) {
           <button type="button" className="btn p wide" disabled={busy} onClick={() => void go()}>{busy ? (mode === 'enc' ? 'Encrypting…' : 'Decrypting…') : mode === 'enc' ? 'Encrypt' : 'Decrypt'}</button>
           <Msg m={msg} />
           {out && <>
-            <div className="out" role="region" aria-label={mode === 'enc' ? 'Encrypted block' : 'Decrypted text'}>{out.text}</div>
+            <div className="out" role="region" aria-label={mode === 'enc' ? 'Encrypted block' : 'Decrypted text'} tabIndex={0}>{out.text}</div>
             {out.copy && <button type="button" className="btn sm" onClick={() => void copyText(out.text)}>Copy</button>}
           </>}
         </div>

@@ -97,7 +97,7 @@ export default function PromptLibrary({ name }: { name: string }) {
               </div>
             ))}
           </div>
-          <div className="out" aria-label="Filled prompt">{parts.map((x, i) => (x.hole ? <mark key={i}>{x.text}</mark> : <span key={i}>{x.text}</span>))}</div>
+          <div role="region" className="out" aria-label="Filled prompt" tabIndex={0}>{parts.map((x, i) => (x.hole ? <mark key={i}>{x.text}</mark> : <span key={i}>{x.text}</span>))}</div>
           <div className="fit">
             <div><b>≈{n(f.gen)} tokens</b><br />generic · likely {n(f.lo)}–{n(f.hi)}</div>
             <div><b>{n(f.chars)} characters</b><br />{n(f.words)} words</div>
@@ -110,13 +110,13 @@ export default function PromptLibrary({ name }: { name: string }) {
             <details className="more" open>
               <summary>How to run this loop</summary>
               <p className="sub mt8">Save the prompt as LOOP.md. State lives in {p.loop}, so each run continues where the last stopped.</p>
-              <div className="out small">{loopScript(p.loop)}</div>
+              <div className="out small" tabIndex={0}>{loopScript(p.loop)}</div>
               <p className="sub">In a chat app: paste it, attach the state file, repeat until STATUS: COMPLETE. Based on the Ralph and Self-Refine patterns.</p>
             </details>
           )}
           <details className="more">
             <summary>Example output</summary>
-            <div className="out mt10">{p.example_output}</div>
+            <div className="out mt10" tabIndex={0}>{p.example_output}</div>
           </details>
           </>}
         </div>

@@ -1,7 +1,7 @@
 /* Base styles, taken from the demo (kit/demo/tools-demo.html) when it was extracted; now edited by hand. The shell, cards and forms use these classes; app/globals.css adds the rest. */
-:root{color-scheme:light;--bg:#FFFFFF;--raised:#FFFFFF;--sunk:#F5F8FC;--s2:#F1F5F9;--bd:#E2E8F0;--bd2:#CBD5E1;--ink:#0B1220;--dim:#475569;--faint:#64748B;--g:#2563EB;--gs:#EAF1FE;--gl:#BFD4FB;--on:#FFFFFF;--rd:#B42318;--rds:#FDECEA;--am:#B45309;--ams:#FEF3C7;--ok:#15803D;--oks:#E7F6EC;
+:root{color-scheme:light;--bg:#FFFFFF;--raised:#FFFFFF;--sunk:#F5F8FC;--s2:#F1F5F9;--bd:#E2E8F0;--bd2:#CBD5E1;--ink:#0B1220;--dim:#475569;--faint:#5F6B7D;--g:#2563EB;--gs:#EAF1FE;--gl:#BFD4FB;--on:#FFFFFF;--rd:#B42318;--rds:#FDECEA;--am:#B45309;--ams:#FEF3C7;--ok:#147A3A;--oks:#E7F6EC;
 --d:'DM Serif Display',Georgia,serif;--b:'DM Sans',system-ui,sans-serif;--m:'IBM Plex Mono',ui-monospace,monospace}
-:root[data-mode=night]{color-scheme:dark;--bg:#0D0D0B;--raised:#17170F;--sunk:#0A0A08;--s2:#1D1D14;--bd:#2A2A20;--bd2:#38382A;--ink:#F4F1E8;--dim:#A8A58F;--faint:#8F8C76;--g:#4ADE80;--gs:#16321F;--gl:#2C5A3B;--on:#06210F;--rd:#F08A7E;--rds:#341B17;--am:#E3B152;--ams:#332612;--ok:#4ADE80;--oks:#16321F}
+:root[data-mode=night]{color-scheme:dark;--bg:#0D0D0B;--raised:#17170F;--sunk:#0A0A08;--s2:#1D1D14;--bd:#2A2A20;--bd2:#38382A;--ink:#F4F1E8;--dim:#A8A58F;--faint:#9E9B84;--g:#4ADE80;--gs:#16321F;--gl:#2C5A3B;--on:#06210F;--rd:#F08A7E;--rds:#341B17;--am:#E3B152;--ams:#332612;--ok:#4ADE80;--oks:#16321F}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{background:var(--bg)}
@@ -137,7 +137,7 @@ details.more{margin-top:14px;border-top:1px solid var(--bd);padding-top:12px}det
 .gcard{min-height:150px;gap:6px}.gcard b{font-size:16px;line-height:1.3}
 .gtype{font-size:12px;font-weight:700;color:var(--g)}
 .gmeta{font-size:13px;color:var(--faint)}
-.bc{font-size:13px;color:var(--faint);margin-bottom:14px}.bc a{color:var(--dim);text-decoration:none}.bc a:hover{color:var(--g)}
+.bc{font-size:13px;color:var(--faint);margin-bottom:14px}.bc a{color:var(--dim);text-decoration:underline;text-decoration-color:var(--bd2);text-underline-offset:2px}.bc a:hover{color:var(--g)}
 .art{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:40px;align-items:start}
 .prose{max-width:720px;font-size:17px;line-height:1.65}
 .prose h1{font-size:clamp(32px,4vw,44px)}

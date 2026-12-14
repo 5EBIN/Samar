@@ -37,7 +37,7 @@ export default function PiiRedactor({ name }: { name: string }) {
             </div>
           </div>
           {r.err && <div className="msg err mt10" role="alert">{r.err}</div>}
-          <div className="out mt10" aria-label="Redacted text">{parts.map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : <span key={i}>{p}</span>))}</div>
+          <div role="region" className="out mt10" aria-label="Redacted text" tabIndex={0}>{parts.map((p, i) => (i % 2 ? <mark key={i}>{p}</mark> : <span key={i}>{p}</span>))}</div>
           {r.ok?.notes.length ? <ul className="msg warn mt10" role="status">{r.ok.notes.map((n, i) => <li key={i}>{n}</li>)}</ul> : null}
           {r.ok && (
             <div className="stats mt12">

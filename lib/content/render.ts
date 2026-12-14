@@ -8,6 +8,8 @@ import { CONTENT_ATTRS, CONTENT_TAGS } from './allowed.ts'; // .ts: scripts/buil
 const purify = createDOMPurify(new JSDOM('').window as unknown as Window & typeof globalThis);
 
 purify.addHook('afterSanitizeAttributes', node => {
+  // A wide table's scroll box must be reachable by keyboard (axe scrollable-region-focusable, WCAG 2.1.1).
+  if (node.tagName === 'DIV' && node.classList.contains('scroll')) { node.setAttribute('tabindex', '0'); node.setAttribute('role', 'region'); node.setAttribute('aria-label', 'Table'); }
   if (node.tagName === 'A') {
     const href = node.getAttribute('href') ?? '';
     if (/^https?:\/\//i.test(href)) { node.setAttribute('rel', 'noopener noreferrer'); node.setAttribute('target', '_blank'); }

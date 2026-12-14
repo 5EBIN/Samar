@@ -34,7 +34,7 @@ export default function SchemaToPrompt({ name }: { name: string }) {
               <button type="button" className="btn sm" disabled={!r.ok} onClick={() => { if (r.ok) { putHand({ text: r.ok.prompt }); router.push(routes.tokens); } }}>Count tokens</button>
             </div>
           </div>
-          <div className="out mt10" aria-label="Prompt">{r.ok?.prompt ?? ''}</div>
+          <div role="region" className="out mt10" aria-label="Prompt" tabIndex={0}>{r.ok?.prompt ?? ''}</div>
         </div>
       </div>
       <p className="note">Local references such as #/$defs/Address are followed; other references are named in the prompt. Nothing is sent anywhere.</p>

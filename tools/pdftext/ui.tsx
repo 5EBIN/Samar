@@ -54,7 +54,7 @@ export default function PdfToText({ name }: { name: string }) {
               <button className="btn sm" disabled={!text || !file} onClick={() => file && saveFile(baseName(file.name) + '.md', new Blob([text], { type: 'text/markdown' }))}>Save .md</button>
             </div>
           </div>
-          <div className="out tall mt10" aria-live="polite">{busy.startsWith('Reading') ? busy : out ? (out.hasText ? out.md : 'No text layer found.') : 'Drop a PDF to see its text here.'}</div>
+          <div className="out tall mt10" aria-live="polite" tabIndex={0}>{busy.startsWith('Reading') ? busy : out ? (out.hasText ? out.md : 'No text layer found.') : 'Drop a PDF to see its text here.'}</div>
         </div>
         <div className="card stack">
           <Dropzone accept=".pdf,application/pdf" title={file ? file.name : 'Drop a PDF'} hint={file ? 'drop another to replace' : 'or tap to choose'} onFiles={fs => void load(fs[0]!)} />

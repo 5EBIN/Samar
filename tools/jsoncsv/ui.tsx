@@ -46,7 +46,7 @@ export default function JsonCsv({ name }: { name: string }) {
               <button type="button" className="btn sm p" disabled={!out} onClick={() => saveFile(mode === 'j2c' ? 'data.csv' : 'data.json', new Blob([out], { type: mode === 'j2c' ? 'text/csv' : 'application/json' }))}>Save</button>
             </div>
           </div>
-          <div className="mt10">{r.rows ? <TablePreview rows={r.rows} label="CSV result" /> : r.json ? <div className="out" aria-label="JSON result">{r.json}</div> : null}</div>
+          <div className="mt10">{r.rows ? <TablePreview rows={r.rows} label="CSV result" /> : r.json ? <div role="region" className="out" aria-label="JSON result" tabIndex={0}>{r.json}</div> : null}</div>
         </div>
       </div>
     </div>

@@ -131,7 +131,7 @@ export default function SearchYourFiles({ name }: { name: string }) {
           <div className="row"><span className="tag">≈{tok(prompt).toLocaleString()} tokens</span>
             <button className="btn sm" disabled={!prompt} onClick={() => { putHand({ text: prompt }); router.push(routes.tokens); }}>Count tokens</button>
             <button className="btn sm p" disabled={!prompt} onClick={() => void copyText(prompt)}>Copy prompt</button></div></div>
-        <div className="out short mt12">{prompt}</div>
+        <div className="out short mt12" tabIndex={0}>{prompt}</div>
       </div>
     </div>
   );

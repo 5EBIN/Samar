@@ -62,7 +62,7 @@ function Shadow({ p, width, className, still = false }: { p: Page; width: number
     ro.observe(el);
     return () => ro.disconnect();
   }, [p, width, still]);
-  return <div ref={ref} className={className} />;
+  return still ? <div ref={ref} className={className} inert aria-hidden="true" /> : <div ref={ref} className={className} />;
 }
 
 /** Renders a page off screen at desktop width and returns it as a PNG, with the fonts embedded. */
@@ -295,9 +295,12 @@ export default function LandingPageGenerator({ name }: { name: string }) {
         </div>
         <div className="card ug1">
           <div className="ugth">{gen.results.map((x, i) => (
-            <button key={i} className={i === sel ? 'ugt on' : 'ugt'} aria-label={`Option ${i + 1}`} aria-pressed={i === sel} onClick={() => setSel(i)}>
-              <Shadow p={x.page} width={DESK} className="ugs" still /><span>Option {i + 1} · {x.cand.secs.length} sections<small className="ugfp">{fpText(x.fp)}</small></span>
-            </button>))}</div>
+            <div key={i} className="ugtw">
+              <button className={i === sel ? 'ugt on' : 'ugt'} aria-pressed={i === sel} onClick={() => setSel(i)}>
+                <Shadow p={x.page} width={DESK} className="ugs" still /><span>Option {i + 1}</span>
+              </button>
+              <small className="ugfp">{x.cand.secs.length} sections · {fpText(x.fp)}</small>
+            </div>))}</div>
           <div className="spread ugbar">
             <Seg label="Preview width" value={view} onChange={setView} options={[['desk', 'Desktop'], ['phone', 'Phone']]} />
             <div className="row">
