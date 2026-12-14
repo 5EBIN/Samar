@@ -281,7 +281,8 @@ test.describe('real-world landing page generator: content only from the brief', 
       await expect(page.locator('#ugn')).toHaveValue('');
       // Group 3 (Sebin, 12-13): the type stays SaaS, so its recipe picks its families (Minimal first) and names its own
       // sections (plans, questions) first. Group 7: with the style on auto, three families give six different pages.
-      await expect(info(page)).toContainText(/^Colour for the business type \(hue \d+\) · style: Minimal, Swiss, Bold · 6 distinct picks/);
+      // Group 9 (Sebin, 12-14): plus one family outside the type's list (here Editorial).
+      await expect(info(page)).toContainText(/^Colour for the business type \(hue \d+\) · style: Minimal, Swiss, Bold, Editorial · 6 distinct picks/);
       await expect(page.locator('.ugt')).toHaveCount(6);
       await expect(page.getByText('Sample brief')).toHaveCount(0);
       // With the style fixed, the empty brief has fewer pages, and the line says why and what to add.

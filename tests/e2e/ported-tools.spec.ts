@@ -150,7 +150,8 @@ test.describe('ported tools', () => {
     await expect(page.locator('.ugt')).toHaveCount(6);
     // The default is the made-up café sample (Sebin, 2026-12-13: samples match the business type; a café's goal is visits;
     // group 3: with Style on "Match the business", a café's recipe picks the Boutique-warm family).
-    await expect(page.getByText('Matched mood: warm (hue 40) · style: Boutique-warm, Organic, Playful · 6 distinct picks')).toBeVisible();
+    // Group 9 (Sebin, 12-14): each set of six also has one family outside the type's list (here Bold).
+    await expect(page.getByText('Matched mood: warm (hue 40) · style: Boutique-warm, Organic, Playful, Bold · 6 distinct picks')).toBeVisible();
     // The preview is built with DOM calls in a shadow root with an adopted style sheet: no <style>, no style attribute.
     const pv = await page.locator('.ugpv').evaluate(el => ({ sheets: el.shadowRoot!.adoptedStyleSheets.length, styled: el.shadowRoot!.querySelectorAll('style,[style]').length, h1: el.shadowRoot!.querySelector('h1')!.textContent,
       find: el.shadowRoot!.querySelector('.hero .b1')!.getAttribute('href'), visit: !!el.shadowRoot!.querySelector('#visit') }));
