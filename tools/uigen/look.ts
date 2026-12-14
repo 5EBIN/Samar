@@ -107,7 +107,7 @@ export const FAMILY_SPECS: Record<FamilyKey, FamilySpec> = {
       + `${F('bold')}>.hero{background-image:radial-gradient(110% 80% at 100% 0,color-mix(in oklch,var(--acc) 20%,transparent),transparent 62%)}${F('bold')} .sts b{font-size:clamp(44px,6cqi,76px)}` },
   playful: { pairs: ['sans', 'grotesk-sans'], chroma: 0.18, accL: 50, sec: 140, gradients: true, art: ['blobs', 'pattern'],
     schemes: { light: ['tint', 'cream', 'paper'], dark: ['deep', 'night'] }, density: 'regular', shapes: 'very round, outlined cards with offset shadow', buttons: 'pills with a ledge', motif: 'sticker labels and blobs',
-    css: `${F('playful')}{--r:26px}${F('playful')} .cd{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--sec)}${F('playful')} .b1{border-radius:999px;box-shadow:0 4px 0 color-mix(in oklch,var(--acc) 55%,var(--ink))}`
+    css: `${F('playful')}{--r:26px}${F('playful')} .cd{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--sec)}${F('playful')} .b1{border-radius:999px;box-shadow:0 4px 0 color-mix(in oklab,var(--acc) 55%,var(--ink))}`
       + `${F('playful')} .b2{border-radius:999px;border-width:2px;border-color:var(--ink)}${F('playful')} .hero .k{display:inline-block;background:var(--sec);color:var(--ink);padding:4px 12px;border-radius:999px;letter-spacing:.02em;text-transform:none}`
       + `${F('playful')}>.hero{background-image:radial-gradient(60% 70% at 0 100%,color-mix(in oklch,var(--sec) 35%,transparent),transparent 70%)}` },
   boutique: { pairs: ['serif', 'serif-book'], chroma: 0.1, accL: 46, sec: 30, gradients: false, art: ['arches', 'blobs'],
@@ -122,7 +122,7 @@ export const FAMILY_SPECS: Record<FamilyKey, FamilySpec> = {
   'elegant-dark': { pairs: ['serif', 'serif-book'], chroma: 0.09, accL: 44, sec: { abs: 85 }, gradients: false, art: ['rings', 'waves'],
     schemes: { light: ['split', 'cream'], dark: ['contrast', 'deep', 'night'] }, density: 'airy', shapes: 'square, fine lines', buttons: 'square capitals', motif: 'gold hairlines, spaced capitals',
     css: `${F('elegant-dark')}{--r:0px}${F('elegant-dark')} :is(.k,h3){letter-spacing:.14em;text-transform:uppercase;font-size:14px}${F('elegant-dark')} h2{font-weight:400}`
-      + `${F('elegant-dark')} .cd{border:1px solid color-mix(in oklch,var(--sec) 45%,var(--line));background:none}${F('elegant-dark')} .b1{border-radius:0;letter-spacing:.08em;text-transform:uppercase;font-size:14px}`
+      + `${F('elegant-dark')} .cd{border:1px solid color-mix(in oklab,var(--sec) 45%,var(--line));background:none}${F('elegant-dark')} .b1{border-radius:0;letter-spacing:.08em;text-transform:uppercase;font-size:14px}`
       + `${F('elegant-dark')} .b2{border-radius:0;border-color:var(--sec)}${F('elegant-dark')} .hero h1{letter-spacing:0}`
       + `${F('elegant-dark')} section.mid h2::after{content:'';display:block;width:40px;height:1px;background:var(--sec);margin-top:18px}` },
   organic: { pairs: ['serif', 'sans-light'], chroma: 0.1, accL: 46, sec: -50, gradients: true, art: ['blobs', 'waves'],
@@ -248,7 +248,7 @@ function macroCss(m: MacroSpec): string {
       + '.pg.b-tiles>section.mid{margin:7px max(3cqi,10px);flex-basis:calc(100% - 2*max(3cqi,10px));border-radius:calc(var(--r) + 10px);background:var(--bg)}.pg.b-tiles>section.mid.bg2{background:var(--soft)}'
       + '@container (min-width:900px){.pg.b-tiles>section.t2{flex-basis:calc(50% - max(3cqi,10px) - 7px)}.pg.b-tiles>section.t2a{margin-right:0}.pg.b-tiles>section.t2b{margin-left:0}}',
     zig: '@container (min-width:900px){.pg.b-zig>section.mid.zg{padding-left:max(var(--pl),26cqi)}.pg.b-zig>section.mid:not(.zg){padding-right:max(var(--pr),26cqi)}}.pg.b-zig>.bg2{background:var(--alt)}',
-    timeline: '.pg.b-timeline>section.mid{padding-left:calc(var(--pl) + 44px)}.pg.b-timeline>section.mid::after{content:"";position:absolute;left:calc(var(--pl) + 11px);top:0;bottom:0;width:2px;background:color-mix(in oklch,var(--acc) 40%,var(--line))}'
+    timeline: '.pg.b-timeline>section.mid{padding-left:calc(var(--pl) + 44px)}.pg.b-timeline>section.mid::after{content:"";position:absolute;left:calc(var(--pl) + 11px);top:0;bottom:0;width:2px;background:color-mix(in oklab,var(--acc) 40%,var(--line))}'
       + '.pg.b-timeline>section.mid>:first-child::before{content:"";position:absolute;left:calc(var(--pl) + 4px);width:16px;height:16px;border-radius:50%;background:var(--acc);margin-top:10px}',
     numbered: '.pg.b-numbered{counter-reset:mid}.pg.b-numbered>section.mid:has(>h2){counter-increment:mid}.pg.b-numbered>section.mid>h2::before{content:counter(mid,decimal-leading-zero);display:block;font:500 15px/1 var(--bd);color:var(--acc);letter-spacing:.08em;margin-bottom:12px}',
     board: '.pg.b-board>section.mn{border:3px double var(--line);margin:24px max(4cqi,12px);border-radius:var(--r);background:var(--soft)}.pg.b-board>section.mn>h2{text-align:center;margin-inline:auto}.pg.b-board .mnl{margin-inline:auto}.pg.b-board>.bg2{background:var(--alt)}',
@@ -293,5 +293,8 @@ function schemeCss(s: SchemeId): string {
     + `.pg.s-split>:is(.hero,.ctq) :is(p,cite){color:${W}}.pg.s-split>.hero .k{color:${W}}.pg.s-split>:is(.hero,.ctq,.cta) .b2{color:#fff;border-color:color-mix(in oklch,#fff 35%,transparent)}`
     + '.pg.s-split>.hero .htx{background:color-mix(in oklch,var(--deep) 88%,transparent)}.pg.s-split>.hero .hsn div{background:color-mix(in oklch,#fff 10%,var(--deep))}.pg.s-split>.hero .hsn span{color:' + W + '}'
     + '.pg.s-split>.hero .hsn b{color:#fff}.pg.s-split>.hero .hqb p{color:#fff}.pg.s-split>.hero cite b{color:#fff}.pg.s-split>.hero .hol{border-top-color:#fff}.pg.s-split>.hero .hol li span{color:' + W + '}'
-    + '.pg.s-split>.hero .stmp{color:#fff;border-color:#fff}.pg.s-split>.hero .hol li{border-bottom-color:color-mix(in oklch,#fff 25%,transparent)}';
+    + '.pg.s-split>.hero .stmp{color:#fff;border-color:#fff}'
+    // The hours card in a card hero is a light card on the dark band, so its notes keep the card's muted ink (layout
+    // checker, café sheet option 12 at 360 px, 12-14: "Villa 22, Street 13" was light grey on white).
+    + '.pg.s-split>.hero .hcard :is(p,cite){color:var(--mute)}.pg.s-split>.hero .hol li{border-bottom-color:color-mix(in oklch,#fff 25%,transparent)}';
 }

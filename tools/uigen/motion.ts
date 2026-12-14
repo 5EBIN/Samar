@@ -56,7 +56,7 @@ export function motionCss(k: MotionKey, reveal: RevealKey = 'rise'): string {
     + `.pg .b1,.pg .b2,.pg .cd,.pg .ph,.pg .tl{transition:transform .18s ${EASE},box-shadow .18s ${EASE},border-color .18s,background-color .18s,color .18s}`
     + '.pg .b1:active,.pg .b2:active{transform:translateY(1px) scale(.98)}'
     + '@media (hover:hover){.pg .b1:hover{transform:translateY(-2px);box-shadow:0 8px 20px -10px var(--acc)}.pg .b2:hover{border-color:var(--ink)}'
-    + '.pg .cd:hover{transform:translateY(-3px);border-color:color-mix(in oklch,var(--acc) 45%,var(--line))}.pg a.ph:hover,.pg .gl .ph:hover{transform:scale(1.015)}'
+    + '.pg .cd:hover{transform:translateY(-3px);border-color:color-mix(in oklab,var(--acc) 45%,var(--line))}.pg a.ph:hover,.pg .gl .ph:hover{transform:scale(1.015)}'
     + '.pg .tl:hover{text-decoration-thickness:2px}.pg .nl a:hover{color:var(--ink)}}'
     + HERO[k].css
     + '}'

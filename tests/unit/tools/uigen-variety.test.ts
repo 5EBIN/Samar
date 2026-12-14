@@ -256,6 +256,13 @@ describe('contact-sheet fixes (12-14)', () => {
       expect(firsts.size, g.results.map(r => r.order.join(' ')).join('\n')).toBeGreaterThanOrEqual(3);
     }
   });
+  it('More options also stays apart from the six already shown (clinic and café: 12 pages, at most 3 of 7 shared)', () => {
+    for (const b of [CLINIC, CAFE]) {
+      const all = sets(b).flatMap(g => g.results);
+      expect(all).toHaveLength(12);
+      for (const [i, x] of all.entries()) for (const y of all.slice(i + 1)) expect(shared(x.fp, y.fp, x.order, y.order), `${fpKey(x.fp)} / ${fpKey(y.fp)}`).toBeLessThanOrEqual(MAX_SHARED);
+    }
+  });
   it('a page keeps its shape\'s order, moved only as the recipe rules need', () => {
     const av = new Set(['items', 'feat', 'about', 'faq', 'visit'] as const);
     expect(macroPlans(MACROS['service-list'].order, av, RECIPES.clinic)[0]).toEqual(['about', 'feat', 'items', 'faq', 'visit']);

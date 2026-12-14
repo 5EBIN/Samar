@@ -158,8 +158,9 @@ const STRIP_CSS = '.pg .nv .lg{min-width:0;flex:0 1 auto;overflow-wrap:anywhere;
   // The bento's feature card stays dark under every family's card colour (contact sheet 12-14, clinic option 5: the
   // utility family's card colour replaced the dark one and left white text on a pale card).
   + '.pg.lk .bn .cd.n3{background:var(--deep);color:#fff}'
-  // Tints of the accent are mixed in OKLab, so mixing with a cream or tinted surface keeps the accent's hue.
-  + '.pg.lk .ic{background:color-mix(in oklab,var(--acc) 18%,var(--bg));border-color:color-mix(in oklab,var(--acc) 35%,var(--bg))}'
+  // Tints of the accent are mixed in OKLab with a grey of the page's lightness, not with the page colour itself: a cream
+  // page mixed in pulled a green icon tile to hue 143 (layout checker, clinic sheet option 12, 12-14).
+  + '.pg.lk .ic{background:color-mix(in oklab,var(--acc) 18%,oklch(from var(--bg) l 0 0));border-color:color-mix(in oklab,var(--acc) 35%,oklch(from var(--bg) l 0 0))}'
   + '.pg>section.strip{padding-block:clamp(32px,4.5cqi,52px)}.pg>section.strip:is(.fq,.pq,.vs,.mn){display:block}'
   + '.pg>section.strip>h2{font-size:clamp(22px,2.6cqi,30px);margin-bottom:14px}.pg>section.strip .abt{max-width:60ch}';
 
@@ -309,20 +310,31 @@ export function choose(c: Content, o: { family: FamilyKey | null; families: Fami
   }
   pool.sort((x, y) => y.s - x.s);
   // Whether a page can be arranged depends only on its shape, hero, family and whether the hero is dark.
-  const can = new Map<string, boolean>();
-  const arrangeable = (f: Fingerprint) => { const k = `${f.macro}|${f.hero}|${f.family}|${f.scheme === 'split'}`; let v = can.get(k); if (v == null) can.set(k, v = !!arrange(f, c, o.seed)); return v; };
+  const can = new Map<string, boolean>(), opens = new Map<string, string>();
+  const canKey = (f: Fingerprint) => `${f.macro}|${f.hero}|${f.family}|${f.scheme === 'split'}`;
+  const arrangeable = (f: Fingerprint) => {
+    const k = canKey(f); let v = can.get(k);
+    if (v == null) { const a = arrange(f, c, o.seed); can.set(k, v = !!a); if (a) opens.set(k, a.a.middle[0]?.kind ?? ''); }
+    return v;
+  };
   const out: Pick[] = [], bad = new Set<string>(), uses = new Map<string, number>();
   const use = (k: string) => uses.get(k) ?? 0;
   /** The last free place goes to the wildcard when no page has it yet. */
   const needWild = () => !!wild && out.length === n - 1 && !out.some(p0 => p0.fp.family === wild);
   const orderOf = (b: { a: Assembled }) => b.a.middle.map(s => s.kind as Part);
+  // More options: prefer pages unlike the ones already shown too, not only unlike each other (a soft rule: if the
+  // brief leaves few shapes, near repeats still come rather than no pages).
+  const prev = [...(o.avoid ?? [])].map(k => k.split('|')).filter(a => a.length === FP_KEYS.length)
+    .map(a => Object.fromEntries(FP_KEYS.map((k, i) => [k, a[i]])) as unknown as Fingerprint);
+  const near = (f: Fingerprint) => prev.reduce((m, p0) => Math.max(m, shared(p0, f)), 0);
   while (out.length < n) {
     let best: { fp: Fingerprint; v: number } | null = null;
     for (const q of pool) {
       const key = fpKey(q.fp);
-      if (bad.has(key) || o.avoid?.has(key) || can.get(`${q.fp.macro}|${q.fp.hero}|${q.fp.family}|${q.fp.scheme === 'split'}`) === false || out.some(p0 => fpKey(p0.fp) === key || shared(p0.fp, q.fp) > MAX_SHARED)) continue;
+      if (bad.has(key) || o.avoid?.has(key) || !arrangeable(q.fp) || out.some(p0 => fpKey(p0.fp) === key || shared(p0.fp, q.fp) > MAX_SHARED)) continue;
       if (needWild() && q.fp.family !== wild) continue;
-      const v = q.s - 6 * use('m' + q.fp.macro) - 1.2 * use('f' + q.fp.family) - 0.9 * use('h' + q.fp.hero) - 0.4 * use('s' + q.fp.scheme) - 0.3 * use('g' + q.fp.grid);
+      // Pages that open with the same section look alike at a glance, so the opening counts like the shape does.
+      const v = q.s - 1.2 * Math.max(0, near(q.fp) - 2) - 2 * use('o' + opens.get(canKey(q.fp))) - 6 * use('m' + q.fp.macro) - 1.2 * use('f' + q.fp.family) - 0.9 * use('h' + q.fp.hero) - 0.4 * use('s' + q.fp.scheme) - 0.3 * use('g' + q.fp.grid);
       if (!best || v > best.v) best = { fp: q.fp, v };
     }
     if (!best) break;
@@ -330,7 +342,7 @@ export function choose(c: Content, o: { family: FamilyKey | null; families: Fami
     // Seven axes: the section order counts too, so two pages share at most three of seven.
     if (!built || out.some(p0 => shared(p0.fp, best!.fp, p0.order, orderOf(built)) > MAX_SHARED)) { bad.add(fpKey(best.fp)); continue; }
     out.push({ fp: best.fp, ...built, order: orderOf(built) });
-    for (const k of ['m' + best.fp.macro, 'f' + best.fp.family, 'h' + best.fp.hero, 's' + best.fp.scheme, 'g' + best.fp.grid]) uses.set(k, use(k) + 1);
+    for (const k of ['o' + (built.a.middle[0]?.kind ?? ''), 'm' + best.fp.macro, 'f' + best.fp.family, 'h' + best.fp.hero, 's' + best.fp.scheme, 'g' + best.fp.grid]) uses.set(k, use(k) + 1);
   }
   if (out.length >= n) return out;
   // The greedy pick can paint itself into a corner (a fixed style on a thin brief). Search for a full set of n among the
