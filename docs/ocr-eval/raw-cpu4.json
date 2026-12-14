@@ -1,0 +1,264 @@
+{
+ "cpu": 4,
+ "throttle": "cgroup: whole browser limited to 1/4 of one core",
+ "date": "2026-12-14T16:02:37.983Z",
+ "first": [
+  {
+   "id": "eng-clean-1",
+   "kind": "scan",
+   "lang": "eng",
+   "ms": 30811,
+   "downloadBytes": {
+    "/models/v1/tesseract/4.0.0_best_int/eng.traineddata": 5200182,
+    "/vendor/tesseract.js/7.0.0/tesseract.esm.min.js": 11814,
+    "/vendor/tesseract.js/7.0.0/worker.min.js": 34951,
+    "/vendor/tesseract.js/7.0.0/localkit-worker.js": 1133,
+    "/vendor/tesseract.js-core/7.0.0/tesseract-core-relaxedsimd-lstm.wasm.js": 1459043
+   }
+  },
+  {
+   "id": "ara-clean-1",
+   "kind": "scan",
+   "lang": "ara",
+   "ms": 20189,
+   "downloadBytes": {
+    "/models/v1/tesseract/4.0.0_best_int/ara.traineddata": 2496479,
+    "/vendor/tesseract.js/7.0.0/tesseract.esm.min.js": 11814,
+    "/vendor/tesseract.js/7.0.0/worker.min.js": 34951,
+    "/vendor/tesseract.js/7.0.0/localkit-worker.js": 1133,
+    "/vendor/tesseract.js-core/7.0.0/tesseract-core-relaxedsimd-lstm.wasm.js": 1459043
+   }
+  },
+  {
+   "id": "hin-clean-1",
+   "kind": "scan",
+   "lang": "hin",
+   "ms": 18885,
+   "downloadBytes": {
+    "/models/v1/tesseract/4.0.0_best_int/hin.traineddata": 1652181,
+    "/vendor/tesseract.js/7.0.0/tesseract.esm.min.js": 11814,
+    "/vendor/tesseract.js/7.0.0/worker.min.js": 34951,
+    "/vendor/tesseract.js/7.0.0/localkit-worker.js": 1133,
+    "/vendor/tesseract.js-core/7.0.0/tesseract-core-relaxedsimd-lstm.wasm.js": 1459043
+   }
+  }
+ ],
+ "rows": [
+  {
+   "id": "eng-clean-1",
+   "kind": "scan",
+   "lang": "eng",
+   "type": "clean",
+   "ms": 30811,
+   "conf": "95%",
+   "peakMB": 102,
+   "baseMB": 89,
+   "text": "Harbor Dental Clinic: notice to visitors\n\nA first consultation at the Harbor Dental Clinic costs 25 dollars and includes a written\nsummary. Questions about bookings at the Harbor Dental Clinic go to Ms. Priya Nair,\nwho answers messages within two working days. If the fire alarm sounds, leave by\nthe nearest exit and wait in the car park opposite the main door.\n\nWe accept cards and bank transfers; cheques are no longer accepted after the end of\nlast year. Gift vouchers are valid for twelve months and can be used for any service\nexcept special events.\n\nTo change an appointment at the Harbor Dental Clinic, call 04 632 9450 at least one\nday ahead. Please keep your ticket until you leave the building, as it is checked again\nat the exit.\n\nThe lift is out of service on weekday mornings while the cleaners work on the upper\nfloors. Large bags and umbrellas can be left in the lockers next to the stairs on the\nground floor. The Harbor Dental Clinic will be closed for repairs from 11 December for\none week, and orders placed then will ship afterwards.",
+   "first": true
+  },
+  {
+   "id": "eng-clean-1",
+   "kind": "photo",
+   "lang": "eng",
+   "type": "clean",
+   "ms": 18805,
+   "conf": "95%",
+   "peakMB": 100,
+   "baseMB": 89,
+   "text": "Harbor Dental Clinic: notice to visitors\n\nA first consultation at the Harbor Dental Clinic costs 25 dollars and includes a written\nsummary. Questions about bookings at the Harbor Dental Clinic go to Ms. Priya Nair,\nwho answers messages within two working days. If the fire alarm sounds, leave by\nthe nearest exit and wait in the car park opposite the main door\n\nWe accept cards and bank transfers; cheques are no longer accepted after the end of\nlast year. Gift vouchers are valid for twelve months and can be used for any service\nexcept special events.\n\nTo change an appointment at the Harbor Dental Clinic, call 04 632 9450 at least one\nday ahead. Please keep your ticket until you leave the building, as it is checked again\nat the exit.\n\nThe lift is out of service on weekday mornings while the cleaners work on the upper\nfloors. Large bags and umbrellas can be left in the lockers next to the stairs on the\nground floor. The Harbor Dental Clinic will be closed for repairs from 11 December for\none week, and orders placed then will ship afterwards.",
+   "first": false
+  },
+  {
+   "id": "eng-multi-1",
+   "kind": "scan",
+   "lang": "eng",
+   "type": "multi",
+   "ms": 32294,
+   "conf": "94%",
+   "peakMB": 100,
+   "baseMB": 89,
+   "text": "Lakeview Vet Clinic: notice to visitors\n\nThe Lakeview Vet Clinic will be closed pm. We accept cards and bank\n\nfor repairs from 10 February for one transfers; cheques are no longer\n\nweek, and orders placed then will ship accepted after the end of last year. If\n\nafterwards. Large bags and umbrellas the fire alarm sounds, leave by the\n\ncan be left in the lockers next to the nearest exit and wait in the car park\n\nstairs on the ground floor. opposite the main door.\n\nQuestions about bookings at the Members of the Lakeview Vet Clinic may\n\nLakeview Vet Clinic go to Ms. Priya Nair, borrow up to 10 items at a time and\n\nwho answers messages within two renew them twice online. The lift is out\n\nworking days. Lost property is kept at of service on weekday mornings while\n\nthe front desk for thirty days and then the cleaners work on the upper floors.\n\ndonated to charity. ; : : RI\nParking behind the Lakeview Vet Clinic is\n\nA first consultation at the Lakeview Vet free for the first 25 minutes; after that\n\nClinic costs 20 dollars and includes a the machine at the gate charges by the\n\nwritten summary. To change an hour. The Lakeview Vet Clinic will be\n\nappointment at the Lakeview Vet Clinic, closed for repairs from 17 December for\n\ncall 04 623 7264 at least one day one week, and orders placed then will\n\nahead. Gift vouchers are valid for twelve ship afterwards. Large bags and\n\nmonths and can be used for any service umbrellas can be left in the lockers next\n\nexcept special events. to the stairs on the ground floor.\n\nChildren under twelve must be Questions about bookings at the\n\naccompanied by an adult in the Lakeview Vet Clinic go to Mr. Samuel\n\ntreatment rooms and the reading hall. Okafor, who answers messages within\n\nPlease keep your ticket until you leave two working days. Lost property is kept\n\nthe building, as it is checked again at at the front desk for thirty days and\n\nthe exit. Customers of the Lakeview Vet then donated to charity. A first\n\nClinic can return unused items within 30 consultation at the Lakeview Vet Clinic\n\ndays if they bring the original receipt. costs 19 dollars and includes a written\n\nOn Thursday the Lakeview Vet Clinic lll be\n\nopens at 9:00 am and closes at 4:00",
+   "first": false
+  },
+  {
+   "id": "eng-multi-1",
+   "kind": "photo",
+   "lang": "eng",
+   "type": "multi",
+   "ms": 27606,
+   "conf": "94%",
+   "peakMB": 98,
+   "baseMB": 89,
+   "text": "Lakeview Vet Clinic: notice to visitors\n\nThe Lakeview Vet Clinic will be closed pm. We accept cards and bank\n\nfor repairs from 10 February for one transfers; cheques are no longer\n\nweek, and orders placed then will ship accepted after the end of last year. If\n\nafterwards. Large bags and umbrellas the fire alarm sounds, leave by the\n\ncan be left in the lockers next to the nearest exit and wait in the car park\nstairs on the ground floor. opposite the main door.\n\nQuestions about bookings at the Members of the Lakeview Vet Clinic may\nLakeview Vet Clinic go to Ms. Priya Nair, borrow up to 10 items at a time and\nwho answers messages within two renew them twice online. The lift is out\nworking days. Lost property is kept at of service on weekday mornings while\nthe front desk for thirty days and then the cleaners work on the upper floors.\nGONG In cTneRy Parking behind the Lakeview Vet Clinic is\nA first consultation at the Lakeview Vet free for the first 25 minutes; after that\nClinic costs 20 dollars and includes a the machine at the gate charges by the\nwritten summary. To change an hour. The Lakeview Vet Clinic will be\nappointment at the Lakeview Vet Clinic, closed for repairs from 17 December for\ncall 04 623 7264 at least one day one week, and orders placed then will\nahead. Gift vouchers are valid for twelve ship afterwards. Large bags and\nmonths and can be used for any service umbrellas can be left in the lockers next\nexcept special events. to the stairs on the ground floor.\nChildren under twelve must be Questions about bookings at the\naccompanied by an adult in the Lakeview Vet Clinic go to Mr. Samuel\ntreatment rooms and the reading hail. Okafor, who answers messages within\nPlease keep your ticket until you leave two working days. Lost property is kept\nthe building, as it is checked again at at the front desk for thirty days and\nthe exit. Customers of the Lakeview Vet then donated to charity, A first\nClinic can return unused items within 30 consultation at the Lakeview Vet Clinic\ndays if they bring the original receipt. costs 19 dollars and includes a written\nOn Thursday the Lakeview Vet Clinic ko llidbon ta\nopens at 9:00 am and closes at 4:00",
+   "first": false
+  },
+  {
+   "id": "eng-table-1",
+   "kind": "scan",
+   "lang": "eng",
+   "type": "table",
+   "ms": 10411,
+   "conf": "91%",
+   "peakMB": 98,
+   "baseMB": 89,
+   "text": "Maple Street Bakery: notice to visitors\n\nOn Monday the Maple Street Bakery opens at 9:15 am and closes at 7:30 pm.\nCommas nares aay\nCustomers of the Maple Street Bakery can return unused items within 28 days if they\nbring the original receipt. If the fire alarm sounds, leave by the nearest exit and wait\nin the car park opposite the main door.",
+   "first": false
+  },
+  {
+   "id": "eng-table-1",
+   "kind": "photo",
+   "lang": "eng",
+   "type": "table",
+   "ms": 11703,
+   "conf": "82%",
+   "peakMB": 98,
+   "baseMB": 89,
+   "text": "Maple Street Bakery: notice to visitors\nOn Monday the Maple Street Bakery opens at 9:15 am and closes at 7:30 pm.\nService Day Time Price\n| Class Thursday 9:30 am $155\n| Pick-up Tuesday ! 9:30 am $207\n| Pick-up Wednesday 1:30 pm | $114\nRSET NSE tA ai iE 5 i {\n| Check-up | Wednesday | 11:30 am $103\nFREESE aa RRR es i I i\n| Delivery | Friday | 6:30 pm $77 |\nEE SIE EAC FR E— 2\nJ Flckun | Sunday | 3:00 pm $78 |\nCustomers of the Maple Street Bakery can return unused items within 28 days if they\nbring the original receipt. If the fire alarm sounds, leave by the nearest exit and wait\nin the car park opposite the main door.",
+   "first": false
+  },
+  {
+   "id": "eng-small-1",
+   "kind": "scan",
+   "lang": "eng",
+   "type": "small",
+   "ms": 23310,
+   "conf": "95%",
+   "peakMB": 98,
+   "baseMB": 89,
+   "text": "Lakeview Vet Clinic: notice to visitors\n\nQuestions about bookings at the Lakeview Vet Clinic go to Mr. Samuel Okafor, who answers messages within two working days. We\naccept cards and bank transfers; cheques are no longer accepted after the end of last year. Gift vouchers are valid for twelve months\nand can be used for any service except special events.\n\nA first consultation at the Lakeview Vet Clinic costs 92 dollars and includes a written summary. Children under twelve must be\naccompanied by an adult in the treatment rooms and the reading hall.\n\nIf the fire alarm sounds, leave by the nearest exit and wait in the car park opposite the main door. Please keep your ticket until you\nleave the building, as it is checked again at the exit.\n\nThe Lakeview Vet Clinic will be closed for repairs from 21 September for one week, and orders placed then will ship afterwards. To\nchange an appointment at the Lakeview Vet Clinic, call 04 271 4205 at least one day ahead. Lost property is kept at the front desk for\nthirty days and then donated to charity.\n\nLarge bags and umbrellas can be left in the lockers next to the stairs on the ground floor. Customers of the Lakeview Vet Clinic can\nreturn unused items within 30 days if they bring the original receipt. On Saturday the Lakeview Vet Clinic opens at 9:00 am and\ncloses at 5:00 pm.\n\nMembers of the Lakeview Vet Clinic may borrow up to 8 items at a time and renew them twice online. The lift is out of service on\nweekday mornings while the cleaners work on the upper floors.\n\nParking behind the Lakeview Vet Clinic is free for the first 46 minutes; after that the machine at the gate charges by the hour.\nQuestions about bookings at the Lakeview Vet Clinic go to Mrs. Helen Ortiz, who answers messages within two working days.",
+   "first": false
+  },
+  {
+   "id": "eng-small-1",
+   "kind": "photo",
+   "lang": "eng",
+   "type": "small",
+   "ms": 14280,
+   "conf": "76%",
+   "peakMB": 98,
+   "baseMB": 89,
+   "text": "Lakeview Vet Clinic: notice to visitors\n\naccompacied by an adult in the treatment rooms and the reading ha\n\nf the few alarm sounds, leave by the nearest exit and wait m the car park opposite Sor. Please ke he\n\nleave the building. a i is checked again a! the exit\n\nThe Lakeview Vet Clic will ba closed for repairs from 21 September for ons week, and orders placed then will ship afterwards T\nchange an appotatment at the Lakeview Vet Clinic. call 04 271 4205 ot least ope day ahead List property is kept at the front desk\nthirty days and then donated to charity\n\nLarge bags and umbrellas can be left @ the lockers next to the stairs on the ground floor Customers of the Lakeview Vet (li; an\nTetum usused items within 30 days i they bring the original recespt. On Saturday the Lakeview Vet Clinse opens a1 00 am and\nCloses at 5:00 pe\n\nMembers of the Lokeview Vat Cline may borrow up to 8 dems at » time and renew thes twice online The Uf 5s oul of service o\nweekday mornings while (he cleaners work on the upper floors.\nParking behind the Lakeview Vet Clink is free for the first 46 minutes: after that the machine at the gate charges by the hour\nQuestions about bookings at the Lakeview Vet Cline go to Mrs. Helen Ortiz. who amswers messages within two working days",
+   "first": false
+  },
+  {
+   "id": "ara-clean-1",
+   "kind": "scan",
+   "lang": "ara",
+   "type": "clean",
+   "ms": 20189,
+   "conf": "92%",
+   "peakMB": 98,
+   "baseMB": 92,
+   "text": "عيادة النور: إعلان للزوار\n\nموقف السيارات متاح مجاناً خلف المبنى طوال اليوم. يرجى الحضور قبل الموعد بعشر دقائق لإكمال\nالنموذج. نقبل الدفع بالبطاقات والتحويل البنكي فقط.\n\nللحجز في عيادة النور اتصلوا بالرقم 04 506 6822 أو زوروا الاستقبال. رسوم الاستشارة الأولى في\nعيادة النور 66 درهماً وتشمل فحصاً كاملاً.\n\nيمكن لعملاء عيادة النور إرجاع المنتجات خلال 30 يوماً مع الإيصال الأصلي. تفتح عيادة النور أبوابها الساعة\n0 صباحاً من يوم السبت إلى يوم الخميس.\n\nتحفظ المفقودات في مكتب الاستقبال لمدة ثلاثين يوماً. يقدم المقهى القهوة العربية والشاي بالنعناع طوال\nاليوم. تغلق الأبواب يوم الجمعة وفي العطل الرسمية.",
+   "first": true
+  },
+  {
+   "id": "ara-clean-1",
+   "kind": "photo",
+   "lang": "ara",
+   "type": "clean",
+   "ms": 11885,
+   "conf": "86%",
+   "peakMB": 98,
+   "baseMB": 92,
+   "text": "عيادة النور: إعلان للزوار\n\nموقف السيارات متاح مجاناً خلف المبنى طوال اليوم. يرجى الحضور قبل الموعد بعشر دقائق لإكمال\nالنموذج. نقبل الدفع بالبطاقات والتحويل البنكي فقط.\n\nللحجز في عيادة النور اتصلوا بالرقم 04 506 6822 أو زوروا الاستقبال. رسوم الاستشارة الأولى في\nعيادة النور 66 درهمًاً وتشمل فخصاً كاملاً.\n\nيمكن لعملاء عيادة النور إرجاع المنتجات خلال 30 يوماً مع الإيصال الأصلي. تفتح عيادة النور أبوابها الساعة\n0 صباحاً من يوم السبت إلى يوم الخميس.\n\n‎١ ١‏ اند فل مكتب الاستقبال لمدة ثلاثين يوماً. يقدم المقهى القهوة العربية والشاي بالنعناع طوال\nاليوم. تغلق الأبواب يوم الجمعة وفي العطل الرسمية.",
+   "first": false
+  },
+  {
+   "id": "ara-clean-2",
+   "kind": "scan",
+   "lang": "ara",
+   "type": "clean",
+   "ms": 13998,
+   "conf": "80%",
+   "peakMB": 98,
+   "baseMB": 92,
+   "text": "مخبز الواحة: إعلان للزوار\n\nيمكن لعملاء مخبز الواحة إرجاع المنتجات خلال 30 يوماً مع الإيصال الأصلي. نقبل الدفع بالبطاقات\nوالتحويل البنكي فقط. موقف الشيارات متاح مجاناً خلف المبنى ظطوال الييوم؛\n\nيرجى الحضور قبل الموعد بعشر دقائق لإكمال النموذج. تغلق الأبواب يوم الجمعة وفي العطل الرسمية.\nللحجز في مخبز الواحة اتصلوا بالرقم 04 237 5079 أو زوروا الاستقبال.\n\nرسوم الاستشارة الأولى في مخبز الواحة 114 درهماً وتشمل فحصاً كاملاً. تفتح مخبز الواحة أبوابها الساعة\n0 صباحاً من يوم السشنبت إلى يوم الحميس. تحفظ المفقودات فى مكتب الاسشتقيال لمدة ثلاثين يوماً.\n\nيقدم المقهى القهوة العربية والشاي بالنعناع طوال اليوم. يمكن لعملاء مخبز الواحة إرجاع المنتجات خلال\n6 وما مع الإيتضال الأصلى:",
+   "first": false
+  },
+  {
+   "id": "ara-clean-2",
+   "kind": "photo",
+   "lang": "ara",
+   "type": "clean",
+   "ms": 15298,
+   "conf": "82%",
+   "peakMB": 96,
+   "baseMB": 92,
+   "text": "مخبز الواحة: إعلان للزوار\nيمكن لعملاء مخبز الواحة إرجاع المنتجات خلال 30 يوماً مع الإيصال الأصلي. نقبل الدفع بالبطافات\nوالتحويل البنكي فقط. موقف السيارات متاح مجاناً خلف المبنى طوال اليوم\nيرجى الحضور قبل الموعد بعشر دقائق لإكمال النموذج. تغلق الأبواب يوم الجمعة وقي العطل الرسمية\nللحجز في مخبز الواحة اتصلوا بالرقم 04 237 5079 أو زوروا الاستقبال.\nرسوم الاستشارة الأولي في مخيز الواحة 114 درهماً وتشمل فحصاً كاملاً. تفتح مخبز الواحة أبوابها الساعة\n0 صباحاً من يوم الشنبت إلى يوم الخميس. تحفظ المفقودات في مكتب الاستقبال لمدة ثلاثين يوماً\nيقدم المقهى القهوة العربية والشاي بالتعناع طوال اليوم. يمكن لعملاء مخبز الواحة إرجاع المنتجات خلال\n|0 16 يوماً مع الإيصال الأصلي.\nا 8 ا 2 1 1\nم\nل",
+   "first": false
+  },
+  {
+   "id": "ara-clean-3",
+   "kind": "scan",
+   "lang": "ara",
+   "type": "clean",
+   "ms": 13499,
+   "conf": "87%",
+   "peakMB": 97,
+   "baseMB": 92,
+   "text": "مكتبة المدينة: إعلان للزوار\n\nللحجز في مكتبة المدينة اتصلوا بالرقم 04 407 5001 أو زوروا الاستقبال. يرجى الحضور قبل الموعد\nبعشر دقائق لإكمال النموذج. يمكن لعملاء مكتبة المدينة إرجاع المنتجات خلال 10 يوماً مع الإيصال الأصلي.\nرسوم الاستشارة الأولى في مكتبة المدينة 110 درهماً وتشمل فحصاً كاملاً. تفتح مكتبة المدينة أبوابها\nالساعة 8 صباحاً من يوم السبت إلى يوم الخميس. موقف السيارات متاح مجاناً خلف المبنى طوال اليوم.\nتحفظ المفقودات في مكتب الاستقبال لمدة ثلاثين يوماً. نقبل الدفع بالبطاقات والتحويل البنكي فقط.\nيقدم المقهى القهوة العربية والشاى بالنجتاع طوال اليوم. تغلق الأبوات يوم الجمعة وفي العطل الرسمية.\nللحجز في مكتبة المدينة اتصلوا بالرقم 04 828 9162 أو زوروا الاستقبال.\n\nيرجى الحضور قبل الموعد بعشر دقائق لإكمال النموذج. يمكن لعملاء مكتبة المدينة إرجاع المنتجات خلال\n4 يوماً مع الإيصال الأصلي. رسوم الاستشارة الأولى في مكتبة المدينة 76 درهقاً وتشفل فحصاً كاملاً.",
+   "first": false
+  },
+  {
+   "id": "hin-clean-1",
+   "kind": "scan",
+   "lang": "hin",
+   "type": "clean",
+   "ms": 18885,
+   "conf": "91%",
+   "peakMB": 96,
+   "baseMB": 92,
+   "text": "आरोग्य क्लिनिक : आगंतुकों के लिए सूचना\n\nहम कार्ड और बैंक ट्रांसफ़र से भुगतान स्वीकार करते हैं । रविवार और सरकारी छुट्टियों पर दफ़्तर बंद रहता है ।\n\nइमारत के पीछे मुफ़्त पार्किंग उपलब्ध है । कृपया अपॉइंटमेंट से दस मिनट पहले पहुँचें । खोई हुई चीज़ें तीस दिनों तक स्वागत कक्ष में\nरखी जाती हैं ।\n\nआरोग्य क्लिनिक से एक बार में 3 किताबें ली जा सकती हैं । आरोग्य क्लिनिक में पहली जाँच का शुल्क 44 रुपये है ।\n\nआरोग्य क्लिनिक के ग्राहक रसीद के साथ 30 दिनों के भीतर सामान वापस कर सकते हैं । आरोग्य क्लिनिक सुबह 9 बजे खुलता है\nऔर शाम 8 बजे बंद होता है । हम कार्ड और बैंक ट्रांसफ़र से भुगतान स्वीकार करते हैं ।\n\nरविवार और सरकारी छुट्टियों पर दफ़्तर बंद रहता है । इमारत के पीछे मुफ़्त पार्किंग उपलब्ध है । कृपया अपॉइंटमेंट से दस मिनट पहले\nपहुँचें ।\n\nखोई हुई चीज़ें तीस दिनों तक स्वागत कक्ष में रखी जाती हैं । आरोग्य क्लिनिक से एक बार में 7 किताबें ली जा सकती हैं ।",
+   "first": true
+  },
+  {
+   "id": "hin-clean-1",
+   "kind": "photo",
+   "lang": "hin",
+   "type": "clean",
+   "ms": 12998,
+   "conf": "90%",
+   "peakMB": 97,
+   "baseMB": 92,
+   "text": "आरोग्य क्लिनिक : आगंतुकों के लिए सूचना\n\nहम कार्ड और बैंक ट्रांसफ़र से भुगतान स्वीकार करते हैं । रविवार और सरकारी छुट्टियों पर दफ़्तर बंद रहता है ।\n\nइमारत के पीछे मुफ्त पार्किंग उपलब्ध है । कृपया अपॉइंटमेंट से दस मिनट पहले पहुँचें । खोई हुई चीज़ें तीस दिनों तक स्वागत कक्ष में\nरखी जाती हैं\n\nआरोग्य क्लिनिक से एक बार में 3 किताबें ली जा सकती हैं । आरोग्य क्लिनिक में पहली जाँच का शुल्क 44 रुपये है ।\n\nआरोग्य क्लिनिक के ग्राहक रसीद के साथ 30 दिनों के भीतर सामान वापस कर सकते हैं । आरोग्य क्लिनिक सुबह 9 बजे खुलता है\nऔर शाम 8 बजे बंद होता है । हम कार्ड और बैंक ट्रांसफ़र से भुगतान स्वीकार करते हैं ।\n\nरविवार और सरकारी छुट्टियों पर दफ्तर बंद रहता है । इमारत के पीछे मुफ्त पार्किंग उपलब्ध है । कृपया अपॉइंटमेंट से दस मिनट पहले\nपहुँचें ।\n\nखोई हुई चीज़ें तीस दिनों तक स्वागत कक्ष में रखी जाती हैं । आरोग्य क्लिनिक से एक बार में 7 किताबें ली जा सकती हैं ।",
+   "first": false
+  },
+  {
+   "id": "hin-clean-2",
+   "kind": "scan",
+   "lang": "hin",
+   "type": "clean",
+   "ms": 8801,
+   "conf": "92%",
+   "peakMB": 97,
+   "baseMB": 92,
+   "text": "गंगा बेकरी : आगंतुकों के लिए सूचना\n\nगंगा बेकरी में पहली जाँच का शुल्क 605 रुपये है । इमारत के पीछे मुफ़्त पार्किंग उपलब्ध है ।\n\nगंगा बेकरी के ग्राहक रसीद के साथ 5 दिनों के भीतर सामान वापस कर सकते हैं । कृपया अपॉइंटमेंट से दस मिनट पहले पहुँचें ।\nखोई हुई चीज़ें तीस दिनों तक स्वागत कक्ष में रखी जाती हैं । गंगा बेकरी से एक बार में 3 किताबें ली जा सकती हैं ।\n\nगंगा बेकरी सुबह 8 बजे खुलता है और शाम 5 बजे बंद होता है । हम कार्ड और बैंक ट्रांसफ़र से भुगतान स्वीकार करते हैं । रविवार\nऔर सरकारी छुट्टियों पर दफ़्तर बंद रहता है ।",
+   "first": false
+  },
+  {
+   "id": "hin-clean-2",
+   "kind": "photo",
+   "lang": "hin",
+   "type": "clean",
+   "ms": 7393,
+   "conf": "70%",
+   "peakMB": 95,
+   "baseMB": 92,
+   "text": "गंगा बेकरी : आगंतुकों के लिए सूचना\nगंगा बेकरी में पहली जचच का शुल्क 605 रुपये है । इमारत के पीछे मुझत पाकिंग उपलब्ध है\nगंगा बेकरी के क्राहक रसीद के साथ 75 दिनों के भीसर सामान वापस कर सकते हैं । कृपया अपटमेंट से दस चिनट पड़ते पहुँचे\nखोई हुई चीज़ें तीस दिनों लक स्वागत कम मैं रखी जाती हैं ; गंगा बेकरी से एक बार में 3 किताबें ली जा सकती हे\nरा कह बैकरी सुख 8 बजे खुनता है और सास 5 बजे बंद लेता क हम कार्ड और बैंक ट्रांसफर से भुगलाम स्वीकार करते हैं । रविदार\nपर िका का लीक जि",
+   "first": false
+  },
+  {
+   "id": "hin-clean-3",
+   "kind": "scan",
+   "lang": "hin",
+   "type": "clean",
+   "ms": 8586,
+   "conf": "92%",
+   "peakMB": 97,
+   "baseMB": 92,
+   "text": "नगर पुस्तकालय : आगंतुकों के लिए सूचना\n\nरविवार और सरकारी छुट्टियों पर दफ़्तर बंद रहता है । नगर पुस्तकालय सुबह 0 बजे खुलता है और शाम 6 बजे बंद होता है ।\n\nनगर पुस्तकालय के ग्राहक रसीद के साथ 0 दिनों के भीतर सामान वापस कर सकते हैं । इमारत के पीछे मुफ़्त पार्किंग उपलब्ध है ।\nनगर पुस्तकालय में पहली जाँच का शुल्क 835 रुपये है । नगर पुस्तकालय से एक बार में 6 किताबें ली जा सकती हैं । हम कार्ड और\nबैंक ट्रांसफ़र से भुगतान स्वीकार करते हैं ।\n\nखोई हुई चीज़ें तीस दिनों तक स्वागत कक्ष में रखी जाती हैं । कृपया अपॉइंटमेंट से दस मिनट पहले पहुँचें । रविवार और सरकारी\nछुट्टियों पर दफ़्तर बंद रहता है ।",
+   "first": false
+  }
+ ]
+}

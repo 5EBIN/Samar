@@ -2,6 +2,12 @@
 // scripts/ocr-eval/render.mjs makes; the normal suite skips it. Writes raw reads to test-results/ocr-eval/, and
 // scripts/ocr-eval/score.mjs turns them into docs/ocr-eval/results.{md,json}. No gates on these numbers yet.
 //   OCR_EVAL_DIR=/tmp/ocr-eval [OCR_EVAL_CPU=4] npx playwright test tests/e2e/ocr-eval.spec.ts --workers=1
+// Chromium's CPU throttling (CDP) reaches only the page's main thread, not workers ("Operation is only supported for
+// pages, not workers"), and the OCR runs in a worker. So for the throttled run, put the whole test run in a CPU
+// cgroup limited to a quarter of one core and set OCR_EVAL_CGROUP=1 (CDP throttling is then skipped, so the main
+// thread isn't slowed twice). Serve the site from outside the cgroup (LK_PORT) so downloads aren't slowed:
+//   mkdir -p /sys/fs/cgroup/cpu/lk && echo 25000 > /sys/fs/cgroup/cpu/lk/cpu.cfs_quota_us
+//   LK_PORT=4174 OCR_EVAL_CPU=4 OCR_EVAL_CGROUP=1 sh -c 'echo $$ > /sys/fs/cgroup/cpu/lk/cgroup.procs; exec npx playwright test ...'
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,7 +49,7 @@ test('OCR benchmark through the page', async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     const cdp = await ctx.newCDPSession(page);
-    if (CPU > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+    if (CPU > 1 && !process.env.OCR_EVAL_CGROUP) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
     const bytes: Record<string, number> = {};
     page.on('requestfinished', async rq => {
       const u = new URL(rq.url());
@@ -82,5 +88,5 @@ test('OCR benchmark through the page', async ({ browser }) => {
   }
   const out = path.join('test-results', 'ocr-eval');
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(path.join(out, `raw-cpu${CPU}.json`), JSON.stringify({ cpu: CPU, date: new Date().toISOString(), first, rows }, null, 1));
+  fs.writeFileSync(path.join(out, `raw-cpu${CPU}.json`), JSON.stringify({ cpu: CPU, throttle: CPU > 1 ? (process.env.OCR_EVAL_CGROUP ? 'cgroup: whole browser limited to 1/4 of one core' : 'CDP (main thread only)') : 'none', date: new Date().toISOString(), first, rows }, null, 1));
 });

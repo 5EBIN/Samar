@@ -1,0 +1,315 @@
+{
+ "date": "2026-12-14",
+ "engine": "tesseract.js 7.0.0, Tesseract core 5.1.0-288-g2a9c1, traineddata 4.0.0_best_int",
+ "set": "50 pages x 2 (scan, photo); synthetic, see docs/ocr-eval/README.md",
+ "runs": {
+  "cpu1x": {
+   "throttle": "none",
+   "pages": 100,
+   "byLanguage": {
+    "ara": {
+     "pages": 20,
+     "cer": 40.7,
+     "wer": 55.5,
+     "missed": 26.3,
+     "medianS": 1.5,
+     "p90S": 5.5,
+     "meanConf": 78
+    },
+    "eng": {
+     "pages": 60,
+     "cer": 30.1,
+     "wer": 39.4,
+     "missed": 8.2,
+     "medianS": 2.2,
+     "p90S": 3.1,
+     "meanConf": 90
+    },
+    "hin": {
+     "pages": 20,
+     "cer": 34.1,
+     "wer": 56.5,
+     "missed": 25.1,
+     "medianS": 1.4,
+     "p90S": 5.1,
+     "meanConf": 83
+    }
+   },
+   "byLanguageAndKind": {
+    "ara photo": {
+     "pages": 10,
+     "cer": 51,
+     "wer": 70.4,
+     "missed": 37.8,
+     "medianS": 1.5,
+     "p90S": 5.5,
+     "meanConf": 71
+    },
+    "ara scan": {
+     "pages": 10,
+     "cer": 30.5,
+     "wer": 40.7,
+     "missed": 14.7,
+     "medianS": 1.5,
+     "p90S": 2.5,
+     "meanConf": 85
+    },
+    "eng photo": {
+     "pages": 30,
+     "cer": 33.2,
+     "wer": 45.6,
+     "missed": 12.4,
+     "medianS": 1.9,
+     "p90S": 2.8,
+     "meanConf": 86
+    },
+    "eng scan": {
+     "pages": 30,
+     "cer": 27.1,
+     "wer": 33.1,
+     "missed": 4,
+     "medianS": 2.3,
+     "p90S": 3.3,
+     "meanConf": 94
+    },
+    "hin photo": {
+     "pages": 10,
+     "cer": 38.9,
+     "wer": 64.3,
+     "missed": 33.8,
+     "medianS": 1.3,
+     "p90S": 5.1,
+     "meanConf": 75
+    },
+    "hin scan": {
+     "pages": 10,
+     "cer": 29.3,
+     "wer": 48.7,
+     "missed": 16.5,
+     "medianS": 1.4,
+     "p90S": 2,
+     "meanConf": 91
+    }
+   },
+   "byPageType": {
+    "clean print": {
+     "pages": 14,
+     "cer": 0.5,
+     "wer": 3.8,
+     "missed": 2.3,
+     "medianS": 2,
+     "p90S": 2.8,
+     "meanConf": 92
+    },
+    "multi-column": {
+     "pages": 14,
+     "cer": 67,
+     "wer": 86.2,
+     "missed": 7.2,
+     "medianS": 2.8,
+     "p90S": 3.6,
+     "meanConf": 89
+    },
+    "photo (blur, tilt, light)": {
+     "pages": 50,
+     "cer": 36.6,
+     "wer": 51.7,
+     "missed": 19,
+     "medianS": 1.7,
+     "p90S": 3,
+     "meanConf": 81
+    },
+    "small fonts": {
+     "pages": 11,
+     "cer": 0.4,
+     "wer": 3.1,
+     "missed": 1.6,
+     "medianS": 2.3,
+     "p90S": 2.6,
+     "meanConf": 93
+    },
+    "tables": {
+     "pages": 11,
+     "cer": 39.4,
+     "wer": 40,
+     "missed": 39.3,
+     "medianS": 0.9,
+     "p90S": 1.1,
+     "meanConf": 92
+    }
+   },
+   "speed": {
+    "medianS": 1.8,
+    "p90S": 3.1,
+    "firstReadS": {
+     "eng": 2.7,
+     "ara": 1.7,
+     "hin": 1.9
+    }
+   },
+   "memory": {
+    "peakMB": 96,
+    "baseMB": 84
+   },
+   "firstRunDownloadMB": {
+    "eng": 6.7,
+    "ara": 4,
+    "hin": 3.2
+   }
+  },
+  "cpu4x": {
+   "throttle": "cgroup: whole browser limited to 1/4 of one core",
+   "pages": 18,
+   "byLanguage": {
+    "ara": {
+     "pages": 5,
+     "cer": 2.2,
+     "wer": 8.3,
+     "missed": 6.5,
+     "medianS": 13.5,
+     "p90S": 15.3,
+     "meanConf": 85
+    },
+    "eng": {
+     "pages": 8,
+     "cer": 35.1,
+     "wer": 45.6,
+     "missed": 9.1,
+     "medianS": 18.8,
+     "p90S": 32.3,
+     "meanConf": 90
+    },
+    "hin": {
+     "pages": 5,
+     "cer": 4.6,
+     "wer": 24.3,
+     "missed": 15.2,
+     "medianS": 8.6,
+     "p90S": 13,
+     "meanConf": 87
+    }
+   },
+   "byLanguageAndKind": {
+    "ara photo": {
+     "pages": 2,
+     "cer": 3.7,
+     "wer": 13.1,
+     "missed": 8.3,
+     "medianS": 11.9,
+     "p90S": 15.3,
+     "meanConf": 84
+    },
+    "ara scan": {
+     "pages": 3,
+     "cer": 1.3,
+     "wer": 5.5,
+     "missed": 5.5,
+     "medianS": 13.5,
+     "p90S": 14,
+     "meanConf": 86
+    },
+    "eng photo": {
+     "pages": 4,
+     "cer": 39.3,
+     "wer": 52.8,
+     "missed": 14.6,
+     "medianS": 14.3,
+     "p90S": 27.6,
+     "meanConf": 87
+    },
+    "eng scan": {
+     "pages": 4,
+     "cer": 30.9,
+     "wer": 38.4,
+     "missed": 3.5,
+     "medianS": 23.3,
+     "p90S": 32.3,
+     "meanConf": 94
+    },
+    "hin photo": {
+     "pages": 2,
+     "cer": 8.1,
+     "wer": 29.3,
+     "missed": 21.3,
+     "medianS": 7.4,
+     "p90S": 13,
+     "meanConf": 80
+    },
+    "hin scan": {
+     "pages": 3,
+     "cer": 2.1,
+     "wer": 20.8,
+     "missed": 10.9,
+     "medianS": 8.6,
+     "p90S": 8.8,
+     "meanConf": 92
+    }
+   },
+   "byPageType": {
+    "clean print": {
+     "pages": 7,
+     "cer": 1.3,
+     "wer": 10.7,
+     "missed": 6.6,
+     "medianS": 8.8,
+     "p90S": 14,
+     "meanConf": 90
+    },
+    "multi-column": {
+     "pages": 1,
+     "cer": 69.9,
+     "wer": 88.7,
+     "missed": 0.3,
+     "medianS": 32.3,
+     "p90S": 32.3,
+     "meanConf": 94
+    },
+    "photo (blur, tilt, light)": {
+     "pages": 8,
+     "cer": 28.7,
+     "wer": 43,
+     "missed": 14.9,
+     "medianS": 13,
+     "p90S": 27.6,
+     "meanConf": 84
+    },
+    "small fonts": {
+     "pages": 1,
+     "cer": 0,
+     "wer": 0,
+     "missed": 0,
+     "medianS": 23.3,
+     "p90S": 23.3,
+     "meanConf": 95
+    },
+    "tables": {
+     "pages": 1,
+     "cer": 35.4,
+     "wer": 36.2,
+     "missed": 36.2,
+     "medianS": 10.4,
+     "p90S": 10.4,
+     "meanConf": 91
+    }
+   },
+   "speed": {
+    "medianS": 13.5,
+    "p90S": 27.6,
+    "firstReadS": {
+     "eng": 30.8,
+     "ara": 20.2,
+     "hin": 18.9
+    }
+   },
+   "memory": {
+    "peakMB": 102,
+    "baseMB": 89
+   },
+   "firstRunDownloadMB": {
+    "eng": 6.7,
+    "ara": 4,
+    "hin": 3.2
+   }
+  }
+ }
+}
