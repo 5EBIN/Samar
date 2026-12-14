@@ -9,11 +9,12 @@ import { browserCtx, errorText } from '@/core/run';
 import { copyText, saveFile, toast } from '@/core/save';
 import { checkInput } from '../types';
 import { embeddedFonts, familiesOf } from './fonts';
-import { BUTTONS, cssVars, exportDoc, fileBase, sectionCount, tokens, toCsv, type CsvContent, type Img, type Page } from './gen';
+import { BUTTONS, cssVars, exportDoc, features, fileBase, sectionCount, tokens, toCsv, type CsvContent, type Img, type Page } from './gen';
 import { applyCsv, DEFAULTS, EMPTY, generate, isSample, nextSeed, sampleFields, seenWith, uigen, type Generated, type Media, type Options } from './tool';
 import { fpText } from './compose';
 import { TONES } from './brief';
 import { aiPrompt, applyAi, MAX_ANSWER } from './ai';
+import { iconHints } from './icons';
 import { matchBrief, type Match } from './match';
 import { FAMILIES, FAMILY_IDS, MACRO_IDS, MACRO_NAMES, RECIPES, type FamilyKey } from './recipes';
 import { TYPE_IDS, TYPE_NAMES, type TypeId } from './types';
@@ -101,15 +102,26 @@ export default function LandingPageGenerator({ name }: { name: string }) {
   const [desc, setDesc] = useState('');
   const [aiText, setAiText] = useState('');
   const [match, setMatch] = useState<Match | null>(null);
+  /** blink-8M's icon picks for features no keyword fits; worked out only once the model is loaded for the brief match,
+   * so icons never download it by themselves (icons.ts). */
+  const [hints, setHints] = useState<Record<string, string | null>>({});
+  const [blink, setBlink] = useState(false);
+  const embed = async (texts: string[]) => (await browserCtx.run('static-embed', { op: 'embed', texts })).vectors;
+  useEffect(() => {
+    if (!blink) return;
+    let live = true;
+    void iconHints(features(opts.features), opts.type, embed).then(h => { if (live) setHints(h); }).catch(() => {});
+    return () => { live = false; };
+  }, [blink, opts.features, opts.type]);
 
   const hydrated = useHydrated();
   /** Fingerprints shown since the brief last changed: More options never brings one back. */
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
   const gen = useMemo(() => {
     const t0 = performance.now();
-    try { const g = generate(opts, extra, media, seen); return { ...g, ms: Math.round(performance.now() - t0), err: '' }; }
+    try { const g = generate(opts, extra, media, seen, hints); return { ...g, ms: Math.round(performance.now() - t0), err: '' }; }
     catch (e) { return { content: null, fam: null, results: [], info: '', ms: 0, err: errorText(e) }; }
-  }, [opts, extra, media, seen]);
+  }, [opts, extra, media, seen, hints]);
   const r = gen.results[sel];
 
   const regenerate = (o: Partial<Options> = {}, more = false) => {
@@ -176,8 +188,8 @@ export default function LandingPageGenerator({ name }: { name: string }) {
     if (!desc.trim()) return;
     setBusy(`Loading the matching model (about ${MODEL_MB} MB, once)…`);
     try {
-      const m = await matchBrief(desc, async texts => (await browserCtx.run('static-embed', { op: 'embed', texts })).vectors);
-      setMatch(m); setMsg(null);
+      const m = await matchBrief(desc, embed);
+      setMatch(m); setMsg(null); setBlink(true);
       // One update for both: two in a row would build the second from the form before the first.
       const patch: Partial<Options> = { ...(m.typeSure && m.type[0]!.id !== form.type ? typePatch(m.type[0]!.id) : {}), ...(m.familySure ? { style: m.family[0]!.id } : {}) };
       if (Object.keys(patch).length) regenerate(patch);

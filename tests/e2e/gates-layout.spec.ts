@@ -12,7 +12,8 @@ import { contrastFaults, geometryFaults, paletteFaults } from './helpers/page-ch
 //   overflow (scrollWidth > clientWidth; scrollHeight > clientHeight where overflow is hidden), sibling overlap
 //   (absolutely placed and decorative layers excepted), text outside the viewport, AA contrast on every text node,
 //   the palette rule (brand hue family, neutrals, one harmony colour; CTAs in the brand colour) and the recipe
-//   rule on minimum content per section.
+//   rule on minimum content per section; since group 10 (12-14) also no empty decorative box, no drop cap on text under
+//   three lines and no number alone in a row of numbers.
 // Pages: every contact-sheet option (clinic and café, 12 each) and LAYOUT_SEEDS random seeds per business type.
 const WIDTHS = [360, 390, 720, 1024, 1280];
 const SEEDS = Number(process.env.LAYOUT_SEEDS || 200);
@@ -106,6 +107,35 @@ const recipeFaults = (allow: Record<string, string[]>) => [...document.querySele
   return out;
 });
 
+/** Sebin, 12-14, group 10: no empty decorative box (a small painted box with no text, picture or drawn content), no
+ * drop cap on a paragraph under three lines, and no number alone in a row of a group of numbers. Run at each width. */
+const decorFaults = () => {
+  const out: string[] = [];
+  const name = (el: Element) => `${el.tagName.toLowerCase()}${el.classList.length ? '.' + [...el.classList].join('.') : ''}`;
+  const painted = (s: CSSStyleDeclaration) => !/^(?:transparent|rgba\(0, 0, 0, 0\))$/.test(s.backgroundColor) || s.backgroundImage !== 'none'
+    || ['Top', 'Right', 'Bottom', 'Left'].some(e => parseFloat(s.getPropertyValue(`border-${e.toLowerCase()}-width`)) > 0 && s.getPropertyValue(`border-${e.toLowerCase()}-style`) !== 'none');
+  const drawn = (el: Element) => ['::before', '::after'].some(p => !/^(?:none|normal)$/.test(getComputedStyle(el, p).content));
+  for (const el of document.querySelectorAll<HTMLElement>('.pg *')) {
+    if (el.children.length || (el.textContent ?? '').trim() || el instanceof SVGElement || /^(?:IMG|HR|BR|INPUT|VIDEO|CANVAS)$/.test(el.tagName)) continue;
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    if (r.width < 12 || r.height < 12 || r.width > 200 || r.height > 200 || s.display === 'none' || s.visibility === 'hidden') continue;
+    if (painted(s) && !drawn(el)) out.push(`empty box: ${name(el)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+  }
+  for (const el of document.querySelectorAll<HTMLElement>('.pg p, .pg blockquote')) {
+    if (getComputedStyle(el, '::first-letter').float !== 'left') continue;
+    const s = getComputedStyle(el), lh = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2;
+    const lines = Math.round(el.getBoundingClientRect().height / lh);
+    if (lines < 3) out.push(`drop cap: on ${lines} line${lines === 1 ? '' : 's'} "${el.textContent!.trim().slice(0, 30)}"`);
+  }
+  for (const g of document.querySelectorAll<HTMLElement>('.pg .sts, .pg .hsn')) {
+    const rows = new Map<number, number>();
+    for (const k of g.children) { const r = k.getBoundingClientRect(); if (r.width && r.height) rows.set(Math.round(r.top), (rows.get(Math.round(r.top)) ?? 0) + 1); }
+    const counts = [...rows.values()];
+    if (counts.length > 1 && Math.max(...counts) > 1 && counts.includes(1)) out.push(`stat alone: ${name(g)} rows of ${counts.join('+')}`);
+  }
+  return out;
+};
+
 const NO_MOTION = '*,*::before,*::after{animation:none!important;transition:none!important}';
 
 async function check(page: Page, docs: Doc[], brandFrom: 'first' | 'self') {
@@ -126,6 +156,7 @@ async function check(page: Page, docs: Doc[], brandFrom: 'first' | 'self') {
     for (const w of WIDTHS) {
       await page.setViewportSize({ width: w, height: 900 });
       add(w, await page.evaluate(geometryFaults));
+      add(w, await page.evaluate(decorFaults));
       add(w, (await page.evaluate(contrastFaults)).faults);
     }
   }
@@ -152,9 +183,13 @@ test.describe('Layout checker', () => {
       { label: 'low contrast', type: 'clinic', doc: plant(docs[0]!.doc, '.pg footer small{color:#eee}') },
       { label: 'off palette', type: 'clinic', doc: plant(docs[0]!.doc, '.pg footer{border-top:3px solid #c026d3}') },
       { label: 'thin + recipe', type: 'cafe', doc: plant(docs[12]!.doc, '', '<section class="mid" data-f="feats" data-sec="steps"><h2>How it works</h2><p>Two words.</p></section>') },
+      { label: 'empty tile', type: 'clinic', doc: plant(docs[0]!.doc, '', '<section class="mid strip" data-f="feats" data-sec="reasons"><h2>Care</h2><i class="ic"></i><p>One card with an empty icon tile and some words to read here.</p></section>') },
+      { label: 'short drop cap', type: 'clinic', doc: plant(docs[0]!.doc, '.pg .hero .lead::first-letter{float:left;font-size:3em}') },
+      { label: 'stat alone', type: 'clinic', doc: plant(docs[0]!.doc, '.pg .sts,.pg .hsn{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}') },
     ];
     const found = await check(page, bad, 'self');
-    for (const [k, re] of [['clipped button', /overflow-x|clipped/], ['overlap', /overlap/], ['off screen', /off screen/], ['low contrast', /contrast/], ['off palette', /palette/], ['thin + recipe', /thin/], ['thin + recipe', /recipe: feats may not fill a steps/]] as const)
+    for (const [k, re] of [['clipped button', /overflow-x|clipped/], ['overlap', /overlap/], ['off screen', /off screen/], ['low contrast', /contrast/], ['off palette', /palette/], ['thin + recipe', /thin/], ['thin + recipe', /recipe: feats may not fill a steps/],
+      ['empty tile', /empty box: i\.ic/], ['short drop cap', /drop cap: on [12] line/], ['stat alone', /stat alone: section\.sts.* rows of 2\+1/]] as const)
       expect(found.some(f => f.startsWith(k + ' ') && re.test(f)), `${k} ${re}`).toBe(true);
   });
 

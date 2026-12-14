@@ -56,6 +56,7 @@ const USES = {
   'pdf-lib': 'Editing PDFs', 'pdfjs-dist': 'Reading and rendering PDFs', 'qrcode-generator': 'QR codes', 'marked': 'Markdown',
   'dompurify': 'Cleaning HTML and SVG', 'fflate': 'ZIP files', 'html-to-image': 'Exporting previews as images',
   'tesseract.js': 'OCR: reading text from images and scans (loaded only when the OCR tool runs)',
+  'lucide-static': 'Icons in pages made by the landing-page generator (a subset copied into tools/uigen/icon-data.ts at build time)',
   '@fontsource/dm-sans': 'Font', '@fontsource/dm-serif-display': 'Font', '@fontsource/ibm-plex-mono': 'Font', '@fontsource/space-grotesk': 'Font',
 };
 const pkgJson = json('package.json');

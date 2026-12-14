@@ -8,6 +8,8 @@ import { csvCell, FORMULA_START } from '@/lib/csv';
 import { andList, parseEmail, parseHours, parseItems, parseLangs, parsePhone, parseSocial, type Tone } from './brief';
 import { keepsOrder, RECIPES, type Part, type Recipe } from './recipes';
 import { COPY, type TypeId } from './types';
+import { ICON_NODES, LUCIDE_NOTICE, LUCIDE_VERSION } from './icon-data';
+import { pickIcons } from './icons';
 import { h, toHtml, escAttr, escText, type VNode } from './vdom';
 
 /** The user's own picture, as a data: URL with its pixel size. It stays on the device. */
@@ -24,6 +26,8 @@ export type Content = {
   social: [string, string][]; langs: string[];
   /** What the brief gave that was left out, and why ("phone: not a phone number"). */
   left: string[];
+  /** One icon per feature (icons.ts), or none at all when any feature has no fitting icon. */
+  icons?: string[] | null;
 };
 export type FamilyId = 'clean' | 'editorial' | 'bold';
 export type Goal = 'sell' | 'lead' | 'visit' | 'book';
@@ -109,6 +113,11 @@ export const stepsLike = (f: [string, string][]) => f.length >= 2 && f.every(([t
 /** "How it works" only for real steps (Sebin, 12-14): the type must allow steps and the brief's features must read as them. */
 export const featSteps = (c: Pick<Content, 'type' | 'feats'>) => (!c.type || RECIPES[c.type].feats.includes('steps')) && stepsLike(c.feats);
 /** The features' heading and nav name: the section's own name, never "Features". */
+/** A feature's icon in its tile, or nothing: no empty tile (Sebin, 12-14, group 10). */
+const icon = (c: Content, i: number) => {
+  const name = c.icons?.[i], nodes = name ? ICON_NODES[name] : null;
+  return nodes ? h('span', { class: 'ic', 'aria-hidden': 'true' }, h('svg', { viewBox: '0 0 24 24', focusable: 'false', 'aria-hidden': 'true' }, nodes.map(([t, a]) => h(t, a)))) : null;
+};
 const featHead = (c: Content) => (featSteps(c) ? 'How it works' : COPY.featHead(c.type));
 const featNav = (c: Content) => (featSteps(c) ? 'How it works' : c.type ? RECIPES[c.type].copy.featNav : COPY.featHead(null));
 /** Section ids, for the nav, the footer and the buttons. */
@@ -152,10 +161,10 @@ export const L: Record<Kind, Record<string, Variant>> = {
     marquee: { f: 'b', d: 1, h: (c, x) => sec('lgs mq', h('div', null, [...c.logos, ...c.logos].flatMap((l, i) => i ? [h('i', null, '✦'), h('span', null, l)] : [h('span', null, l)]))) },
   },
   feat: {
-    grid: { f: 'cb', d: 3, h: (c, x) => sec(null, h('h2', null, featHead(c)), h('div', { class: `g c${cols(c.feats.length)}` }, c.feats.map(f => h('div', { class: 'cd' }, h('i', { class: 'ic' }), h('h3', null, f[0]), p(null, f[1]))))) },
+    grid: { f: 'cb', d: 3, h: (c, x) => sec(null, h('h2', null, featHead(c)), h('div', { class: `g c${cols(c.feats.length)}` }, c.feats.map((f, i) => h('div', { class: 'cd' }, icon(c, i), h('h3', null, f[0]), p(null, f[1]))))) },
     bento: { f: 'b', d: 3, need: c => c.feats.length >= 3 && c.feats.length <= 5, h: (c, x) => sec(null, h('h2', null, featHead(c)), h('div', { class: 'bn' }, c.feats.map((f, i, all) => h('div', { class: bentoClass(i, all.length) }, h('h3', null, f[0]), p(null, f[1]))))) },
     // Numbered only when the features are steps; otherwise the same rows, marked, under the type's own heading.
-    rows: { f: 'ceb', d: 2, need: c => c.feats.length >= 2, h: (c, x) => sec(null, h('h2', null, featHead(c)), c.feats.map((f, i) => h('div', { class: 'zr tx' }, h('div', null, featSteps(c) ? h('p', { class: 'num' }, String(i + 1).padStart(2, '0')) : h('i', { class: 'ic' }), h('h3', null, f[0])), p(null, f[1])))) },
+    rows: { f: 'ceb', d: 2, need: c => c.feats.length >= 2, h: (c, x) => sec(null, h('h2', null, featHead(c)), c.feats.map((f, i) => h('div', { class: 'zr tx' }, h('div', null, featSteps(c) ? h('p', { class: 'num' }, String(i + 1).padStart(2, '0')) : icon(c, i), h('h3', null, f[0])), p(null, f[1])))) },
     list: { f: 'ce', d: 2, h: (c, x) => sec('two', h('h2', null, featHead(c)), h('dl', null, c.feats.map(f => h('div', null, h('dt', null, f[0]), f[1] ? h('dd', null, f[1]) : null)))) },
     steps: { f: 'cb', d: 2, need: c => featSteps(c) && c.feats.length % 3 === 0, h: (c, x) => sec(null, h('h2', null, 'How it works'), h('ol', { class: 'st' }, c.feats.map((f, i) => h('li', null, h('b', null, i + 1), h('h3', null, f[0]), p(null, f[1]))))) },
   },
@@ -453,7 +462,9 @@ export function cssVars(p: Page) {
 
 /** The exported HTML file. fontFaces is CSS with the self-hosted fonts embedded as data: URLs (empty in tests). */
 export function exportDoc(c: Content, p: Page, fontFaces = ''): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escText(c.name)}</title><meta name="description" content="${escAttr(c.sub)}"><style>body{margin:0}${fontFaces}${p.css}</style></head><body>${toHtml(p.tree)}</body></html>`;
+  // The icons are Lucide's (ISC): a page that shows them carries the notice, as a comment.
+  const body = toHtml(p.tree), notice = body.includes('<span class="ic"') ? `<!--\nIcons: Lucide ${LUCIDE_VERSION} (lucide.dev), ISC licence:\n${escText(LUCIDE_NOTICE).replace(/--/g, '- -')}\n-->` : '';
+  return `<!doctype html>${notice}<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escText(c.name)}</title><meta name="description" content="${escAttr(c.sub)}"><style>body{margin:0}${fontFaces}${p.css}</style></head><body>${body}</body></html>`;
 }
 
 // ---- Content as CSV, for editing in a spreadsheet ----
@@ -521,6 +532,8 @@ export type Brief = {
   name: string; tag: string; sub: string; features: string; goal: Goal; button?: string; img?: Img | null; extra?: CsvContent;
   type?: TypeId | null; area?: string; hours?: string; phone?: string; email?: string; address?: string; items?: string; audience?: string;
   tone?: Tone; logo?: Img | null; photos?: Img[]; social?: string; langs?: string;
+  /** blink-8M's icon picks for features no keyword fits (icons.ts iconHints), worked out ahead in the browser. */
+  iconHints?: Record<string, string | null>;
 };
 export const MAX_FIELD = 300;
 const clip = (s: string, n = MAX_FIELD) => s.trim().slice(0, n);
@@ -555,7 +568,7 @@ export function content(b: Brief): Content {
   return {
     name, tag: clip(b.tag, 140) || name, sub: clip(b.sub), goal: b.goal, button,
     cta, cta2,
-    feats: imported ?? lines,
+    feats: imported ?? lines, icons: pickIcons(imported ?? lines, b.type ?? null, b.iconHints),
     stats: filled(x?.stats, 4, s => s[0]),
     quotes: filled(x?.quotes, 6, q => q[0]),
     plans: filled(x?.plans, 4, pl => pl[0]),

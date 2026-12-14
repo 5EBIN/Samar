@@ -13,6 +13,7 @@ import {
 } from './look';
 import { motionCss } from './motion';
 import { FAMILIES, keepsOrder, MACRO_NAMES, RECIPES, type FamilyKey, type MacroId, type Part, type Recipe, type SecType } from './recipes';
+import { COPY } from './types';
 import { h, type VNode } from './vdom';
 
 export const FP_KEYS = ['macro', 'family', 'hero', 'grid', 'pair', 'scheme'] as const;
@@ -111,7 +112,9 @@ export function heroFits(hero: HeroId, c: Content): boolean {
 }
 /** The content left for the rest of the page once the hero has shown its part. */
 function rest(c: Content, hero: HeroId): Content {
-  if (hero === 'stat') return { ...c, stats: c.stats.slice(2) };
+  // The big-number hero shows every number (up to four), so the numbers stay one group (Sebin, 12-14, group 10:
+  // clinic option 9 had its third number alone far down the page).
+  if (hero === 'stat') return { ...c, stats: c.stats.slice(4) };
   if (hero === 'quote') return { ...c, quotes: c.quotes.slice(1) };
   if (hero === 'offer') return { ...c, items: c.items.slice(offerN(c)) };
   if (hero === 'card') return { ...c, hours: [], address: '', area: '', phone: null, email: null };
@@ -130,7 +133,7 @@ function heroNode(fp: Fingerprint, c: Content, x: Ctx, seed: string): VNode {
     case 'type': return sec('hero type', c.area ? h('p', { class: 'k' }, c.area) : null, h('h1', null, c.tag), h('div', { class: 'tcol' }, p('lead', c.sub) ?? h('span', null), acts(B1(c, x), b2(c, x))), band);
     case 'split': return sec('hero split', h('div', null, ...text()), media('art r43'));
     case 'art': return sec('hero hart', h('div', { class: 'hbg' }, media('art')), h('div', { class: 'htx' }, ...text()));
-    case 'stat': return sec('hero hst', h('div', null, ...text()), h('div', { class: 'hsn' }, c.stats.slice(0, 2).map(s => h('div', null, h('b', null, s[0]), h('span', null, s[1])))));
+    case 'stat': return sec('hero hst', h('div', null, ...text()), h('div', { class: `hsn k${Math.min(c.stats.length, 4)}` }, c.stats.slice(0, 4).map(s => h('div', null, h('b', null, s[0]), h('span', null, s[1])))));
     case 'quote': { const q = c.quotes[0]!; return sec('hero hq', h('div', null, ...text()), h('div', { class: 'hqb' }, h('p', null, `“${q[0]}”`), h('cite', null, h('b', null, q[1]), q[2] ? ' ' + q[2] : ''))); }
     case 'card': return sec('hero hcd', h('div', null, ...text()), h('div', { class: 'hcard', id: 'visit' }, h('h3', null, c.area || 'Visit us'),
       c.hours.length ? h('dl', null, c.hours.slice(0, 5).flatMap(([d, t]) => [h('dt', null, d), h('dd', null, t || '')])) : null,
@@ -161,8 +164,19 @@ const STRIP_CSS = '.pg .nv .lg{min-width:0;flex:0 1 auto;overflow-wrap:anywhere;
   // Tints of the accent are mixed in OKLab with a grey of the page's lightness, not with the page colour itself: a cream
   // page mixed in pulled a green icon tile to hue 143 (layout checker, clinic sheet option 12, 12-14).
   + '.pg.lk .ic{background:color-mix(in oklab,var(--acc) 18%,oklch(from var(--bg) l 0 0));border-color:color-mix(in oklab,var(--acc) 35%,oklch(from var(--bg) l 0 0))}'
+  // Feature icons (group 10): Lucide line icons in the accent colour; Swiss and Minimal drop the tile behind them.
+  + '.pg .ic{display:grid;place-items:center;color:var(--acc)}.pg .ic svg{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pg .ic svg .f{fill:currentColor}'
+  + '.pg.f-swiss .ic{width:28px;height:28px;background:none;border:0}.pg.f-swiss .ic svg{width:100%;height:100%}.pg.f-minimal .ic{background:none}'
+  + '.pg .hsn.k4{grid-template-columns:repeat(2,minmax(0,1fr))}'
+  // A short About ("who we care for", under MIN_WORDS) is one centred line, heading and text side by side (Sebin,
+  // 12-14, group 10: as a strip it was still a wide, half-empty band in clinic options 1, 2, 7 and 9).
+  + '.pg>section.ab.strip{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:clamp(16px,2.5cqi,32px);row-gap:6px;text-align:center}'
+  + '.pg>section.ab.strip>h2{margin:0;font-size:clamp(20px,2.2cqi,26px)}.pg>section.ab.strip .abt{margin:0;font-size:clamp(17px,1.7cqi,20px);max-width:60ch}'
   + '.pg>section.strip{padding-block:clamp(32px,4.5cqi,52px)}.pg>section.strip:is(.fq,.pq,.vs,.mn){display:block}'
-  + '.pg>section.strip>h2{font-size:clamp(22px,2.6cqi,30px);margin-bottom:14px}.pg>section.strip .abt{max-width:60ch}';
+  + '.pg>section.strip>h2{font-size:clamp(22px,2.6cqi,30px);margin-bottom:14px}.pg>section.strip .abt{max-width:60ch}'
+  // A strip keeps its compact padding in styles that pad every section more (Minimal), and in the numbered body the
+  // section number sits on the heading's line rather than above it (group 10: clinic options 1 and 7).
+  + '.pg>section.mid.strip{padding-block:clamp(32px,4.5cqi,52px)}.pg.b-numbered>section.strip>h2::before{display:inline;margin:0 10px 0 0}';
 
 /** A shape's order for the sections a page has (Sebin, 12-14), moved only as far as the recipe's order rules (and the
  * rule that reviews come before pricing) need; then the same with optional sections left out, and with two neighbours
@@ -236,8 +250,9 @@ export function arrange(fp: Fingerprint, c: Content, seed: number): { plan: Slot
 }
 
 /** Builds one page for a fingerprint. `hue` is the accent hue; `chroma` the user's own colour's, if given. */
-export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, chroma: number | null): { cand: Candidate; page: Page; a: Assembled } | null {
-  const ar = arrange(fp, c, seed);
+export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, chroma: number | null, pre?: ReturnType<typeof arrange>): { cand: Candidate; page: Page; a: Assembled } | null {
+  // `pre`: the arrangement for this fingerprint, brief and seed, when the caller has already made it.
+  const ar = pre !== undefined ? pre : arrange(fp, c, seed);
   if (!ar) return null;
   const spec = FAMILY_SPECS[fp.family], m = MACROS[fp.macro], dark = DARK_SCHEMES.has(fp.scheme);
   const own = chroma != null, t = schemeTheme(fp.scheme, hue, own ? Math.min(0.2, Math.max(0.03, chroma)) : spec.chroma, own ? 47 : spec.accL, own);
@@ -256,6 +271,10 @@ export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, 
     const n = get(k, v).h(c2, x), id = SEC_ID[k];
     if (id) n.attrs.id = id;
     n.attrs['data-f'] = FIELD[k as Part]; n.attrs['data-sec'] = secType(k as Part, c2);
+    // A drop cap only on a paragraph of three lines or more (Sebin, 12-14, group 10): about 50 characters fit a line
+    // of the big about text at desktop width (40ch at 32px), 70 beside the heading; at 390 lines only get shorter.
+    if (k === 'about') for (const ch of n.children) if (ch && typeof ch === 'object' && !Array.isArray(ch) && ch.attrs.class === 'abt'
+      && c2.audience.length >= 3.4 * (v === 'split' ? 70 : 50)) ch.attrs.class = 'abt dc';
     // A section under MIN_WORDS words is a compact strip, one column (Sebin, 12-14): no half-empty two-column block.
     const thin = words(n) < MIN_WORDS;
     const cls = thin ? String(n.attrs.class ?? '').replace(/\b(?:two|t2[ab]?)\b/g, '') : String(n.attrs.class ?? '');
@@ -286,13 +305,23 @@ export type Pick = { fp: Fingerprint; cand: Candidate; page: Page; a: Assembled;
 /** Up to `n` pages whose fingerprints share at most three of six values pairwise, none of them in `avoid` (the
  * fingerprints this session has already shown). Scores are rules: the recipe's shapes and families first, then a
  * seeded nudge so that More options brings up others. */
-export function choose(c: Content, o: { family: FamilyKey | null; families: FamilyKey[]; wild?: FamilyKey | null; macro: MacroId | null; dark: boolean; seed: number; avoid?: ReadonlySet<string>; hue: (i: number) => number; chroma: number | null; n?: number }): Pick[] {
+type ChooseOpts = { family: FamilyKey | null; families: FamilyKey[]; wild?: FamilyKey | null; macro: MacroId | null; dark: boolean; seed: number; avoid?: ReadonlySet<string>; hue: (i: number) => number; chroma: number | null; n?: number };
+/** Whether two section orders are the same list turned round (Sebin, 12-14, group 10): ABCD and CDAB read as one
+ * order. The same order counts too. */
+export const isRotation = (x: readonly string[], y: readonly string[]) => x.length === y.length && x.length > 0
+  && x.some((_, k) => x.every((v, i) => v === y[(i + k) % y.length]));
+/** At most this many of a set open with About right after the hero (Sebin, 12-14, group 10). */
+export const MAX_ABOUT_FIRST = 2;
+/** Whether a page may join a set by the order rules: no order a rotation of another's, About first in at most two. */
+export const orderFits = (set: readonly (readonly Part[])[], ord: readonly Part[]) =>
+  !set.some(o => isRotation(o, ord)) && !(ord[0] === 'about' && set.filter(o => o[0] === 'about').length >= MAX_ABOUT_FIRST);
+export function choose(c: Content, o: ChooseOpts): Pick[] {
   const rec = c.type ? RECIPES[c.type] : null, n = o.n ?? 6, r = rng(`choose|${o.seed}`);
   // The type's families, then one wildcard from outside them (Sebin, 12-14): each set of six carries it.
   const wild = o.family ? null : o.wild ?? null;
   const fams = o.family ? [o.family] : [...new Set([...o.families.slice(0, 4), ...(wild ? [wild] : [])])];
   const macros = o.macro ? [o.macro] : [...new Set([...(rec?.macros ?? []), ...GENERIC_MACROS])];
-  const pool: { fp: Fingerprint; s: number }[] = [];
+  const pool: { fp: Fingerprint; s: number; key: string }[] = [];
   for (const [fi, family] of fams.entries()) {
     const spec = FAMILY_SPECS[family];
     for (const [mi, macro] of macros.entries()) {
@@ -303,7 +332,8 @@ export function choose(c: Content, o: { family: FamilyKey | null; families: Fami
           // Trust types: no monospace headlines (mono stays for labels and body).
           if (rec?.trust && PAIRS[pair].hd.includes('Mono')) continue;
           const s = (fams.length - fi) * 0.9 + (inRec >= 0 ? 4 - inRec * 0.5 : o.macro ? 4 : 1 - mi * 0.02) + (1 - hi * 0.3) + (0.4 - gi * 0.2) + (0.3 - pi * 0.15) + (0.3 - si * 0.1) + r() * 1.6;
-          pool.push({ fp: { macro, family, hero, grid, pair, scheme }, s });
+          const fp: Fingerprint = { macro, family, hero, grid, pair, scheme };
+          pool.push({ fp, s, key: fpKey(fp) });
         }
       }
     }
@@ -317,6 +347,10 @@ export function choose(c: Content, o: { family: FamilyKey | null; families: Fami
     if (v == null) { const a = arrange(f, c, o.seed); can.set(k, v = !!a); if (a) opens.set(k, a.a.middle[0]?.kind ?? ''); }
     return v;
   };
+  // Arrangements by fingerprint: the section order is known before a page is built, so a page that breaks the order
+  // rules is passed over without building it.
+  const arr = new Map<string, ReturnType<typeof arrange>>();
+  const arrOf = (f: Fingerprint) => { const k = fpKey(f); let a = arr.get(k); if (a === undefined) arr.set(k, a = arrange(f, c, o.seed)); return a; };
   const out: Pick[] = [], bad = new Set<string>(), uses = new Map<string, number>();
   const use = (k: string) => uses.get(k) ?? 0;
   /** The last free place goes to the wildcard when no page has it yet. */
@@ -327,29 +361,43 @@ export function choose(c: Content, o: { family: FamilyKey | null; families: Fami
   const prev = [...(o.avoid ?? [])].map(k => k.split('|')).filter(a => a.length === FP_KEYS.length)
     .map(a => Object.fromEntries(FP_KEYS.map((k, i) => [k, a[i]])) as unknown as Fingerprint);
   const near = (f: Fingerprint) => prev.reduce((m, p0) => Math.max(m, shared(p0, f)), 0);
+  // The order rules (orderFits) hold whenever another page can take the place; a thin brief has few orders to give
+  // (three sections make six orders in two rotation families), so a place no page fills by the rules is filled
+  // without them rather than left empty.
+  const skip = new Set<string>();
+  let relax = false;
   while (out.length < n) {
     let best: { fp: Fingerprint; v: number } | null = null;
+    const orders = out.map(p0 => p0.order), keys = new Set(out.map(p0 => fpKey(p0.fp)));
     for (const q of pool) {
-      const key = fpKey(q.fp);
-      if (bad.has(key) || o.avoid?.has(key) || !arrangeable(q.fp) || out.some(p0 => fpKey(p0.fp) === key || shared(p0.fp, q.fp) > MAX_SHARED)) continue;
+      const key = q.key;
+      if (bad.has(key) || skip.has(key) || o.avoid?.has(key) || keys.has(key) || !arrangeable(q.fp) || out.some(p0 => shared(p0.fp, q.fp) > MAX_SHARED)) continue;
       if (needWild() && q.fp.family !== wild) continue;
       // Pages that open with the same section look alike at a glance, so the opening counts like the shape does.
       const v = q.s - 1.2 * Math.max(0, near(q.fp) - 2) - 2 * use('o' + opens.get(canKey(q.fp))) - 6 * use('m' + q.fp.macro) - 1.2 * use('f' + q.fp.family) - 0.9 * use('h' + q.fp.hero) - 0.4 * use('s' + q.fp.scheme) - 0.3 * use('g' + q.fp.grid);
-      if (!best || v > best.v) best = { fp: q.fp, v };
+      if (best && v <= best.v) continue;
+      // The order rules, checked only for a page that would win: its order is known from the arrangement.
+      const ar = relax ? null : arrOf(q.fp);
+      if (ar && !orderFits(orders, orderOf(ar))) { skip.add(key); continue; }
+      best = { fp: q.fp, v };
     }
-    if (!best) break;
-    const built = arrangeable(best.fp) ? compose(best.fp, c, o.seed, o.hue(out.length), o.chroma) : null;
+    if (!best) { if (!relax && skip.size) { relax = true; skip.clear(); continue; } break; }
+    const ar = arrangeable(best.fp) ? arrOf(best.fp) : null, ord = ar ? orderOf(ar) : [];
     // Seven axes: the section order counts too, so two pages share at most three of seven.
-    if (!built || out.some(p0 => shared(p0.fp, best!.fp, p0.order, orderOf(built)) > MAX_SHARED)) { bad.add(fpKey(best.fp)); continue; }
+    if (!ar || out.some(p0 => shared(p0.fp, best!.fp, p0.order, ord) > MAX_SHARED)) { bad.add(fpKey(best.fp)); continue; }
+    if (!relax && !orderFits(out.map(p0 => p0.order), ord)) { skip.add(fpKey(best.fp)); continue; }
+    const built = compose(best.fp, c, o.seed, o.hue(out.length), o.chroma, ar);
+    if (!built) { bad.add(fpKey(best.fp)); continue; }
     out.push({ fp: best.fp, ...built, order: orderOf(built) });
+    relax = false;
     for (const k of ['o' + (built.a.middle[0]?.kind ?? ''), 'm' + best.fp.macro, 'f' + best.fp.family, 'h' + best.fp.hero, 's' + best.fp.scheme, 'g' + best.fp.grid]) uses.set(k, use(k) + 1);
   }
   if (out.length >= n) return out;
   // The greedy pick can paint itself into a corner (a fixed style on a thin brief). Search for a full set of n among the
   // pages that can be drawn, best scores first and each shape once where possible, before settling for fewer.
   const seen = new Set<string>();
-  const cands = pool.filter(q => { const k = fpKey(q.fp); if (seen.has(k) || bad.has(k) || o.avoid?.has(k)) return false; seen.add(k); return arrangeable(q.fp); }).map(q => q.fp);
-  for (const macroOnce of [true, false]) {
+  const cands = pool.filter(q => { const k = q.key; if (seen.has(k) || bad.has(k) || o.avoid?.has(k)) return false; seen.add(k); return arrangeable(q.fp); }).map(q => q.fp);
+  for (const [strict, macroOnce] of [[true, true], [false, true], [false, false]] as const) {
     let budget = 40_000;
     const pick: Fingerprint[] = [];
     const dfs = (from: number): boolean => {
@@ -365,10 +413,13 @@ export function choose(c: Content, o: { family: FamilyKey | null; families: Fami
     };
     if (!dfs(0)) continue;
     if (wild && !pick.some(f => f.family === wild)) continue;
-    const built = pick.map((f, i) => compose(f, c, o.seed, o.hue(i), o.chroma));
-    if (!built.every(Boolean)) continue;
-    const orders = built.map(b => orderOf(b!));
+    const ars = pick.map(arrOf);
+    if (!ars.every(Boolean)) continue;
+    const orders = ars.map(a => orderOf(a!));
     if (pick.some((f, i) => pick.some((g, j) => i < j && shared(f, g, orders[i], orders[j]) > MAX_SHARED))) continue;
+    if (strict && orders.some((ord, i) => !orderFits(orders.slice(0, i), ord))) continue;
+    const built = pick.map((f, i) => compose(f, c, o.seed, o.hue(i), o.chroma, ars[i]));
+    if (!built.every(Boolean)) continue;
     return pick.map((fp, i) => ({ fp, ...built[i]!, order: orders[i]! }));
   }
   return out;

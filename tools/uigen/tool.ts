@@ -81,10 +81,11 @@ export const shiftHue = (base: number, i: number) => {
 /** Brief in, up to six pages out, each with its own fingerprint (shape, surface, hero, grid, type pair, colour scheme);
  * two pages share at most three of the six. `avoid` holds the fingerprints this session has shown, so More options
  * never brings one back. Same brief, seed and avoid set, same pages. */
-export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Img | null, avoid?: ReadonlySet<string>): Generated {
+/** `hints` are blink-8M's icon picks for features no keyword fits (icons.ts iconHints), when the page has them. */
+export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Img | null, avoid?: ReadonlySet<string>, hints?: Record<string, string | null>): Generated {
   const o = Options.parse(opts);
   const md: Media = media && 'src' in media ? { photos: [media], logo: null } : media ?? { photos: [], logo: null };
-  const c = content({ ...o, photos: md.photos, logo: md.logo, extra });
+  const c = content({ ...o, photos: md.photos, logo: md.logo, extra, iconHints: hints });
   const txt = `${o.name} ${o.sub} ${o.tag} ${o.audience}`;
   const [hue, m] = mood(txt);
   const fk = familyFor(o.style, o.tone, o.type);

@@ -24,7 +24,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const NUM = /^-?\d{1,5}(?:\.\d{1,2})?$/;
 const SVG_ATTR: Record<string, RegExp> = {
   viewBox: /^\d{1,5} \d{1,5} \d{1,5} \d{1,5}$/, preserveAspectRatio: /^(?:none|x(?:Min|Mid|Max)Y(?:Min|Mid|Max) (?:meet|slice))$/,
-  focusable: /^false$/, d: /^[MLCQZmlcqz0-9 .,-]{1,20000}$/, points: /^[0-9 .,-]{1,4000}$/,
+  // Path data: command letters and numbers only (the icon set needs arcs and H/V/S/T, group 10); no other letters,
+  // so no url(), quote or bracket can get in.
+  focusable: /^false$/, d: /^[MLHVCSQTAZmlhvcsqtaz0-9 .,-]{1,20000}$/, points: /^[0-9 .,-]{1,4000}$/,
   cx: NUM, cy: NUM, r: NUM, rx: NUM, ry: NUM, x: NUM, y: NUM, x1: NUM, y1: NUM, x2: NUM, y2: NUM, width: NUM, height: NUM,
 };
 

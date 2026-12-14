@@ -98,7 +98,7 @@ export const FAMILY_SPECS: Record<FamilyKey, FamilySpec> = {
   editorial: { pairs: ['serif-book', 'serif'], chroma: 0.1, accL: 44, sec: 0, gradients: false, art: ['rings', 'waves'],
     schemes: { light: ['cream', 'paper', 'split'], dark: ['night', 'deep'] }, density: 'compact text, wide margins', shapes: 'square, thin rules', buttons: 'square, outlined second', motif: 'drop cap and italic labels',
     css: `${F('editorial')}{--r:2px}${F('editorial')} section.mid h2{font-size:clamp(30px,4cqi,54px)}`
-      + `${F('editorial')} .ab .abt::first-letter{float:left;font:400 3.2em/.82 var(--hd);margin:6px 10px 0 0;color:var(--acc)}`
+      + `${F('editorial')} .ab .abt.dc::first-letter{float:left;font:400 3.2em/.82 var(--hd);margin:6px 10px 0 0;color:var(--acc)}`
       + `${F('editorial')} .cd{border:0;border-top:1px solid var(--ink);border-radius:0;background:none;padding:18px 0 0}${F('editorial')} :is(.b1,.b2){border-radius:0}${F('editorial')} .b2{border-color:var(--ink)}`
       + `${F('editorial')} .hero .k{font-style:italic;text-transform:none;letter-spacing:0;color:var(--mute);font-size:17px;font-weight:400}` },
   bold: { pairs: ['grotesk-sans', 'caps'], chroma: 0.2, accL: 50, sec: 40, gradients: true, art: ['mesh', 'iso'],
@@ -119,8 +119,9 @@ export const FAMILY_SPECS: Record<FamilyKey, FamilySpec> = {
     css: `${F('utility')}{--r:6px}${F('utility')}>section.mid{padding-block:44px}${F('utility')} .cd{background:var(--alt)}${F('utility')} section.mid h2{font-size:clamp(24px,2.8cqi,34px)}`
       + `${F('utility')} .hero .k{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 10px;color:var(--ink);letter-spacing:0;text-transform:none}`
       + `${F('utility')} .hero .k::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--acc)}${F('utility')} :is(.b1,.b2){border-radius:6px}` },
+  // Elegant-dark owns its colour scheme (Sebin, 12-14, group 10): always a dark scheme, with or without Dark version.
   'elegant-dark': { pairs: ['serif', 'serif-book'], chroma: 0.09, accL: 44, sec: { abs: 85 }, gradients: false, art: ['rings', 'waves'],
-    schemes: { light: ['split', 'cream'], dark: ['contrast', 'deep', 'night'] }, density: 'airy', shapes: 'square, fine lines', buttons: 'square capitals', motif: 'gold hairlines, spaced capitals',
+    schemes: { light: ['contrast', 'deep', 'night'], dark: ['contrast', 'deep', 'night'] }, density: 'airy', shapes: 'square, fine lines', buttons: 'square capitals', motif: 'gold hairlines, spaced capitals',
     css: `${F('elegant-dark')}{--r:0px}${F('elegant-dark')} :is(.k,h3){letter-spacing:.14em;text-transform:uppercase;font-size:14px}${F('elegant-dark')} h2{font-weight:400}`
       + `${F('elegant-dark')} .cd{border:1px solid color-mix(in oklab,var(--sec) 45%,var(--line));background:none}${F('elegant-dark')} .b1{border-radius:0;letter-spacing:.08em;text-transform:uppercase;font-size:14px}`
       + `${F('elegant-dark')} .b2{border-radius:0;border-color:var(--sec)}${F('elegant-dark')} .hero h1{letter-spacing:0}`

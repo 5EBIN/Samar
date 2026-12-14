@@ -2,10 +2,12 @@
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import { art, ART_KINDS } from '@/tools/uigen/art';
-import { choose, compose, fpKey, gates, heroFits, macroPlans, MAX_SHARED, MIN_WORDS, sameOrder, SHAPE, shared, type Assembled } from '@/tools/uigen/compose';
-import { content, exportDoc, featSteps, L, stepsLike, type Content } from '@/tools/uigen/gen';
+import { choose, compose, fpKey, gates, heroFits, isRotation, macroPlans, MAX_ABOUT_FIRST, MAX_SHARED, MIN_WORDS, orderFits, sameOrder, SHAPE, shared, type Assembled } from '@/tools/uigen/compose';
+import { ICON_NODES } from '@/tools/uigen/icon-data';
+import { BLINK_MIN, iconAnchors, iconHints, ICONS, pickIcons } from '@/tools/uigen/icons';
+import { content, exportDoc, features, featSteps, L, stepsLike, type Content } from '@/tools/uigen/gen';
 import {
-  aaAccL, oklchLum,
+  aaAccL, DARK_SCHEMES, oklchLum,
   FAMILY_SPECS, familyFont, GRID_IDS, HERO_IDS, isViolet, lookCss, MACROS, PAIR_IDS, PAIRS, SCHEME_IDS, secColour, VIOLET, type Fingerprint,
 } from '@/tools/uigen/look';
 import { motionCss, REVEALS } from '@/tools/uigen/motion';
@@ -213,7 +215,7 @@ describe('heroes and artwork', () => {
   });
   it('the element tree takes SVG shapes only inside <svg>, with only shape attributes', () => {
     expect(() => toHtml(h('div', null, h('path', { d: 'M0 0' })))).toThrow(/SVG tag outside/);
-    for (const bad of [{ onload: 'x' }, { href: '#a' }, { style: 'fill:red' }, { fill: 'red' }, { d: 'M0 0 url(x)' }])
+    for (const bad of [{ onload: 'x' }, { href: '#a' }, { style: 'fill:red' }, { fill: 'red' }, { d: 'M0 0 url(x)' }, { d: 'M0 0 "x"' }, { d: 'M0 0 e9' }])
       expect(() => toHtml(h('svg', { viewBox: '0 0 4 3' }, h('path', bad as never))), JSON.stringify(bad)).toThrow();
     for (const t of ['script', 'use', 'image', 'foreignObject', 'text', 'a', 'div']) expect(() => toHtml(h('svg', null, h(t, null))), t).toThrow();
     expect(toHtml(h('svg', { viewBox: '0 0 4 3', 'aria-hidden': 'true' }, h('circle', { cx: 1, cy: 1, r: 1, class: 'a0' })))).toBe('<svg viewBox="0 0 4 3" aria-hidden="true"><circle cx="1" cy="1" r="1" class="a0"></circle></svg>');
@@ -339,5 +341,87 @@ describe('contact-sheet fixes (12-14)', () => {
         else expect(s.classList.contains('strip')).toBe(false);
       }
     }
+  });
+});
+
+// Group 10 (Sebin, 2026-12-14): icons, drop cap, short About, numbers, families' schemes and section order.
+describe('generator visual fixes (group 10)', () => {
+  const all = (b: { opts: Options; extra: Parameters<typeof generate>[1] }) => {
+    const g1 = generate(b.opts, b.extra), g2 = generate({ ...b.opts, seed: nextSeed(b.opts.seed) }, b.extra, null, seenWith(new Set(), g1));
+    return [g1, g2];
+  };
+  it('section order: About right after the hero in at most 2 of 6, and no order is another turned round', () => {
+    expect(isRotation(['a', 'b', 'c', 'd'], ['c', 'd', 'a', 'b'])).toBe(true);
+    expect(isRotation(['a', 'b', 'c'], ['a', 'b', 'c'])).toBe(true);
+    expect(isRotation(['a', 'b', 'c', 'd'], ['a', 'c', 'b', 'd'])).toBe(false);
+    expect(isRotation(['a', 'b'], ['a', 'b', 'c'])).toBe(false);
+    for (const b of [CLINIC, CAFE, ...TYPE_IDS.filter(t => sampleFields(t).audience).map(t => ({ opts: { ...DEFAULTS, ...sampleFields(t) }, extra: CLINIC.extra }))]) for (const g of all(b)) {
+      const orders = g.results.map(r => r.order), txt = orders.map(o => o.join(' ')).join('\n');
+      expect(g.results).toHaveLength(6);
+      expect(orders.filter(o => o[0] === 'about').length, txt).toBeLessThanOrEqual(MAX_ABOUT_FIRST);
+      orders.forEach((x, i) => orders.forEach((y, j) => { if (i < j) expect(isRotation(x, y), `${x.join(' ')} / ${y.join(' ')}`).toBe(false); }));
+    }
+  });
+  it('the order rules give way only where a brief has too few orders, never on the clinic and café sheets', () => {
+    for (const b of [CLINIC, CAFE]) for (const g of all(b)) {
+      expect(g.results).toHaveLength(6);
+      g.results.forEach((r, i) => expect(orderFits(g.results.slice(0, i).map(x => x.order), r.order)).toBe(true));
+    }
+  });
+  it('icons: a keyword match per card, all different, or none in the section; never an empty tile', () => {
+    expect(pickIcons(features(CLINIC.opts.features), 'clinic')).toEqual(['clock', 'flask-conical', 'baby', 'house']);
+    expect(pickIcons(features(CAFE.opts.features), 'cafe')).toEqual(['bean', 'wheat', 'volume-x']);
+    expect(pickIcons([['Coffee', 'Espresso.'], ['Mystery', 'Something else.']], 'cafe')).toBeNull();
+    expect(pickIcons([['Coffee', 'Espresso.'], ['Mystery', 'Something else.']], 'cafe', { 'Mystery\nSomething else.': 'gift' })).toEqual(['coffee', 'gift']);
+    expect(pickIcons([['Coffee', ''], ['Espresso', '']], 'cafe')).toBeNull(); // one icon fits both: no repeats
+    for (const n of Object.keys(ICONS)) expect(ICON_NODES[n], n).toBeTruthy();
+    for (const b of [CLINIC, CAFE, ...BRIEFS.map(([, o, x]) => ({ opts: o, extra: x }))]) for (const g of all(b)) for (const r of g.results) {
+      const html = toHtml(r.page.tree);
+      expect(html).not.toMatch(/<i class="ic"><\/i>|<span class="ic"[^>]*><\/span>/);
+      for (const m of html.matchAll(/<span class="ic" aria-hidden="true">(.*?)<\/span>/g)) expect(m[1]).toMatch(/^<svg viewBox="0 0 24 24"/);
+      const doc = exportDoc(g.content, r.page);
+      if (html.includes('class="ic"')) expect(doc).toContain('ISC License');
+    }
+  });
+  it('blink fallback: the nearest icon at 0.35 or more, else none', async () => {
+    const anchors = iconAnchors(), idx = anchors.findIndex(a => a[0] === 'gift');
+    const unit = (i: number, n: number) => { const v = new Float32Array(n); v[i] = 1; return v; };
+    const n = anchors.length + 2;
+    // Fake vectors: the first card points at the gift anchor (cosine 1), the second at nothing (cosine 0).
+    const embed = (t: string[]) => t.map((_, i) => (i < anchors.length ? unit(i, n) : i === anchors.length ? unit(idx, n) : unit(n - 1, n)));
+    const hints = await iconHints([['Mystery', 'One.'], ['Other', 'Two.'], ['Coffee', 'Espresso.']], 'cafe', embed);
+    expect(hints).toEqual({ 'Mystery\nOne.': 'gift', 'Other\nTwo.': null });
+    expect(BLINK_MIN).toBe(0.35);
+  });
+  it('drop cap only on a long About; a short About is a one-line strip', () => {
+    const c0 = content({ ...CLINIC.opts, extra: CLINIC.extra });
+    const f: Fingerprint = { macro: 'editorial-column', family: 'editorial', hero: 'type', grid: 'narrow', pair: 'serif', scheme: 'cream' };
+    // Long enough for three lines in either About layout (about 240 characters beside the heading).
+    const long = 'Families, children and older patients from Al Wasl and Jumeirah, people new to Dubai who need a doctor this week, and anyone whose own GP is away or booked up until next month. We also see visitors on holiday, students away from home, and staff from the offices along the road.';
+    expect(toHtml(compose(f, c0, 7, 175, null)!.page.tree)).not.toContain('abt dc');
+    const lp = compose(f, { ...c0, audience: long }, 7, 175, null)!;
+    expect(toHtml(lp.page.tree)).toContain('class="abt dc"');
+    expect(lp.page.css).toContain('.abt.dc::first-letter');
+    expect(lp.page.css).not.toMatch(/\.abt::first-letter/);
+    const short = toHtml(compose(f, c0, 7, 175, null)!.page.tree);
+    expect(short).toMatch(/<section class="ab[^"]*\bstrip\b/);
+  });
+  it('numbers stay one group: the big-number hero takes them all, or none', () => {
+    const c0 = content({ ...CLINIC.opts, extra: CLINIC.extra });
+    const st = compose({ macro: 'service-list', family: 'minimal', hero: 'stat', grid: 'wide', pair: 'sans', scheme: 'paper' }, c0, 7, 175, null)!;
+    expect(st.cand.key.some(k => k.startsWith('stats:'))).toBe(false);
+    expect(toHtml(st.page.tree).match(/<div class="hsn k(\d)">/)![1]).toBe(String(c0.stats.length));
+    for (const b of [CLINIC, CAFE]) for (const g of all(b)) for (const r of g.results) {
+      const html = toHtml(r.page.tree);
+      expect(+(html.includes('class="hsn') ? 1 : 0) + (html.includes('data-f="stats"') ? 1 : 0)).toBeLessThanOrEqual(1);
+    }
+  });
+  it('Elegant-dark is always dark, with or without Dark version', () => {
+    for (const dark of [false, true]) for (const b of [CLINIC, CAFE]) for (const seed of [1, 7, 99]) {
+      const g = generate({ ...b.opts, style: 'elegant-dark', dark, seed }, b.extra);
+      expect(g.results.length).toBeGreaterThan(0);
+      for (const r of g.results) expect(DARK_SCHEMES.has(r.fp.scheme), r.fp.scheme).toBe(true);
+    }
+    expect(FAMILY_SPECS['elegant-dark'].schemes.light.every(s => DARK_SCHEMES.has(s))).toBe(true);
   });
 });
