@@ -1,0 +1,938 @@
+[
+ {
+  "id": "cafe-01",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-01",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-02",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-02",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-03",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-03",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-04",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-04",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-05",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-05",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-06",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-06",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-07",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-07",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-08",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-08",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-09",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-09",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-10",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-10",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-11",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-11",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-12",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "cafe-12",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-01",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-01",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-02",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-02",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-03",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-03",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-04",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-04",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-05",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-05",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-06",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-06",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-07",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-07",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-08",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-08",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-09",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-09",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-10",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-10",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-11",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-11",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-12",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "clinic-12",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "evil-01",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "evil-01",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "evil-02",
+  "w": 1280,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ },
+ {
+  "id": "evil-02",
+  "w": 390,
+  "react": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "vue": {
+   "domEqual": true,
+   "diffPct": 0
+  },
+  "alerts": {
+   "html": 0,
+   "react": 0,
+   "vue": 0
+  },
+  "firstDomDiff": null
+ }
+]

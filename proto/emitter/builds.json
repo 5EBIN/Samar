@@ -1,0 +1,366 @@
+[
+ {
+  "id": "cafe-01",
+  "fw": "react",
+  "ok": true,
+  "ms": 926,
+  "jsKB": 146
+ },
+ {
+  "id": "cafe-01",
+  "fw": "vue",
+  "ok": true,
+  "ms": 814,
+  "jsKB": 62
+ },
+ {
+  "id": "cafe-02",
+  "fw": "react",
+  "ok": true,
+  "ms": 621,
+  "jsKB": 147
+ },
+ {
+  "id": "cafe-02",
+  "fw": "vue",
+  "ok": true,
+  "ms": 511,
+  "jsKB": 64
+ },
+ {
+  "id": "cafe-03",
+  "fw": "react",
+  "ok": true,
+  "ms": 521,
+  "jsKB": 149
+ },
+ {
+  "id": "cafe-03",
+  "fw": "vue",
+  "ok": true,
+  "ms": 489,
+  "jsKB": 66
+ },
+ {
+  "id": "cafe-04",
+  "fw": "react",
+  "ok": true,
+  "ms": 476,
+  "jsKB": 147
+ },
+ {
+  "id": "cafe-04",
+  "fw": "vue",
+  "ok": true,
+  "ms": 534,
+  "jsKB": 64
+ },
+ {
+  "id": "cafe-05",
+  "fw": "react",
+  "ok": true,
+  "ms": 443,
+  "jsKB": 146
+ },
+ {
+  "id": "cafe-05",
+  "fw": "vue",
+  "ok": true,
+  "ms": 485,
+  "jsKB": 63
+ },
+ {
+  "id": "cafe-06",
+  "fw": "react",
+  "ok": true,
+  "ms": 526,
+  "jsKB": 151
+ },
+ {
+  "id": "cafe-06",
+  "fw": "vue",
+  "ok": true,
+  "ms": 481,
+  "jsKB": 68
+ },
+ {
+  "id": "cafe-07",
+  "fw": "react",
+  "ok": true,
+  "ms": 397,
+  "jsKB": 146
+ },
+ {
+  "id": "cafe-07",
+  "fw": "vue",
+  "ok": true,
+  "ms": 389,
+  "jsKB": 63
+ },
+ {
+  "id": "cafe-08",
+  "fw": "react",
+  "ok": true,
+  "ms": 362,
+  "jsKB": 145
+ },
+ {
+  "id": "cafe-08",
+  "fw": "vue",
+  "ok": true,
+  "ms": 464,
+  "jsKB": 62
+ },
+ {
+  "id": "cafe-09",
+  "fw": "react",
+  "ok": true,
+  "ms": 462,
+  "jsKB": 148
+ },
+ {
+  "id": "cafe-09",
+  "fw": "vue",
+  "ok": true,
+  "ms": 399,
+  "jsKB": 65
+ },
+ {
+  "id": "cafe-10",
+  "fw": "react",
+  "ok": true,
+  "ms": 391,
+  "jsKB": 146
+ },
+ {
+  "id": "cafe-10",
+  "fw": "vue",
+  "ok": true,
+  "ms": 419,
+  "jsKB": 63
+ },
+ {
+  "id": "cafe-11",
+  "fw": "react",
+  "ok": true,
+  "ms": 422,
+  "jsKB": 149
+ },
+ {
+  "id": "cafe-11",
+  "fw": "vue",
+  "ok": true,
+  "ms": 384,
+  "jsKB": 66
+ },
+ {
+  "id": "cafe-12",
+  "fw": "react",
+  "ok": true,
+  "ms": 374,
+  "jsKB": 147
+ },
+ {
+  "id": "cafe-12",
+  "fw": "vue",
+  "ok": true,
+  "ms": 455,
+  "jsKB": 64
+ },
+ {
+  "id": "clinic-01",
+  "fw": "react",
+  "ok": true,
+  "ms": 387,
+  "jsKB": 153
+ },
+ {
+  "id": "clinic-01",
+  "fw": "vue",
+  "ok": true,
+  "ms": 454,
+  "jsKB": 69
+ },
+ {
+  "id": "clinic-02",
+  "fw": "react",
+  "ok": true,
+  "ms": 386,
+  "jsKB": 147
+ },
+ {
+  "id": "clinic-02",
+  "fw": "vue",
+  "ok": true,
+  "ms": 350,
+  "jsKB": 64
+ },
+ {
+  "id": "clinic-03",
+  "fw": "react",
+  "ok": true,
+  "ms": 354,
+  "jsKB": 149
+ },
+ {
+  "id": "clinic-03",
+  "fw": "vue",
+  "ok": true,
+  "ms": 382,
+  "jsKB": 66
+ },
+ {
+  "id": "clinic-04",
+  "fw": "react",
+  "ok": true,
+  "ms": 404,
+  "jsKB": 150
+ },
+ {
+  "id": "clinic-04",
+  "fw": "vue",
+  "ok": true,
+  "ms": 443,
+  "jsKB": 66
+ },
+ {
+  "id": "clinic-05",
+  "fw": "react",
+  "ok": true,
+  "ms": 460,
+  "jsKB": 147
+ },
+ {
+  "id": "clinic-05",
+  "fw": "vue",
+  "ok": true,
+  "ms": 379,
+  "jsKB": 64
+ },
+ {
+  "id": "clinic-06",
+  "fw": "react",
+  "ok": true,
+  "ms": 368,
+  "jsKB": 148
+ },
+ {
+  "id": "clinic-06",
+  "fw": "vue",
+  "ok": true,
+  "ms": 357,
+  "jsKB": 65
+ },
+ {
+  "id": "clinic-07",
+  "fw": "react",
+  "ok": true,
+  "ms": 383,
+  "jsKB": 148
+ },
+ {
+  "id": "clinic-07",
+  "fw": "vue",
+  "ok": true,
+  "ms": 439,
+  "jsKB": 65
+ },
+ {
+  "id": "clinic-08",
+  "fw": "react",
+  "ok": true,
+  "ms": 413,
+  "jsKB": 147
+ },
+ {
+  "id": "clinic-08",
+  "fw": "vue",
+  "ok": true,
+  "ms": 453,
+  "jsKB": 64
+ },
+ {
+  "id": "clinic-09",
+  "fw": "react",
+  "ok": true,
+  "ms": 403,
+  "jsKB": 152
+ },
+ {
+  "id": "clinic-09",
+  "fw": "vue",
+  "ok": true,
+  "ms": 441,
+  "jsKB": 69
+ },
+ {
+  "id": "clinic-10",
+  "fw": "react",
+  "ok": true,
+  "ms": 502,
+  "jsKB": 151
+ },
+ {
+  "id": "clinic-10",
+  "fw": "vue",
+  "ok": true,
+  "ms": 445,
+  "jsKB": 67
+ },
+ {
+  "id": "clinic-11",
+  "fw": "react",
+  "ok": true,
+  "ms": 384,
+  "jsKB": 148
+ },
+ {
+  "id": "clinic-11",
+  "fw": "vue",
+  "ok": true,
+  "ms": 391,
+  "jsKB": 65
+ },
+ {
+  "id": "clinic-12",
+  "fw": "react",
+  "ok": true,
+  "ms": 466,
+  "jsKB": 147
+ },
+ {
+  "id": "clinic-12",
+  "fw": "vue",
+  "ok": true,
+  "ms": 352,
+  "jsKB": 64
+ },
+ {
+  "id": "evil-01",
+  "fw": "react",
+  "ok": true,
+  "ms": 346,
+  "jsKB": 146
+ },
+ {
+  "id": "evil-01",
+  "fw": "vue",
+  "ok": true,
+  "ms": 444,
+  "jsKB": 62
+ },
+ {
+  "id": "evil-02",
+  "fw": "react",
+  "ok": true,
+  "ms": 452,
+  "jsKB": 147
+ },
+ {
+  "id": "evil-02",
+  "fw": "vue",
+  "ok": true,
+  "ms": 344,
+  "jsKB": 64
+ }
+]

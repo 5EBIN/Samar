@@ -1,0 +1,314 @@
+[
+ {
+  "id": "clinic-01",
+  "fp": "Service list · Minimal · Text and picture hero · Heading rail grid · DM Sans medium · Dark hero · about → features → items → questions → reviews → numbers → visit",
+  "parts": 11,
+  "components": 11,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 647,
+   "vue": 516
+  }
+ },
+ {
+  "id": "clinic-02",
+  "fp": "Local card · Minimal · Offer list hero · Wide grid · DM Sans medium · Tinted · visit → reviews → about → features → questions → numbers",
+  "parts": 10,
+  "components": 10,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 515,
+   "vue": 390
+  }
+ },
+ {
+  "id": "clinic-03",
+  "fp": "Poster · Utility-local · Type only hero · Narrow column grid · DM Sans · Paper · numbers → about → features → items → reviews → questions → visit",
+  "parts": 11,
+  "components": 11,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 587,
+   "vue": 458
+  }
+ },
+ {
+  "id": "clinic-04",
+  "fp": "Magazine grid · Swiss · Full picture hero · Two-up grid · Space Grotesk · Paper · reviews → about → features → items → numbers → visit → questions",
+  "parts": 11,
+  "components": 11,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 587,
+   "vue": 461
+  }
+ },
+ {
+  "id": "clinic-05",
+  "fp": "Card stack · Editorial · Info card hero · Narrow column grid · DM Serif Display + Georgia · Cream · about → features → items → reviews → questions → numbers",
+  "parts": 10,
+  "components": 10,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 518,
+   "vue": 395
+  }
+ },
+ {
+  "id": "clinic-06",
+  "fp": "Proof wall · Utility-local · Customer quote hero · Wide grid · DM Sans · Tinted · reviews → numbers → about → features → items → questions → visit",
+  "parts": 11,
+  "components": 11,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 568,
+   "vue": 432
+  }
+ },
+ {
+  "id": "clinic-07",
+  "fp": "Service list · Minimal · Info card hero · Offset grid · DM Sans · Tinted · about → features → items → questions → reviews → numbers",
+  "parts": 10,
+  "components": 10,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 545,
+   "vue": 425
+  }
+ },
+ {
+  "id": "clinic-08",
+  "fp": "Schedule · Utility-local · Badge hero · Heading rail grid · DM Sans · Cream · visit → about → features → items → questions → reviews → numbers",
+  "parts": 11,
+  "components": 11,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 548,
+   "vue": 422
+  }
+ },
+ {
+  "id": "clinic-09",
+  "fp": "Colour bands · Minimal · Full picture hero · Wide grid · DM Sans · Paper · numbers → about → features → reviews → items → questions → visit",
+  "parts": 11,
+  "components": 11,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 649,
+   "vue": 518
+  }
+ },
+ {
+  "id": "clinic-10",
+  "fp": "Card stack · Swiss · Text and picture hero · Wide grid · Space Grotesk · Dark hero · about → features → items → reviews → questions → numbers → visit",
+  "parts": 11,
+  "components": 11,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 615,
+   "vue": 486
+  }
+ },
+ {
+  "id": "clinic-11",
+  "fp": "Proof wall · Minimal · Big number hero · Two-up grid · DM Sans medium · Paper · reviews → about → features → items → questions → visit",
+  "parts": 10,
+  "components": 10,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 575,
+   "vue": 433
+  }
+ },
+ {
+  "id": "clinic-12",
+  "fp": "Local card · Elegant-dark · Offer list hero · Two-up grid · DM Serif Display + DM Sans · Deep colour · visit → reviews → about → features → questions → numbers",
+  "parts": 10,
+  "components": 10,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 517,
+   "vue": 392
+  }
+ },
+ {
+  "id": "cafe-01",
+  "fp": "Menu board · Boutique-warm · Offer list hero · Wide grid · DM Serif Display + DM Sans · Dark hero · reviews → features → about → visit",
+  "parts": 8,
+  "components": 8,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 421,
+   "vue": 322
+  }
+ },
+ {
+  "id": "cafe-02",
+  "fp": "Local card · Organic · Info card hero · Two-up grid · DM Sans medium · Tinted · items → reviews → features → about",
+  "parts": 8,
+  "components": 8,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 447,
+   "vue": 353
+  }
+ },
+ {
+  "id": "cafe-03",
+  "fp": "Split story · Boutique-warm · Text and picture hero · Offset grid · DM Serif Display + Georgia · Cream · about → items → features → reviews → visit",
+  "parts": 9,
+  "components": 9,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 496,
+   "vue": 397
+  }
+ },
+ {
+  "id": "cafe-04",
+  "fp": "Card stack · Playful · Offer list hero · Narrow column grid · DM Sans · Cream · features → reviews → about → visit",
+  "parts": 8,
+  "components": 8,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 445,
+   "vue": 345
+  }
+ },
+ {
+  "id": "cafe-05",
+  "fp": "Editorial column · Organic · Type only hero · Narrow column grid · DM Serif Display + DM Sans · Paper · about → reviews → items → features → visit",
+  "parts": 9,
+  "components": 9,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 457,
+   "vue": 358
+  }
+ },
+ {
+  "id": "cafe-06",
+  "fp": "Magazine grid · Bold · Full picture hero · Two-up grid · DM Sans capitals · Paper · reviews → items → features → about → visit",
+  "parts": 9,
+  "components": 9,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 547,
+   "vue": 450
+  }
+ },
+ {
+  "id": "cafe-07",
+  "fp": "Menu board · Boutique-warm · Badge hero · Heading rail grid · DM Serif Display + Georgia · Tinted · items → reviews → features → about → visit",
+  "parts": 9,
+  "components": 9,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 457,
+   "vue": 358
+  }
+ },
+ {
+  "id": "cafe-08",
+  "fp": "Local card · Playful · Offer list hero · Wide grid · Space Grotesk + DM Sans · Paper · visit → reviews → features → about",
+  "parts": 8,
+  "components": 8,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 416,
+   "vue": 316
+  }
+ },
+ {
+  "id": "cafe-09",
+  "fp": "Split story · Organic · Customer quote hero · Offset grid · DM Sans medium · Paper · about → items → features → reviews → visit",
+  "parts": 9,
+  "components": 9,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 493,
+   "vue": 389
+  }
+ },
+ {
+  "id": "cafe-10",
+  "fp": "Proof wall · Boutique-warm · Type only hero · Two-up grid · DM Serif Display + DM Sans · Tinted · reviews → items → features → about → visit",
+  "parts": 9,
+  "components": 9,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 485,
+   "vue": 374
+  }
+ },
+ {
+  "id": "cafe-11",
+  "fp": "Poster · Organic · Full picture hero · Wide grid · DM Serif Display + DM Sans · Cream · items → features → reviews → about → visit",
+  "parts": 9,
+  "components": 9,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 494,
+   "vue": 394
+  }
+ },
+ {
+  "id": "cafe-12",
+  "fp": "Card stack · Retro · Offer list hero · Wide grid · IBM Plex Mono + DM Sans · Paper · features → reviews → about → visit",
+  "parts": 8,
+  "components": 8,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 445,
+   "vue": 345
+  }
+ },
+ {
+  "id": "evil-01",
+  "fp": "Menu board · Boutique-warm · Offer list hero · Wide grid · DM Serif Display + DM Sans · Dark hero · reviews → features → about → visit",
+  "parts": 8,
+  "components": 8,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 421,
+   "vue": 322
+  }
+ },
+ {
+  "id": "evil-02",
+  "fp": "Local card · Organic · Info card hero · Two-up grid · DM Sans medium · Tinted · items → reviews → features → about",
+  "parts": 8,
+  "components": 8,
+  "dedupHits": 0,
+  "deterministic": true,
+  "lines": {
+   "react": 447,
+   "vue": 353
+  }
+ }
+]
