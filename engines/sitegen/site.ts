@@ -10,12 +10,14 @@
 import { z } from 'zod';
 import { arrange, compose, innerPage, type SiteNav } from './compose';
 import { h, type VNode } from './vdom';
-import { item, p, sec, a, type Content, type Img, type Item, type Page } from './gen';
+import { exportDoc, item, p, sec, a, type Content, type Img, type Item, type Page } from './gen';
 import { designsFor, Options, type Result } from './landing';
 import { PAGE_KINDS, PAGE_SETS, pageName, TEXT_TYPES, textHead, type PageKind, type TextType } from './route';
 import type { Part } from './recipes';
 import { COPY, TYPE_IDS, type TypeId } from './types';
 import { parsePrice, priceLabel } from './price';
+import { ldJson, localBusiness, pageDescription, pageTitle, robots, sitemap } from './seo';
+import { escAttr } from './vdom';
 
 export const MAX_ITEMS = 100;
 /** More than this many products are grouped by tag on the products page (Sebin, 12-15, part 6D). */
@@ -46,6 +48,8 @@ export const SiteIn = z.object({
   off: z.array(z.enum(PAGE_KINDS)).max(7).default([]),
   /** The optional privacy-notice page (a template, marked as not legal advice). */
   privacy: z.boolean().default(false),
+  /** The site's own address, when the user has one: for the sitemap, canonical links and the schema.org record. */
+  url: z.string().max(200).regex(/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:\/[a-z0-9._~\/-]*)?$/i).nullable().default(null),
 }).strict();
 export type SiteIn = z.input<typeof SiteIn>;
 
@@ -211,8 +215,8 @@ export const siteCss = () => '.pg .phd{padding-block:clamp(40px,7cqi,88px) clamp
   + '@container (max-width:760px){.pg .mnav{display:block;flex-shrink:0}.pg .nv .lg{flex:1 1 auto}}@container (max-width:520px){.pg .nv{gap:10px}.pg .nv .nl.r a.lk:first-child{display:none}.pg .nv .b1,.pg .nv .b2{padding:0 14px;font-size:15px}.pg .mnav summary{padding:0 12px}}'
   + '@container (min-width:761px){.pg .st.s2{grid-template-columns:repeat(2,minmax(0,1fr))}}@container (max-width:600px){.pg .mnl .ord{margin-left:0}}';
 
-export type BuiltPage = { slug: string; title: string; kind: SitePage['kind']; page: Page };
-export type Built = { tree: SiteTree; content: Content; home: Result; pages: BuiltPage[] };
+export type BuiltPage = { slug: string; title: string; kind: SitePage['kind']; page: Page; meta: { title: string; description: string } };
+export type Built = { tree: SiteTree; content: Content; home: Result; pages: BuiltPage[]; url: string | null };
 /** Home content: the products page keeps the full list, the home page a teaser of the first few. */
 export function homeContent(c: Content, tree: SiteTree): Content {
   const home = tree.pages[0]!, on = (x: Part) => home.sections.some(s => s.kind === 'part' && s.part === x);
@@ -225,6 +229,33 @@ export function siteDesigns(input: SiteIn, c0: Content, avoid?: ReadonlySet<stri
   const inp = SiteIn.parse(input), c = siteContent(c0, inp.products), tree = planSite(inp, c);
   return { inp, tree, content: c, home: homeContent(c, tree), ...designsFor(homeContent(c, tree), inp.brief, avoid) };
 }
+/** A page's own texts, in the order they show, for its description (part 6G: the user's sentences only). */
+function pageTexts(c: Content, p0: SitePage): string[] {
+  return p0.sections.flatMap(s => {
+    if (s.kind === 'text') return s.lines;
+    if (s.kind === 'products') return c.items.map(x => x.note).filter(Boolean);
+    if (s.kind !== 'part') return [];
+    switch (s.part) {
+      case 'about': return [c.audience];
+      case 'feat': return c.feats.map(f => f[1]);
+      case 'faq': return c.faqs.map(f => f[1]);
+      case 'items': return c.items.map(x => x.note).filter(Boolean);
+      case 'visit': return [c.address, c.area].filter(Boolean);
+      default: return [];
+    }
+  });
+}
+export function pageMeta(c: Content, p0: SitePage) {
+  return { title: pageTitle(c, p0.kind === 'home' ? null : p0.title), description: p0.kind === 'home' ? pageDescription(c, [c.sub, ...pageTexts(c, p0)]) : pageDescription(c, pageTexts(c, p0)) };
+}
+/** One page as a file: its own title and description, canonical link and (home page) the schema.org record. */
+export function siteDoc(b: Built, pg: BuiltPage, fontFaces = ''): string {
+  const canon = b.url ? `<link rel="canonical" href="${escAttr(b.url.replace(/\/+$/, '') + '/' + (pg.slug === 'index' ? '' : pg.slug + '.html'))}">` : '';
+  const ld = pg.kind === 'home' ? `<script type="application/ld+json">${ldJson(localBusiness(b.content, b.url))}</script>` : '';
+  return exportDoc(b.content, pg.page, fontFaces, { ...pg.meta, extra: canon + ld });
+}
+/** The site's extra files: robots.txt always, sitemap.xml with the site's address. */
+export const siteFiles = (b: Built): Record<string, string> => ({ 'robots.txt': robots(b.url), ...(b.url ? { 'sitemap.xml': sitemap(b.url, b.pages.map(p0 => `${p0.slug}.html`)) } : {}) });
 /** The home page's list of products links to the products page when that page holds more (part 6D). */
 function withTeaserLink(t: VNode, c: Content, tree: SiteTree): VNode {
   const pp = tree.pages.find(p0 => p0.sections.some(s => s.kind === 'products'));
@@ -257,11 +288,12 @@ export function renderSite(d: ReturnType<typeof siteDesigns>, pick: number): Bui
   const css = home.page.css + siteCss();
   const homeV: Partial<Record<string, string>> = Object.fromEntries(r.a.middle.map(m => [m.kind, m.v]));
   const pages: BuiltPage[] = tree.pages.map(p0 => {
-    if (p0.kind === 'home') return { slug: p0.slug, title: p0.title, kind: p0.kind, page: { ...home.page, css, tree: withTeaserLink(home.page.tree, c, tree) } };
+    const meta = pageMeta(c, p0);
+    if (p0.kind === 'home') return { slug: p0.slug, title: p0.title, kind: p0.kind, meta, page: { ...home.page, css, tree: withTeaserLink(home.page.tree, c, tree) } };
     const parts = p0.sections.flatMap(s => (s.kind === 'part' ? [s.part as Part] : []));
     const pg = innerPage(r.fp, home.page, r.a.cta.v, c, seed, site(p0.slug), p0.title, p0.lead, parts, homeV, own(p0));
-    return { slug: p0.slug, title: p0.title, kind: p0.kind, page: { ...pg, css } };
+    return { slug: p0.slug, title: p0.title, kind: p0.kind, meta, page: { ...pg, css } };
   });
-  return { tree, content: c, home: r, pages };
+  return { tree, content: c, home: r, pages, url: d.inp.url };
 }
 export type { Img };
