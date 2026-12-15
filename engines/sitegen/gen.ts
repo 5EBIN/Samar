@@ -106,7 +106,9 @@ export const imageSlot = (c: Content, at: keyof typeof SLOT) => {
 };
 
 /** What a section knows of the page: its kinds in order, and where the two buttons lead. */
-export type Ctx = { kinds: Kind[]; h1: string | null; h2: string | null; /** The generator's nav button (never truncated). */ nb?: boolean };
+export type Ctx = { kinds: Kind[]; h1: string | null; h2: string | null; /** The generator's nav button (never truncated). */ nb?: boolean;
+  /** Website maker (group 11): links to the site's pages, in nav order, and the page shown; without it, links go to
+   * the page's own sections as before. */ nav?: [string, string][]; here?: string };
 export type Variant = { f: string; d?: number; img?: number; dark?: number; acc?: number; need?(c: Content): boolean; h(c: Content, x: Ctx): VNode };
 export type Kind = 'nav' | 'hero' | 'logos' | 'about' | 'feat' | 'items' | 'gallery' | 'stats' | 'quote' | 'price' | 'faq' | 'visit' | 'cta' | 'foot';
 export const a = (cls: string | null, text: string, href?: string | null) => h('a', { class: cls, href: href ?? null }, text);
@@ -138,10 +140,11 @@ const featNav = (c: Content) => (featSteps(c) ? 'How it works' : c.type ? RECIPE
 /** Section ids, for the nav, the footer and the buttons. */
 export const SEC_ID: Partial<Record<Kind, string>> = { about: 'about', feat: 'features', items: 'services', gallery: 'photos', quote: 'reviews', price: 'pricing', faq: 'questions', visit: 'visit' };
 const linkName = (k: Kind, c: Content) => (k === 'items' ? COPY.itemsNav(c.type) : k === 'visit' ? COPY.visitNav(c.type) : k === 'feat' ? featNav(c) : LINK[k]!);
-const links = (x: Ctx, c: Content) => [...new Set(x.kinds.filter(k => LINK[k]))].map(k => a(null, linkName(k, c), '#' + SEC_ID[k]));
-const navLinks = (c: Content, x: Ctx, n: number, cls = 'nl') => { const l = links(x, c).slice(0, n); return l.length ? h('span', { class: cls }, l) : null; };
+const links = (x: Ctx, c: Content) => (x.nav ? x.nav.map(([l, u]) => h('a', { href: u, 'aria-current': u === x.here ? 'page' : null }, l))
+  : [...new Set(x.kinds.filter(k => LINK[k]))].map(k => a(null, linkName(k, c), '#' + SEC_ID[k])));
+const navLinks = (c: Content, x: Ctx, n: number, cls = 'nl') => { const l = links(x, c).slice(0, x.nav ? 6 : n); return l.length ? h('span', { class: cls }, l) : null; };
 /** The name, with the logo before it when the brief has one. */
-const brand = (c: Content) => h('b', { class: 'lg' }, c.logo ? h('img', { class: 'lgi', src: c.logo.src, alt: '', width: c.logo.w, height: c.logo.h }) : null, c.name);
+const brand = (c: Content, x?: Ctx) => h(x?.nav ? 'a' : 'b', { class: 'lg', href: x?.nav ? 'index.html' : null }, c.logo ? h('img', { class: 'lgi', src: c.logo.src, alt: '', width: c.logo.w, height: c.logo.h }) : null, c.name);
 export const hasHero = (c: Content) => [c.area ? h('p', { class: 'k' }, c.area) : null, h('h1', null, c.tag), p('lead', c.sub)];
 export const hoursT = (c: Content) => (c.hours.length ? h('div', null, h('h3', null, 'Opening hours'), h('table', { class: 'hrs' }, h('tbody', null, c.hours.map(([d, t]) => h('tr', null, h('td', { colspan: t ? null : 2 }, d), t ? h('td', null, t) : null))))) : null);
 export const findT = (c: Content) => (c.area || c.address ? h('div', null, h('h3', null, 'Find us'), p(null, c.address || c.area)) : null);
@@ -156,9 +159,9 @@ const itemList = (c: Content, cls: string) => h('ul', { class: cls }, c.items.ma
  * content the variant cannot do without. Headings are the brief's own words or neutral ones (Sebin, 2026-12-13). */
 export const L: Record<Kind, Record<string, Variant>> = {
   nav: {
-    bar: { f: 'ceb', h: (c, x) => h('nav', { class: 'nv' }, brand(c), navLinks(c, x, 3), (x.nb ? NB(c, x) : B1(c, x))) },
-    split: { f: 'e', h: (c, x) => h('nav', { class: 'nv' }, navLinks(c, x, 2) ?? h('span', { class: 'nl' }), brand(c), h('span', { class: 'nl r' }, c.cta2 ? a('lk', c.cta2, x.h2) : null, (x.nb ? NB(c, x, 'b2') : B1(c, x, 'b2')))) },
-    pill: { f: 'b', h: (c, x) => h('nav', { class: 'nv pill' }, brand(c), navLinks(c, x, 3), (x.nb ? NB(c, x) : B1(c, x))) },
+    bar: { f: 'ceb', h: (c, x) => h('nav', { class: 'nv' }, brand(c, x), navLinks(c, x, 3), (x.nb ? NB(c, x) : B1(c, x))) },
+    split: { f: 'e', h: (c, x) => h('nav', { class: 'nv' }, navLinks(c, x, 2) ?? h('span', { class: 'nl' }), brand(c, x), h('span', { class: 'nl r' }, c.cta2 ? a('lk', c.cta2, x.h2) : null, (x.nb ? NB(c, x, 'b2') : B1(c, x, 'b2')))) },
+    pill: { f: 'b', h: (c, x) => h('nav', { class: 'nv pill' }, brand(c, x), navLinks(c, x, 3), (x.nb ? NB(c, x) : B1(c, x))) },
   },
   hero: {
     split: { f: 'cb', d: 2, img: 1, h: (c, x) => sec('hero split', h('div', null, ...hasHero(c), acts(B1(c, x), b2(c, x))), imageSlot(c, 'split')) },
@@ -229,7 +232,7 @@ export const L: Record<Kind, Record<string, Variant>> = {
   },
   foot: {
     cols: { f: 'ceb', h: (c, x) => h('footer', null, h('div', null, brand(c), p(null, c.sub ? `${c.sub.split('.')[0]}.` : '')),
-      links(x, c).length ? h('div', null, h('b', null, 'On this page'), links(x, c)) : null,
+      links(x, c).length ? h('div', null, h('b', null, x.nav ? 'Pages' : 'On this page'), links(x, c)) : null,
       h('div', null, h('b', null, 'Next step'), a(null, c.cta, x.h1), c.cta2 ? a(null, c.cta2, x.h2) : null),
       c.social.length ? h('div', null, h('b', null, 'Follow'), c.social.map(([l, u]) => a(null, l, u))) : null,
       h('small', null, `© ${c.name}`)) },

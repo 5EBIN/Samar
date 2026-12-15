@@ -275,7 +275,7 @@ export function arrange(fp: Fingerprint, c: Content, seed: number, set: readonly
 }
 
 /** Builds one page for a fingerprint. `hue` is the accent hue; `chroma` the user's own colour's, if given. */
-export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, chroma: number | null, pre?: ReturnType<typeof arrange>): { cand: Candidate; page: Page; a: Assembled } | null {
+export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, chroma: number | null, pre?: ReturnType<typeof arrange>, site?: SiteNav): { cand: Candidate; page: Page; a: Assembled } | null {
   // `pre`: the arrangement for this fingerprint, brief and seed, when the caller has already made it.
   const ar = pre !== undefined ? pre : arrange(fp, c, seed);
   if (!ar) return null;
@@ -285,29 +285,9 @@ export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, 
   const c2 = rest(c, fp.hero);
   const kinds: Kind[] = ['nav', 'hero', ...ar.plan, 'cta', 'foot'];
   const tk = fp.hero === 'card' ? [...kinds, 'visit' as Kind] : kinds;
-  const x: Ctx = { kinds: tk, ...targets(c, tk), nb: true };
+  const x: Ctx = { kinds: tk, ...targets(c, tk), nb: true, ...siteCtx(site, c, tk) };
   const get = (k: Kind, v: string) => (L[k][v] ?? EXTRA[k]![v])!;
-  const two = m.body === 'tiles' || fp.grid === 'duo';
-  const alt = ['bands', 'zig', 'board', 'wall'].includes(m.body);
-  const short = ar.picks.map(([k, v]) => two && SHORT.has(`${k}:${v}`));
-  const pair = short.map(() => '');
-  for (let i = 0; i + 1 < short.length; i++) if (short[i] && short[i + 1] && !pair[i]) { pair[i] = ' t2 t2a'; pair[i + 1] = ' t2 t2b'; i++; }
-  const mids = ar.picks.map(([k, v], i) => {
-    const n = get(k, v).h(c2, x), id = SEC_ID[k];
-    if (id) n.attrs.id = id;
-    n.attrs['data-f'] = FIELD[k as Part]; n.attrs['data-sec'] = secType(k as Part, c2);
-    // A drop cap only on a paragraph of three lines or more (Sebin, 12-14, group 10): about 50 characters fit a line
-    // of the big about text at desktop width (40ch at 32px), 70 beside the heading; at 390 lines only get shorter.
-    if (k === 'about') for (const ch of n.children) if (ch && typeof ch === 'object' && !Array.isArray(ch) && ch.attrs.class === 'abt'
-      && c2.audience.length >= 3.4 * (v === 'split' ? 70 : 50)) ch.attrs.class = 'abt dc';
-    // A section under MIN_WORDS words is a compact strip, one column (Sebin, 12-14): no half-empty two-column block.
-    const thin = words(n) < MIN_WORDS;
-    const cls = thin ? String(n.attrs.class ?? '').replace(/\b(?:two|t2[ab]?)\b/g, '') : String(n.attrs.class ?? '');
-    const extra = ' mid' + (alt && i % 2 ? ' bg2' : '') + (m.body === 'zig' && i % 2 ? ' zg' : '') + (thin ? ' strip' : pair[i])
-      + (!thin && fp.grid === 'rail' && !OWN_GRID.test(cls) && (n.children[0] as VNode | undefined)?.tag === 'h2' ? ' rl' : '');
-    n.attrs.class = (cls + extra).replace(/\s+/g, ' ').trim();
-    return n;
-  });
+  const mids = middles(fp, ar.picks.map(([k, v]) => ({ k, v, n: get(k, v).h(c2, x) })), c2);
   const heroSeed = `${fpKey(fp)}|${c.name}|${seed}`;
   const nav = L.nav[NAV[fp.family]]!.h(c, x), hero = heroNode(fp, c, x, heroSeed);
   const cta = get('cta', ar.cta).h(c, x), foot = L.foot.cols!.h(c, x);
@@ -323,6 +303,89 @@ export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, 
     page: { css: pageCss, tree: h('div', { class: root }, nav, hero, ...mids, cta, foot), t, F, sc, fam, dark, motion: fp.family, fp },
     a: ar.a,
   };
+}
+
+/** The middle sections' marks, shared by the landing page and every page of a site: the section id, its field and
+ * type, the drop cap, thin sections as strips, alternate bands, two short sections side by side, the heading rail. */
+export type Mid = { k: Kind | 'x'; v: string; n: VNode; f?: string; t?: string };
+export function middles(fp: Fingerprint, xs: Mid[], c2: Content): VNode[] {
+  const m = MACROS[fp.macro];
+  const two = m.body === 'tiles' || fp.grid === 'duo';
+  const alt = ['bands', 'zig', 'board', 'wall'].includes(m.body);
+  const short = xs.map(({ k, v }) => two && SHORT.has(`${k}:${v}`));
+  const pair = short.map(() => '');
+  for (let i = 0; i + 1 < short.length; i++) if (short[i] && short[i + 1] && !pair[i]) { pair[i] = ' t2 t2a'; pair[i + 1] = ' t2 t2b'; i++; }
+  return xs.map(({ k, v, n, f, t }, i) => {
+    const id = k === 'x' ? null : SEC_ID[k];
+    if (id) n.attrs.id = id;
+    n.attrs['data-f'] = k === 'x' ? f : FIELD[k as Part]; n.attrs['data-sec'] = k === 'x' ? t : secType(k as Part, c2);
+    // A drop cap only on a paragraph of three lines or more (Sebin, 12-14, group 10): about 50 characters fit a line
+    // of the big about text at desktop width (40ch at 32px), 70 beside the heading; at 390 lines only get shorter.
+    if (k === 'about') for (const ch of n.children) if (ch && typeof ch === 'object' && !Array.isArray(ch) && ch.attrs.class === 'abt'
+      && c2.audience.length >= 3.4 * (v === 'split' ? 70 : 50)) ch.attrs.class = 'abt dc';
+    // A section under MIN_WORDS words is a compact strip, one column (Sebin, 12-14): no half-empty two-column block.
+    const thin = words(n) < MIN_WORDS;
+    const cls = thin ? String(n.attrs.class ?? '').replace(/\b(?:two|t2[ab]?)\b/g, '') : String(n.attrs.class ?? '');
+    const extra = ' mid' + (alt && i % 2 ? ' bg2' : '') + (m.body === 'zig' && i % 2 ? ' zg' : '') + (thin ? ' strip' : pair[i])
+      + (!thin && fp.grid === 'rail' && !OWN_GRID.test(cls) && (n.children[0] as VNode | undefined)?.tag === 'h2' ? ' rl' : '');
+    n.attrs.class = (cls + extra).replace(/\s+/g, ' ').trim();
+    return n;
+  });
+}
+
+// ---- Website maker pages (group 11, part 6B). Same look as the picked home page; the composer's rules pick each
+// section's variant (the home page's own where it has that section). No model takes part (standing rule).
+/** Links to the site's pages and the page shown; `at` maps a section id to the page file that holds it, so a button
+ * that leads to a section on another page links there. */
+export type SiteNav = { nav: [string, string][]; here: string; at: Partial<Record<string, string>> };
+function siteCtx(site: SiteNav | undefined, c: Content, kinds: Kind[]): Partial<Ctx> {
+  if (!site) return {};
+  const t = targets(c, [...kinds, ...(['visit', 'price'] as Kind[]).filter(k => site.at[SEC_ID[k]!])]);
+  const fix = (u: string | null) => (u?.startsWith('#') && !kinds.includes(u === '#visit' ? 'visit' : 'price') ? (site.at[u.slice(1)] ? `${site.at[u.slice(1)]}${u}` : null) : u);
+  return { nav: site.nav, here: site.here, h1: fix(t.h1), h2: fix(t.h2) };
+}
+/** Variants for an inner page's sections: the home page's where it used that kind, else the composer's preferences
+ * for the shape and family, with the gates' neighbour rules (no two same shapes or dark bands in a row, one card grid). */
+export function innerVariants(fp: Fingerprint, kinds: Part[], c: Content, seed: number, home: Partial<Record<string, string>>): string[] | null {
+  const m = MACROS[fp.macro], r = rng(`${seed}|${fpKey(fp)}|inner|${kinds.join(',')}`);
+  const pref = [...BODY_PREF[m.body], ...FAM_PREF[fp.family]];
+  const score = (key: string) => { const i = pref.indexOf(key); return (i < 0 ? 0 : 10 - Math.min(i, 9)) + r() * 3; };
+  const opts = kinds.map(k => {
+    const all = variants(k).filter(([, vr]) => !vr.need || vr.need(c)).map(([v, vr]) => ({ v, vr, s: score(`${k}:${v}`) + (home[k] === v ? 100 : 0) }));
+    return all.sort((x, y) => y.s - x.s);
+  });
+  if (opts.some(o => !o.length)) return null;
+  const pick: { v: string; shape: string; dark: boolean }[] = [];
+  const dfs = (i: number, cards: number): boolean => {
+    if (i === kinds.length) return true;
+    for (const o of opts[i]!) {
+      const shape = SHAPE[`${kinds[i]}:${o.v}`]!, dark = !!(o.vr.dark || o.vr.acc);
+      if (shape === 'cards' && cards) continue;
+      if (i > 0 && (pick[i - 1]!.shape === shape || (pick[i - 1]!.dark && dark))) continue;
+      pick.push({ v: o.v, shape, dark });
+      if (dfs(i + 1, cards + (shape === 'cards' ? 1 : 0))) return true;
+      pick.pop();
+    }
+    return false;
+  };
+  // With every combination ruled out, each kind keeps its best variant (a page of one long list has no neighbours).
+  return dfs(0, 0) ? pick.map(x => x.v) : opts.map(o => o[0]!.v);
+}
+/** One inner page: the home page's nav, a page heading, the given sections, the home page's closing band and footer.
+ * `own` are sections the Website maker builds itself (text, products, form), placed after the composer's ones. */
+export function innerPage(fp: Fingerprint, home: Page, homeCta: string, c: Content, seed: number, site: SiteNav, title: string, lead: string,
+  parts: Part[], homeV: Partial<Record<string, string>>, own: { at: number; n: VNode; f: string; t: string }[]): Page {
+  const kinds: Kind[] = ['nav', ...parts, 'cta', 'foot'];
+  const x: Ctx = { kinds, ...targets(c, kinds), nb: true, ...siteCtx(site, c, kinds) };
+  const vs = innerVariants(fp, parts, c, seed, homeV) ?? [];
+  const get = (k: Kind, v: string) => (L[k][v] ?? EXTRA[k]![v])!;
+  const list: Mid[] = parts.map((k, i) => ({ k, v: vs[i]!, n: get(k, vs[i]!).h(c, x) }));
+  for (const o of own) list.splice(Math.min(o.at, list.length), 0, { k: 'x', v: 'own', n: o.n, f: o.f, t: o.t });
+  const mids = middles(fp, list, c);
+  const head = sec('hero phd', h('h1', null, title), p('lead', lead));
+  const root = String(home.tree.attrs.class ?? 'pg');
+  const nav = L.nav[NAV[fp.family]]!.h(c, x), cta = get('cta', homeCta).h(c, x), foot = L.foot.cols!.h(c, x);
+  return { ...home, tree: h('div', { class: root }, nav, head, ...mids, cta, foot) };
 }
 
 // ---- Choosing six fingerprints.
