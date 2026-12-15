@@ -22,13 +22,17 @@ export type Content = {
   plans: [string, string, string, string[]][]; faqs: [string, string][]; logos: string[]; img: Img | null;
   /** The fuller brief (Sebin, 2026-12-13, group 2). Every field may be empty; an empty one adds nothing to the page. */
   type: TypeId | null; area: string; hours: [string, string][]; phone: { show: string; tel: string } | null; email: string | null;
-  address: string; items: [string, string, string][]; audience: string; tone: Tone; logo: Img | null; gallery: Img[];
+  address: string; items: Item[]; audience: string; tone: Tone; logo: Img | null; gallery: Img[];
   social: [string, string][]; langs: string[];
   /** What the brief gave that was left out, and why ("phone: not a phone number"). */
   left: string[];
   /** One icon per feature (icons.ts), or none at all when any feature has no fitting icon. */
   icons?: string[] | null;
 };
+/** A product or service (Sebin, 2026-12-15, group 11 part 6D). The landing page uses name, price and note; the
+ * Website maker also shows the picture, groups by tag and links each item to an order route. */
+export type Item = { name: string; price: string; note: string; img?: Img | null; tag?: string; order?: string };
+export const item = (name: string, price = '', note = ''): Item => ({ name, price, note });
 export type FamilyId = 'clean' | 'editorial' | 'bold';
 export type Goal = 'sell' | 'lead' | 'visit' | 'book';
 export type Family = { n: string; hd: string; bd: string; r: number; hw: number; ls: string; ui?: string };
@@ -146,7 +150,7 @@ export const contactT = (c: Content) => (c.phone || c.email || c.langs.length ? 
   c.langs.length ? p('sm', `We speak ${andList(c.langs)}.`) : null) : null);
 export const visitBlocks = (c: Content) => [hoursT(c), findT(c), contactT(c)].filter(Boolean);
 const photo = (c: Content, im: Img, i: number) => h('img', { class: 'ph', src: im.src, alt: im.alt || `${c.name}, photo ${i + 1}`, width: im.w, height: im.h });
-const itemList = (c: Content, cls: string) => h('ul', { class: cls }, c.items.map(([n, pr, no]) => h('li', null, h('span', { class: 'mnn' }, n, no ? h('small', null, no) : null), h('i', { class: 'ld' }), pr ? h('b', null, pr) : null)));
+const itemList = (c: Content, cls: string) => h('ul', { class: cls }, c.items.map(({ name: n, price: pr, note: no }) => h('li', null, h('span', { class: 'mnn' }, n, no ? h('small', null, no) : null), h('i', { class: 'ld' }), pr ? h('b', null, pr) : null)));
 
 /** Section library: kind → variants. f: families (c, e, b); d: density 1–3; dark/acc: a coloured band; need: the
  * content the variant cannot do without. Headings are the brief's own words or neutral ones (Sebin, 2026-12-13). */
@@ -187,7 +191,7 @@ export const L: Record<Kind, Record<string, Variant>> = {
     menu: { f: 'ce', d: 2, h: (c, x) => sec('mn', h('h2', null, COPY.itemsHead(c.type)), itemList(c, 'mnl')) },
     cols: { f: 'eb', d: 2, need: c => c.items.length >= 4, h: (c, x) => sec('mn', h('h2', null, COPY.itemsHead(c.type)), itemList(c, 'mnl c2l')) },
     cards: { f: 'cb', d: 3, need: c => c.items.length >= 2 && c.items.length <= 9, h: (c, x) => sec(null, h('h2', null, COPY.itemsHead(c.type)),
-      h('div', { class: `g c${cols(c.items.length)}` }, c.items.map(([n, pr, no]) => h('div', { class: 'cd' }, h('h3', null, n), pr ? h('p', { class: 'pr' }, pr) : null, p(null, no))))) },
+      h('div', { class: `g c${cols(c.items.length)}` }, c.items.map(({ name: n, price: pr, note: no }) => h('div', { class: 'cd' }, h('h3', null, n), pr ? h('p', { class: 'pr' }, pr) : null, p(null, no))))) },
   },
   gallery: {
     grid: { f: 'ceb', d: 2, h: (c, x) => sec(`gl k${Math.min(c.gallery.length, 4)}`, c.gallery.map((im, i) => photo(c, im, i + 1))) },
@@ -495,7 +499,7 @@ export function toCsv(c: Content): string {
   r.push(['brand', 'type', c.type ?? ''], ['brand', 'area', c.area], ['brand', 'audience', c.audience], ['brand', 'tone', c.tone === 'auto' ? '' : c.tone],
     ['brand', 'languages', c.langs.join(', ')], ['contact', 'phone', c.phone?.show ?? ''], ['contact', 'email', c.email ?? ''], ['contact', 'address', c.address]);
   c.hours.forEach((x, i) => r.push([`hours ${i + 1}`, 'days', x[0]], [`hours ${i + 1}`, 'time', x[1]]));
-  c.items.forEach((x, i) => r.push([`item ${i + 1}`, 'name', x[0]], [`item ${i + 1}`, 'price', x[1]], [`item ${i + 1}`, 'note', x[2]]));
+  c.items.forEach((x, i) => r.push([`item ${i + 1}`, 'name', x.name], [`item ${i + 1}`, 'price', x.price], [`item ${i + 1}`, 'note', x.note]));
   c.social.forEach((x, i) => r.push([`social ${i + 1}`, 'name', x[0]], [`social ${i + 1}`, 'url', x[1]]));
   return r.map(x => x.map(csvCell).join(',')).join('\n') + '\n';
 }
@@ -587,7 +591,7 @@ export function content(b: Brief): Content {
     logos: (x?.logos ?? []).filter(l => l.trim()).slice(0, 12),
     img: photos[0] ?? null,
     type: b.type ?? null, area: clip(b.area ?? '', 80), hours: parseHours(b.hours ?? ''), phone, email, address: clip(b.address ?? '', 200),
-    items: parseItems(b.items ?? ''), audience: clip(b.audience ?? ''), tone: b.tone ?? 'auto', logo: b.logo ?? null,
+    items: parseItems(b.items ?? '').map(([n, pr, no]) => item(n, pr, no)), audience: clip(b.audience ?? ''), tone: b.tone ?? 'auto', logo: b.logo ?? null,
     gallery: photos.slice(1), social: social.v, langs: parseLangs(b.langs ?? ''), left,
   };
 }

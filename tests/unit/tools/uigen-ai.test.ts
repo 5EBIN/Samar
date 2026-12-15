@@ -88,7 +88,7 @@ describe('applying the answer: words from the chatbot, facts from you', () => {
     expect(r.note).toBe('Used from the answer: name, headline, description, button, 3 features, 2 service notes and 1 question.');
     // The page carries the new words and the user's facts.
     const g = generate(r.opts, r.extra);
-    expect(g.content).toMatchObject({ tag: 'Coffee and calm by the sea', items: [['Flat white', '18', 'Double shot with steamed milk'], ['Croissant', '12', 'Baked here each morning']] });
+    expect(g.content).toMatchObject({ tag: 'Coffee and calm by the sea', items: [{ name: 'Flat white', price: '18', note: 'Double shot with steamed milk' }, { name: 'Croissant', price: '12', note: 'Baked here each morning' }] });
     expect(g.content.faqs).toHaveLength(1);
   });
   it('leaves out facts a chatbot would make up, and keeps the ones you gave', () => {

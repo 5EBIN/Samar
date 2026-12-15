@@ -141,7 +141,7 @@ function heroNode(fp: Fingerprint, c: Content, x: Ctx, seed: string): VNode {
     case 'card': return sec('hero hcd', h('div', null, ...text()), h('div', { class: 'hcard', id: 'visit' }, h('h3', null, c.area || 'Visit us'),
       c.hours.length ? h('dl', null, c.hours.slice(0, 5).flatMap(([d, t]) => [h('dt', null, d), h('dd', null, t || '')])) : null,
       c.address ? h('p', null, c.address) : null, c.phone ? h('p', null, a('tl', c.phone.show, 'tel:' + c.phone.tel)) : null));
-    case 'offer': return sec('hero hof', h('div', null, ...text()), h('ul', { class: 'hol' }, c.items.slice(0, offerN(c)).map(([n, pr]) => h('li', null, n, pr ? h('span', null, pr) : null))));
+    case 'offer': return sec('hero hof', h('div', null, ...text()), h('ul', { class: 'hol' }, c.items.slice(0, offerN(c)).map(({ name: n, price: pr }) => h('li', null, n, pr ? h('span', null, pr) : null))));
     case 'stamp': return sec('hero hsp', h('div', { class: 'stmp' }, c.area || c.name), ...hasHero(c).slice(1), acts(B1(c, x), b2(c, x)), band);
   }
 }

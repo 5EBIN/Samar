@@ -163,11 +163,11 @@ describe('heroes and artwork', () => {
   });
   it('the offer hero never leaves a section with a single item (contact sheet, 12-13)', () => {
     const cafe = content({ ...CAFE.opts, extra: CAFE.extra });
-    const five = cafe.items.slice(0, 5), six = [...five, ['Cold brew', 'AED 22', ''] as (typeof five)[number]];
+    const five = cafe.items.slice(0, 5), six = [...five, { name: 'Cold brew', price: 'AED 22', note: '' }];
     expect(five).toHaveLength(5);
     const hof = (items: typeof five) => {
       const out = toHtml(compose({ ...fp('offer', 'menu-board'), family: 'boutique', pair: 'serif' }, { ...cafe, items }, 7, 45, null)!.page.tree);
-      return { inHero: (out.match(/<ul class="hol">.*?<\/ul>/)?.[0].match(/<li>/g) ?? []).length, total: items.filter(([n]) => out.includes(`>${n}<`)).length };
+      return { inHero: (out.match(/<ul class="hol">.*?<\/ul>/)?.[0].match(/<li>/g) ?? []).length, total: items.filter(({ name: n }) => out.includes(`>${n}<`)).length };
     };
     expect(hof(five)).toEqual({ inHero: 5, total: 5 });
     expect(hof(six)).toEqual({ inHero: 4, total: 6 });
