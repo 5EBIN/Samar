@@ -1,3 +1,4 @@
+import { getEncoding } from 'js-tiktoken';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -79,7 +80,9 @@ describe('Filling a template', () => {
 describe('Token counter', () => {
   it('gives the generic estimate with its range (HANDOFF §6.2)', () => {
     const c = count(SAMPLE);
-    expect(c.lo).toBe(Math.ceil(SAMPLE.length / 4));
+    // The low end is an o200k-style count (group 11; was characters ÷ 4): within 10% of the real o200k tokenizer.
+    const o = getEncoding('o200k_base').encode(SAMPLE).length;
+    expect(Math.abs(c.lo - o) / o).toBeLessThanOrEqual(0.1);
     expect(c.gen).toBe(Math.round(c.lo * Math.sqrt(1.59)));
     expect(c.hi).toBe(Math.round(c.lo * 1.59));
     expect([c.code, c.words, c.chars]).toEqual([false, 32, SAMPLE.length]);
@@ -88,8 +91,9 @@ describe('Token counter', () => {
     expect(count('')).toMatchObject({ gen: 0, lo: 0, hi: 0, words: 0 });
   });
   it('reports through the pipeline and refuses text too long for the tab', async () => {
-    const r = await tokens.pipeline(nodeCtx, [], { text: 'abcd efgh' });
-    expect(r.message).toBe('About 4 tokens (likely 3 to 5).');
+    // o200k: 7 tokens.
+    const r = await tokens.pipeline(nodeCtx, [], { text: 'We open at seven every day.' });
+    expect(r.message).toBe('About 9 tokens (likely 7 to 11).');
     expect(() => count('x'.repeat(MAX_CHARS + 1))).toThrow('too long');
   });
 });

@@ -12,3 +12,8 @@ declare module '/vendor/@jsquash/*' {
   const value: unknown;
   export default value;
 }
+// onnxruntime-web's CPU build (engines/bgmask); typed there by hand.
+declare module '/vendor/onnxruntime-web/*' {
+  const m: unknown;
+  export default m;
+}

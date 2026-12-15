@@ -20,6 +20,8 @@ export type CanvasInput =
    *  or from raw 8-bit samples (1 channel grey or 3 channels RGB, as a PDF stores them). For PDF image downsampling. */
   /** RGBA pixels at width × height. Colours are kept as stored (a PDF image's colour space is the PDF's business) unless
    *  srgb is set, which applies the image's own colour profile as display does; background fills under transparent pixels. */
+  /** An image file from RGBA pixels (the background remover's cut-out): PNG keeps the transparency; JPEG lays it on background. */
+  | { op: 'fromRgba'; rgba: Uint8Array; width: number; height: number; type: 'image/png' | 'image/jpeg'; quality?: number; background?: string }
   | { op: 'resample'; image?: ArrayBuffer; raw?: { data: Uint8Array; width: number; height: number; channels: 1 | 3 }; width: number; height: number; srgb?: boolean; background?: string };
 /** A box to hide, in image pixels: x, y, width, height and how it is hidden. */
 export type Box = [number, number, number, number, BoxMode];
@@ -206,6 +208,20 @@ export const canvasEngine: Engine<CanvasInput, CanvasOutput> = {
         const bytes = new Uint8Array(x.getImageData(0, 0, w, h).data.buffer);
         c.width = c.height = 1;
         return { bytes, width: w, height: h, type: 'raw/rgba' };
+      }
+      case 'fromRgba': {
+        const { rgba, width: w, height: h } = input;
+        if (!(Number.isInteger(w) && Number.isInteger(h) && w >= 1 && h >= 1) || !(rgba instanceof Uint8Array) || rgba.length !== w * h * 4) throw new EngineError('Could not read that image.');
+        if (!['image/png', 'image/jpeg'].includes(input.type)) throw new EngineError('That format is not available.');
+        if (input.background != null && !/^#[0-9a-f]{6}$/i.test(input.background)) throw new EngineError('That colour is not valid.');
+        const c = canvas(w, h), x = c.getContext('2d')!;
+        const layer = canvas(w, h), lx = layer.getContext('2d')!;
+        lx.putImageData(new ImageData(new Uint8ClampedArray(rgba), w, h), 0, 0);
+        if (input.type === 'image/jpeg' || input.background) { x.fillStyle = input.background ?? '#ffffff'; x.fillRect(0, 0, w, h); }
+        x.drawImage(layer, 0, 0); layer.width = layer.height = 1;
+        const bytes = await toBytes(c, input.type, input.quality);
+        c.width = c.height = 1;
+        return { bytes, width: w, height: h, type: input.type };
       }
       case 'ink': {
         // Clean line art as a PNG: ink in near-black (#111), everything else white, as the demo drew it.

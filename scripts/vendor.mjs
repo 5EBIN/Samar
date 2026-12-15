@@ -77,22 +77,34 @@ assets.pdfjsWorker = `/vendor/pdfjs-dist/${pdfjsV}/pdf.worker.min.mjs`;
   hashes['/vendor/' + rel] = sha(fs.readFileSync(to));
 }
 
-// Phase 4 runtime (Sebin, 2026-12-11: dev-only, WASM self-hosted under /vendor, sha256 in vendor.lock.json; the background
-// remover and speech to text stay off). Served: the CPU build of onnxruntime-web, whose glue has no eval. Gate only: the
+// Phase 4 runtime (Sebin, 2026-12-11: WASM self-hosted, sha256 in vendor.lock.json; 2026-12-15, group 11: the background
+// remover runs on it, speech to text stays off). Served: the CPU build of onnxruntime-web, whose glue has no eval. Gate only: the
 // WebGPU build, whose Emscripten glue calls new Function, which the site's CSP and the postbuild scan refuse; it is copied
 // to .cache/gate-vendor/ (never public/) and served only by the gate harness. Hashed under "gateOnly" in the lock.
 const gateHashes = {};
+const ortAssets = {};
 {
   const ov = ver('onnxruntime-web');
   const src = f => fs.readFileSync(nm(`onnxruntime-web/dist/${f}`));
   const noMap = buf => Buffer.from(buf.toString('utf8').replace(/\n?\/\/# sourceMappingURL=\S+\s*$/, '\n'));
-  const served = { 'ort.wasm.min.mjs': noMap(src('ort.wasm.min.mjs')), 'ort-wasm-simd-threaded.mjs': src('ort-wasm-simd-threaded.mjs'), 'ort-wasm-simd-threaded.wasm': src('ort-wasm-simd-threaded.wasm') };
+  const served = { 'ort.wasm.min.mjs': noMap(src('ort.wasm.min.mjs')), 'ort-wasm-simd-threaded.mjs': src('ort-wasm-simd-threaded.mjs') };
   for (const [f, buf] of Object.entries(served)) {
     const rel = `onnxruntime-web/${ov}/${f}`, to = path.join(outRoot, rel);
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.writeFileSync(to, buf);
     hashes['/vendor/' + rel] = sha(buf);
   }
+  // The .wasm (group 11 part 3, background remover): under /models like the jSquash codecs, so core/model-store checks
+  // its sha256 before every use and keeps it for offline use. The engine hands the bytes to the runtime (wasmBinary).
+  const wasm = src('ort-wasm-simd-threaded.wasm'), w = `onnxruntime-web-${ov}/ort-wasm-simd-threaded.wasm`;
+  const wroot = path.join(root, 'public/models/v1/onnxruntime');
+  fs.rmSync(wroot, { recursive: true, force: true });
+  fs.mkdirSync(path.join(wroot, path.dirname(w)), { recursive: true });
+  fs.writeFileSync(path.join(wroot, w), wasm);
+  hashes['/models/v1/onnxruntime/' + w] = sha(wasm);
+  ortAssets.glue = `/vendor/onnxruntime-web/${ov}/ort.wasm.min.mjs`;
+  ortAssets.factory = `/vendor/onnxruntime-web/${ov}/ort-wasm-simd-threaded.mjs`;
+  ortAssets.wasm = { url: '/models/v1/onnxruntime/' + w, sha256: sha(wasm), size: wasm.length };
   const gateRoot = path.join(root, '.cache/gate-vendor');
   fs.rmSync(gateRoot, { recursive: true, force: true });
   const gate = { 'ort.webgpu.min.mjs': noMap(src('ort.webgpu.min.mjs')), 'ort-wasm-simd-threaded.asyncify.mjs': src('ort-wasm-simd-threaded.asyncify.mjs'), 'ort-wasm-simd-threaded.asyncify.wasm': src('ort-wasm-simd-threaded.asyncify.wasm') };
@@ -148,4 +160,5 @@ if (update || !fs.existsSync(lockPath)) {
 }
 fs.writeFileSync(path.join(root, 'lib/vendor-assets.json'), JSON.stringify(assets, null, 2) + '\n');
 fs.writeFileSync(path.join(root, 'lib/jsquash-assets.json'), JSON.stringify(jsquashAssets, null, 2) + '\n');
+fs.writeFileSync(path.join(root, 'lib/ort-assets.json'), JSON.stringify(ortAssets, null, 2) + '\n');
 console.log(`vendor: ${Object.keys(sorted).length} files verified for ${Object.keys(ENGINES).length} engines, ${Object.keys(gateHashes).length} gate-only`);

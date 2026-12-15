@@ -469,10 +469,12 @@
       "id": "bgremove",
       "category": "Images",
       "name": "Background remover",
-      "description": "Cut out the subject on your GPU",
+      "description": "Cut out the subject of a photo, in your browser",
       "keywords": "remove background transparent cutout png",
-      "preview": true,
-      "engines": [],
+      "preview": false,
+      "engines": [
+        "onnxruntime-web"
+      ],
       "helpers": [
         "dropzone",
         "takeHand"
@@ -480,8 +482,10 @@
       "categorySlug": "image",
       "slug": "background-remover",
       "route": "/image/background-remover",
-      "guides": [],
-      "status": "off"
+      "guides": [
+        "remove-photo-background"
+      ],
+      "status": "live"
     },
     {
       "id": "exif",

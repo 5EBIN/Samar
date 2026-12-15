@@ -1,0 +1,272 @@
+{
+ "tag": "before",
+ "part": "pdfops",
+ "url": "http://127.0.0.1:4175",
+ "at": "2026-12-15T11:45:59.654Z",
+ "cpu": "unthrottled",
+ "items": [
+  {
+   "op": "merge",
+   "files": [
+    "tracemonkey.pdf",
+    "scan-eng.pdf"
+   ],
+   "ms": 510,
+   "peakMB": 457,
+   "pages": 26,
+   "expected": 26,
+   "poppler": 26,
+   "textSame": true,
+   "outline": [
+    [
+     0,
+     0
+    ],
+    0
+   ],
+   "links": [
+    [
+     0,
+     0
+    ],
+    0
+   ]
+  },
+  {
+   "op": "merge",
+   "files": [
+    "photos.pdf",
+    "160F-2019.pdf"
+   ],
+   "ms": 467,
+   "peakMB": 524,
+   "pages": 7,
+   "expected": 7,
+   "poppler": 7,
+   "textSame": true,
+   "outline": [
+    [
+     0,
+     0
+    ],
+    0
+   ],
+   "links": [
+    [
+     0,
+     0
+    ],
+    0
+   ]
+  },
+  {
+   "op": "merge",
+   "files": [
+    "freeculture.pdf",
+    "form-made.pdf"
+   ],
+   "ms": 742,
+   "peakMB": 513,
+   "pages": 353,
+   "expected": 353,
+   "poppler": 353,
+   "textSame": true,
+   "outline": [
+    [
+     58,
+     0
+    ],
+    0
+   ],
+   "links": [
+    [
+     172,
+     0
+    ],
+    172
+   ]
+  },
+  {
+   "op": "merge",
+   "files": [
+    "long-150.pdf",
+    "ArabicCIDTrueType.pdf"
+   ],
+   "ms": 361,
+   "peakMB": 516,
+   "pages": 151,
+   "expected": 151,
+   "poppler": 151,
+   "textSame": true,
+   "outline": [
+    [
+     0,
+     0
+    ],
+    0
+   ],
+   "links": [
+    [
+     0,
+     0
+    ],
+    0
+   ]
+  },
+  {
+   "op": "extract",
+   "file": "tracemonkey.pdf",
+   "pagesAsked": "1-2, 4",
+   "ms": 187,
+   "peakMB": 512,
+   "pages": 3,
+   "expected": 3,
+   "poppler": 3,
+   "textSame": true,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ]
+  },
+  {
+   "op": "organize",
+   "file": "tracemonkey.pdf",
+   "steps": "rotate 1, move 3 to front, delete last",
+   "ms": 339,
+   "peakMB": 602,
+   "pages": 13,
+   "expected": 13,
+   "poppler": 13,
+   "orderOk": true,
+   "rotateOk": true,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ]
+  },
+  {
+   "op": "extract",
+   "file": "freeculture.pdf",
+   "pagesAsked": "1-2, 4",
+   "ms": 248,
+   "peakMB": 617,
+   "pages": 3,
+   "expected": 3,
+   "poppler": 3,
+   "textSame": true,
+   "outline": [
+    58,
+    0
+   ],
+   "links": [
+    172,
+    3
+   ]
+  },
+  {
+   "op": "organize",
+   "file": "freeculture.pdf",
+   "steps": "rotate 1, move 3 to front, delete last",
+   "error": "TimeoutError: locator.waitFor: Timeout 300000ms exceeded."
+  },
+  {
+   "op": "extract",
+   "file": "scan-hin.pdf",
+   "pagesAsked": "1-2, 4",
+   "ms": 73,
+   "peakMB": 536,
+   "pages": 3,
+   "expected": 3,
+   "poppler": 3,
+   "textSame": true,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ]
+  },
+  {
+   "op": "organize",
+   "file": "scan-hin.pdf",
+   "steps": "rotate 1, move 3 to front, delete last",
+   "ms": 96,
+   "peakMB": 610,
+   "pages": 9,
+   "expected": 9,
+   "poppler": 9,
+   "orderOk": true,
+   "rotateOk": true,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ]
+  },
+  {
+   "op": "extract",
+   "file": "160F-2019.pdf",
+   "pagesAsked": "1-2, 4",
+   "ms": 175,
+   "peakMB": 639,
+   "pages": 1,
+   "expected": 1,
+   "poppler": 1,
+   "textSame": true,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ]
+  },
+  {
+   "op": "organize",
+   "file": "160F-2019.pdf",
+   "steps": "rotate 1, move 3 to front, delete last",
+   "error": "TimeoutError: locator.click: Timeout 30000ms exceeded."
+  },
+  {
+   "op": "extract",
+   "file": "long-150.pdf",
+   "pagesAsked": "1-2, 4",
+   "ms": 87,
+   "peakMB": 601,
+   "pages": 3,
+   "expected": 3,
+   "poppler": 3,
+   "textSame": true,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ]
+  },
+  {
+   "op": "organize",
+   "file": "long-150.pdf",
+   "steps": "rotate 1, move 3 to front, delete last",
+   "error": "TimeoutError: locator.waitFor: Timeout 300000ms exceeded."
+  }
+ ],
+ "errors": [],
+ "offHost": []
+}

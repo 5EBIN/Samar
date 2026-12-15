@@ -1,4 +1,5 @@
 // The engine allow-list (HANDOFF §4.3, security check 1). Static imports only: the worker host runs nothing else.
+import { bgmask } from './bgmask';
 import { fflate } from './fflate';
 import { jsquash } from './jsquash';
 import { marked } from './marked';
@@ -11,6 +12,7 @@ import { vader } from './vader';
 import type { Engine } from './types';
 
 export const ENGINES = Object.freeze({
+  bgmask,
   fflate,
   jsquash,
   marked,

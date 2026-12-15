@@ -112,6 +112,7 @@ describe('vendor.lock.json', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lk-vendor-'));
     fs.cpSync(path.join(ROOT, 'public/vendor'), path.join(tmp, 'vendor'), { recursive: true });
     fs.cpSync(path.join(ROOT, 'public/models/v1/jsquash'), path.join(tmp, 'models/v1/jsquash'), { recursive: true });
+    fs.cpSync(path.join(ROOT, 'public/models/v1/onnxruntime'), path.join(tmp, 'models/v1/onnxruntime'), { recursive: true }); // group 11: the runtime's .wasm
     const target = Object.keys(lock).find(p => p.endsWith('purify.min.js'))!;
     fs.appendFileSync(path.join(tmp, target), '\n;window.x=1');
     const wasm = Object.keys(lock).find(p => p.endsWith('mozjpeg_enc.wasm'))!;

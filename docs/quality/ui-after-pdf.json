@@ -1,0 +1,2591 @@
+{
+ "tag": "after",
+ "part": "pdf",
+ "url": "http://127.0.0.1:4174",
+ "at": "2026-12-15T11:31:32.551Z",
+ "cpu": "unthrottled",
+ "items": [
+  {
+   "file": "pdf/tracemonkey.pdf",
+   "kind": "text",
+   "mode": "lossless",
+   "before": 1016315,
+   "ms": 375,
+   "peakMB": 475,
+   "message": "5% smaller.",
+   "after": 962742,
+   "saved": 5.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 14,
+   "pagesOk": true,
+   "poppler": 14,
+   "textChars": [
+    69396,
+    69396
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 7,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 14,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/tracemonkey.pdf",
+   "kind": "text",
+   "mode": "balanced",
+   "before": 1016315,
+   "ms": 865,
+   "peakMB": 516,
+   "message": "5% smaller. 0 of 90 images made smaller; text and drawings unchanged.",
+   "after": 962742,
+   "saved": 5.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 14,
+   "pagesOk": true,
+   "poppler": 14,
+   "textChars": [
+    69396,
+    69396
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 7,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 14,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/tracemonkey.pdf",
+   "kind": "text",
+   "mode": "strong",
+   "before": 1016315,
+   "ms": 864,
+   "peakMB": 536,
+   "message": "5% smaller. 0 of 90 images made smaller; text and drawings unchanged.",
+   "after": 962742,
+   "saved": 5.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 14,
+   "pagesOk": true,
+   "poppler": 14,
+   "textChars": [
+    69396,
+    69396
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 7,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 14,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/TAMReview.pdf",
+   "kind": "text",
+   "mode": "lossless",
+   "before": 674629,
+   "ms": 263,
+   "peakMB": 528,
+   "message": "4% smaller.",
+   "after": 647127,
+   "saved": 4.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 23,
+   "pagesOk": true,
+   "poppler": 23,
+   "textChars": [
+    50114,
+    50114
+   ],
+   "textKept": 100,
+   "outline": [
+    1,
+    1
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 12,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 23,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/TAMReview.pdf",
+   "kind": "text",
+   "mode": "balanced",
+   "before": 674629,
+   "ms": 340,
+   "peakMB": 527,
+   "message": "4% smaller. 0 of 22 images made smaller; text and drawings unchanged.",
+   "after": 647127,
+   "saved": 4.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 23,
+   "pagesOk": true,
+   "poppler": 23,
+   "textChars": [
+    50114,
+    50114
+   ],
+   "textKept": 100,
+   "outline": [
+    1,
+    1
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 12,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 23,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/TAMReview.pdf",
+   "kind": "text",
+   "mode": "strong",
+   "before": 674629,
+   "ms": 375,
+   "peakMB": 530,
+   "message": "4% smaller. 0 of 22 images made smaller; text and drawings unchanged.",
+   "after": 647127,
+   "saved": 4.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 23,
+   "pagesOk": true,
+   "poppler": 23,
+   "textChars": [
+    50114,
+    50114
+   ],
+   "textKept": 100,
+   "outline": [
+    1,
+    1
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 12,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 23,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/pdfjs_wikipedia.pdf",
+   "kind": "text",
+   "mode": "lossless",
+   "before": 207960,
+   "ms": 246,
+   "peakMB": 536,
+   "message": "29% smaller.",
+   "after": 147275,
+   "saved": 29.2,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    1799,
+    1799
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    86,
+    86
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/pdfjs_wikipedia.pdf",
+   "kind": "text",
+   "mode": "balanced",
+   "before": 207960,
+   "ms": 343,
+   "peakMB": 548,
+   "message": "40% smaller. 2 of 4 images made smaller; text and drawings unchanged.",
+   "after": 124631,
+   "saved": 40.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    1799,
+    1799
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    86,
+    86
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0.06,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/pdfjs_wikipedia.pdf",
+   "kind": "text",
+   "mode": "strong",
+   "before": 207960,
+   "ms": 349,
+   "peakMB": 596,
+   "message": "40% smaller. 2 of 4 images made smaller; text and drawings unchanged.",
+   "after": 124147,
+   "saved": 40.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    1799,
+    1799
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    86,
+    86
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0.06,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/mixedfonts.pdf",
+   "kind": "text",
+   "mode": "lossless",
+   "before": 405432,
+   "ms": 248,
+   "peakMB": 628,
+   "message": "4% smaller.",
+   "after": 389236,
+   "saved": 4,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    267,
+    267
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/mixedfonts.pdf",
+   "kind": "text",
+   "mode": "balanced",
+   "before": 405432,
+   "ms": 266,
+   "peakMB": 643,
+   "message": "4% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 389236,
+   "saved": 4,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    267,
+    267
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/mixedfonts.pdf",
+   "kind": "text",
+   "mode": "strong",
+   "before": 405432,
+   "ms": 257,
+   "peakMB": 636,
+   "message": "4% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 389236,
+   "saved": 4,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    267,
+    267
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/ArabicCIDTrueType.pdf",
+   "kind": "text",
+   "mode": "lossless",
+   "before": 39370,
+   "ms": 240,
+   "peakMB": 639,
+   "message": "10% smaller.",
+   "after": 35317,
+   "saved": 10.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    72,
+    72
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/ArabicCIDTrueType.pdf",
+   "kind": "text",
+   "mode": "balanced",
+   "before": 39370,
+   "ms": 260,
+   "peakMB": 645,
+   "message": "10% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 35317,
+   "saved": 10.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    72,
+    72
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/ArabicCIDTrueType.pdf",
+   "kind": "text",
+   "mode": "strong",
+   "before": 39370,
+   "ms": 237,
+   "peakMB": 652,
+   "message": "10% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 35317,
+   "saved": 10.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    72,
+    72
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/issue1905.pdf",
+   "kind": "text",
+   "mode": "lossless",
+   "before": 918339,
+   "ms": 374,
+   "peakMB": 663,
+   "message": "Less than 1% smaller (896.8 KB to 892.6 KB).",
+   "after": 913996,
+   "saved": 0.5,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    2530,
+    2530
+   ],
+   "textKept": 100,
+   "outline": [
+    1,
+    1
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/issue1905.pdf",
+   "kind": "text",
+   "mode": "balanced",
+   "before": 918339,
+   "ms": 1455,
+   "peakMB": 767,
+   "message": "21% smaller. 5 of 8 images made smaller; text and drawings unchanged.",
+   "after": 725894,
+   "saved": 21,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    2530,
+    2530
+   ],
+   "textKept": 100,
+   "outline": [
+    1,
+    1
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0.24,
+     "over40": 0.01
+    }
+   ]
+  },
+  {
+   "file": "pdf/issue1905.pdf",
+   "kind": "text",
+   "mode": "strong",
+   "before": 918339,
+   "ms": 1396,
+   "peakMB": 774,
+   "message": "26% smaller. 7 of 8 images made smaller; text and drawings unchanged.",
+   "after": 682941,
+   "saved": 25.6,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    2530,
+    2530
+   ],
+   "textKept": 100,
+   "outline": [
+    1,
+    1
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0.61,
+     "over40": 0.15
+    }
+   ]
+  },
+  {
+   "file": "pdf/freeculture.pdf",
+   "kind": "long",
+   "mode": "lossless",
+   "before": 2598727,
+   "ms": 868,
+   "peakMB": 718,
+   "message": "7% smaller.",
+   "after": 2418094,
+   "saved": 7,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 352,
+   "pagesOk": true,
+   "poppler": 352,
+   "textChars": [
+    543113,
+    543113
+   ],
+   "textKept": 100,
+   "outline": [
+    58,
+    58
+   ],
+   "links": [
+    172,
+    172
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 176,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 352,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/freeculture.pdf",
+   "kind": "long",
+   "mode": "balanced",
+   "before": 2598727,
+   "ms": 2391,
+   "peakMB": 764,
+   "message": "16% smaller. 19 of 19 images made smaller; text and drawings unchanged.",
+   "after": 2177727,
+   "saved": 16.2,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 352,
+   "pagesOk": true,
+   "poppler": 352,
+   "textChars": [
+    543113,
+    543113
+   ],
+   "textKept": 100,
+   "outline": [
+    58,
+    58
+   ],
+   "links": [
+    172,
+    172
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 4.2,
+     "over40": 0.93
+    },
+    {
+     "page": 2,
+     "mad": 0.08,
+     "over40": 0
+    },
+    {
+     "page": 176,
+     "mad": 0.15,
+     "over40": 0
+    },
+    {
+     "page": 352,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/freeculture.pdf",
+   "kind": "long",
+   "mode": "strong",
+   "before": 2598727,
+   "ms": 1861,
+   "peakMB": 762,
+   "message": "22% smaller. 19 of 19 images made smaller; text and drawings unchanged.",
+   "after": 2032884,
+   "saved": 21.8,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 352,
+   "pagesOk": true,
+   "poppler": 352,
+   "textChars": [
+    543113,
+    543113
+   ],
+   "textKept": 100,
+   "outline": [
+    58,
+    58
+   ],
+   "links": [
+    172,
+    172
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 6.57,
+     "over40": 4.25
+    },
+    {
+     "page": 2,
+     "mad": 0.08,
+     "over40": 0
+    },
+    {
+     "page": 176,
+     "mad": 0.91,
+     "over40": 0.04
+    },
+    {
+     "page": 352,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/160F-2019.pdf",
+   "kind": "form",
+   "mode": "lossless",
+   "before": 328400,
+   "ms": 364,
+   "peakMB": 729,
+   "message": "3% smaller.",
+   "after": 317598,
+   "saved": 3.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    2236,
+    2236
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/160F-2019.pdf",
+   "kind": "form",
+   "mode": "balanced",
+   "before": 328400,
+   "ms": 245,
+   "peakMB": 668,
+   "message": "3% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 317598,
+   "saved": 3.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    2236,
+    2236
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/160F-2019.pdf",
+   "kind": "form",
+   "mode": "strong",
+   "before": 328400,
+   "ms": 256,
+   "peakMB": 669,
+   "message": "3% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 317598,
+   "saved": 3.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    2236,
+    2236
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/annotation-text-widget.pdf",
+   "kind": "form",
+   "mode": "lossless",
+   "before": 93171,
+   "ms": 259,
+   "peakMB": 667,
+   "message": "7% smaller.",
+   "after": 86934,
+   "saved": 6.7,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    137,
+    137
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/annotation-text-widget.pdf",
+   "kind": "form",
+   "mode": "balanced",
+   "before": 93171,
+   "ms": 269,
+   "peakMB": 666,
+   "message": "7% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 86934,
+   "saved": 6.7,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    137,
+    137
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/annotation-text-widget.pdf",
+   "kind": "form",
+   "mode": "strong",
+   "before": 93171,
+   "ms": 239,
+   "peakMB": 659,
+   "message": "7% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 86934,
+   "saved": 6.7,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    137,
+    137
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/annotation-choice-widget.pdf",
+   "kind": "form",
+   "mode": "lossless",
+   "before": 91556,
+   "ms": 258,
+   "peakMB": 662,
+   "message": "6% smaller.",
+   "after": 85626,
+   "saved": 6.5,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    91,
+    91
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/annotation-choice-widget.pdf",
+   "kind": "form",
+   "mode": "balanced",
+   "before": 91556,
+   "ms": 258,
+   "peakMB": 665,
+   "message": "6% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 85626,
+   "saved": 6.5,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    91,
+    91
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/annotation-choice-widget.pdf",
+   "kind": "form",
+   "mode": "strong",
+   "before": 91556,
+   "ms": 256,
+   "peakMB": 673,
+   "message": "6% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 85626,
+   "saved": 6.5,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    91,
+    91
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/canvas.pdf",
+   "kind": "image",
+   "mode": "lossless",
+   "before": 150904,
+   "ms": 270,
+   "peakMB": 675,
+   "message": "2% smaller.",
+   "after": 148466,
+   "saved": 1.6,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 2,
+   "pagesOk": true,
+   "poppler": 2,
+   "textChars": [
+    3557,
+    3557
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/canvas.pdf",
+   "kind": "image",
+   "mode": "balanced",
+   "before": 150904,
+   "ms": 870,
+   "peakMB": 725,
+   "message": "50% smaller. 16 of 17 images made smaller; text and drawings unchanged.",
+   "after": 75809,
+   "saved": 49.8,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 2,
+   "pagesOk": true,
+   "poppler": 2,
+   "textChars": [
+    3557,
+    3557
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 22.95,
+     "over40": 9.33
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/canvas.pdf",
+   "kind": "image",
+   "mode": "strong",
+   "before": 150904,
+   "ms": 867,
+   "peakMB": 789,
+   "message": "55% smaller. 16 of 17 images made smaller; text and drawings unchanged.",
+   "after": 68001,
+   "saved": 54.9,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 2,
+   "pagesOk": true,
+   "poppler": 2,
+   "textChars": [
+    3557,
+    3557
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 22.88,
+     "over40": 9.37
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/issue6068.pdf",
+   "kind": "image",
+   "mode": "lossless",
+   "before": 432895,
+   "ms": 277,
+   "peakMB": 729,
+   "message": "1% smaller.",
+   "after": 430489,
+   "saved": 0.6,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    12,
+    12
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/issue6068.pdf",
+   "kind": "image",
+   "mode": "balanced",
+   "before": 432895,
+   "ms": 255,
+   "peakMB": 734,
+   "message": "1% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 430489,
+   "saved": 0.6,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    12,
+    12
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/issue6068.pdf",
+   "kind": "image",
+   "mode": "strong",
+   "before": 432895,
+   "ms": 252,
+   "peakMB": 737,
+   "message": "1% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 430489,
+   "saved": 0.6,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    12,
+    12
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/alphatrans.pdf",
+   "kind": "image",
+   "mode": "lossless",
+   "before": 16910,
+   "ms": 267,
+   "peakMB": 732,
+   "message": "8% smaller.",
+   "after": 15527,
+   "saved": 8.2,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    113,
+    113
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/alphatrans.pdf",
+   "kind": "image",
+   "mode": "balanced",
+   "before": 16910,
+   "ms": 247,
+   "peakMB": 711,
+   "message": "23% smaller. 1 of 1 image made smaller; text and drawings unchanged.",
+   "after": 13004,
+   "saved": 23.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    113,
+    113
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0.11,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/alphatrans.pdf",
+   "kind": "image",
+   "mode": "strong",
+   "before": 16910,
+   "ms": 386,
+   "peakMB": 713,
+   "message": "23% smaller. 1 of 1 image made smaller; text and drawings unchanged.",
+   "after": 13004,
+   "saved": 23.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    113,
+    113
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0.11,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-eng.pdf",
+   "kind": "scanned",
+   "mode": "lossless",
+   "before": 4539492,
+   "ms": 245,
+   "peakMB": 744,
+   "message": "Less than 1% smaller (4.33 MB to 4.33 MB).",
+   "after": 4536604,
+   "saved": 0.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 12,
+   "pagesOk": true,
+   "poppler": 12,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 6,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 12,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-eng.pdf",
+   "kind": "scanned",
+   "mode": "balanced",
+   "before": 4539492,
+   "ms": 5390,
+   "peakMB": 929,
+   "message": "70% smaller. 12 of 12 images made smaller; text and drawings unchanged.",
+   "after": 1347862,
+   "saved": 70.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 12,
+   "pagesOk": true,
+   "poppler": 12,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 2.61,
+     "over40": 0.19
+    },
+    {
+     "page": 2,
+     "mad": 2.85,
+     "over40": 0.23
+    },
+    {
+     "page": 6,
+     "mad": 2.49,
+     "over40": 0.16
+    },
+    {
+     "page": 12,
+     "mad": 2.76,
+     "over40": 0.15
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-eng.pdf",
+   "kind": "scanned",
+   "mode": "strong",
+   "before": 4539492,
+   "ms": 3418,
+   "peakMB": 923,
+   "message": "82% smaller. 12 of 12 images made smaller; text and drawings unchanged.",
+   "after": 805378,
+   "saved": 82.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 12,
+   "pagesOk": true,
+   "poppler": 12,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 4.23,
+     "over40": 1.84
+    },
+    {
+     "page": 2,
+     "mad": 4.51,
+     "over40": 1.95
+    },
+    {
+     "page": 6,
+     "mad": 3.89,
+     "over40": 1.46
+    },
+    {
+     "page": 12,
+     "mad": 4.59,
+     "over40": 1.74
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-ara.pdf",
+   "kind": "scanned",
+   "mode": "lossless",
+   "before": 2019022,
+   "ms": 255,
+   "peakMB": 798,
+   "message": "Less than 1% smaller (1.93 MB to 1.92 MB).",
+   "after": 2016586,
+   "saved": 0.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 10,
+   "pagesOk": true,
+   "poppler": 10,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 5,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 10,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-ara.pdf",
+   "kind": "scanned",
+   "mode": "balanced",
+   "before": 2019022,
+   "ms": 3001,
+   "peakMB": 921,
+   "message": "74% smaller. 10 of 10 images made smaller; text and drawings unchanged.",
+   "after": 520663,
+   "saved": 74.2,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 10,
+   "pagesOk": true,
+   "poppler": 10,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 1.77,
+     "over40": 0.11
+    },
+    {
+     "page": 2,
+     "mad": 1.9,
+     "over40": 0.12
+    },
+    {
+     "page": 5,
+     "mad": 2.01,
+     "over40": 0.11
+    },
+    {
+     "page": 10,
+     "mad": 1.83,
+     "over40": 0.07
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-ara.pdf",
+   "kind": "scanned",
+   "mode": "strong",
+   "before": 2019022,
+   "ms": 1965,
+   "peakMB": 906,
+   "message": "84% smaller. 10 of 10 images made smaller; text and drawings unchanged.",
+   "after": 318273,
+   "saved": 84.2,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 10,
+   "pagesOk": true,
+   "poppler": 10,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 2.72,
+     "over40": 1.09
+    },
+    {
+     "page": 2,
+     "mad": 2.99,
+     "over40": 1.25
+    },
+    {
+     "page": 5,
+     "mad": 3.27,
+     "over40": 1.4
+    },
+    {
+     "page": 10,
+     "mad": 2.56,
+     "over40": 0.74
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-hin.pdf",
+   "kind": "scanned",
+   "mode": "lossless",
+   "before": 1890622,
+   "ms": 234,
+   "peakMB": 755,
+   "message": "Less than 1% smaller (1.80 MB to 1.80 MB).",
+   "after": 1888186,
+   "saved": 0.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 10,
+   "pagesOk": true,
+   "poppler": 10,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 5,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 10,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-hin.pdf",
+   "kind": "scanned",
+   "mode": "balanced",
+   "before": 1890622,
+   "ms": 2724,
+   "peakMB": 892,
+   "message": "75% smaller. 10 of 10 images made smaller; text and drawings unchanged.",
+   "after": 480551,
+   "saved": 74.6,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 10,
+   "pagesOk": true,
+   "poppler": 10,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 2.07,
+     "over40": 0.1
+    },
+    {
+     "page": 2,
+     "mad": 1.86,
+     "over40": 0.12
+    },
+    {
+     "page": 5,
+     "mad": 2.41,
+     "over40": 0.13
+    },
+    {
+     "page": 10,
+     "mad": 1.61,
+     "over40": 0.04
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-hin.pdf",
+   "kind": "scanned",
+   "mode": "strong",
+   "before": 1890622,
+   "ms": 1950,
+   "peakMB": 886,
+   "message": "85% smaller. 10 of 10 images made smaller; text and drawings unchanged.",
+   "after": 281651,
+   "saved": 85.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 10,
+   "pagesOk": true,
+   "poppler": 10,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 3.23,
+     "over40": 1.1
+    },
+    {
+     "page": 2,
+     "mad": 2.8,
+     "over40": 1.05
+    },
+    {
+     "page": 5,
+     "mad": 3.68,
+     "over40": 1.16
+    },
+    {
+     "page": 10,
+     "mad": 2.39,
+     "over40": 0.6
+    }
+   ]
+  },
+  {
+   "file": "pdf/photos.pdf",
+   "kind": "image",
+   "mode": "lossless",
+   "before": 4175815,
+   "ms": 269,
+   "peakMB": 879,
+   "message": "Less than 1% smaller (3.98 MB to 3.98 MB).",
+   "after": 4174272,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 6,
+   "pagesOk": true,
+   "poppler": 6,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 3,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 6,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/photos.pdf",
+   "kind": "image",
+   "mode": "balanced",
+   "before": 4175815,
+   "ms": 2645,
+   "peakMB": 980,
+   "message": "87% smaller. 6 of 6 images made smaller; text and drawings unchanged.",
+   "after": 540641,
+   "saved": 87.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 6,
+   "pagesOk": true,
+   "poppler": 6,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 2.7,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 2.59,
+     "over40": 0
+    },
+    {
+     "page": 3,
+     "mad": 1.22,
+     "over40": 0
+    },
+    {
+     "page": 6,
+     "mad": 3.06,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/photos.pdf",
+   "kind": "image",
+   "mode": "strong",
+   "before": 4175815,
+   "ms": 1496,
+   "peakMB": 912,
+   "message": "93% smaller. 6 of 6 images made smaller; text and drawings unchanged.",
+   "after": 311790,
+   "saved": 92.5,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 6,
+   "pagesOk": true,
+   "poppler": 6,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 3.83,
+     "over40": 0.07
+    },
+    {
+     "page": 2,
+     "mad": 3.7,
+     "over40": 0.04
+    },
+    {
+     "page": 3,
+     "mad": 1.33,
+     "over40": 0
+    },
+    {
+     "page": 6,
+     "mad": 6.82,
+     "over40": 0.22
+    }
+   ]
+  },
+  {
+   "file": "pdf/long-150.pdf",
+   "kind": "long",
+   "mode": "lossless",
+   "before": 199987,
+   "ms": 369,
+   "peakMB": 894,
+   "message": "Less than 1% smaller (195.3 KB to 195.2 KB).",
+   "after": 199913,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 150,
+   "pagesOk": true,
+   "poppler": 150,
+   "textChars": [
+    248202,
+    248202
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 75,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 150,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/long-150.pdf",
+   "kind": "long",
+   "mode": "balanced",
+   "before": 199987,
+   "ms": 368,
+   "peakMB": 900,
+   "message": "Less than 1% smaller (195.3 KB to 195.2 KB). 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 199914,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 150,
+   "pagesOk": true,
+   "poppler": 150,
+   "textChars": [
+    248202,
+    248202
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 75,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 150,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/long-150.pdf",
+   "kind": "long",
+   "mode": "strong",
+   "before": 199987,
+   "ms": 347,
+   "peakMB": 908,
+   "message": "Less than 1% smaller (195.3 KB to 195.2 KB). 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 199913,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 150,
+   "pagesOk": true,
+   "poppler": 150,
+   "textChars": [
+    248202,
+    248202
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 75,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 150,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/form-made.pdf",
+   "kind": "form",
+   "mode": "lossless",
+   "before": 6305,
+   "ms": 263,
+   "peakMB": 763,
+   "message": "1% smaller.",
+   "after": 6239,
+   "saved": 1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    63,
+    63
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/form-made.pdf",
+   "kind": "form",
+   "mode": "balanced",
+   "before": 6305,
+   "ms": 250,
+   "peakMB": 759,
+   "message": "1% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 6240,
+   "saved": 1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    63,
+    63
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/form-made.pdf",
+   "kind": "form",
+   "mode": "strong",
+   "before": 6305,
+   "ms": 302,
+   "peakMB": 758,
+   "message": "1% smaller. 0 of 0 images made smaller; text and drawings unchanged.",
+   "after": 6240,
+   "saved": 1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    63,
+    63
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/mixed.pdf",
+   "kind": "scanned",
+   "mode": "lossless",
+   "before": 948701,
+   "ms": 351,
+   "peakMB": 763,
+   "message": "Less than 1% smaller (926.5 KB to 926.4 KB).",
+   "after": 948626,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 8,
+   "pagesOk": true,
+   "poppler": 8,
+   "textChars": [
+    19729,
+    19729
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 4,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 8,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/mixed.pdf",
+   "kind": "scanned",
+   "mode": "balanced",
+   "before": 948701,
+   "ms": 2021,
+   "peakMB": 891,
+   "message": "61% smaller. 4 of 14 images made smaller; text and drawings unchanged.",
+   "after": 369115,
+   "saved": 61.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 8,
+   "pagesOk": true,
+   "poppler": 8,
+   "textChars": [
+    19729,
+    19729
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 4,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 8,
+     "mad": 2.2,
+     "over40": 0.1
+    }
+   ]
+  },
+  {
+   "file": "pdf/mixed.pdf",
+   "kind": "scanned",
+   "mode": "strong",
+   "before": 948701,
+   "ms": 884,
+   "peakMB": 916,
+   "message": "69% smaller. 4 of 14 images made smaller; text and drawings unchanged.",
+   "after": 293152,
+   "saved": 69.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 8,
+   "pagesOk": true,
+   "poppler": 8,
+   "textChars": [
+    19729,
+    19729
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 4,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 8,
+     "mad": 3.41,
+     "over40": 1.2
+    }
+   ]
+  }
+ ],
+ "errors": [],
+ "offHost": []
+}

@@ -1,6 +1,6 @@
-// Decision 7 (2026-12-11): every count comes from the registry. 51 tools in the manifest, 49 shown (the background
-// remover and speech to text are switched off until the browser gate passes and Sebin enables them), 50 guides:
-// the 26 from M1/M2 plus one per live tool that had none (M3, 2026-12-12). The two off tools get theirs when enabled.
+// Decision 7 (2026-12-11): every count comes from the registry. 51 tools in the manifest, 50 shown (speech to text
+// is switched off until the browser gate passes and Sebin enables it; the background remover went live in group 11,
+// 2026-12-15, with its own guide), 51 guides: the 26 from M1/M2, one per live tool that had none (M3), and the bgremove guide.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,16 +13,16 @@ const routes = readJson<Record<string, string>>('manifest/routes.json');
 const content = readJson<{ guides: unknown[]; posts: unknown[]; legal: unknown[]; prompts: number }>('.generated/content.json');
 
 describe('registry counts', () => {
-  it('has 51 tools, 50 guides, 3 posts, 2 legal pages and 15 prompts', () => {
+  it('has 51 tools, 51 guides, 3 posts, 2 legal pages and 15 prompts', () => {
     expect(manifest.tools).toHaveLength(51);
-    expect(content.guides).toHaveLength(50);
+    expect(content.guides).toHaveLength(51);
     expect(content.posts).toHaveLength(3);
     expect(content.legal).toHaveLength(2);
     expect(content.prompts).toBe(15);
   });
-  it('shows 49 tools: the background remover and speech to text are off', () => {
-    expect(manifest.tools.filter(t => t.status === 'off').map(t => t.id).sort()).toEqual(['bgremove', 'stt']);
-    expect(shown).toHaveLength(49);
+  it('shows 50 tools: speech to text is off (the background remover is on since group 11)', () => {
+    expect(manifest.tools.filter(t => t.status === 'off').map(t => t.id).sort()).toEqual(['stt']);
+    expect(shown).toHaveLength(50);
   });
   it('gives every shown tool exactly one route, an off tool none, and every route is unique', () => {
     for (const t of shown) expect(routes[t.id]).toBe(t.route);
@@ -32,7 +32,7 @@ describe('registry counts', () => {
     }
     const values = Object.values(routes);
     expect(new Set(values).size).toBe(values.length);
-    expect(values).toHaveLength(107);
+    expect(values).toHaveLength(109);
   });
 });
 

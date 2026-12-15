@@ -1,12 +1,13 @@
-// Sebin, 2026-12-11: the background remover and speech to text stay off. 49 public tools, and every count, search,
-// home drop-zone suggestion, guide "Do it now" card and cross-tool hand-off leaves the two out.
+// Sebin, 2026-12-11: the background remover and speech to text stay off. 2026-12-15 (group 11): the background remover
+// is on (u2netp), so speech to text is the one switched-off tool; every count, search, home drop-zone suggestion, guide
+// "Do it now" card and cross-tool hand-off leaves it out.
 import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { allTools, routes, toolById, tools } from '@/lib/registry';
 import { suggestFor } from '@/lib/suggest';
 import { read, readJson } from '../helpers';
 
-const OFF = ['bgremove', 'stt'];
+const OFF = ['stt'];
 const publicIds = new Set(tools.map(t => t.id));
 
 describe('switched-off tools', () => {
@@ -18,7 +19,7 @@ describe('switched-off tools', () => {
   it('are never offered by the home drop-zone', () => {
     const img = suggestFor('image/png', 'cat.png', publicIds);
     expect(img).toContain('imgcompress');
-    expect(img).not.toContain('bgremove');
+    expect(img).toContain('bgremove'); // on since group 11
     // Audio's only tool is off, so the fallback tools are offered instead of nothing.
     const audio = suggestFor('audio/wav', 'memo.wav', publicIds);
     expect(audio.length).toBeGreaterThan(0);

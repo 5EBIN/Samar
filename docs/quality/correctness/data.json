@@ -1,0 +1,30 @@
+{
+ "area": "data",
+ "rows": [
+  {
+   "tool": "CSV export (every tool)",
+   "check": "round trip identical; 7 formula-like cells guarded with '",
+   "inputs": 20,
+   "pass": 20,
+   "fail": 0
+  },
+  {
+   "tool": "Excel to CSV and back",
+   "check": "rows → .xlsx → rows identical; a second reader (openpyxl) sees the same cells",
+   "inputs": 19,
+   "pass": 19,
+   "fail": 0,
+   "ms": 2105,
+   "mb": 0,
+   "note": "the 200,000-character field is above Excel's 32,767-character cell limit, so it is left out"
+  },
+  {
+   "tool": "JSON ↔ CSV",
+   "check": "values and types kept; leading zeros stay text",
+   "inputs": 4,
+   "pass": 4,
+   "fail": 0,
+   "note": "17-digit numbers and longer are kept as text, not rounded"
+  }
+ ]
+}

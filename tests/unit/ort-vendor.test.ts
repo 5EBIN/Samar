@@ -1,4 +1,5 @@
-// onnxruntime-web 1.31.1 (Sebin, 2026-12-11: dev-only, WASM self-hosted under /vendor, sha256 in vendor.lock.json).
+// onnxruntime-web 1.31.1 (Sebin, 2026-12-11: WASM self-hosted, sha256 in vendor.lock.json). Group 11: the .wasm moved
+// under /models so the model store checks its sha256 before every use (engines/bgmask).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -19,8 +20,10 @@ describe('onnxruntime-web vendoring', () => {
     expect(JSON.parse(fs.readFileSync('node_modules/onnxruntime-web/package.json', 'utf8')).version).toBe('1.31.1');
   });
   it('serves the CPU build only, hashed, with no eval or new Function', () => {
-    const served = Object.keys(lock.files).filter(k => k.startsWith(ORT)).sort();
-    expect(served).toEqual([ORT + 'ort-wasm-simd-threaded.mjs', ORT + 'ort-wasm-simd-threaded.wasm', ORT + 'ort.wasm.min.mjs']);
+    const WASM = '/models/v1/onnxruntime/onnxruntime-web-1.31.1/ort-wasm-simd-threaded.wasm';
+    const served = Object.keys(lock.files).filter(k => k.startsWith(ORT) || k.includes('/onnxruntime')).sort();
+    expect(served).toEqual([WASM, ORT + 'ort-wasm-simd-threaded.mjs', ORT + 'ort.wasm.min.mjs']);
+    expect(fs.existsSync('public' + ORT + 'ort-wasm-simd-threaded.wasm')).toBe(false);
     for (const k of served) {
       expect(sha('public' + k), k).toBe(lock.files[k]);
       if (k.endsWith('.mjs')) {

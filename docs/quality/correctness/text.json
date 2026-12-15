@@ -1,0 +1,14 @@
+{
+ "area": "text",
+ "rows": [
+  {
+   "tool": "Word and character counter",
+   "check": "words, characters, characters without spaces, sentences, paragraphs vs graphemer + wc-style words + hand counts",
+   "inputs": 20,
+   "pass": 20,
+   "fail": 0,
+   "ms": 920,
+   "mb": 153
+  }
+ ]
+}

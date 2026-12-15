@@ -105,11 +105,33 @@
    "name": "onnxruntime-web",
    "version": "1.31.1",
    "license": "MIT",
-   "use": "Runs the background-remover and speech models (switched off; files served under /vendor only for the pre-launch gate)",
+   "use": "Runs the background remover (group 11). Its .wasm is served under /models and checked by sha256 before use; speech to text stays off",
    "files": [
     "onnxruntime-1.31.1-LICENSE.txt"
    ],
    "source": "https://github.com/microsoft/onnxruntime/blob/v1.31.1/LICENSE"
+  },
+  {
+   "name": "U-2-Net (u2netp weights)",
+   "version": "commit ac7e1c817ecab7c7dff5ce6b1abba61cd213ff29",
+   "license": "Apache-2.0",
+   "bundledIn": "/models/v1/u2netp/u2netp.onnx",
+   "use": "The background remover's model: the u2netp weights by Xuebin Qin et al.",
+   "files": [
+    "u2net-ac7e1c8-LICENSE.txt"
+   ],
+   "source": "https://github.com/xuebinqin/U-2-Net/blob/ac7e1c817ecab7c7dff5ce6b1abba61cd213ff29/LICENSE"
+  },
+  {
+   "name": "rembg (ONNX conversion of u2netp)",
+   "version": "commit 525eb5431c6a893f951e9b22c2642ca5dd579e47",
+   "license": "MIT",
+   "bundledIn": "/models/v1/u2netp/u2netp.onnx",
+   "use": "The u2netp weights as an ONNX file, as rembg publishes them. No rembg code is used",
+   "files": [
+    "rembg-525eb54-LICENSE.txt"
+   ],
+   "source": "https://github.com/danielgatis/rembg/blob/525eb5431c6a893f951e9b22c2642ca5dd579e47/LICENSE.txt"
   },
   {
    "name": "onnxruntime third-party notices",
@@ -219,6 +241,8 @@
   "oxipng-LICENSE.txt": "1bc9688d785fa50345f803824ddde000bdabedda9d1803dc41a1fedd81f784fc",
   "mozjpeg-README-ijg-legal.txt": "8bbf0e58ffd246af32f33a6f6e1a3dda17f05f86f3da9456d6e552848ab472c2",
   "jsquash-libwebp-COPYING.txt": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
-  "jsquash-libwebp-PATENTS.txt": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c"
+  "jsquash-libwebp-PATENTS.txt": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+  "u2net-ac7e1c8-LICENSE.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "rembg-525eb54-LICENSE.txt": "90a3215072968fd304669c5389f04f1274a587abdd0507d99dead0f5511f8999"
  }
 }

@@ -30,6 +30,20 @@
       "hin.traineddata.gz": "f3b6a0d320df38d886178cdd727b90dbf9df3db053adb32bd9cf73f0463cda07"
     }
   },
+  "u2netp": {
+    "use": "Background remover (group 11, Sebin 2026-12-15: shipped as the default)",
+    "source": "Sebin's upload, 2026-12-15 (4,574,861 bytes). The same file rembg publishes as u2netp.onnx in its v0.0.0 release.",
+    "weights": "U-2-Net u2netp by Xuebin Qin et al., https://github.com/xuebinqin/U-2-Net at ac7e1c817ecab7c7dff5ce6b1abba61cd213ff29, Apache-2.0 (LICENSE read at that commit)",
+    "conversion": "rembg by Daniel Gatis, https://github.com/danielgatis/rembg at 525eb5431c6a893f951e9b22c2642ca5dd579e47, MIT (LICENSE.txt read at that commit)",
+    "license": "apache-2.0 AND mit",
+    "path": "/models/v1/u2netp/",
+    "files": {
+      "u2netp.onnx": "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8"
+    },
+    "notices": [
+      "models/u2netp.NOTICE.md"
+    ]
+  },
   "phase4": {
     "isnet": {
       "repo": "onnx-community/ISNet-ONNX",
@@ -38,7 +52,7 @@
       "use": "Background remover (preview until Sebin enables it)",
       "enabled": false,
       "files": {},
-      "_note": "Not pinned: huggingface.co was not reachable when this was added. Run node models/fetch-models.mjs --pin isnet (confirm the repo with --repo). Not served or shipped."
+      "_note": "Replaced by u2netp for the background remover (group 11). Not pinned, not served."
     },
     "whisper-base": {
       "repo": "onnx-community/whisper-base",
@@ -48,6 +62,15 @@
       "enabled": false,
       "files": {},
       "_note": "Not pinned: huggingface.co was not reachable when this was added. Run node models/fetch-models.mjs --pin whisper-base. Not served or shipped."
+    }
+  },
+  "_compared": {
+    "silueta": {
+      "use": "Comparison only (group 11 part 3). Not shipped: its source is a U-2-Net issue with no confirmed licence.",
+      "enabled": false,
+      "bytes": 44173029,
+      "sha256": "75da6c8d2f8096ec743d071951be73b4a8bc7b3e51d9a6625d63644f90ffeedb",
+      "source": "rembg release v0.0.0 asset, fetched once by the URL Sebin gave on 2026-12-15; kept outside the repo"
     }
   }
 }

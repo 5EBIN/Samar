@@ -1,0 +1,487 @@
+{
+ "tag": "after",
+ "part": "img",
+ "url": "http://127.0.0.1:4174",
+ "at": "2026-12-15T11:56:53.406Z",
+ "cpu": "unthrottled",
+ "items": [
+  {
+   "tool": "compress",
+   "file": "img/2569067123_aca715a2ee_o.jpg",
+   "setting": "WebP q72 (default)",
+   "before": 829183,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 1332,
+   "peakMB": 495,
+   "message": null,
+   "out": "compress-webp-2569067123_aca715a2ee_o.webp",
+   "after": 247712,
+   "saved": 70.1,
+   "size": "2725x2225",
+   "ssim": 0.974,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/2569067123_aca715a2ee_o.jpg",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 829183,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 16931,
+   "peakMB": 1461,
+   "message": "307.6 KB · 62% smaller · quality 63 (MozJPEG), looks the same (SSIM 0.980)",
+   "out": "compress-jpeg-target-2569067123_aca715a2ee_o.jpg",
+   "after": 315033,
+   "saved": 62,
+   "size": "2725x2225",
+   "ssim": 0.9802,
+   "metaLeft": null
+  },
+  {
+   "tool": "convert",
+   "file": "img/2569067123_aca715a2ee_o.jpg",
+   "setting": "default quality 85",
+   "before": 829183,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 441406,
+     "saved": 46.8,
+     "size": "2725x2225",
+     "ssim": 0.9863,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 739285,
+     "saved": 10.8,
+     "size": "2725x2225",
+     "ssim": 0.9981,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 8408352,
+     "saved": -914.1,
+     "size": "2725x2225",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 2257,
+   "peakMB": 834,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/2569067123_aca715a2ee_o.jpg",
+   "setting": "50%",
+   "before": 829183,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 1980,
+   "peakMB": 580,
+   "after": 322014,
+   "saved": 61.2,
+   "size": "1363x1113",
+   "ssim": 0.978,
+   "metaLeft": null,
+   "expect": "1363x1113"
+  },
+  {
+   "tool": "reference",
+   "file": "img/2569067123_aca715a2ee_o.jpg",
+   "before": 829183,
+   "mozjpeg75": {
+    "after": 436089,
+    "ssim": 0.9887
+   },
+   "webp75": {
+    "after": 259552,
+    "ssim": 0.9753
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/Landscape_6.jpg",
+   "setting": "WebP q72 (default)",
+   "before": 137628,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 350,
+   "peakMB": 590,
+   "message": null,
+   "out": "compress-webp-Landscape_6.webp",
+   "after": 62438,
+   "saved": 54.6,
+   "size": "600x450",
+   "ssim": 0.9535,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/Landscape_6.jpg",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 137628,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 2781,
+   "peakMB": 628,
+   "message": "102.9 KB · 23% smaller · quality 87, looks the same (SSIM 0.982)",
+   "out": "compress-jpeg-target-Landscape_6.jpg",
+   "after": 105387,
+   "saved": 23.4,
+   "size": "600x450",
+   "ssim": 0.982,
+   "metaLeft": null
+  },
+  {
+   "tool": "convert",
+   "file": "img/Landscape_6.jpg",
+   "setting": "default quality 85",
+   "before": 137628,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 91494,
+     "saved": 33.5,
+     "size": "600x450",
+     "ssim": 0.9822,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 98500,
+     "saved": 28.4,
+     "size": "600x450",
+     "ssim": 0.9746,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 552535,
+     "saved": -301.5,
+     "size": "600x450",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "after": 109405,
+     "saved": 20.5,
+     "size": "600x450",
+     "ssim": 0.9956,
+     "metaLeft": null
+    }
+   },
+   "ms": 2061,
+   "peakMB": 604,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/Landscape_6.jpg",
+   "setting": "50%",
+   "before": 137628,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 602,
+   "peakMB": 512,
+   "after": 33204,
+   "saved": 75.9,
+   "size": "300x225",
+   "ssim": 0.957,
+   "metaLeft": null,
+   "expect": "300x225"
+  },
+  {
+   "tool": "reference",
+   "file": "img/Landscape_6.jpg",
+   "before": 137628,
+   "mozjpeg75": {
+    "after": 57322,
+    "ssim": 0.9175
+   },
+   "webp75": {
+    "after": 65074,
+    "ssim": 0.9583
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/Channel_digital_image_CMYK_color.jpg",
+   "setting": "WebP q72 (default)",
+   "before": 731616,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "ms": 273,
+   "peakMB": 522,
+   "message": null,
+   "out": "compress-webp-Channel_digital_image_CMYK_color.webp",
+   "after": 38412,
+   "saved": 94.7,
+   "size": "500x333",
+   "ssim": 0.9249,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/Channel_digital_image_CMYK_color.jpg",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 731616,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "ms": 1551,
+   "peakMB": 579,
+   "message": "55.1 KB · 92% smaller · quality 83, looks the same (SSIM 0.981)",
+   "out": "compress-jpeg-target-Channel_digital_image_CMYK_color.jpg",
+   "after": 56406,
+   "saved": 92.3,
+   "size": "500x333",
+   "ssim": 0.9416,
+   "metaLeft": null
+  },
+  {
+   "tool": "convert",
+   "file": "img/Channel_digital_image_CMYK_color.jpg",
+   "setting": "default quality 85",
+   "before": 731616,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 56256,
+     "saved": 92.3,
+     "size": "500x333",
+     "ssim": 0.944,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 59340,
+     "saved": 91.9,
+     "size": "500x333",
+     "ssim": 0.9449,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 336409,
+     "saved": 54,
+     "size": "500x333",
+     "ssim": 0.9569,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "after": 68656,
+     "saved": 90.6,
+     "size": "500x333",
+     "ssim": 0.9533,
+     "metaLeft": null
+    }
+   },
+   "ms": 1492,
+   "peakMB": 676,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/Channel_digital_image_CMYK_color.jpg",
+   "setting": "50%",
+   "before": 731616,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "ms": 490,
+   "peakMB": 526,
+   "after": 21534,
+   "saved": 97.1,
+   "size": "250x167",
+   "ssim": 0.9264,
+   "metaLeft": null,
+   "expect": "250x167"
+  },
+  {
+   "tool": "reference",
+   "file": "img/Channel_digital_image_CMYK_color.jpg",
+   "before": 731616,
+   "mozjpeg75": {
+    "after": 39444,
+    "ssim": 0.9542
+   },
+   "webp75": {
+    "after": 44336,
+    "ssim": 0.9781
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/flowers.jpeg",
+   "setting": "WebP q72 (default)",
+   "before": 85267,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "ms": 368,
+   "peakMB": 561,
+   "message": null,
+   "out": "compress-webp-flowers.webp",
+   "after": 11064,
+   "saved": 87,
+   "size": "1920x1080",
+   "ssim": 0.9961,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/flowers.jpeg",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 85267,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "ms": 10897,
+   "peakMB": 993,
+   "message": "8.0 KB · 90% smaller · quality 20 (MozJPEG), looks the same (SSIM 0.987)",
+   "out": "compress-jpeg-target-flowers.jpg",
+   "after": 8188,
+   "saved": 90.4,
+   "size": "1920x1080",
+   "ssim": 0.987,
+   "metaLeft": null
+  },
+  {
+   "tool": "convert",
+   "file": "img/flowers.jpeg",
+   "setting": "default quality 85",
+   "before": 85267,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 15910,
+     "saved": 81.3,
+     "size": "1920x1080",
+     "ssim": 0.9968,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 39302,
+     "saved": 53.9,
+     "size": "1920x1080",
+     "ssim": 0.9983,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 134005,
+     "saved": -57.2,
+     "size": "1920x1080",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "after": 7260,
+     "saved": 91.5,
+     "size": "1920x1080",
+     "ssim": 0.9978,
+     "metaLeft": null
+    }
+   },
+   "ms": 8362,
+   "peakMB": 934,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/flowers.jpeg",
+   "setting": "50%",
+   "before": 85267,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "ms": 744,
+   "peakMB": 545,
+   "after": 19671,
+   "saved": 76.9,
+   "size": "960x540",
+   "ssim": 0.9974,
+   "metaLeft": null,
+   "expect": "960x540"
+  },
+  {
+   "tool": "reference",
+   "file": "img/flowers.jpeg",
+   "before": 85267,
+   "mozjpeg75": {
+    "after": 15457,
+    "ssim": 0.9962
+   },
+   "webp75": {
+    "after": 10682,
+    "ssim": 0.9962
+   }
+  }
+ ],
+ "errors": [],
+ "offHost": []
+}

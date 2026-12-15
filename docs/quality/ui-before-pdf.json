@@ -1,0 +1,1731 @@
+{
+ "tag": "before",
+ "part": "pdf",
+ "url": "http://127.0.0.1:4175",
+ "at": "2026-12-15T11:33:37.015Z",
+ "cpu": "unthrottled",
+ "items": [
+  {
+   "file": "pdf/tracemonkey.pdf",
+   "kind": "text",
+   "mode": "lossless",
+   "before": 1016315,
+   "ms": 354,
+   "peakMB": 474,
+   "message": "5% smaller.",
+   "after": 962744,
+   "saved": 5.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 14,
+   "pagesOk": true,
+   "poppler": 14,
+   "textChars": [
+    69396,
+    69396
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 7,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 14,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/tracemonkey.pdf",
+   "kind": "text",
+   "mode": "strong",
+   "before": 1016315,
+   "ms": 1377,
+   "peakMB": 560,
+   "message": "Already optimised: Strong mode came out at 2.58 MB, not below the original 992.5 KB, so your original file is kept.",
+   "after": 1016315,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": true,
+   "pages": 14,
+   "pagesOk": true,
+   "poppler": 14,
+   "textChars": [
+    69396,
+    69396
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 7,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 14,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/TAMReview.pdf",
+   "kind": "text",
+   "mode": "lossless",
+   "before": 674629,
+   "ms": 222,
+   "peakMB": 536,
+   "message": "4% smaller.",
+   "after": 647127,
+   "saved": 4.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 23,
+   "pagesOk": true,
+   "poppler": 23,
+   "textChars": [
+    50114,
+    50114
+   ],
+   "textKept": 100,
+   "outline": [
+    1,
+    1
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 12,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 23,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/TAMReview.pdf",
+   "kind": "text",
+   "mode": "strong",
+   "before": 674629,
+   "ms": 1347,
+   "peakMB": 610,
+   "message": "Already optimised: Strong mode came out at 2.84 MB, not below the original 658.8 KB, so your original file is kept.",
+   "after": 674629,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": true,
+   "pages": 23,
+   "pagesOk": true,
+   "poppler": 23,
+   "textChars": [
+    50114,
+    50114
+   ],
+   "textKept": 100,
+   "outline": [
+    1,
+    1
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 12,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 23,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/pdfjs_wikipedia.pdf",
+   "kind": "text",
+   "mode": "lossless",
+   "before": 207960,
+   "ms": 266,
+   "peakMB": 563,
+   "message": "29% smaller.",
+   "after": 147275,
+   "saved": 29.2,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    1799,
+    1799
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    86,
+    86
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/pdfjs_wikipedia.pdf",
+   "kind": "text",
+   "mode": "strong",
+   "before": 207960,
+   "ms": 876,
+   "peakMB": 589,
+   "message": "24% smaller.",
+   "after": 157794,
+   "saved": 24.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    1799,
+    0
+   ],
+   "textKept": 0,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    86,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 21.19,
+     "over40": 18.24
+    }
+   ]
+  },
+  {
+   "file": "pdf/mixedfonts.pdf",
+   "kind": "text",
+   "mode": "lossless",
+   "before": 405432,
+   "ms": 252,
+   "peakMB": 570,
+   "message": "4% smaller.",
+   "after": 389238,
+   "saved": 4,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    267,
+    267
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/mixedfonts.pdf",
+   "kind": "text",
+   "mode": "strong",
+   "before": 405432,
+   "ms": 872,
+   "peakMB": 626,
+   "message": "91% smaller.",
+   "after": 35549,
+   "saved": 91.2,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    267,
+    0
+   ],
+   "textKept": 0,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    1,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 4.45,
+     "over40": 3.14
+    }
+   ]
+  },
+  {
+   "file": "pdf/ArabicCIDTrueType.pdf",
+   "kind": "text",
+   "mode": "lossless",
+   "before": 39370,
+   "ms": 247,
+   "peakMB": 612,
+   "message": "10% smaller.",
+   "after": 35317,
+   "saved": 10.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    72,
+    72
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/ArabicCIDTrueType.pdf",
+   "kind": "text",
+   "mode": "strong",
+   "before": 39370,
+   "ms": 326,
+   "peakMB": 635,
+   "message": "36% smaller.",
+   "after": 25185,
+   "saved": 36,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    72,
+    0
+   ],
+   "textKept": 0,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 3.35,
+     "over40": 1.82
+    }
+   ]
+  },
+  {
+   "file": "pdf/issue1905.pdf",
+   "kind": "text",
+   "mode": "lossless",
+   "before": 918339,
+   "ms": 394,
+   "peakMB": 653,
+   "message": "Less than 1% smaller (896.8 KB to 892.6 KB).",
+   "after": 913996,
+   "saved": 0.5,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    2530,
+    2530
+   ],
+   "textKept": 100,
+   "outline": [
+    1,
+    1
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/issue1905.pdf",
+   "kind": "text",
+   "mode": "strong",
+   "before": 918339,
+   "ms": 7292,
+   "peakMB": 871,
+   "message": "47% smaller.",
+   "after": 490740,
+   "saved": 46.6,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    2530,
+    0
+   ],
+   "textKept": 0,
+   "outline": [
+    1,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 13.9,
+     "over40": 10.14
+    }
+   ]
+  },
+  {
+   "file": "pdf/freeculture.pdf",
+   "kind": "long",
+   "mode": "lossless",
+   "before": 2598727,
+   "ms": 879,
+   "peakMB": 670,
+   "message": "7% smaller.",
+   "after": 2418094,
+   "saved": 7,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 352,
+   "pagesOk": true,
+   "poppler": 352,
+   "textChars": [
+    543113,
+    543113
+   ],
+   "textKept": 100,
+   "outline": [
+    58,
+    58
+   ],
+   "links": [
+    172,
+    172
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 176,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 352,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/freeculture.pdf",
+   "kind": "long",
+   "mode": "strong",
+   "before": 2598727,
+   "ms": 10633,
+   "peakMB": 2172,
+   "message": "Already optimised: Strong mode came out at 24.46 MB, not below the original 2.48 MB, so your original file is kept.",
+   "after": 2598727,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": true,
+   "pages": 352,
+   "pagesOk": true,
+   "poppler": 352,
+   "textChars": [
+    543113,
+    543113
+   ],
+   "textKept": 100,
+   "outline": [
+    58,
+    58
+   ],
+   "links": [
+    172,
+    172
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 176,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 352,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/160F-2019.pdf",
+   "kind": "form",
+   "mode": "lossless",
+   "before": 328400,
+   "ms": 401,
+   "peakMB": 686,
+   "message": "3% smaller.",
+   "after": 317575,
+   "saved": 3.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    2236,
+    2236
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/160F-2019.pdf",
+   "kind": "form",
+   "mode": "strong",
+   "before": 328400,
+   "ms": 937,
+   "peakMB": 681,
+   "message": "61% smaller.",
+   "after": 127015,
+   "saved": 61.3,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    2236,
+    0
+   ],
+   "textKept": 0,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 18.36,
+     "over40": 12.75
+    }
+   ]
+  },
+  {
+   "file": "pdf/annotation-text-widget.pdf",
+   "kind": "form",
+   "mode": "lossless",
+   "before": 93171,
+   "ms": 260,
+   "peakMB": 610,
+   "message": "7% smaller.",
+   "after": 86936,
+   "saved": 6.7,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    137,
+    137
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/annotation-text-widget.pdf",
+   "kind": "form",
+   "mode": "strong",
+   "before": 93171,
+   "ms": 842,
+   "peakMB": 630,
+   "message": "44% smaller.",
+   "after": 51728,
+   "saved": 44.5,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    137,
+    0
+   ],
+   "textKept": 0,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 5.44,
+     "over40": 4.07
+    }
+   ]
+  },
+  {
+   "file": "pdf/annotation-choice-widget.pdf",
+   "kind": "form",
+   "mode": "lossless",
+   "before": 91556,
+   "ms": 346,
+   "peakMB": 635,
+   "message": "6% smaller.",
+   "after": 85626,
+   "saved": 6.5,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    91,
+    91
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/annotation-choice-widget.pdf",
+   "kind": "form",
+   "mode": "strong",
+   "before": 91556,
+   "ms": 911,
+   "peakMB": 653,
+   "message": "72% smaller.",
+   "after": 25891,
+   "saved": 71.7,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    91,
+    0
+   ],
+   "textKept": 0,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 2.49,
+     "over40": 1.35
+    }
+   ]
+  },
+  {
+   "file": "pdf/canvas.pdf",
+   "kind": "image",
+   "mode": "lossless",
+   "before": 150904,
+   "ms": 266,
+   "peakMB": 659,
+   "message": "2% smaller.",
+   "after": 148465,
+   "saved": 1.6,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 2,
+   "pagesOk": true,
+   "poppler": 2,
+   "textChars": [
+    3557,
+    3557
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/canvas.pdf",
+   "kind": "image",
+   "mode": "strong",
+   "before": 150904,
+   "ms": 878,
+   "peakMB": 689,
+   "message": "Already optimised: Strong mode came out at 211.2 KB, not below the original 147.4 KB, so your original file is kept.",
+   "after": 150904,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": true,
+   "pages": 2,
+   "pagesOk": true,
+   "poppler": 2,
+   "textChars": [
+    3557,
+    3557
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/issue6068.pdf",
+   "kind": "image",
+   "mode": "lossless",
+   "before": 432895,
+   "ms": 242,
+   "peakMB": 673,
+   "message": "1% smaller.",
+   "after": 430489,
+   "saved": 0.6,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    12,
+    12
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/issue6068.pdf",
+   "kind": "image",
+   "mode": "strong",
+   "before": 432895,
+   "ms": 845,
+   "peakMB": 682,
+   "message": "99% smaller.",
+   "after": 3660,
+   "saved": 99.2,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    12,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 14.94,
+     "over40": 10.4
+    }
+   ]
+  },
+  {
+   "file": "pdf/alphatrans.pdf",
+   "kind": "image",
+   "mode": "lossless",
+   "before": 16910,
+   "ms": 239,
+   "peakMB": 681,
+   "message": "8% smaller.",
+   "after": 15526,
+   "saved": 8.2,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    113,
+    113
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/alphatrans.pdf",
+   "kind": "image",
+   "mode": "strong",
+   "before": 16910,
+   "ms": 348,
+   "peakMB": 688,
+   "message": "Already optimised: Strong mode came out at 29.9 KB, not below the original 16.5 KB, so your original file is kept.",
+   "after": 16910,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": true,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    113,
+    113
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    1,
+    1
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-eng.pdf",
+   "kind": "scanned",
+   "mode": "lossless",
+   "before": 4539492,
+   "ms": 274,
+   "peakMB": 720,
+   "message": "Less than 1% smaller (4.33 MB to 4.33 MB).",
+   "after": 4536604,
+   "saved": 0.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 12,
+   "pagesOk": true,
+   "poppler": 12,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 6,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 12,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-eng.pdf",
+   "kind": "scanned",
+   "mode": "strong",
+   "before": 4539492,
+   "ms": 866,
+   "peakMB": 828,
+   "message": "76% smaller.",
+   "after": 1079241,
+   "saved": 76.2,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 12,
+   "pagesOk": true,
+   "poppler": 12,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 4.25,
+     "over40": 2
+    },
+    {
+     "page": 2,
+     "mad": 4.45,
+     "over40": 1.76
+    },
+    {
+     "page": 6,
+     "mad": 4.03,
+     "over40": 1.66
+    },
+    {
+     "page": 12,
+     "mad": 4.6,
+     "over40": 1.92
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-ara.pdf",
+   "kind": "scanned",
+   "mode": "lossless",
+   "before": 2019022,
+   "ms": 253,
+   "peakMB": 802,
+   "message": "Less than 1% smaller (1.93 MB to 1.92 MB).",
+   "after": 2016586,
+   "saved": 0.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 10,
+   "pagesOk": true,
+   "poppler": 10,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 5,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 10,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-ara.pdf",
+   "kind": "scanned",
+   "mode": "strong",
+   "before": 2019022,
+   "ms": 844,
+   "peakMB": 882,
+   "message": "79% smaller.",
+   "after": 422861,
+   "saved": 79.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 10,
+   "pagesOk": true,
+   "poppler": 10,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 2.94,
+     "over40": 1.4
+    },
+    {
+     "page": 2,
+     "mad": 3.14,
+     "over40": 1.4
+    },
+    {
+     "page": 5,
+     "mad": 3.6,
+     "over40": 1.79
+    },
+    {
+     "page": 10,
+     "mad": 2.78,
+     "over40": 1.07
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-hin.pdf",
+   "kind": "scanned",
+   "mode": "lossless",
+   "before": 1890622,
+   "ms": 260,
+   "peakMB": 876,
+   "message": "Less than 1% smaller (1.80 MB to 1.80 MB).",
+   "after": 1888187,
+   "saved": 0.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 10,
+   "pagesOk": true,
+   "poppler": 10,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 5,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 10,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/scan-hin.pdf",
+   "kind": "scanned",
+   "mode": "strong",
+   "before": 1890622,
+   "ms": 882,
+   "peakMB": 905,
+   "message": "80% smaller.",
+   "after": 381395,
+   "saved": 79.8,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 10,
+   "pagesOk": true,
+   "poppler": 10,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 3.39,
+     "over40": 1.32
+    },
+    {
+     "page": 2,
+     "mad": 2.76,
+     "over40": 1
+    },
+    {
+     "page": 5,
+     "mad": 3.87,
+     "over40": 1.44
+    },
+    {
+     "page": 10,
+     "mad": 2.23,
+     "over40": 0.36
+    }
+   ]
+  },
+  {
+   "file": "pdf/photos.pdf",
+   "kind": "image",
+   "mode": "lossless",
+   "before": 4175815,
+   "ms": 289,
+   "peakMB": 897,
+   "message": "Less than 1% smaller (3.98 MB to 3.98 MB).",
+   "after": 4174273,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 6,
+   "pagesOk": true,
+   "poppler": 6,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 3,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 6,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/photos.pdf",
+   "kind": "image",
+   "mode": "strong",
+   "before": 4175815,
+   "ms": 868,
+   "peakMB": 1056,
+   "message": "90% smaller.",
+   "after": 412075,
+   "saved": 90.1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 6,
+   "pagesOk": true,
+   "poppler": 6,
+   "textChars": [
+    0,
+    0
+   ],
+   "textKept": "no text",
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 4.21,
+     "over40": 0.05
+    },
+    {
+     "page": 2,
+     "mad": 4.01,
+     "over40": 0.33
+    },
+    {
+     "page": 3,
+     "mad": 1.48,
+     "over40": 0
+    },
+    {
+     "page": 6,
+     "mad": 6.66,
+     "over40": 0.03
+    }
+   ]
+  },
+  {
+   "file": "pdf/long-150.pdf",
+   "kind": "long",
+   "mode": "lossless",
+   "before": 199987,
+   "ms": 251,
+   "peakMB": 1030,
+   "message": "Less than 1% smaller (195.3 KB to 195.2 KB).",
+   "after": 199913,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 150,
+   "pagesOk": true,
+   "poppler": 150,
+   "textChars": [
+    248202,
+    248202
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 75,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 150,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/long-150.pdf",
+   "kind": "long",
+   "mode": "strong",
+   "before": 199987,
+   "ms": 3403,
+   "peakMB": 1168,
+   "message": "Already optimised: Strong mode came out at 13.91 MB, not below the original 195.3 KB, so your original file is kept.",
+   "after": 199987,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": true,
+   "pages": 150,
+   "pagesOk": true,
+   "poppler": 150,
+   "textChars": [
+    248202,
+    248202
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 75,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 150,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/form-made.pdf",
+   "kind": "form",
+   "mode": "lossless",
+   "before": 6305,
+   "ms": 230,
+   "peakMB": 1070,
+   "message": "1% smaller.",
+   "after": 6241,
+   "saved": 1,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    63,
+    63
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/form-made.pdf",
+   "kind": "form",
+   "mode": "strong",
+   "before": 6305,
+   "ms": 397,
+   "peakMB": 1084,
+   "message": "Already optimised: Strong mode came out at 27.2 KB, not below the original 6.2 KB, so your original file is kept.",
+   "after": 6305,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": true,
+   "pages": 1,
+   "pagesOk": true,
+   "poppler": 1,
+   "textChars": [
+    63,
+    63
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/mixed.pdf",
+   "kind": "scanned",
+   "mode": "lossless",
+   "before": 948701,
+   "ms": 289,
+   "peakMB": 1058,
+   "message": "Less than 1% smaller (926.5 KB to 926.4 KB).",
+   "after": 948626,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": false,
+   "pages": 8,
+   "pagesOk": true,
+   "poppler": 8,
+   "textChars": [
+    19729,
+    19729
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 4,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 8,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  },
+  {
+   "file": "pdf/mixed.pdf",
+   "kind": "scanned",
+   "mode": "strong",
+   "before": 948701,
+   "ms": 862,
+   "peakMB": 1068,
+   "message": "Already optimised: Strong mode came out at 928.2 KB, not below the original 926.5 KB, so your original file is kept.",
+   "after": 948701,
+   "saved": 0,
+   "larger": false,
+   "keptOriginal": true,
+   "pages": 8,
+   "pagesOk": true,
+   "poppler": 8,
+   "textChars": [
+    19729,
+    19729
+   ],
+   "textKept": 100,
+   "outline": [
+    0,
+    0
+   ],
+   "links": [
+    0,
+    0
+   ],
+   "render": [
+    {
+     "page": 1,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 2,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 4,
+     "mad": 0,
+     "over40": 0
+    },
+    {
+     "page": 8,
+     "mad": 0,
+     "over40": 0
+    }
+   ]
+  }
+ ],
+ "errors": [],
+ "offHost": []
+}

@@ -29,6 +29,15 @@ describe('Word and character counter', () => {
     expect(countText('👍🏽 ok').chars).toBe(4);
     expect(countText('👨‍👩‍👧').chars).toBe(1);
   });
+  it('counts words as Word and wc do: a hyphenated word, a contraction, a link or an email is one word (group 11 part 5)', () => {
+    expect(countText('A state-of-the-art, well-known e-mail tool.').words).toBe(5);
+    expect(countText("I don't know.").words).toBe(3);
+    expect(countText('Write to hello@example.com or visit https://example.com/path?q=1 today.').words).toBe(7);
+    // A link's "?" is not the end of a sentence; real sentence ends still are.
+    expect(countText('Visit https://example.com/path?q=1 today. Then call.').sentences).toBe(2);
+    // Chinese and Thai keep the segmenter's own word breaks.
+    expect(countText('我喜欢喝咖啡').words).toBeGreaterThan(1);
+  });
   it('empty text is all zeros; durations switch to minutes after a minute', () => {
     const c = countText('');
     expect([c.words, c.chars, c.sentences, c.paragraphs, c.top.length]).toEqual([0, 0, 0, 0, 0]);

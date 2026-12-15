@@ -1,0 +1,188 @@
+{
+ "models": {
+  "u2netp": {
+   "bytes": 4574861,
+   "sha256": "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8",
+   "loadMs": 252,
+   "runMs": [
+    1588,
+    2384,
+    2407,
+    2747,
+    2449,
+    2383,
+    1569,
+    1554,
+    1696,
+    1573
+   ]
+  },
+  "silueta": {
+   "bytes": 44173029,
+   "sha256": "75da6c8d2f8096ec743d071951be73b4a8bc7b3e51d9a6625d63644f90ffeedb",
+   "loadMs": 224,
+   "runMs": [
+    3207,
+    3248,
+    2588,
+    2522,
+    2746,
+    2503,
+    2585,
+    3516,
+    2989,
+    3399
+   ]
+  }
+ },
+ "images": [
+  {
+   "name": "Mug, flat background",
+   "w": 1024,
+   "h": 768,
+   "u2netp": {
+    "ms": 1588,
+    "kept": 0.125,
+    "iou": 0.994
+   },
+   "silueta": {
+    "ms": 3207,
+    "kept": 0.123,
+    "iou": 0.985
+   },
+   "agree": 0.98
+  },
+  {
+   "name": "Mug, gradient and shadow",
+   "w": 1024,
+   "h": 768,
+   "u2netp": {
+    "ms": 2384,
+    "kept": 0.125,
+    "iou": 0.995
+   },
+   "silueta": {
+    "ms": 3248,
+    "kept": 0.123,
+    "iou": 0.984
+   },
+   "agree": 0.98
+  },
+  {
+   "name": "Vase, busy background",
+   "w": 1024,
+   "h": 768,
+   "u2netp": {
+    "ms": 2407,
+    "kept": 0.092,
+    "iou": 0.971
+   },
+   "silueta": {
+    "ms": 2588,
+    "kept": 0.072,
+    "iou": 0.795
+   },
+   "agree": 0.776
+  },
+  {
+   "name": "Dial laid on a soft photo",
+   "w": 600,
+   "h": 400,
+   "u2netp": {
+    "ms": 2747,
+    "kept": 0.22,
+    "iou": 0.977
+   },
+   "silueta": {
+    "ms": 2522,
+    "kept": 0.22,
+    "iou": 0.975
+   },
+   "agree": 0.989
+  },
+  {
+   "name": "Cat",
+   "w": 451,
+   "h": 300,
+   "u2netp": {
+    "ms": 2449,
+    "kept": 0.652
+   },
+   "silueta": {
+    "ms": 2746,
+    "kept": 0.626
+   },
+   "agree": 0.874
+  },
+  {
+   "name": "Coffee cup",
+   "w": 600,
+   "h": 400,
+   "u2netp": {
+    "ms": 2383,
+    "kept": 0.476
+   },
+   "silueta": {
+    "ms": 2503,
+    "kept": 0.47
+   },
+   "agree": 0.986
+  },
+  {
+   "name": "Rocket at night",
+   "w": 640,
+   "h": 427,
+   "u2netp": {
+    "ms": 1569,
+    "kept": 0.023
+   },
+   "silueta": {
+    "ms": 2585,
+    "kept": 0.036
+   },
+   "agree": 0.456
+  },
+  {
+   "name": "Tree",
+   "w": 1024,
+   "h": 772,
+   "u2netp": {
+    "ms": 1554,
+    "kept": 0.036
+   },
+   "silueta": {
+    "ms": 3516,
+    "kept": 0.031
+   },
+   "agree": 0.732
+  },
+  {
+   "name": "Hands and saw (6 MP)",
+   "w": 2725,
+   "h": 2225,
+   "u2netp": {
+    "ms": 1696,
+    "kept": 0.264
+   },
+   "silueta": {
+    "ms": 2989,
+    "kept": 0.312
+   },
+   "agree": 0.82
+  },
+  {
+   "name": "People and dog in a park (CMYK)",
+   "w": 500,
+   "h": 333,
+   "u2netp": {
+    "ms": 1573,
+    "kept": 0.126
+   },
+   "silueta": {
+    "ms": 3399,
+    "kept": 0.126
+   },
+   "agree": 0.927
+  }
+ ]
+}

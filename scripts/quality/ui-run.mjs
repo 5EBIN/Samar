@@ -56,7 +56,8 @@ const msgText = async () => (await page.locator('#main .msg').last().textContent
 let pdfjs;
 async function pdfRead(file) {
   pdfjs ??= await import('pdfjs-dist/legacy/build/pdf.mjs');
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(file)), useSystemFonts: false, isEvalSupported: false, verbosity: 0 }).promise;
+  const task = pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(file)), useSystemFonts: false, isEvalSupported: false, verbosity: 0 });
+  const doc = await task.promise;
   const text = [], links = [];
   for (let i = 1; i <= doc.numPages; i++) {
     const p = await doc.getPage(i);
@@ -67,7 +68,7 @@ async function pdfRead(file) {
   const outline = await doc.getOutline();
   const count = o => (o ?? []).reduce((n, x) => n + 1 + count(x.items), 0);
   const r = { pages: doc.numPages, text, links: links.reduce((a, b) => a + b, 0), outline: count(outline) };
-  await doc.destroy();
+  await task.destroy();
   return r;
 }
 function popplerPages(file) {

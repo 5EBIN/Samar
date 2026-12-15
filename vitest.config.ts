@@ -14,6 +14,8 @@ export default defineConfig({
       { find: /^\/vendor\/@jsquash\/webp\/1\.5\.0\/(.+)$/, replacement: '@jsquash/webp/codec/enc/$1' },
       { find: /^\/vendor\/@jsquash\/avif\/2\.1\.1\/(.+)$/, replacement: '@jsquash/avif/codec/enc/$1' },
       { find: /^\/vendor\/@jsquash\/oxipng\/2\.3\.0\/(.+)$/, replacement: '@jsquash/oxipng/codec/pkg/$1' },
+      // onnxruntime-web (group 11, background remover): the browser loads the CPU build from /vendor; Node uses the package.
+      { find: /^\/vendor\/onnxruntime-web\/1\.31\.1\/ort\.wasm\.min\.mjs$/, replacement: 'onnxruntime-web' },
       { find: /^\/vendor\/tesseract\.js\/7\.0\.0\/tesseract\.esm\.min\.js$/, replacement: 'tesseract.js' },
     ],
   },

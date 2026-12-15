@@ -1,5 +1,5 @@
-// The background remover and speech to text are previews (HANDOFF §15, Phase 4): no engine, and the pipeline refuses.
-// OCR left this list on 2026-12-11, when Sebin asked for it to work now (tests/unit/tools/ocr.test.ts).
+// Speech to text is a preview (HANDOFF §15, Phase 4): no engine, and the pipeline refuses. OCR left this list on
+// 2026-12-11 and the background remover on 2026-12-15 (group 11; tests/unit/tools/bgremove.test.ts).
 import { describe, expect, it } from 'vitest';
 import { bgremove } from '@/tools/bgremove/tool';
 import { ocr } from '@/tools/ocr/tool';
@@ -7,7 +7,7 @@ import { stt } from '@/tools/stt/tool';
 import { accepts } from '@/tools/types';
 import { nodeCtx } from '../../helpers-tools';
 
-describe.each([bgremove, stt])('$id preview', t => {
+describe.each([stt])('$id preview', t => {
   it('names no engine and refuses to run', async () => {
     expect(t.engines).toEqual([]);
     await expect(t.pipeline(nodeCtx, [], {})).rejects.toThrow('This tool is a preview and does not run yet.');

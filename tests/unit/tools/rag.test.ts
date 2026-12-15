@@ -55,8 +55,11 @@ describe('text and tokens', () => {
     expect(t).toBe('Returns\n\nWithin 30 days & free.\n\nA\'s ☺ &bogus;');
     expect(chunkFile('page.html', '<p>one</p><p>two</p>').map(c => c.text)).toEqual(['one\n\ntwo']);
   });
-  it('estimates tokens like the demo', () => {
-    expect(tokRange('a'.repeat(400))).toEqual({ gen: Math.round(100 * Math.sqrt(1.59)), lo: 100, hi: 159, code: false });
+  it('estimates tokens: an o200k-style base, then the generic count and range from it (group 11: base by script, not chars ÷ 4)', () => {
+    // "We open at seven." is 5 o200k tokens; the range keeps the demo's factors.
+    expect(tokRange('We open at seven.')).toEqual({ gen: Math.round(5 * Math.sqrt(1.59)), lo: 5, hi: Math.round(5 * 1.59), code: false });
+    // Chinese is about one token per character, not one per four (o200k: 30 for this sentence).
+    expect(tokRange('我们每天早上七点开门。咖啡是新鲜烘焙的，面包来自我们自己的烤箱。').lo).toBeGreaterThanOrEqual(25);
     expect(tokRange('f(x){return[a];}').code).toBe(true);
     expect(tokRange('').gen).toBe(0);
   });

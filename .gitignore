@@ -14,3 +14,4 @@ models/phase4/
 public/licenses/
 tests/fixtures/real-world/large/
 public/models/v1/jsquash/
+public/models/v1/onnxruntime/

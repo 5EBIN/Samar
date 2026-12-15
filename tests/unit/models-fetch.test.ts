@@ -33,7 +33,9 @@ describe('fetch-models', () => {
     const all: string[] = [];
     const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name)) : all.push(path.join(d, e.name)); };
     walk('public');
-    expect(all.filter(f => /isnet|whisper|\.onnx$/i.test(f))).toEqual([]);
+    expect(all.filter(f => /isnet|whisper|silueta/i.test(f))).toEqual([]);
+    // The one model file shipped as .onnx is u2netp (group 11, outside Phase 4); nothing else.
+    expect(all.filter(f => /\.onnx$/i.test(f))).toEqual([path.join('public', 'models', 'v1', 'u2netp', 'u2netp.onnx')]);
     expect(fs.readFileSync('.gitignore', 'utf8')).toMatch(/^models\/phase4\/$/m);
   });
   it('refuses to fetch an unpinned model, and says how to pin it', () => {
