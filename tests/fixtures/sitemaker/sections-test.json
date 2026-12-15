@@ -1,0 +1,165 @@
+{
+ "written": "2026-12-15, before the anchors were run; never tuned on",
+ "items": [
+  {
+   "text": "Send us your photos, we sketch a design, you approve it and we print.",
+   "type": "steps"
+  },
+  {
+   "text": "Book a slot online, arrive ten minutes early, and the nurse will call your name.",
+   "type": "steps"
+  },
+  {
+   "text": "1. Choose your beans\n2. Pick a grind\n3. We post it the same day",
+   "type": "steps"
+  },
+  {
+   "text": "Sign up, get a welcome session with a coach, then join any class.",
+   "type": "steps"
+  },
+  {
+   "text": "Drop off your laptop, we diagnose it within a day and call you with a quote before any repair.",
+   "type": "steps"
+  },
+  {
+   "text": "Everything is baked fresh each morning and our prices have not changed in three years.",
+   "type": "reasons"
+  },
+  {
+   "text": "Short waiting times, doctors who listen and results sent to your phone.",
+   "type": "reasons"
+  },
+  {
+   "text": "Friendly stylists, quiet music and products that are kind to your hair.",
+   "type": "reasons"
+  },
+  {
+   "text": "We answer every email within a day and never charge hidden fees.",
+   "type": "reasons"
+  },
+  {
+   "text": "Ideal for remote workers who need a quiet table and good wifi.",
+   "type": "audience"
+  },
+  {
+   "text": "We see patients of all ages, from newborns to grandparents.",
+   "type": "audience"
+  },
+  {
+   "text": "Made for small teams of two to twenty people.",
+   "type": "audience"
+  },
+  {
+   "text": "Great for kids aged six to twelve who want to learn to code.",
+   "type": "audience"
+  },
+  {
+   "text": "Maria opened the café in 2009 after twenty years of baking at home.",
+   "type": "story"
+  },
+  {
+   "text": "The clinic was founded by two sisters who trained in Edinburgh and came home to open their own practice.",
+   "type": "story"
+  },
+  {
+   "text": "What began as a market stall is now a shop with three branches.",
+   "type": "story"
+  },
+  {
+   "text": "We have been roasting coffee in the same building since 1987.",
+   "type": "story"
+  },
+  {
+   "text": "Our head barista, Omar, has won two latte art competitions.",
+   "type": "team"
+  },
+  {
+   "text": "Dr Leila Haddad and Dr James Park are both family medicine specialists.",
+   "type": "team"
+  },
+  {
+   "text": "A team of six designers, two developers and one very patient project manager.",
+   "type": "team"
+  },
+  {
+   "text": "All our trainers hold national coaching certificates.",
+   "type": "team"
+  },
+  {
+   "text": "There is a car park opposite with two hours free on weekends.",
+   "type": "visit"
+  },
+  {
+   "text": "Take exit 3 from the metro and walk past the bank; we are on the first floor.",
+   "type": "visit"
+  },
+  {
+   "text": "Wheelchair users can enter from the side door on Palm Street.",
+   "type": "visit"
+  },
+  {
+   "text": "Bus 12 stops right outside the door.",
+   "type": "visit"
+  },
+  {
+   "text": "If you are more than fifteen minutes late we may need to rebook you.",
+   "type": "policy"
+  },
+  {
+   "text": "Deposits are taken when you book and refunded if you cancel two days ahead.",
+   "type": "policy"
+  },
+  {
+   "text": "Sale items cannot be exchanged or refunded.",
+   "type": "policy"
+  },
+  {
+   "text": "We only take card payments; no cash.",
+   "type": "policy"
+  },
+  {
+   "text": "Children under 12 must be with an adult at all times.",
+   "type": "policy"
+  },
+  {
+   "text": "Every Monday, kids eat free with an adult meal.",
+   "type": "offer"
+  },
+  {
+   "text": "New patients get 20% off their first visit this month.",
+   "type": "offer"
+  },
+  {
+   "text": "Free delivery on orders over 100 dirhams.",
+   "type": "offer"
+  },
+  {
+   "text": "Bring a friend and you both get a free class.",
+   "type": "offer"
+  },
+  {
+   "text": "Do you have vegan options?\nYes, most cakes and all our milks.",
+   "type": "faq"
+  },
+  {
+   "text": "Can I park nearby?\nYes, there is free parking behind us.",
+   "type": "faq"
+  },
+  {
+   "text": "Is the clinic open on public holidays? Only in the morning.",
+   "type": "faq"
+  },
+  {
+   "text": "Do you accept insurance? We accept most major insurers.",
+   "type": "faq"
+  },
+  {
+   "text": "How long does a haircut take? About forty minutes.",
+   "type": "faq"
+  },
+  {
+   "text": "Will my order arrive in time for Eid? Order before the 20th.",
+   "type": "faq"
+  }
+ ]
+}

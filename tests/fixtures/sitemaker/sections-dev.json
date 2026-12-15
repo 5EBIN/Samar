@@ -1,0 +1,85 @@
+{
+ "written": "2026-12-15, for tuning the anchors",
+ "items": [
+  {
+   "text": "Fill in the form, we call you back, then we agree a date.",
+   "type": "steps"
+  },
+  {
+   "text": "Choose a plan, enter your details and start the same day.",
+   "type": "steps"
+  },
+  {
+   "text": "Honest prices, real ingredients and staff who remember your name.",
+   "type": "reasons"
+  },
+  {
+   "text": "Why patients trust us: experience, clear advice and short waits.",
+   "type": "reasons"
+  },
+  {
+   "text": "For students on a budget and anyone who loves a late-night snack.",
+   "type": "audience"
+  },
+  {
+   "text": "Our classes suit people over sixty who want to stay active.",
+   "type": "audience"
+  },
+  {
+   "text": "Our grandfather opened the first shop in 1962.",
+   "type": "story"
+  },
+  {
+   "text": "We began as a weekend hobby and turned it into a business in 2018.",
+   "type": "story"
+  },
+  {
+   "text": "Our chef Sami trained in Beirut and Paris.",
+   "type": "team"
+  },
+  {
+   "text": "Nurse Fatima has looked after our patients for fifteen years.",
+   "type": "team"
+  },
+  {
+   "text": "Parking is free for the first hour in the mall car park.",
+   "type": "visit"
+  },
+  {
+   "text": "We are behind the mosque, the blue door on the left.",
+   "type": "visit"
+  },
+  {
+   "text": "Please give us one day's notice if you need to cancel.",
+   "type": "policy"
+  },
+  {
+   "text": "Refunds are given within seven days with proof of purchase.",
+   "type": "policy"
+  },
+  {
+   "text": "Two-for-one cocktails every Thursday night.",
+   "type": "offer"
+  },
+  {
+   "text": "Students get 15% off with a student card.",
+   "type": "offer"
+  },
+  {
+   "text": "Is there wifi? Yes, ask for the password.",
+   "type": "faq"
+  },
+  {
+   "text": "Do you deliver? Within 5 km, yes.",
+   "type": "faq"
+  },
+  {
+   "text": "Upload your file, check the preview, then pay and collect.",
+   "type": "steps"
+  },
+  {
+   "text": "Built for clinics with one to five doctors.",
+   "type": "audience"
+  }
+ ]
+}

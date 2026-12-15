@@ -1,0 +1,45 @@
+{
+ "written": "2026-12-15, for tuning",
+ "items": [
+  {
+   "text": "Fresh orange juice and smoothies made to order.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "We are a family business run by three brothers.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Street parking is free after 6 pm.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "People come back for the cardamom buns.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "Do I need a referral? No, you can book directly.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Ear, nose and throat check-ups for all ages.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "We are next to the City Centre metro station.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Late arrivals may have to rebook.",
+   "set": "clinic",
+   "page": "faq"
+  }
+ ]
+}
