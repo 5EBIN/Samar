@@ -673,18 +673,6 @@
    "css": 53158,
    "fonts": 321966,
    "images": 0
-  },
-  "/guides/remove-photo-background": {
-   "js": 762662,
-   "css": 53805,
-   "fonts": 321966,
-   "images": 0
-  },
-  "/image/background-remover": {
-   "js": 1655127,
-   "css": 53805,
-   "fonts": 321966,
-   "images": 0
   }
  }
 }

@@ -5,13 +5,12 @@
 // stylesheets use). Each kind has a fixed limit per route in budgets/bytes.json, set at current size + 10%.
 //   node scripts/byte-budget.mjs out           check, exit 1 if any route is over or missing
 //   node scripts/byte-budget.mjs out --write   set the limits again from this build (record why in DECISIONS.md)
-//   node scripts/byte-budget.mjs out --add-new  add limits for new routes only, keeping every existing limit (record why)
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
 const out = path.resolve(process.argv[2] || 'out');
-const write = process.argv.includes('--write'), addNew = process.argv.includes('--add-new');
+const write = process.argv.includes('--write');
 const file = path.resolve(import.meta.dirname, '../budgets/bytes.json');
 const KINDS = ['js', 'css', 'fonts', 'images'];
 
@@ -69,14 +68,7 @@ if (write) {
   console.log(`byte-budget: wrote limits for ${names.length} routes (avg JS ${Math.round(tot('js') / names.length / 1024)} KB, CSS ${Math.round(tot('css') / names.length / 1024)} KB, fonts ${Math.round(tot('fonts') / names.length / 1024)} KB, images ${Math.round(tot('images') / names.length / 1024)} KB)`);
   process.exit(0);
 }
-const budget = JSON.parse(fs.readFileSync(file, 'utf8')), { limits } = budget;
-if (addNew) {
-  const added = names.filter(r => !limits[r]);
-  for (const r of added) limits[r] = Object.fromEntries(KINDS.map(k => [k, Math.ceil(routes[r][k] * 1.1)]));
-  fs.writeFileSync(file, JSON.stringify({ ...budget, limits }, null, 1) + '\n');
-  for (const r of added) console.log(`byte-budget: added ${r}`, JSON.stringify(limits[r]));
-  process.exit(0);
-}
+const { limits } = JSON.parse(fs.readFileSync(file, 'utf8'));
 const fails = [];
 for (const r of names) {
   if (routes[r].missing) fails.push(`${r}: referenced files missing from out/: ${routes[r].missing.join(', ')}`);
