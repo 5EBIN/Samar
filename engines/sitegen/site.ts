@@ -15,6 +15,7 @@ import { designsFor, Options, type Result } from './landing';
 import { PAGE_KINDS, PAGE_SETS, pageName, TEXT_TYPES, textHead, type PageKind, type TextType } from './route';
 import type { Part } from './recipes';
 import { COPY, TYPE_IDS, type TypeId } from './types';
+import { parsePrice, priceLabel } from './price';
 
 export const MAX_ITEMS = 100;
 /** More than this many products are grouped by tag on the products page (Sebin, 12-15, part 6D). */
@@ -128,14 +129,19 @@ export function planSite(input: z.infer<typeof SiteIn>, c: Content): SiteTree {
 }
 
 // ---- Drawing the pages.
-/** A product price as written; part 6D's parser (price.ts) formats it where it is sure. */
-const priceText = (x: Item) => x.price;
+/** A product price (part 6D): formatted where price.ts is sure, else the user's own text; a sale shows the old price
+ * struck through, read out as "was". */
+const priceText = (x: Item): (VNode | string)[] | null => {
+  if (!x.price) return null;
+  const { now, was } = priceLabel(parsePrice(x.price));
+  return was ? [now, ' ', h('s', null, h('span', { class: 'vh' }, 'was '), was)] : [now];
+};
 const orderLabel = (u: string) => (u.startsWith('tel:') ? 'Call to order' : u.startsWith('mailto:') ? 'Email to order' : 'Order on WhatsApp');
 const prodRow = (x: Item, i: number) => h('li', null, h('span', { class: 'mnn' }, x.name, x.note ? h('small', null, x.note) : null), h('i', { class: 'ld' }),
-  priceText(x) ? h('b', null, priceText(x)) : null, x.order ? a('ord', orderLabel(x.order), x.order) : null);
+  x.price ? h('b', null, priceText(x)) : null, x.order ? a('ord', orderLabel(x.order), x.order) : null);
 const prodCard = (x: Item, i: number, ratio: string) => h('div', { class: 'pc' },
   x.img ? h('img', { class: ratio, src: x.img.src, alt: x.name, width: x.img.w, height: x.img.h, 'data-slot': `item-${i + 1}` }) : null,
-  h('h3', null, x.name), priceText(x) ? h('p', { class: 'pr' }, priceText(x)) : null, p(null, x.note), x.order ? a('ord', orderLabel(x.order), x.order) : null);
+  h('h3', null, x.name), x.price ? h('p', { class: 'pr' }, priceText(x)) : null, p(null, x.note), x.order ? a('ord', orderLabel(x.order), x.order) : null);
 /** One picture ratio per page (part 6D): the most common among the pictures, as a class. */
 export function pageRatio(items: Item[]): 'r11' | 'r43' | 'r34' {
   const n = { r11: 0, r43: 0, r34: 0 };
@@ -193,6 +199,8 @@ export const siteCss = () => '.pg .phd{padding-block:clamp(40px,7cqi,88px) clamp
   + '.pg .pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:24px}.pg .pc img{display:block;width:100%;height:auto;object-fit:cover;border-radius:var(--r);margin-bottom:12px}'
   + '.pg .pc .r11{aspect-ratio:1}.pg .pc .r43{aspect-ratio:4/3}.pg .pc .r34{aspect-ratio:3/4}.pg .pc .pr{color:var(--ink);font-weight:650;margin-bottom:4px}'
   + '.pg .ord{display:inline-flex;align-items:center;min-height:44px;color:var(--acc);font-weight:650;text-decoration:underline;text-underline-offset:3px}.pg .mnl .ord{margin-left:12px;white-space:nowrap}'
+  + '.pg .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.pg s{color:var(--mute);font-weight:400}'
+  + '.pg .more{margin-top:20px}.pg .more a{color:var(--acc);font-weight:650;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}'
   + '.pg .tg+.tg{margin-top:clamp(28px,4cqi,48px)}.pg .tg h3{font-size:22px;margin-bottom:12px}'
   + '.pg .tx p+p{margin-top:12px}.pg footer small+small{border-top:0;padding-top:0}.pg [aria-current=page]{color:var(--ink);font-weight:650}.pg .tx h2+p{margin-top:0}.pg .tx p+h2{margin-top:clamp(28px,4cqi,48px)}.pg .tpl{font-weight:650;color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-bottom:24px}'
   + '.pg .fm form{display:grid;gap:16px;max-width:560px}.pg .ff{display:grid;gap:6px;max-width:none}.pg .ff label{color:var(--ink);font-weight:650}'
@@ -216,6 +224,14 @@ export function homeContent(c: Content, tree: SiteTree): Content {
 export function siteDesigns(input: SiteIn, c0: Content, avoid?: ReadonlySet<string>) {
   const inp = SiteIn.parse(input), c = siteContent(c0, inp.products), tree = planSite(inp, c);
   return { inp, tree, content: c, home: homeContent(c, tree), ...designsFor(homeContent(c, tree), inp.brief, avoid) };
+}
+/** The home page's list of products links to the products page when that page holds more (part 6D). */
+function withTeaserLink(t: VNode, c: Content, tree: SiteTree): VNode {
+  const pp = tree.pages.find(p0 => p0.sections.some(s => s.kind === 'products'));
+  if (!pp || c.items.length <= TEASER) return t;
+  const label = c.type === 'cafe' || c.type === 'restaurant' ? 'See the full menu' : `See all ${c.items.length}`;
+  return { ...t, children: t.children.map(n => (n && typeof n === 'object' && !Array.isArray(n) && n.attrs['data-f'] === 'items'
+    ? { ...n, children: [...n.children, h('p', { class: 'more' }, a(null, label, `${pp.slug}.html`))] } : n)) };
 }
 /** Draws every page of the site for one home option. */
 export function renderSite(d: ReturnType<typeof siteDesigns>, pick: number): Built {
@@ -241,7 +257,7 @@ export function renderSite(d: ReturnType<typeof siteDesigns>, pick: number): Bui
   const css = home.page.css + siteCss();
   const homeV: Partial<Record<string, string>> = Object.fromEntries(r.a.middle.map(m => [m.kind, m.v]));
   const pages: BuiltPage[] = tree.pages.map(p0 => {
-    if (p0.kind === 'home') return { slug: p0.slug, title: p0.title, kind: p0.kind, page: { ...home.page, css } };
+    if (p0.kind === 'home') return { slug: p0.slug, title: p0.title, kind: p0.kind, page: { ...home.page, css, tree: withTeaserLink(home.page.tree, c, tree) } };
     const parts = p0.sections.flatMap(s => (s.kind === 'part' ? [s.part as Part] : []));
     const pg = innerPage(r.fp, home.page, r.a.cta.v, c, seed, site(p0.slug), p0.title, p0.lead, parts, homeV, own(p0));
     return { slug: p0.slug, title: p0.title, kind: p0.kind, page: { ...pg, css } };
