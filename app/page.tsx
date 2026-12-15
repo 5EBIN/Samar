@@ -14,7 +14,7 @@ export default function Home() {
       <div className="hero">
         <div>
           <h1>{tools.length} tools that never upload your files</h1>
-          <p className="sub">PDFs, images, spreadsheets, prompts, resumes, design files and developer data are processed in this tab with WebAssembly and your browser&apos;s own engines. Nothing is sent to a server.</p>
+          <p className="sub">PDFs, images, spreadsheets, prompts, resumes, design files and developer data are processed in this tab with WebAssembly and your browser&apos;s own engines. Your files are never sent to a server.</p>
           <div className="facts"><div><b>{tools.length}</b>tools</div><div><b>0</b>uploads</div><div><b>{promptCount}</b>prompt templates</div><div><b>Free</b>no sign-up</div></div>
         </div>
         <div id="hd"><HomeDrop tools={tools.map(t => ({ id: t.id, name: t.name, route: t.route }))} /></div>

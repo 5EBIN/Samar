@@ -15,10 +15,15 @@ const write = process.argv.includes('--write'), addNew = process.argv.includes('
 const file = path.resolve(import.meta.dirname, '../budgets/bytes.json');
 const KINDS = ['js', 'css', 'fonts', 'images'];
 
+// Files the host serves on our origin that are not in out/ (Vercel's analytics script, 2026-12-15). Each has a recorded
+// size in budgets/bytes.json "external", counted in every route that loads it; anything else missing from out/ fails.
+const budgetFile = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+const external = budgetFile.external ?? {};
 const size = new Map();
 const bytes = url => {
-  const p = path.join(out, decodeURI(url.split(/[?#]/)[0]));
-  if (!size.has(p)) size.set(p, fs.existsSync(p) ? fs.statSync(p).size : null);
+  const clean = decodeURI(url.split(/[?#]/)[0]);
+  const p = path.join(out, clean);
+  if (!size.has(p)) size.set(p, fs.existsSync(p) ? fs.statSync(p).size : external[clean]?.bytes ?? null);
   return size.get(p);
 };
 const cssRefs = new Map();
@@ -54,7 +59,7 @@ function measure(p) {
   const row = {}, missing = [];
   for (const k of KINDS) row[k] = [...sets[k]].reduce((a, u) => { const b = bytes(u); if (b == null) missing.push(u); return a + (b ?? 0); }, 0);
   row.html = fs.statSync(p).size;
-  row.gzipJs = [...sets.js].reduce((a, u) => { const f = path.join(out, u.split(/[?#]/)[0]); return a + (fs.existsSync(f) ? zlib.gzipSync(fs.readFileSync(f)).length : 0); }, 0);
+  row.gzipJs = [...sets.js].reduce((a, u) => { const f = path.join(out, u.split(/[?#]/)[0]); return a + (fs.existsSync(f) ? zlib.gzipSync(fs.readFileSync(f)).length : external[decodeURI(u.split(/[?#]/)[0])]?.gzip ?? 0); }, 0);
   if (missing.length) row.missing = missing;
   routes[route] = row;
 }
@@ -64,12 +69,12 @@ const names = Object.keys(routes).sort();
 if (write) {
   const limits = Object.fromEntries(names.map(r => [r, Object.fromEntries(KINDS.map(k => [k, Math.ceil(routes[r][k] * 1.1)]))]));
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify({ note: 'Per-route byte limits: size at the time of writing + 10%. Written by scripts/byte-budget.mjs --write; see docs/DECISIONS.md.', written: new Date().toISOString().slice(0, 10), limits }, null, 1) + '\n');
+  fs.writeFileSync(file, JSON.stringify({ note: 'Per-route byte limits: size at the time of writing + 10%. Written by scripts/byte-budget.mjs --write; see docs/DECISIONS.md.', written: new Date().toISOString().slice(0, 10), ...(budgetFile.external ? { external: budgetFile.external } : {}), limits }, null, 1) + '\n');
   const tot = k => names.reduce((a, r) => a + routes[r][k], 0);
   console.log(`byte-budget: wrote limits for ${names.length} routes (avg JS ${Math.round(tot('js') / names.length / 1024)} KB, CSS ${Math.round(tot('css') / names.length / 1024)} KB, fonts ${Math.round(tot('fonts') / names.length / 1024)} KB, images ${Math.round(tot('images') / names.length / 1024)} KB)`);
   process.exit(0);
 }
-const budget = JSON.parse(fs.readFileSync(file, 'utf8')), { limits } = budget;
+const budget = budgetFile, { limits } = budget;
 if (addNew) {
   const added = names.filter(r => !limits[r]);
   for (const r of added) limits[r] = Object.fromEntries(KINDS.map(k => [k, Math.ceil(routes[r][k] * 1.1)]));

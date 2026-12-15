@@ -33,6 +33,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script src={assets.purify} data-lk-boot="1" />
         <script src="/tt-policy.js" data-lk-boot="2" />
         <script src="/theme-init.js" data-lk-boot="3" />
+        {/* Vercel Web Analytics, page views only: va-init.js drops other events and cuts query strings and hashes from
+            the reported address, then Vercel's script (served by Vercel on this origin) sends page views to
+            /_vercel/insights/*. Both are same-origin files, so the CSP stays script-src 'self'. */}
+        <script defer src="/va-init.js" />
+        <script defer src="/_vercel/insights/script.js" />
       </head>
       <body>
         <NextIntlClientProvider locale="en" messages={messages}>

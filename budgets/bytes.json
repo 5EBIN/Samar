@@ -1,6 +1,13 @@
 {
  "note": "Per-route byte limits: size at the time of writing + 10%. Written by scripts/byte-budget.mjs --write; see docs/DECISIONS.md.",
  "written": "2026-12-14",
+ "external": {
+  "/_vercel/insights/script.js": {
+   "bytes": 4096,
+   "gzip": 2048,
+   "note": "Vercel Web Analytics script, served by Vercel on our origin (not in out/). Recorded allowance, not a measurement: a 2026 benchmark reports 2.4 KB decoded, 1.6 KB transferred (scripts.nuxt.com/learn/analytics-script-performance). Replace with the size measured on the deployed site; see docs/DECISIONS.md 2026-12-15."
+  }
+ },
  "limits": {
   "/": {
    "js": 909388,
