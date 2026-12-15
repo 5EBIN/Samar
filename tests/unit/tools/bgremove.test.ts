@@ -4,11 +4,11 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { bgmask, configureBgmask, FACTORY_PATH, GLUE_PATH, MODEL, RUNTIME, SIDE } from '@/engines/bgmask';
-import { cutOut, iou, resizeRgb, toAlpha, toTensor, MEAN, STD } from '@/engines/bgmask/prep';
+import { cutOut, finalMask, iou, keptShare, paint, resizeRgb, soften, toAlpha, toTensor, MEAN, STD } from '@/engines/bgmask/prep';
 import { IntegrityError } from '@/engines/types';
 import lock from '@/models.lock.json';
 import ort from '@/lib/ort-assets.json';
-import { bgremove, unclear } from '@/tools/bgremove/tool';
+import { bgremove, BUSY, MAX_STROKES, unclear } from '@/tools/bgremove/tool';
 
 const sha = (b: Uint8Array) => crypto.createHash('sha256').update(b).digest('hex');
 const pkgWasm = () => new Uint8Array(fs.readFileSync('node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm'));
@@ -114,16 +114,68 @@ describe('the tool', () => {
       },
     };
     const f = { name: 'cat.jpg', type: 'image/jpeg', size: 3, bytes: new ArrayBuffer(3) };
-    const r = await bgremove.pipeline(ctx as never, [f], { output: 'png' });
+    const r = await bgremove.pipeline(ctx as never, [f], { output: 'png' } as never);
     expect(calls).toEqual(['canvas:size', 'canvas:resample', 'bgmask:', 'canvas:fromRgba']);
     expect(r.files[0]).toMatchObject({ name: 'cat-cutout.png', type: 'image/png' });
     expect(r.kind).toBe('ok');
-    const j = await bgremove.pipeline(ctx as never, [f], { output: 'jpeg-white' });
+    const j = await bgremove.pipeline(ctx as never, [f], { output: 'jpeg-white' } as never);
     expect(j.files[0]).toMatchObject({ name: 'cat-cutout.jpg', type: 'image/jpeg' });
     expect(() => bgremove.optionsSchema.parse({ output: 'webp' })).toThrow();
     expect(bgremove.engines).toEqual(['canvas', 'bgmask']);
   });
-  it('warns when almost nothing or almost everything is kept', () => {
+  it('warns when under 5% or over 90% is kept (Sebin, item 2; was under 1% or over 97%)', () => {
     expect(unclear(0.005)).toBe(true); expect(unclear(0.99)).toBe(true); expect(unclear(0.4)).toBe(false);
+    expect(unclear(0.049)).toBe(true); expect(unclear(0.05)).toBe(false); expect(unclear(0.9)).toBe(false); expect(unclear(0.901)).toBe(true);
+  });
+  it('applies the brush and softness to the saved file and says when the photo may be too busy', async () => {
+    let saved: Uint8Array | null = null;
+    const ctx = {
+      async run(id: string, input: Record<string, unknown>) {
+        if (id === 'canvas' && input.op === 'size') return { width: 10, height: 10 };
+        if (id === 'canvas' && input.op === 'resample') return { bytes: new Uint8Array(400).fill(255), width: 10, height: 10 };
+        if (id === 'bgmask') { const a = new Uint8Array(100); a.fill(255, 0, 50); return { rgba: new Uint8Array(400), alpha: a, kept: 0.5 }; }
+        saved = input.rgba as Uint8Array; return { bytes: new Uint8Array([1]) };
+      },
+    };
+    const f = { name: 'mug.jpg', type: 'image/jpeg', size: 3, bytes: new ArrayBuffer(3) };
+    const r = await bgremove.pipeline(ctx as never, [f], bgremove.optionsSchema.parse({ strokes: [{ x: 5, y: 8, r: 1.2, keep: true }, { x: 5, y: 2, r: 1.2, keep: false }] }));
+    const a = (p: number) => saved![p * 4 + 3];
+    expect(a(8 * 10 + 5)).toBe(255);   // kept by the brush in the erased half
+    expect(a(2 * 10 + 5)).toBe(0);     // erased in the kept half
+    expect(a(0)).toBe(255); expect(a(99)).toBe(0);
+    expect(r.kind).toBe('ok');
+    const all = await bgremove.pipeline(ctx as never, [f], bgremove.optionsSchema.parse({ strokes: [{ x: 5, y: 5, r: 20, keep: true }] }));
+    expect(all.kind).toBe('warn');
+    expect(all.message.startsWith(BUSY)).toBe(true);
+    expect(BUSY).toBe('This photo may be too busy.');
+    expect(() => bgremove.optionsSchema.parse({ soft: 11 })).toThrow();
+    expect(() => bgremove.optionsSchema.parse({ soft: 1.5 })).toThrow();
+    expect(() => bgremove.optionsSchema.parse({ strokes: [{ x: NaN, y: 0, r: 1, keep: true }] })).toThrow();
+    expect(() => bgremove.optionsSchema.parse({ strokes: Array.from({ length: MAX_STROKES + 1 }, () => ({ x: 0, y: 0, r: 1, keep: true })) })).toThrow();
+  });
+});
+
+describe('touch-ups', () => {
+  it('paints round dabs, later ones winning, clipped to the image', () => {
+    const a = paint(new Uint8Array(25), 5, 5, [{ x: 2.5, y: 2.5, r: 1.1, keep: true }, { x: 2.5, y: 2.5, r: 0.6, keep: false }, { x: -10, y: -10, r: 3, keep: true }]);
+    expect([...a]).toEqual([0, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 255, 0, 255, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0]);
+  });
+  it('softness: 1 leaves the mask, 0 makes it crisp, more blurs it and keeps flat areas flat', () => {
+    const m = new Uint8Array(20 * 20); for (let y = 0; y < 20; y++) m.fill(255, y * 20, y * 20 + 10);
+    m[0] = 100; m[1] = 200;
+    expect(soften(m, 20, 20, 1)).toEqual(m);
+    const c = soften(m, 20, 20, 0);
+    expect([c[0], c[1], c[2], c[15]]).toEqual([72, 255, 255, 0]);
+    const b = soften(m, 20, 20, 4);
+    expect(b[5 * 20 + 9]).toBeGreaterThan(127); expect(b[5 * 20 + 9]).toBeLessThan(255);
+    expect(b[5 * 20 + 10]).toBeGreaterThan(0); expect(b[5 * 20 + 10]).toBeLessThan(128);
+    expect(b[10 * 20 + 2]).toBe(255); expect(b[10 * 20 + 18]).toBe(0);
+    expect(keptShare(soften(m, 20, 20, 10))).toBeCloseTo(0.5, 1);
+  });
+  it('applies the brush before the softness, so painted edges are softened too', () => {
+    const z = new Uint8Array(100);
+    const f = finalMask(z, 10, 10, [{ x: 5, y: 5, r: 2, keep: true }], 3);
+    expect(f[5 * 10 + 5]).toBeGreaterThan(0); expect(f[5 * 10 + 5]).toBeLessThan(255);
+    expect(keptShare(new Uint8Array([0, 128, 127, 255]))).toBe(0.5);
   });
 });
