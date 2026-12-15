@@ -867,3 +867,7 @@ No new runtime dependency: the clean-up is our own code in the worker (`engines/
 - **Rows at 390 px**: a text-only feature row (`.zr.tx`) keeps a 56 px gap between its title and its line when the columns stack; under 760 px the gap is now 8 px.
 - **Tests**: the variety test gained "no two options in a set share a run of three middle sections in the same order" (all clinic and café sets, both the first six and More options, plus unit cases for `sharesRun`). The existing order test is stricter because `orderFits` is stricter. New unit tests for the bento rule and the rows gap. Timings: the new test 0.5 s, More options 2.2 s (was 2.0–3.0 s), all inside the 3.5 s budget.
 
+- **Changed browser tests (follow-on from group 10 part 3)**, none weaker:
+  - `tests/e2e/ported-tools.spec.ts` "Image converter": the table was expected to list only the formats this browser's canvas writes (WebP, JPEG, PNG in Chromium). Since jSquash writes AVIF when the browser can't, the table always lists WebP, JPEG, PNG and AVIF; the test now expects all four in every browser (stricter), with a 30 s wait because AVIF in wasm took over 5 s with three test workers running.
+  - Same file, "Resize and crop": a PNG result now also goes through OxiPNG, so the size tag can take over 5 s under load; the wait for it is now 30 s. What is checked is unchanged.
+  - Both, and the ATS regression that failed once under load, passed 9 of 9 when repeated three times each.

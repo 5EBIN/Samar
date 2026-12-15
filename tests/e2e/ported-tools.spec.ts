@@ -374,7 +374,8 @@ test.describe('ported tools', () => {
     await expect(page.getByLabel('Height')).toHaveValue('900');
     await page.getByRole('button', { name: '1080 wide' }).click();
     await expect(page.getByLabel('Height')).toHaveValue('1080');
-    await expect(page.locator('.tag', { hasText: '1080×1080px' })).toBeVisible();
+    // Since group 10 a PNG result also goes through OxiPNG (lossless), which takes a few seconds on a loaded machine.
+    await expect(page.locator('.tag', { hasText: '1080×1080px' })).toBeVisible({ timeout: 30_000 });
     const dl = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     expect((await dl).suggestedFilename()).toBe('sample-1080x1080.png');
