@@ -15,13 +15,14 @@ export type CanvasInput =
   | { op: 'sampleArt'; /** 0 to 5: which of the six sample project boards. */ i: number }
   | { op: 'sampleShot' }
   /** The image's luma, alpha on white, near full size (lib/ssim.ts closeFactor): for comparing an encode with its original. */
-  | { op: 'luma'; image: ArrayBuffer }
+  | { op: 'luma'; image: ArrayBuffer; /** Down-sampling factor (1–64); default closeFactor of the image's own size. A sample cut from a large
+   *  image passes the large image's factor, so the sample is judged at the same scale. */ factor?: number }
   /** RGBA pixels of an image scaled to width × height (high-quality resampling, no colour conversion): from an image file,
    *  or from raw 8-bit samples (1 channel grey or 3 channels RGB, as a PDF stores them). For PDF image downsampling. */
   /** RGBA pixels at width × height. Colours are kept as stored (a PDF image's colour space is the PDF's business) unless
    *  srgb is set, which applies the image's own colour profile as display does; background fills under transparent pixels. */
   /** An image file from RGBA pixels (the background remover's cut-out): PNG keeps the transparency; JPEG lays it on background. */
-  | { op: 'fromRgba'; rgba: Uint8Array; width: number; height: number; type: 'image/png' | 'image/jpeg'; quality?: number; background?: string }
+  | { op: 'fromRgba'; rgba: Uint8Array; width: number; height: number; type: 'image/png' | 'image/jpeg' | 'image/webp'; quality?: number; background?: string }
   | { op: 'resample'; image?: ArrayBuffer; raw?: { data: Uint8Array; width: number; height: number; channels: 1 | 3 }; width: number; height: number; srgb?: boolean; background?: string };
 /** A box to hide, in image pixels: x, y, width, height and how it is hidden. */
 export type Box = [number, number, number, number, BoxMode];
@@ -185,7 +186,9 @@ export const canvasEngine: Engine<CanvasInput, CanvasOutput> = {
         x.drawImage(b, 0, 0); b.close();
         const d = x.getImageData(0, 0, c.width, c.height);
         c.width = c.height = 1;
-        const p = lumaPlane({ width: d.width, height: d.height, data: d.data }, closeFactor(d.width, d.height));
+        const f = input.factor ?? closeFactor(d.width, d.height);
+        if (!(Number.isInteger(f) && f >= 1 && f <= 64)) throw new EngineError('That factor is not valid.');
+        const p = lumaPlane({ width: d.width, height: d.height, data: d.data }, f);
         return { luma: p.plane, width: p.width, height: p.height, type: 'raw/luma' };
       }
       case 'resample': {
@@ -212,7 +215,7 @@ export const canvasEngine: Engine<CanvasInput, CanvasOutput> = {
       case 'fromRgba': {
         const { rgba, width: w, height: h } = input;
         if (!(Number.isInteger(w) && Number.isInteger(h) && w >= 1 && h >= 1) || !(rgba instanceof Uint8Array) || rgba.length !== w * h * 4) throw new EngineError('Could not read that image.');
-        if (!['image/png', 'image/jpeg'].includes(input.type)) throw new EngineError('That format is not available.');
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(input.type)) throw new EngineError('That format is not available.');
         if (input.background != null && !/^#[0-9a-f]{6}$/i.test(input.background)) throw new EngineError('That colour is not valid.');
         const c = canvas(w, h), x = c.getContext('2d')!;
         const layer = canvas(w, h), lx = layer.getContext('2d')!;

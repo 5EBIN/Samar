@@ -24,6 +24,10 @@ const pick = dir => Object.keys(corpus).filter(k => k.startsWith(dir + '/')).fil
 const browser = await chromium.launch({ args: ['--js-flags=--max-old-space-size=4096'] });
 const context = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 900 } });
 const page = await context.newPage();
+// A phone-like CPU (group 10: "time and peak memory under phone-like throttle"): LK_THROTTLE=4 slows the page's CPU
+// four times through the DevTools protocol, as Chrome's own mid-tier mobile preset does.
+const THR = Number(process.env.LK_THROTTLE || 0);
+if (THR > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: THR });
 const errors = [];
 page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
 const offHost = [];
@@ -127,8 +131,8 @@ async function minAlpha(file) {
   return info.channels === 4 ? m : 255;
 }
 
-const results = { tag: TAG, part: PART, url: URL0, at: new Date().toISOString(), cpu: process.env.LK_THROTTLE ?? 'unthrottled', items: [] };
-const save = () => fs.writeFileSync(path.join(root, `docs/quality/ui-${TAG}-${PART}.json`), JSON.stringify({ ...results, errors, offHost }, null, 1) + '\n');
+const results = { tag: TAG, part: PART, url: URL0, at: new Date().toISOString(), cpu: THR > 1 ? `${THR}x CPU slowdown` : 'unthrottled', items: [] };
+const save = () => fs.writeFileSync(path.join(root, `docs/quality/ui-${TAG}-${PART}${THR > 1 ? '-throttled' : ''}.json`), JSON.stringify({ ...results, errors, offHost }, null, 1) + '\n');
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 // ---------- PDF compress ----------
@@ -202,6 +206,7 @@ if (PART === 'pdfops') {
     results.items.push(item); save(); log('extract', f, item.error ?? `${item.pages}/${item.expected} text ${item.textSame}`);
     // Organize: rotate page 1, move page 3 to the front (reorder), delete the last page.
     item = { op: 'organize', file: f, steps: 'rotate 1, move 3 to front, delete last' };
+    if (orig.pages < 4) { item.skipped = `only ${orig.pages} page(s): the steps need 4`; results.items.push(item); save(); continue; }
     try {
       await open('/pdf/organize-pdf-pages');
       await page.locator('input[type=file]').first().setInputFiles(P(f));

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PDFArray, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef } from 'pdf-lib';
 import sharp from 'sharp';
-import { imageUses, listImages, replaceImage, scanContent } from '@/engines/pdf-lib/images';
+import { imageUses, listImages, replaceImage, scanContent, unpredict } from '@/engines/pdf-lib/images';
+import { deflateSync } from 'node:zlib';
 import { GLUE_PATHS } from '@/engines/jsquash';
 import assets from '@/lib/jsquash-assets.json';
 
@@ -93,5 +94,51 @@ describe('jSquash assets', () => {
       expect(v.wasm.sha256).toMatch(/^[0-9a-f]{64}$/);
       expect(v.wasm.size).toBeGreaterThan(10_000);
     }
+  });
+});
+
+describe('Flate predictors (Part 4: canvas.pdf images came out as edge noise)', () => {
+  // An encoder written from the PNG spec, independent of unpredict: filter type t for every row.
+  const paeth = (a: number, b: number, c: number) => { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); return pa <= pb && pa <= pc ? a : pb <= pc ? b : c; };
+  function pngPredict(px: Uint8Array, w: number, h: number, n: number, types: number[]) {
+    const row = w * n, out = new Uint8Array(h * (row + 1));
+    for (let y = 0; y < h; y++) {
+      const t = types[y % types.length]!; out[y * (row + 1)] = t;
+      for (let i = 0; i < row; i++) {
+        const x = px[y * row + i]!, a = i >= n ? px[y * row + i - n]! : 0, b = y ? px[(y - 1) * row + i]! : 0, c = y && i >= n ? px[(y - 1) * row + i - n]! : 0;
+        const pred = [0, a, b, (a + b) >> 1, paeth(a, b, c)][t]!;
+        out[y * (row + 1) + 1 + i] = (x - pred) & 255;
+      }
+    }
+    return out;
+  }
+  const w = 13, h = 9, px = Uint8Array.from({ length: w * h * 3 }, (_, i) => (i * 37 + (i >> 3) * 11) & 255);
+  it('undoes every PNG filter type, each row its own', () => {
+    for (const types of [[0], [1], [2], [3], [4], [0, 1, 2, 3, 4]])
+      expect([...unpredict(pngPredict(px, w, h, 3, types), { predictor: 15, colors: 3, bpc: 8, columns: w }, w, 3)!]).toEqual([...px]);
+  });
+  it('undoes the TIFF predictor and passes predictor 1 through', () => {
+    const t = px.slice(); for (let y = 0; y < h; y++) for (let i = w * 3 - 1; i >= 3; i--) t[y * w * 3 + i] = (t[y * w * 3 + i]! - t[y * w * 3 + i - 3]!) & 255;
+    expect([...unpredict(t, { predictor: 2, colors: 3, bpc: 8, columns: w }, w, 3)!]).toEqual([...px]);
+    expect(unpredict(px, { predictor: 1, colors: 3, bpc: 8, columns: w }, w, 3)).toBe(px);
+  });
+  it('listImages reads a PNG-predicted Flate image as its real pixels', async () => {
+    const d = await PDFDocument.create(), page = d.addPage([200, 200]);
+    const raw = PDFRawStream.of(d.context.obj({ Type: 'XObject', Subtype: 'Image', Width: w, Height: h, ColorSpace: 'DeviceRGB', BitsPerComponent: 8,
+      Filter: 'FlateDecode', DecodeParms: { Predictor: 15, Colors: 3, Columns: w } }), new Uint8Array(deflateSync(pngPredict(px, w, h, 3, [0, 1, 2, 3, 4]))));
+    const ref = d.context.register(raw);
+    page.node.setXObject(PDFName.of('Im'), ref);
+    page.node.set(PDFName.of('Contents'), d.context.register(d.context.flateStream(enc('q 100 0 0 70 0 0 cm /Im Do Q'))));
+    const l = listImages(await PDFDocument.load(await d.save()));
+    expect(l).toHaveLength(1);
+    expect([...l[0]!.data]).toEqual([...px]);
+  });
+  it('leaves the image alone when the parameters do not fit', () => {
+    const d = pngPredict(px, w, h, 3, [1]);
+    expect(unpredict(d, { predictor: 15, colors: 1, bpc: 8, columns: w }, w, 3)).toBeNull();
+    expect(unpredict(d, { predictor: 15, colors: 3, bpc: 16, columns: w }, w, 3)).toBeNull();
+    expect(unpredict(d, { predictor: 15, colors: 3, bpc: 8, columns: w + 1 }, w, 3)).toBeNull();
+    expect(unpredict(d, { predictor: 7, colors: 3, bpc: 8, columns: w }, w, 3)).toBeNull();
+    const bad = d.slice(); bad[0] = 9; expect(unpredict(bad, { predictor: 15, colors: 3, bpc: 8, columns: w }, w, 3)).toBeNull();
   });
 });

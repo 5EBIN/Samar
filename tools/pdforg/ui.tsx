@@ -11,6 +11,8 @@ import { saveFile } from '@/core/save';
 import { initPages, move, pdforg, reset, rotate, toggle, type OrgPage } from './tool';
 
 const THUMBS = 80;
+/** The tool's own limit (its options schema allows 5000 pages). */
+const MAX_PAGES = 5000;
 
 export default function OrganizePdf({ name }: { name: string }) {
   const [file, setFile] = useState<File | null>(null);
@@ -33,8 +35,10 @@ export default function OrganizePdf({ name }: { name: string }) {
       clearUrls();
       const t: Record<number, string> = {};
       for (const p of r.pages!) { const u = URL.createObjectURL(new Blob([p.bytes as BlobPart], { type: 'image/jpeg' })); urls.current.push(u); t[p.n] = u; }
-      setFile(f); setThumbs(t); setPages(initPages(Math.min(r.numPages, THUMBS)));
-      if (r.numPages > THUMBS) setMsg({ kind: 'warn', text: `Showing the first ${THUMBS} pages.` });
+      // Every page is listed and saved; only the first THUMBS get pictures (Part 4: pages past 80 used to be dropped on save).
+      if (r.numPages > MAX_PAGES) throw new Error(`This PDF has ${r.numPages} pages; this tool handles up to ${MAX_PAGES}.`);
+      setFile(f); setThumbs(t); setPages(initPages(r.numPages));
+      if (r.numPages > THUMBS) setMsg({ kind: 'warn', text: `Pictures for the first ${THUMBS} pages only. All ${r.numPages} pages are kept, and later ones can be moved, rotated or deleted too.` });
     } catch (e) { if (latest.isLatest(ticket)) setMsg({ kind: 'err', text: errorText(e) }); }
     if (latest.isLatest(ticket)) setBusy('');
   };
@@ -71,7 +75,7 @@ export default function OrganizePdf({ name }: { name: string }) {
             {busy === 'Rendering pages…' && <p className="sub">Rendering pages…</p>}
             {pages.map((p, i) => (
               <div key={p.n} className={p.del ? 'ogp del' : 'ogp'}>
-                <div className="ogt">{thumbs[p.n] && <img src={thumbs[p.n]} alt={`Page ${p.n}`} className={p.rot ? 'r' + p.rot : undefined} />}</div>
+                <div className="ogt">{thumbs[p.n] ? <img src={thumbs[p.n]} alt={`Page ${p.n}`} className={p.rot ? 'r' + p.rot : undefined} /> : <span className="note">Page {p.n}{p.rot ? ` · ${p.rot}°` : ''}</span>}</div>
                 <div className="spread tight">
                   <b className="og-n">{p.n}{p.del ? ' · deleted' : ''}</b>
                   <span className="row tight">

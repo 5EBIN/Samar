@@ -118,6 +118,33 @@ export function imageUses(doc: PDFDocument): Use[] {
   return uses;
 }
 
+/** Undoes a Flate stream's predictor (PDF 32000-1 7.4.4.4) for 8-bit samples: 1 none, 2 TIFF, 10–15 PNG (a filter byte per
+ *  row). Returns null for anything else, or when the parameters do not match the image, so the image is left as it is. */
+export function unpredict(d: Uint8Array, p: { predictor: number; colors: number; bpc: number; columns: number }, width: number, comps: number): Uint8Array | null {
+  if (p.predictor === 1) return d;
+  if (p.bpc !== 8 || p.colors !== comps || p.columns !== width) return null;
+  const bpp = comps, row = width * comps;
+  if (p.predictor === 2) {
+    const out = d.slice();
+    for (let y = 0; y + row <= out.length; y += row) for (let i = bpp; i < row; i++) out[y + i] = (out[y + i]! + out[y + i - bpp]!) & 255;
+    return out;
+  }
+  if (p.predictor < 10 || p.predictor > 15) return null;
+  const rows = Math.floor(d.length / (row + 1)), out = new Uint8Array(rows * row);
+  for (let y = 0; y < rows; y++) {
+    const t = d[y * (row + 1)]!, src = y * (row + 1) + 1, o = y * row, up = o - row;
+    for (let i = 0; i < row; i++) {
+      const x = d[src + i]!, a = i >= bpp ? out[o + i - bpp]! : 0, b = y ? out[up + i]! : 0, c = y && i >= bpp ? out[up + i - bpp]! : 0;
+      let v: number;
+      if (t === 0) v = x; else if (t === 1) v = x + a; else if (t === 2) v = x + b; else if (t === 3) v = x + ((a + b) >> 1);
+      else if (t === 4) { const q = a + b - c, pa = Math.abs(q - a), pb = Math.abs(q - b), pc = Math.abs(q - c); v = x + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); }
+      else return null;
+      out[o + i] = v & 255;
+    }
+  }
+  return out;
+}
+
 /** An image this tool can shrink: 8-bit RGB or grey, JPEG (DCT) or Flate, no decode array, not a mask. */
 export type ImageItem = {
   id: string; width: number; height: number; kind: 'jpeg' | 'raw'; gray: boolean;
@@ -155,8 +182,16 @@ export function listImages(doc: PDFDocument): ImageItem[] {
       if (g('DecodeParms')) continue;
       out.push({ id, width: w, height: h, kind: 'jpeg', gray, data: s.contents, stored: s.contents.length, drawn });
     } else if (f === PDFName.of('FlateDecode')) {
-      let data: Uint8Array;
+      let data: Uint8Array | null;
       try { data = decodePDFRawStream(s).decode(); } catch { continue; }
+      // pdf-lib inflates but does not undo a predictor (Part 4: canvas.pdf's PNG-predicted images came out as edge noise).
+      const parms = g('DecodeParms');
+      if (parms) {
+        if (!(parms instanceof PDFDict)) continue;
+        const pn = (k: string) => { const v = parms.get(PDFName.of(k)); return v === undefined ? undefined : num(v instanceof PDFRef ? ctx.lookup(v) : v); };
+        data = unpredict(data, { predictor: pn('Predictor') ?? 1, colors: pn('Colors') ?? 1, bpc: pn('BitsPerComponent') ?? 8, columns: pn('Columns') ?? 1 }, w, gray ? 1 : 3);
+        if (!data) continue;
+      }
       if (data.length < w * h * (gray ? 1 : 3)) continue;
       out.push({ id, width: w, height: h, kind: 'raw', gray, data: data.subarray(0, w * h * (gray ? 1 : 3)), stored: s.contents.length, drawn });
     }

@@ -39,9 +39,21 @@ describe('Image compressor', () => {
     expect(j.files[0]!.name).toBe('holiday.jpg');
     expect(seen.some(s => s.op === 'resample' || s.format)).toBe(false); // a picked JPEG or WebP quality loads no extra codec
   });
-  it('shows 0% when the output is larger', async () => {
+  // Changed in Part 4 (was "shows 0% when the output is larger"): a larger result now says how much larger in another
+  // format, and in the same format the original is handed back unchanged (stronger: checks the bytes, not just a number).
+  it('says how much larger a result in another format is', async () => {
     const r = await imgcompress.pipeline(ctxFor([]), [inFile('t.png', new Uint8Array(100), 'image/png')], { quality: 90, format: 'image/jpeg' });
-    expect(r.stats!.saved).toBe(0);
+    expect(r.stats!.saved).toBeLessThan(0);
+    expect(r.message).toMatch(/% larger than your original/);
+    expect(r.files[0]!.name).toBe('t.jpg');
+  });
+  it('never returns a larger file in the same format: keeps the original', async () => {
+    const orig = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6]);
+    const r = await imgcompress.pipeline(ctxFor([]), [inFile('t.jpg', orig, 'image/jpeg')], { quality: 90, format: 'image/jpeg' });
+    expect(r.stats!.kept).toBe(1);
+    expect([...r.files[0]!.bytes]).toEqual([...orig]);
+    expect(r.files[0]!.name).toBe('t.jpg');
+    expect(r.message).toMatch(/original is already smaller/);
   });
   it('validates options and input type', async () => {
     const ctx = ctxFor([]);
@@ -113,5 +125,46 @@ describe('Target quality (group 10 part 3.2)', () => {
     expect(r.stats!.after).toBe(450);
     expect(isWebp(WEBP(20))).toBe(true);
     expect(isWebp(new Uint8Array(20))).toBe(false);
+  });
+});
+
+describe('Look-the-same search on large photos (Part 4: 24 MP took 50 s and 4.5 GB)', () => {
+  it('sampleTiles packs a 4 × 4 grid of full-resolution tiles, aligned to 16 px', async () => {
+    const { sampleTiles } = await import('@/tools/imgcodecs');
+    const W = 3000, H = 2000, rgba = new Uint8Array(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; rgba[i] = x & 255; rgba[i + 1] = y & 255; rgba[i + 3] = 255; }
+    const s = sampleTiles(rgba, W, H);
+    expect([s.width, s.height]).toEqual([1408, 1408]);
+    // Top-left tile starts at (0, 0); bottom-right tile ends at the image's last 16-px-aligned block.
+    expect([s.rgba[0], s.rgba[1]]).toEqual([0, 0]);
+    const last = ((1407 * 1408) + 1407) * 4, x0 = Math.floor((W - 352) / 16) * 16, y0 = Math.floor((H - 352) / 16) * 16;
+    expect([s.rgba[last], s.rgba[last + 1]]).toEqual([(x0 + 351) & 255, (y0 + 351) & 255]);
+    expect(x0 % 16 + y0 % 16).toBe(0);
+    expect(sampleTiles(new Uint8Array(40 * 40 * 4), 40, 40).width).toBe(40); // too small to tile: the image itself
+  });
+  it('searches on the sample, then encodes the whole photo once and checks it', async () => {
+    const seen: Record<string, unknown>[] = [];
+    let full = 0;
+    const ctx = fakeCtx({
+      'canvas:size': () => ({ width: 3000, height: 2000 }),
+      'canvas:encode': i => { full++; return { bytes: q0(900_000, Math.round(100 * (i.quality as number))), width: 3000, height: 2000, type: i.type }; },
+      'canvas:fromRgba': i => ({ bytes: q0(1000 * Math.round(100 * (i.quality as number)), Math.round(100 * (i.quality as number))), width: i.width, height: i.height, type: i.type }),
+      'canvas:resample': i => ({ bytes: new Uint8Array((i.width as number) * (i.height as number) * 4), width: i.width, height: i.height }),
+      // Looks the same from quality 60 up; the original's luma (first call, no image quality byte) is 0.
+      // The sample is transparent zeros, i.e. white (255) once laid on white, so a sample decode "looks the same" as 255.
+      'canvas:luma': i => {
+        const b = new Uint8Array(i.image as ArrayBuffer);
+        if (i.factor) return { luma: new Float32Array(704 * 704).fill(b[0]! >= 60 ? 255 : 0), width: 704, height: 704 };
+        return { luma: Float32Array.of(b.length > 900_000 && b[0]! < 60 ? 255 : 0), width: 1, height: 1 };
+      },
+      'jsquash:encode': i => { if ((i.width as number) === 3000) full++; return { bytes: q0(2_000_000, i.quality as number), width: i.width }; },
+    }, seen);
+    const big = inFile('big.jpg', new Uint8Array([0xff, 0xd8, 0xff, ...new Array(5_000_000).fill(0)]), 'image/jpeg');
+    const r = await imgcompress.pipeline(ctx, [big], { quality: 80, format: 'image/jpeg', target: true });
+    expect(full).toBe(1); // one whole-photo encode; every search try ran on the 2-megapixel sample
+    expect(seen.filter(s => s.op === 'fromRgba').every(s => s.width === 1408)).toBe(true);
+    expect(seen.some(s => s.op === 'luma' && s.factor === 2)).toBe(true); // the sample is judged at the photo's own scale (6 MP: factor 2)
+    expect(r.stats!.quality).toBe(60);
+    expect(r.message).toMatch(/looks the same/);
   });
 });
