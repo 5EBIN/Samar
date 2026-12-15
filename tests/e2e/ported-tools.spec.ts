@@ -288,19 +288,23 @@ test.describe('ported tools', () => {
     await page.goto('/research/feedback-and-review-analyser');
     const stat = (k: string) => page.locator('.stat').filter({ hasText: k });
     await expect(stat('Comments')).toContainText('25');
-    await expect(stat('Positive')).toContainText('12');
+    await expect(stat('Positive')).toContainText('11');
     await page.getByRole('button', { name: 'App', exact: true }).click();
     await expect(page.locator('.fl.cmt')).toHaveCount(5);
     await page.getByRole('button', { name: 'Theme: app ×' }).click();
-    await page.getByLabel('Label for row 17').selectOption('Negative');
+    // Row 17 ("Support never answers the phone") is Negative by its complaint phrase since item 3 (2026-12-15), so the
+    // hand fix now goes the other way: set it to Unsure and check the count and the export's "changed by hand".
+    await expect(page.getByLabel('Label for row 17')).toHaveValue('Negative');
+    await expect(stat('Negative')).toContainText('8');
+    await page.getByLabel('Label for row 17').selectOption('Unsure');
     await expect(stat('Negative')).toContainText('7');
     const dl = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export CSV' }).click();
     const csv = await (await (await dl).createReadStream()).toArray();
-    expect(Buffer.concat(csv).toString()).toContain('17,Dubai,support,Negative,yes,');
+    expect(Buffer.concat(csv).toString()).toContain('17,Dubai,support,Unsure,yes,');
     await page.getByLabel(/Meaning check/).check();
-    await expect(stat('Unsure')).toContainText('12', { timeout: 30_000 });
-    await expect(page.getByText(/Meaning vote/).first()).toBeVisible();
+    await expect(stat('Unsure')).toContainText('6', { timeout: 30_000 });
+    await expect(page.getByText(/Meaning check: (Positive|Negative|Unsure)/).first()).toBeVisible();
     await page.getByRole('button', { name: 'Negative', exact: true }).click();
     await page.getByRole('button', { name: 'Ask with sources' }).click();
     await expect(page).toHaveURL(/\/featured\/search-your-files/);
@@ -334,12 +338,14 @@ test.describe('ported tools', () => {
     expect(off).toEqual([]);
     expect(errors.filter(e => /Trusted Type|Content Security Policy|Refused/i.test(e))).toEqual([]);
   });
-  test('Background remover and speech to text are switched off: no page, no nav entry, no search hit', async ({ page }) => {
+  test('Speech to text is switched off (no page, no nav entry, no search hit); the background remover is on', async ({ page }) => {
     // Sebin, 2026-12-11: off and out of routes, sitemap and nav until the browser gate passes and he enables them.
-    for (const route of ['/image/background-remover', '/ai/speech-to-text']) expect((await page.goto(route))!.status()).toBe(404);
+    // The background remover was switched on with u2netp (Sebin, 2026-12-15 11:38, "Ship it as the default"); speech to text stays off.
+    expect((await page.goto('/ai/speech-to-text'))!.status()).toBe(404);
+    expect((await page.goto('/image/background-remover'))!.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Background remover');
     await page.goto('/');
-    await expect(page.locator('nav a[href="/image/background-remover"], nav a[href="/ai/speech-to-text"]')).toHaveCount(0);
-    await expect(page.getByText('Background remover', { exact: true })).toHaveCount(0);
+    await expect(page.locator('nav a[href="/ai/speech-to-text"]')).toHaveCount(0);
     await expect(page.getByText('Speech to text', { exact: true })).toHaveCount(0);
   });
   test('Image converter: the sample in every format the browser writes, the smallest marked, each savable', async ({ page }) => {
@@ -490,11 +496,11 @@ test.describe('ported tools', () => {
     await page.getByRole('button', { name: 'Count tokens' }).click();
     await expect(page.getByLabel('Text to count')).toHaveValue(/ONLY valid JSON for "Lead"/);
   });
-  test('ATS checker: the sample scores 73 (77 in the demo, before the missing-skill cap); a PDF resume is parsed; the meaning match loads blink-8M; bullets go to the rewrite prompt', async ({ page }) => {
+  test('ATS checker: the sample scores 70 (73 before the JavaScript-in-Next.js fix, 77 in the demo, before the missing-skill cap); a PDF resume is parsed; the meaning match loads blink-8M; bullets go to the rewrite prompt', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', r => requests.push(new URL(r.url()).pathname));
     await page.goto('/career/ats-and-resume-checker');
-    await expect(page.locator('.big')).toHaveText('73');
+    await expect(page.locator('.big')).toHaveText('70');
     await expect(page.locator('.pill', { hasText: 'Partial fit' })).toBeVisible();
     await expect(page.locator('tbody tr')).toHaveCount(6);
     expect(requests.some(p => p.includes('/models/'))).toBe(false);

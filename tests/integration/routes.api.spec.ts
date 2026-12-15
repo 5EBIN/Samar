@@ -7,7 +7,7 @@ const off = all.filter(t => t.status === 'off');
 const routes = JSON.parse(fs.readFileSync('manifest/routes.json', 'utf8')) as Record<string, string>;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 
-test('the registry has 51 tools and shows 49', () => { expect(all.length).toBe(51); expect(tools.length).toBe(49); });
+test('the registry has 51 tools and shows 50', () => { expect(all.length).toBe(51); expect(tools.length).toBe(50); });
 
 for (const t of off) {
   test(`switched-off tool ${t.route} has no page`, async ({ request }) => {
@@ -48,7 +48,7 @@ test('robots.txt and llms.txt are served, and the legacy bridge is gone', async 
   for (const p of ['/legacy/legacy-runtime.js', '/legacy/legacy.css', '/legacy/regex-worker.js']) expect((await request.get(p)).status(), p).toBe(404);
   const llms = await request.get('/llms.txt');
   expect(llms.status()).toBe(200);
-  expect(await llms.text()).toContain('49 free browser tools');
+  expect(await llms.text()).toContain('50 free browser tools');
 });
 
 test('unknown pages return 404', async ({ request }) => {
