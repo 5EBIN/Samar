@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import Msg, { type MsgState } from '@/components/ui/Msg';
 import Seg from '@/components/ui/Seg';
 import ToolHead from '@/components/ui/ToolHead';
+import { useHydrated } from '@/core/hydrated';
 import { browserCtx, errorText } from '@/core/run';
 import { saveFile, toast } from '@/core/save';
 import { embeddedFonts, familiesOf } from '@/engines/sitegen/fonts';
@@ -93,6 +94,7 @@ export default function WebsiteMaker({ name }: { name: string }) {
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<MsgState>(null);
   const [drag, setDrag] = useState<number | null>(null);
+  const hydrated = useHydrated();
   const heads = useRef<Heads | null>(null);
   const imgRef = useRef<HTMLInputElement>(null), logoRef = useRef<HTMLInputElement>(null), csvRef = useRef<HTMLInputElement>(null), rowImg = useRef<HTMLInputElement>(null);
   const rowFor = useRef<number | null>(null);
@@ -242,9 +244,9 @@ export default function WebsiteMaker({ name }: { name: string }) {
           </details>
 
           <fieldset className="smfs"><legend>Products <span className="note inl">{rows.length} of {MAX_ITEMS}</span></legend>
-            <p className="note m0">Drag a row, or use Up and Down, to change the order. Pictures stay on this device and are scaled to 800 px. A picture grid shows only when every product has a picture.</p>
+            <p className="note m0">Drag a row by its ⠿ grip, or use Up and Down, to change the order. Pictures stay on this device and are scaled to 800 px. A picture grid shows only when every product has a picture.</p>
             <ol className="smrows">{rows.map((r, i) => (
-              <li key={r.key} data-row={i} className={drag === i ? 'smrow drag' : 'smrow'} draggable onDragStart={() => setDrag(i)} onDragOver={e => e.preventDefault()} onDrop={e => onDrop(e, i)} onDragEnd={() => setDrag(null)}>
+              <li key={r.key} data-row={i} className={drag === i ? 'smrow drag' : 'smrow'} onDragOver={e => e.preventDefault()} onDrop={e => onDrop(e, i)} onDragEnd={() => setDrag(null)}>
                 <div className="smrg">
                   <div><label htmlFor={`smn-${r.key}`}>Name</label><input id={`smn-${r.key}`} className="field" maxLength={80} value={r.name} onChange={e => patchRow(r.key, { name: e.target.value })} /></div>
                   <div><label htmlFor={`smpr-${r.key}`}>Price</label><input id={`smpr-${r.key}`} className="field" maxLength={40} placeholder="AED 14, from 50, 40 (was 55)" value={r.price} onChange={e => patchRow(r.key, { price: e.target.value })} /></div>
@@ -253,6 +255,9 @@ export default function WebsiteMaker({ name }: { name: string }) {
                   <div className="smwide"><label htmlFor={`smor-${r.key}`}>Order link <span className="note inl">optional: tel:, mailto: or https://wa.me/</span></label><input id={`smor-${r.key}`} className="field" maxLength={400} value={r.order} aria-invalid={!!r.order && !/^(?:tel:|mailto:|https:\/\/wa\.me\/)/.test(r.order)} onChange={e => patchRow(r.key, { order: e.target.value.trim() })} /></div>
                 </div>
                 <div className="row smra">
+                  {/* Only this grip starts a drag, so typing or selecting text in the fields never moves the row. The
+                      keyboard and screen-reader way to move a row is Up and Down. */}
+                  <span className="smgrip" draggable aria-hidden="true" title="Drag to move" onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); setDrag(i); }} onDragEnd={() => setDrag(null)}>⠿</span>
                   <button className="btn sm" onClick={() => { rowFor.current = r.key; rowImg.current?.click(); }}>{r.img ? 'Change picture' : 'Add picture'}</button>
                   {r.img ? <button className="btn sm" onClick={() => patchRow(r.key, { img: null })}>Remove picture</button> : null}
                   <button className="btn sm" data-mv="up" disabled={i === 0} aria-label={`Move ${r.name || 'row ' + (i + 1)} up`} onClick={() => moveFocus(i, i - 1)}>Up</button>
@@ -347,7 +352,7 @@ export default function WebsiteMaker({ name }: { name: string }) {
             <span className="note m0 ml10">Content</span>
             <button className="btn sm" disabled={!built} onClick={() => built && saveFile(base + '-content.csv', enc('﻿' + toCsv(built.content)), 'text/csv')}>Content CSV</button>
           </div>
-          <p className="note">{built ? `${built.pages.length} ${built.pages.length === 1 ? 'page' : 'pages'} · ${built.content.items.length} products · ${placed.length} of ${extras.length} text blocks placed · ${gen.ms} ms` : ''}</p>
+          <p className="note">{built ? `${built.pages.length} ${built.pages.length === 1 ? 'page' : 'pages'} · ${built.content.items.length} products · ${placed.length} of ${extras.length} text blocks placed${hydrated ? ` · ${gen.ms} ms` : ''}` : ''}</p>
           {cur ? <Shadow p={cur.page} width={view === 'desk' ? DESK : null} className={view === 'desk' ? 'ugpv' : 'ugpv phone'} go={go} /> : null}
           <p className="note">Pages you make are yours, free of any copyright from us. No credit needed. You need the rights to the text, photos and logos you add.</p>
         </div>
