@@ -102,7 +102,7 @@
    "page": "visit"
   },
   {
-   "text": "Call ahead for large takeaway orders.",
+   "text": "Our door is the yellow one beside the florist.",
    "set": "cafe",
    "page": "visit"
   },
@@ -142,7 +142,7 @@
    "page": "offer"
   },
   {
-   "text": "Skin checks and mole mapping by our dermatologist.",
+   "text": "Hearing tests for adults and children.",
    "set": "clinic",
    "page": "offer"
   },
@@ -177,7 +177,7 @@
    "page": "faq"
   },
   {
-   "text": "How do I get my test results?",
+   "text": "Are the doctors available on Saturdays?",
    "set": "clinic",
    "page": "faq"
   },
