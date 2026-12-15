@@ -3,7 +3,7 @@
 //
 // A small softmax (multinomial logistic-regression) head over blink-8M sentence vectors, as Model2Vec's classifier
 // does (Sebin, item 1, 2026-12-15): weights trained offline on Localkit's own labelled dev examples
-// (scripts/sitegen/train.heads.ts) and shipped as JSON. Inference is one matrix multiply and a softmax.
+// (scripts/sitegen/heads.train.ts) and shipped as JSON. Inference is one matrix multiply and a softmax.
 import { z } from 'zod';
 
 export const HeadJson = z.object({

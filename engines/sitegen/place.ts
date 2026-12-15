@@ -6,7 +6,7 @@
 // 2. a softmax head over blink-8M (head.ts), when its top probability is at least the head's `sure`;
 // 3. otherwise nothing: the block's dropdown shows "Choose" and the block is not placed until the user picks.
 // Every extra block is shown with its section and page dropdowns, filled or not, so nothing is placed unseen.
-import { predict, type Head } from './head';
+import { predict, type Head } from '@/engines/static-embed/head';
 import { PAGE_SETS, TEXT_PAGE, type PageKind, type TextType } from './route';
 import type { TypeId } from './types';
 
