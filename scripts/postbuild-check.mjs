@@ -74,6 +74,14 @@ export function unsafePdfCalls(r, text) {
   return bad;
 }
 
+/** A test build may turn a hidden feature on (NEXT_PUBLIC_LK_PREVIEW_FLAGS); a production build never does. */
+export function previewProblems(env) {
+  const on = (env.NEXT_PUBLIC_LK_PREVIEW_FLAGS ?? '').trim();
+  if (!on) return [];
+  const prod = env.VERCEL_ENV === 'production' || /^https:\/\/localkit\.orchideai\.com\/?$/.test(env.NEXT_PUBLIC_SITE_URL ?? '');
+  return prod ? [`preview flags on in a production build (NEXT_PUBLIC_LK_PREVIEW_FLAGS=${on}): hidden features would be public`] : [];
+}
+
 export function scan(files, read) {
   const problems = [];
   for (const f of files) {
@@ -113,6 +121,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const extra = files.map(rel).filter(r => r.startsWith('/vendor/') && !(lock.files ?? lock)[r]);
   extra.forEach(r => problems.push(`${r}: not in vendor.lock.json`));
+  problems.push(...previewProblems(process.env));
   problems.forEach(p => console.log('FAIL', p));
   console.log(`postbuild: ${files.length} files checked, ${entries.length} vendor hashes, ${problems.length} problems`);
   process.exit(problems.length ? 1 : 0);

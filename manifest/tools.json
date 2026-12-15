@@ -53,6 +53,7 @@
   "order": [
     "rag",
     "uigen",
+    "sitemaker",
     "pdfcompress",
     "pdfmerge",
     "pdfsplit",
@@ -379,6 +380,7 @@
       "guides": [
         "scan-to-text-ocr"
       ],
+      "featured": true,
       "status": "live"
     },
     {
@@ -1203,6 +1205,26 @@
         "how-to-read-a-sun-path-diagram"
       ],
       "status": "live"
+    },
+    {
+      "id": "sitemaker",
+      "category": "Design",
+      "name": "Website maker",
+      "description": "Make a small-business website with pages, products and photos, in your browser",
+      "keywords": "website maker builder small business pages menu products html react vue no ai",
+      "preview": true,
+      "engines": [
+        "fflate",
+        "html-to-image"
+      ],
+      "helpers": [
+        "save"
+      ],
+      "categorySlug": "design",
+      "slug": "website-maker",
+      "route": "/design/website-maker",
+      "guides": [],
+      "status": "off"
     }
   ]
 }

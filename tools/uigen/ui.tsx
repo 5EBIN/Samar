@@ -20,6 +20,8 @@ import { FAMILIES, FAMILY_IDS, MACRO_IDS, MACRO_NAMES, RECIPES, type FamilyKey }
 import { TYPE_IDS, TYPE_NAMES, type TypeId } from '@/engines/sitegen/types';
 import { STILL } from '@/engines/sitegen/motion';
 import { IMG_SRC, toDom } from '@/engines/sitegen/vdom';
+import { stripSlots, swapPictures, type SlotPic } from '@/engines/sitegen/slots';
+import { armSlots, readSlotPicture, SLOT_CSS, slotFileError, slotName, SLOT_TYPES, type SlotHooks } from '../slots';
 
 const DESK = 1280;
 const MODEL_MB = 31;
@@ -42,27 +44,28 @@ const sheets = new WeakMap<Page, CSSStyleSheet>();
 const sheetOf = (p: Page) => { let s = sheets.get(p); if (!s) { s = new CSSStyleSheet(); s.replaceSync(p.css); sheets.set(p, s); } return s; };
 
 /** `still` turns the motion layer off: thumbnails and the PNG capture show the finished page, never a frame mid-fade. */
-function mount(el: HTMLElement, p: Page, width: number | null, still = false, rebuild = true) {
+function mount(el: HTMLElement, p: Page, width: number | null, still = false, rebuild = true, slots = false) {
   const sh = el.shadowRoot ?? el.attachShadow({ mode: 'open' });
   const fit = new CSSStyleSheet();
   const z = width ? Math.max(0.1, (el.clientWidth || 200) / width) : 1;
-  fit.replaceSync(':host{display:block}' + (width ? `.pg{width:${width}px;zoom:${z.toFixed(4)}}` : '') + (still ? STILL : ''));
+  fit.replaceSync(':host{display:block}' + (width ? `.pg{width:${width}px;zoom:${z.toFixed(4)}}` : '') + (still ? STILL : '') + (slots ? SLOT_CSS : ''));
   sh.adoptedStyleSheets = [sheetOf(p), fit];
   // A resize only refits; rebuilding would replay the entrance on every resize.
   if (rebuild || !sh.firstChild) sh.replaceChildren(toDom(p.tree, document));
 }
 
-function Shadow({ p, width, className, still = false }: { p: Page; width: number | null; className: string; still?: boolean }) {
+/** `slots`: the big preview's picture boxes take a dropped or chosen photo (round 12 part 4, tools/slots.ts). */
+function Shadow({ p, width, className, still = false, slots, owned }: { p: Page; width: number | null; className: string; still?: boolean; slots?: SlotHooks; owned?: ReadonlySet<string> }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    mount(el, p, width, still);
-    if (!width) return;
-    const ro = new ResizeObserver(() => mount(el, p, width, still, false));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [p, width, still]);
+    mount(el, p, width, still, true, !!slots);
+    const disarm = slots ? armSlots(el.shadowRoot!, slots, owned) : null;
+    const ro = width ? new ResizeObserver(() => mount(el, p, width, still, false, !!slots)) : null;
+    ro?.observe(el);
+    return () => { ro?.disconnect(); disarm?.(); };
+  }, [p, width, still, slots, owned]);
   return still ? <div ref={ref} className={className} inert aria-hidden="true" /> : <div ref={ref} className={className} />;
 }
 
@@ -72,7 +75,7 @@ async function toPng(p: Page): Promise<Uint8Array> {
   host.className = 'ugoff';
   document.body.append(host);
   try {
-    mount(host, p, null, true);
+    mount(host, { ...p, tree: stripSlots(p.tree) as Page['tree'] }, null, true);
     const pg = host.shadowRoot!.querySelector<HTMLElement>('.pg')!;
     await document.fonts.ready;
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -119,10 +122,47 @@ export default function LandingPageGenerator({ name }: { name: string }) {
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
   const gen = useMemo(() => {
     const t0 = performance.now();
-    try { const g = generate(opts, extra, media, seen, hints); return { ...g, ms: Math.round(performance.now() - t0), err: '' }; }
+    // Generated with the picture boxes marked (preview only): the marks change no design, and exports drop them.
+    try { const g = generate(opts, extra, media, seen, hints, true); return { ...g, ms: Math.round(performance.now() - t0), err: '' }; }
     catch (e) { return { content: null, fam: null, results: [], info: '', ms: 0, err: errorText(e) }; }
   }, [opts, extra, media, seen, hints]);
   const r = gen.results[sel];
+  // ---- Drop-to-replace (round 12 part 4): a photo dropped on the main picture or a gallery photo replaces it in this
+  // option only, cropped to the box; the option keeps its fingerprint and layout. Same code as the Website maker.
+  const [over, setOver] = useState<Record<string, Record<string, SlotPic>>>({});
+  const optKey = r ? fpText(r.fp, r.order) : '';
+  const mine = useMemo(() => over[optKey] ?? {}, [over, optKey]);
+  const page = useMemo(() => (r ? { ...r.page, tree: swapPictures(r.page.tree, mine, gen.content?.name ?? '') } : null), [r, mine, gen.content]);
+  const slotFor = useRef<{ slot: string; ratio: number } | null>(null), slotImg = useRef<HTMLInputElement>(null);
+  const srcs = useRef(new Map<string, { f: Blob; x: number; y: number }>());
+  const place = async (slot: string, f: Blob, ratio: number, x = 0.5, y = 0.5) => {
+    const img = await readSlotPicture(f, slot, ratio, { x, y });
+    srcs.current.set(`${optKey}|${slot}`, { f, x, y });
+    setOver(o => ({ ...o, [optKey]: { ...(o[optKey] ?? {}), [slot]: { src: img.src, w: img.w, h: img.h } } }));
+  };
+  const putSlot = async (slot: string, f: File, ratio: number) => {
+    const bad = slotFileError(f);
+    if (bad) { setMsg({ kind: 'err', text: bad }); return; }
+    if (!optKey || !/^(?:hero|gallery-\d{1,2})$/.test(slot)) return;
+    try { await place(slot, f, ratio); setMsg(null); toast(`${slotName(slot)[0]!.toUpperCase()}${slotName(slot).slice(1)} changed in this option`); }
+    catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
+  };
+  const nudgeSlot = async (slot: string, dx: number, dy: number, ratio: number) => {
+    const s = srcs.current.get(`${optKey}|${slot}`);
+    if (!s) return;
+    const cl = (v: number) => Math.min(1, Math.max(0, v));
+    try { await place(slot, s.f, ratio, cl(s.x + dx), cl(s.y + dy)); } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
+  };
+  const putRef = useRef(putSlot), nudgeRef = useRef(nudgeSlot);
+  putRef.current = putSlot; nudgeRef.current = nudgeSlot;
+  const slotHooks = useMemo<SlotHooks>(() => ({
+    drop: (slot, f, ratio) => void putRef.current(slot, f, ratio),
+    pick: (slot, ratio) => { slotFor.current = { slot, ratio }; slotImg.current?.click(); },
+    nudge: (slot, dx, dy, ratio) => void nudgeRef.current(slot, dx, dy, ratio),
+  }), []);
+  const owned = useMemo(() => new Set(Object.keys(mine)), [mine]);
+  const unSlot = (slot: string) => { srcs.current.delete(`${optKey}|${slot}`); setOver(o => { const m = { ...(o[optKey] ?? {}) }; delete m[slot]; return { ...o, [optKey]: m }; }); };
+  const slotUndo = (slot: string) => (slot === 'hero' ? (photos.length ? 'Use your first photo again' : 'Use artwork again') : `Use ${slotName(slot)} again`);
 
   const regenerate = (o: Partial<Options> = {}, more = false) => {
     const next = { ...form, colour: auto ? null : colour, ...o, pick: 0 };
@@ -199,11 +239,11 @@ export default function LandingPageGenerator({ name }: { name: string }) {
   const famChoices: FamilyKey[] = match?.familySure ? [] : RECIPES[form.type].fams;
 
   const base = fileBase(opts.name);
-  const doc = async () => r && gen.content ? exportDoc(gen.content, r.page, await embeddedFonts(document, familiesOf(r.page.F.hd, r.page.F.bd, r.page.F.ui ?? ''))) : '';
+  const doc = async () => page && gen.content ? exportDoc(gen.content, page, await embeddedFonts(document, familiesOf(page.F.hd, page.F.bd, page.F.ui ?? ''))) : '';
   const png = async () => {
     if (!r) return;
     setBusy('Rendering…');
-    try { saveFile(base + '-page.png', await toPng(r.page), 'image/png'); }
+    try { saveFile(base + '-page.png', await toPng(page ?? r.page), 'image/png'); }
     catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
     finally { setBusy(''); }
   };
@@ -240,7 +280,10 @@ export default function LandingPageGenerator({ name }: { name: string }) {
             <button className="btn sm" onClick={() => fileRef.current?.click()}>Import CSV</button>
             <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; void importCsv(f); }} />
           </div>
-          {r ? <Shadow p={r.page} width={view === 'desk' ? DESK : null} className={view === 'desk' ? 'ugpv' : 'ugpv phone'} /> : null}
+          {r ? <p className="note m0">Drop a photo on the main picture or a gallery photo, or click it (Tab and Enter work too). PNG, JPEG, WebP or GIF up to 4 MB, cropped to the box on this device; it changes this option only. Drag your photo or use the arrow keys to choose the part shown.</p> : null}
+          {owned.size ? <div className="row">{[...owned].sort().map(k => <button key={k} className="btn sm" onClick={() => unSlot(k)}>{slotUndo(k)}</button>)}</div> : null}
+          {page ? <Shadow p={page} width={view === 'desk' ? DESK : null} className={view === 'desk' ? 'ugpv' : 'ugpv phone'} slots={slotHooks} owned={owned} /> : null}
+          <input ref={slotImg} type="file" accept={SLOT_TYPES.join(',')} hidden onChange={e => { const f = e.target.files?.[0], t = slotFor.current; e.target.value = ''; if (f && t) void putSlot(t.slot, f, t.ratio); }} />
         </div>
         <div className="card stack ug2">
           <div><label htmlFor="ugds">Describe your business <span className="note inl">optional: suggests the type and style</span></label>

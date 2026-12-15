@@ -70,13 +70,14 @@ function check(n: VNode, inSvg = false) {
 }
 const flat = (c: Child[]): (VNode | string)[] => c.flatMap(x => x == null || x === false ? [] : Array.isArray(x) ? flat(x) : typeof x === 'object' ? [x] : [String(x)]);
 
+/** The HTML file. Never carries the preview's drop targets (data-slot, part 4): every HTML export goes through here. */
 export function toHtml(n: Child, inSvg = false): string {
   if (Array.isArray(n)) return n.map(x => toHtml(x, inSvg)).join('');
   if (n == null || n === false) return '';
   if (typeof n !== 'object') return escText(String(n));
   check(n, inSvg);
   const svg = inSvg || n.tag === 'svg';
-  const a = Object.entries(n.attrs).filter(([, v]) => v != null && v !== false && v !== '')
+  const a = Object.entries(n.attrs).filter(([k, v]) => v != null && v !== false && v !== '' && k !== 'data-slot')
     .map(([k, v]) => (v === true ? ' ' + k : ` ${k}="${escAttr(String(v))}"`)).join('');
   return `<${n.tag}${a}>` + (VOID.has(n.tag) ? '' : flat(n.children).map(x => toHtml(x, svg)).join('') + `</${n.tag}>`);
 }

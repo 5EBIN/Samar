@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Footer from '@/components/Footer';
 import { FeatureCard, GuideCard, ToolCard } from '@/components/Cards';
 import HomeDrop from '@/components/HomeDrop';
-import { categories, guides, promptCount, toolsIn, tools } from '@/lib/registry';
+import { categories, featuredTools, guides, promptCount, toolsIn, tools } from '@/lib/registry';
 
 export const metadata: Metadata = { alternates: alternatesFor('/') };
 
@@ -25,7 +25,7 @@ export default function Home() {
         if (slug === 'featured') return (
           <section className="sec" key={slug}>
             <div className="spread"><h2 className="m0">Featured</h2><span className="tag">New</span></div>
-            <div className="fgrid">{ts.map(t => <FeatureCard key={t.id} t={t} />)}</div>
+            <div className="fgrid">{featuredTools.map(t => <FeatureCard key={t.id} t={t} />)}</div>
           </section>
         );
         return (

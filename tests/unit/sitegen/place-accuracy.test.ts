@@ -8,7 +8,7 @@
 // and anything not sure is shown as "Choose" instead of placed). v1, v2 and the dev sets are printed only.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { flags } from '@/lib/flags';
+import { shippedFlags as flags } from '@/lib/flags';
 import { buildStaticModel } from '@/engines/static-embed';
 import { content } from '@/engines/sitegen/gen';
 import { loadHead } from '@/engines/static-embed/head';

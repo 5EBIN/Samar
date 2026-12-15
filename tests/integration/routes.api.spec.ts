@@ -7,7 +7,8 @@ const off = all.filter(t => t.status === 'off');
 const routes = JSON.parse(fs.readFileSync('manifest/routes.json', 'utf8')) as Record<string, string>;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 
-test('the registry has 51 tools and shows 50', () => { expect(all.length).toBe(51); expect(tools.length).toBe(50); });
+// 52 since the Website maker was added behind its flag (7421976; status off, so still 50 shown).
+test('the registry has 52 tools and shows 50', () => { expect(all.length).toBe(52); expect(tools.length).toBe(50); });
 
 for (const t of off) {
   test(`switched-off tool ${t.route} has no page`, async ({ request }) => {

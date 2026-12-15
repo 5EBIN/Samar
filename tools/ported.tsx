@@ -23,6 +23,7 @@ const PORTED: Record<string, Ui> = {
   imgkb: dynamic(() => import('./imgkb/ui').then(r)),
   rag: dynamic(() => import('./rag/ui').then(r)),
   uigen: dynamic(() => import('./uigen/ui').then(r)),
+  sitemaker: dynamic(() => import('./sitemaker/ui').then(r)),
   imgpdf: dynamic(() => import('./imgpdf/ui').then(r)),
   pdfsign: dynamic(() => import('./pdfsign/ui').then(r)),
   pdftext: dynamic(() => import('./pdftext/ui').then(r)),

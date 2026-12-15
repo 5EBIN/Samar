@@ -108,7 +108,9 @@ export const imageSlot = (c: Content, at: keyof typeof SLOT) => {
 /** What a section knows of the page: its kinds in order, and where the two buttons lead. */
 export type Ctx = { kinds: Kind[]; h1: string | null; h2: string | null; /** The generator's nav button (never truncated). */ nb?: boolean;
   /** Website maker (group 11): links to the site's pages, in nav order, and the page shown; without it, links go to
-   * the page's own sections as before. */ nav?: [string, string][]; here?: string; /** The privacy notice, linked from the footer. */ legal?: [string, string] };
+   * the page's own sections as before. */ nav?: [string, string][]; here?: string; /** The privacy notice, linked from the footer. */ legal?: [string, string];
+  /** Website maker preview (part 6E): mark the hero picture and gallery photos as drop targets (data-slot). Exports
+   * strip them (pack.ts stripSlots). */ slots?: boolean };
 export type Variant = { f: string; d?: number; img?: number; dark?: number; acc?: number; need?(c: Content): boolean; h(c: Content, x: Ctx): VNode };
 export type Kind = 'nav' | 'hero' | 'logos' | 'about' | 'feat' | 'items' | 'gallery' | 'stats' | 'quote' | 'price' | 'faq' | 'visit' | 'cta' | 'foot';
 export const a = (cls: string | null, text: string, href?: string | null) => h('a', { class: cls, href: href ?? null }, text);
@@ -157,7 +159,7 @@ export const contactT = (c: Content) => (c.phone || c.email || c.langs.length ? 
   c.phone ? h('p', null, a('tl', c.phone.show, 'tel:' + c.phone.tel)) : null, c.email ? h('p', null, a('tl', c.email, 'mailto:' + c.email)) : null,
   c.langs.length ? p('sm', `We speak ${andList(c.langs)}.`) : null) : null);
 export const visitBlocks = (c: Content) => [hoursT(c), findT(c), contactT(c)].filter(Boolean);
-const photo = (c: Content, im: Img, i: number) => h('img', { class: 'ph', src: im.src, alt: im.alt || `${c.name}, photo ${i + 1}`, width: im.w, height: im.h });
+const photo = (c: Content, im: Img, i: number, x?: Ctx) => h('img', { class: 'ph', src: im.src, alt: im.alt || `${c.name}, photo ${i + 1}`, width: im.w, height: im.h, ...(x?.slots ? { 'data-slot': `gallery-${i}` } : {}) });
 const itemList = (c: Content, cls: string) => h('ul', { class: cls }, c.items.map(({ name: n, price: pr, note: no }) => h('li', null, h('span', { class: 'mnn' }, n, no ? h('small', null, no) : null), h('i', { class: 'ld' }), pr ? h('b', null, pr) : null)));
 
 /** Section library: kind → variants. f: families (c, e, b); d: density 1–3; dark/acc: a coloured band; need: the
@@ -202,8 +204,8 @@ export const L: Record<Kind, Record<string, Variant>> = {
       h('div', { class: `g c${cols(c.items.length)}` }, c.items.map(({ name: n, price: pr, note: no }) => h('div', { class: 'cd' }, h('h3', null, n), pr ? h('p', { class: 'pr' }, pr) : null, p(null, no))))) },
   },
   gallery: {
-    grid: { f: 'ceb', d: 2, h: (c, x) => sec(`gl k${Math.min(c.gallery.length, 4)}`, c.gallery.map((im, i) => photo(c, im, i + 1))) },
-    strip: { f: 'eb', d: 1, need: c => c.gallery.length >= 2, h: (c, x) => sec('gl strip', c.gallery.map((im, i) => photo(c, im, i + 1))) },
+    grid: { f: 'ceb', d: 2, h: (c, x) => sec(`gl k${Math.min(c.gallery.length, 4)}`, c.gallery.map((im, i) => photo(c, im, i + 1, x))) },
+    strip: { f: 'eb', d: 1, need: c => c.gallery.length >= 2, h: (c, x) => sec('gl strip', c.gallery.map((im, i) => photo(c, im, i + 1, x))) },
   },
   visit: {
     cols: { f: 'ce', d: 2, h: (c, x) => sec('vs', h('h2', null, COPY.visitHead(c.type, c.area)), h('div', { class: 'vg' }, visitBlocks(c))) },

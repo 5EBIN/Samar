@@ -40,6 +40,8 @@ export const ToolSchema = z.strictObject({
   slug,
   route: z.string().regex(/^\/[a-z]+\/[a-z0-9-]+$/),
   guides: z.array(slug),
+  /** Also shown in Featured on the home page; keeps its own category, address and place in its category (Sebin, 2026-12-15). */
+  featured: z.boolean().optional(),
   status: z.enum(['live', 'preview', 'off']), // off: built and tested, but no page, nav entry or sitemap line until Sebin enables it
 });
 export type Tool = z.infer<typeof ToolSchema>;
