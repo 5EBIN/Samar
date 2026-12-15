@@ -275,7 +275,7 @@ export function arrange(fp: Fingerprint, c: Content, seed: number, set: readonly
 }
 
 /** Builds one page for a fingerprint. `hue` is the accent hue; `chroma` the user's own colour's, if given. */
-export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, chroma: number | null, pre?: ReturnType<typeof arrange>, site?: SiteNav): { cand: Candidate; page: Page; a: Assembled } | null {
+export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, chroma: number | null, pre?: ReturnType<typeof arrange>, site?: SiteNav, extra: Own[] = []): { cand: Candidate; page: Page; a: Assembled } | null {
   // `pre`: the arrangement for this fingerprint, brief and seed, when the caller has already made it.
   const ar = pre !== undefined ? pre : arrange(fp, c, seed);
   if (!ar) return null;
@@ -287,7 +287,9 @@ export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, 
   const tk = fp.hero === 'card' ? [...kinds, 'visit' as Kind] : kinds;
   const x: Ctx = { kinds: tk, ...targets(c, tk), nb: true, ...siteCtx(site, c, tk) };
   const get = (k: Kind, v: string) => (L[k][v] ?? EXTRA[k]![v])!;
-  const mids = middles(fp, ar.picks.map(([k, v]) => ({ k, v, n: get(k, v).h(c2, x) })), c2);
+  const list: Mid[] = ar.picks.map(([k, v]) => ({ k, v, n: get(k, v).h(c2, x) }));
+  for (const o of extra) list.splice(Math.min(o.at, list.length), 0, { k: 'x', v: 'own', n: o.n, f: o.f, t: o.t });
+  const mids = middles(fp, list, c2);
   const heroSeed = `${fpKey(fp)}|${c.name}|${seed}`;
   const nav = L.nav[NAV[fp.family]]!.h(c, x), hero = heroNode(fp, c, x, heroSeed);
   const cta = get('cta', ar.cta).h(c, x), foot = L.foot.cols!.h(c, x);
@@ -308,6 +310,8 @@ export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, 
 /** The middle sections' marks, shared by the landing page and every page of a site: the section id, its field and
  * type, the drop cap, thin sections as strips, alternate bands, two short sections side by side, the heading rail. */
 export type Mid = { k: Kind | 'x'; v: string; n: VNode; f?: string; t?: string };
+/** A section the Website maker draws itself (text, products, form), placed at `at` among the composer's sections. */
+export type Own = { at: number; n: VNode; f: string; t: string };
 export function middles(fp: Fingerprint, xs: Mid[], c2: Content): VNode[] {
   const m = MACROS[fp.macro];
   const two = m.body === 'tiles' || fp.grid === 'duo';
@@ -337,12 +341,12 @@ export function middles(fp: Fingerprint, xs: Mid[], c2: Content): VNode[] {
 // section's variant (the home page's own where it has that section). No model takes part (standing rule).
 /** Links to the site's pages and the page shown; `at` maps a section id to the page file that holds it, so a button
  * that leads to a section on another page links there. */
-export type SiteNav = { nav: [string, string][]; here: string; at: Partial<Record<string, string>> };
+export type SiteNav = { nav: [string, string][]; here: string; at: Partial<Record<string, string>>; legal?: [string, string] };
 function siteCtx(site: SiteNav | undefined, c: Content, kinds: Kind[]): Partial<Ctx> {
   if (!site) return {};
   const t = targets(c, [...kinds, ...(['visit', 'price'] as Kind[]).filter(k => site.at[SEC_ID[k]!])]);
   const fix = (u: string | null) => (u?.startsWith('#') && !kinds.includes(u === '#visit' ? 'visit' : 'price') ? (site.at[u.slice(1)] ? `${site.at[u.slice(1)]}${u}` : null) : u);
-  return { nav: site.nav, here: site.here, h1: fix(t.h1), h2: fix(t.h2) };
+  return { nav: site.nav, here: site.here, legal: site.legal, h1: fix(t.h1), h2: fix(t.h2) };
 }
 /** Variants for an inner page's sections: the home page's where it used that kind, else the composer's preferences
  * for the shape and family, with the gates' neighbour rules (no two same shapes or dark bands in a row, one card grid). */
@@ -374,7 +378,7 @@ export function innerVariants(fp: Fingerprint, kinds: Part[], c: Content, seed: 
 /** One inner page: the home page's nav, a page heading, the given sections, the home page's closing band and footer.
  * `own` are sections the Website maker builds itself (text, products, form), placed after the composer's ones. */
 export function innerPage(fp: Fingerprint, home: Page, homeCta: string, c: Content, seed: number, site: SiteNav, title: string, lead: string,
-  parts: Part[], homeV: Partial<Record<string, string>>, own: { at: number; n: VNode; f: string; t: string }[]): Page {
+  parts: Part[], homeV: Partial<Record<string, string>>, own: Own[]): Page {
   const kinds: Kind[] = ['nav', ...parts, 'cta', 'foot'];
   const x: Ctx = { kinds, ...targets(c, kinds), nb: true, ...siteCtx(site, c, kinds) };
   const vs = innerVariants(fp, parts, c, seed, homeV) ?? [];
@@ -389,7 +393,7 @@ export function innerPage(fp: Fingerprint, home: Page, homeCta: string, c: Conte
 }
 
 // ---- Choosing six fingerprints.
-export type Pick = { fp: Fingerprint; cand: Candidate; page: Page; a: Assembled; order: Part[] };
+export type Pick = { fp: Fingerprint; cand: Candidate; page: Page; a: Assembled; order: Part[]; hue: number };
 /** Up to `n` pages whose fingerprints share at most three of six values pairwise, none of them in `avoid` (the
  * fingerprints this session has already shown). Scores are rules: the recipe's shapes and families first, then a
  * seeded nudge so that More options brings up others. */
@@ -493,9 +497,9 @@ export function choose(c: Content, o: ChooseOpts): Pick[] {
     // Seven axes: the section order counts too, so two pages share at most three of seven.
     if (!ar || out.some(p0 => shared(p0.fp, best!.fp, p0.order, ord) > MAX_SHARED)) { bad.add(fpKey(best.fp)); continue; }
     if (!relax && (!orderFits(out.map(p0 => p0.order), ord) || !apartFromShown(best.fp, ord))) { skip.add(fpKey(best.fp)); continue; }
-    const built = compose(best.fp, c, o.seed, o.hue(out.length), o.chroma, ar);
+    const hue = o.hue(out.length), built = compose(best.fp, c, o.seed, hue, o.chroma, ar);
     if (!built) { bad.add(fpKey(best.fp)); continue; }
-    out.push({ fp: best.fp, ...built, order: orderOf(built) });
+    out.push({ fp: best.fp, ...built, order: orderOf(built), hue });
     relax = false;
     for (const k of ['o' + (built.a.middle[0]?.kind ?? ''), 'm' + best.fp.macro, 'f' + best.fp.family, 'h' + best.fp.hero, 's' + best.fp.scheme, 'g' + best.fp.grid]) uses.set(k, use(k) + 1);
   }
@@ -527,7 +531,7 @@ export function choose(c: Content, o: ChooseOpts): Pick[] {
     if (strict && orders.some((ord, i) => !orderFits(orders.slice(0, i), ord))) continue;
     const built = pick.map((f, i) => compose(f, c, o.seed, o.hue(i), o.chroma, ars[i]));
     if (!built.every(Boolean)) continue;
-    return pick.map((fp, i) => ({ fp, ...built[i]!, order: orders[i]! }));
+    return pick.map((fp, i) => ({ fp, ...built[i]!, order: orders[i]!, hue: o.hue(i) }));
   }
   return out;
 }

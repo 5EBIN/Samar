@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { parseCsv } from '@/lib/csv';
 import { TONES, type Tone } from './brief';
-import { choose, fpKey } from './compose';
+import { choose, fpKey, type Assembled } from './compose';
 import { isViolet, type Fingerprint } from './look';
 import { FAMILIES, FAMILY_IDS, MACRO_IDS, MACRO_NAMES, RECIPES, type FamilyKey, type Part } from './recipes';
 import { SAMPLES, TYPE_IDS, type TypeId } from './types';
@@ -69,7 +69,7 @@ export const nextSeed = (s: number) => s * 48271 % 2147483647;
 export const SHIFTS = [0, 0, 0, 0, 0, 0];
 
 const list = (x: string[]) => (x.length > 1 ? `${x.slice(0, -1).join(', ')} or ${x.at(-1)}` : x[0] ?? 'more content');
-export type Result = { cand: Candidate; page: Page; fp: Fingerprint; order: Part[] };
+export type Result = { cand: Candidate; page: Page; fp: Fingerprint; order: Part[]; hue: number; a: Assembled };
 export type Generated = { content: Content; fam: FamilyId; family: FamilyKey; results: Result[]; info: string };
 
 /** A hue for each business type, used when the brief has no mood words (it was one blue-violet for everyone). */
@@ -90,6 +90,11 @@ export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Im
   const o = Options.parse(opts);
   const md: Media = media && 'src' in media ? { photos: [media], logo: null } : media ?? { photos: [], logo: null };
   const c = content({ ...o, photos: md.photos, logo: md.logo, extra, iconHints: hints });
+  return { content: c, ...designsFor(c, o, avoid) };
+}
+/** The six designs for content already built (group 11, part 6A): the landing page generator's, and the Website
+ * maker's home page. Same rules either way: no model scores or compares designs (standing rule). */
+export function designsFor(c: Content, o: Options, avoid?: ReadonlySet<string>): Omit<Generated, 'content'> & { chroma: number | null } {
   const txt = `${o.name} ${o.sub} ${o.tag} ${o.audience}`;
   const [hue, m] = mood(txt);
   const fk = familyFor(o.style, o.tone, o.type);
@@ -98,7 +103,7 @@ export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Im
   const fixed = o.style !== 'auto', shape = o.shape === 'auto' ? null : o.shape;
   const picks = choose(c, { family: fixed ? fk : null, families: [fk, ...RECIPES[o.type].fams], wild: wildFor(o.type, fk, avoid), macro: shape, dark: o.dark, seed: o.seed, avoid,
     hue: i => (lc ? base : shiftHue(base, i)), chroma: lc ? lc.C : null });
-  const results = picks.map(p => ({ cand: p.cand, page: p.page, fp: p.fp, order: p.order }));
+  const results = picks.map(p => ({ cand: p.cand, page: p.page, fp: p.fp, order: p.order, hue: p.hue, a: p.a }));
   const used = [...new Set(results.map(r => FAMILIES[r.fp.family].name))];
   const n = results.length;
   const fewer = n >= 6 ? ''
@@ -108,7 +113,7 @@ export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Im
   const info = (lc ? `Your colour (hue ${base})` : m === 'neutral' ? `Colour for the business type (hue ${base})` : `Matched mood: ${m} (hue ${base})`)
     + ` · style: ${fixed ? FAMILIES[fk].name : used.join(', ') || FAMILIES[fk].name}` + (shape ? ` · shape: ${MACRO_NAMES[shape]}` : '') + ` · ${n} distinct picks`
     + fewer + (fewer ? '.' : '') + (c.left.length ? `${fewer ? ' ' : '. '}Left out: ${c.left.join('; ')}.` : '');
-  return { content: c, fam: FAMILIES[fk].surface, family: fk, results, info };
+  return { fam: FAMILIES[fk].surface, family: fk, results, info, chroma: lc ? lc.C : null };
 }
 /** The wildcard family for a set (Sebin, 12-14): the type's best-fitting outsider not yet shown this session, so More
  * options brings the next one; when all have been shown, the round starts again. */

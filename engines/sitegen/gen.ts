@@ -108,7 +108,7 @@ export const imageSlot = (c: Content, at: keyof typeof SLOT) => {
 /** What a section knows of the page: its kinds in order, and where the two buttons lead. */
 export type Ctx = { kinds: Kind[]; h1: string | null; h2: string | null; /** The generator's nav button (never truncated). */ nb?: boolean;
   /** Website maker (group 11): links to the site's pages, in nav order, and the page shown; without it, links go to
-   * the page's own sections as before. */ nav?: [string, string][]; here?: string };
+   * the page's own sections as before. */ nav?: [string, string][]; here?: string; /** The privacy notice, linked from the footer. */ legal?: [string, string] };
 export type Variant = { f: string; d?: number; img?: number; dark?: number; acc?: number; need?(c: Content): boolean; h(c: Content, x: Ctx): VNode };
 export type Kind = 'nav' | 'hero' | 'logos' | 'about' | 'feat' | 'items' | 'gallery' | 'stats' | 'quote' | 'price' | 'faq' | 'visit' | 'cta' | 'foot';
 export const a = (cls: string | null, text: string, href?: string | null) => h('a', { class: cls, href: href ?? null }, text);
@@ -142,7 +142,12 @@ export const SEC_ID: Partial<Record<Kind, string>> = { about: 'about', feat: 'fe
 const linkName = (k: Kind, c: Content) => (k === 'items' ? COPY.itemsNav(c.type) : k === 'visit' ? COPY.visitNav(c.type) : k === 'feat' ? featNav(c) : LINK[k]!);
 const links = (x: Ctx, c: Content) => (x.nav ? x.nav.map(([l, u]) => h('a', { href: u, 'aria-current': u === x.here ? 'page' : null }, l))
   : [...new Set(x.kinds.filter(k => LINK[k]))].map(k => a(null, linkName(k, c), '#' + SEC_ID[k])));
-const navLinks = (c: Content, x: Ctx, n: number, cls = 'nl') => { const l = links(x, c).slice(0, x.nav ? 6 : n); return l.length ? h('span', { class: cls }, l) : null; };
+const navLinks = (c: Content, x: Ctx, n: number, cls = 'nl') => {
+  const l = links(x, c).slice(0, x.nav ? 6 : n);
+  if (!l.length) return null;
+  // A site's pages stay reachable on a phone, where the bar hides its links: a menu that opens without script.
+  return x.nav ? [h('span', { class: cls }, l), h('details', { class: 'mnav' }, h('summary', null, 'Pages'), h('div', null, links(x, c)))] : h('span', { class: cls }, l);
+};
 /** The name, with the logo before it when the brief has one. */
 const brand = (c: Content, x?: Ctx) => h(x?.nav ? 'a' : 'b', { class: 'lg', href: x?.nav ? 'index.html' : null }, c.logo ? h('img', { class: 'lgi', src: c.logo.src, alt: '', width: c.logo.w, height: c.logo.h }) : null, c.name);
 export const hasHero = (c: Content) => [c.area ? h('p', { class: 'k' }, c.area) : null, h('h1', null, c.tag), p('lead', c.sub)];
@@ -235,7 +240,7 @@ export const L: Record<Kind, Record<string, Variant>> = {
       links(x, c).length ? h('div', null, h('b', null, x.nav ? 'Pages' : 'On this page'), links(x, c)) : null,
       h('div', null, h('b', null, 'Next step'), a(null, c.cta, x.h1), c.cta2 ? a(null, c.cta2, x.h2) : null),
       c.social.length ? h('div', null, h('b', null, 'Follow'), c.social.map(([l, u]) => a(null, l, u))) : null,
-      h('small', null, `© ${c.name}`)) },
+      h('small', null, `© ${c.name}`), x.legal ? h('small', null, a(null, x.legal[0], x.legal[1])) : null) },
   },
 };
 export const sectionCount = () => Object.values(L).reduce((n, k) => n + Object.keys(k).length, 0);
