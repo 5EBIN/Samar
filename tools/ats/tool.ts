@@ -23,11 +23,13 @@ export const SKILLS: Readonly<Record<string, readonly string[]>> = {
 export const STOP = new Set('a about after also an and any are as at be by for from has have in is it its of on or our that the this to we will with you your who what able about across into using use work working strong experience years year plus etc job role team'.split(' '));
 export const stem = (w: string) => w.toLowerCase().replace(/[^a-z0-9+#./]/g, '').replace(/(ing|ed|es|s)$/, '');
 export const words = (t: string) => t.toLowerCase().match(/[a-z0-9+#./]+/g) ?? [];
-export const VERBS = /^(built|led|designed|developed|created|reduced|increased|improved|launched|shipped|automated|migrated|implemented|optimized|optimised|cut|grew|owned|delivered|architected|mentored|scaled|wrote|managed|drove|analysed|analyzed)\b/i;
+export const VERBS = /^(built|led|designed|developed|created|reduced|increased|improved|launched|shipped|automated|migrated|implemented|optimized|optimised|cut|grew|owned|delivered|architected|mentored|scaled|wrote|managed|drove|analysed|analyzed|deployed|presented|released|resolved|trained|negotiated|established|saved)\b/i;
 const synRe = new Map<string, RegExp>();
 export const has = (t: string, syn: readonly string[]) => syn.some(s => {
   let re = synRe.get(s);
-  if (!re) synRe.set(s, re = new RegExp('(^|[^a-z])' + s.replace(/[.+/]/g, '\\$&') + '([^a-z]|$)', 'i'));
+  // No dot before a synonym, so "js" is not found inside "Next.js" or "Node.js" (group 11 part 5: a job that named only
+  // Next.js was listed as asking for JavaScript).
+  if (!re) synRe.set(s, re = new RegExp('(^|[^a-z.])' + s.replace(/[.+/]/g, '\\$&') + '([^a-z]|$)', 'i'));
   return re.test(t);
 });
 

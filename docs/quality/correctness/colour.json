@@ -1,0 +1,12 @@
+{
+ "area": "colour",
+ "rows": [
+  {
+   "tool": "Contrast and colour (landing page generator accents, layout checker)",
+   "check": "WCAG reference pairs; OKLCH luminance vs colorjs.io on 277 colours (worst 1.7e-5); 216 accents at ≥ 4.5:1 by colorjs.io (lowest 4.60)",
+   "inputs": 497,
+   "pass": 497,
+   "fail": 0
+  }
+ ]
+}

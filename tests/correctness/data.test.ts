@@ -11,7 +11,7 @@ import { recorder, timed } from './record';
 const rec = recorder('data');
 /** Python's csv module (the reference reader). */
 function pyRows(text: string, delim: string): string[][] {
-  const r = spawnSync('python3', ['-I', '-c', `import csv,io,json,sys\nt=sys.stdin.read()\nif t.startswith('\\ufeff'): t=t[1:]\nprint(json.dumps(list(csv.reader(io.StringIO(t, newline=''), delimiter=sys.argv[1]))))`, delim], { input: text, maxBuffer: 1 << 30, encoding: 'utf8' });
+  const r = spawnSync('python3', ['-I', '-c', `import csv,io,json,sys\ncsv.field_size_limit(1 << 30)\nt=sys.stdin.read()\nif t.startswith('\\ufeff'): t=t[1:]\nprint(json.dumps(list(csv.reader(io.StringIO(t, newline=''), delimiter=sys.argv[1]))))`, delim], { input: text, maxBuffer: 1 << 30, encoding: 'utf8' });
   if (r.status) throw new Error(r.stderr);
   return JSON.parse(r.stdout) as string[][];
 }

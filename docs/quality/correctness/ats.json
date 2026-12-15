@@ -1,0 +1,12 @@
+{
+ "area": "ats",
+ "rows": [
+  {
+   "tool": "ATS and resume checker",
+   "check": "a clean resume has no findings; 10 resumes with known issues (missing email, sections, numbers, strong verbs, keywords, tables, scanned text) report exactly those",
+   "inputs": 11,
+   "pass": 11,
+   "fail": 0
+  }
+ ]
+}

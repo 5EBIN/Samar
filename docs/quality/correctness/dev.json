@@ -1,0 +1,94 @@
+{
+ "area": "dev",
+ "rows": [
+  {
+   "tool": "Diff checker",
+   "check": "changed-line counts vs GNU diff --minimal; the script rebuilds both texts",
+   "inputs": 45,
+   "pass": 45,
+   "fail": 0,
+   "note": "For an empty text GNU counts no lines and this tool counts one empty line; those two cases are checked by the rebuild only."
+  },
+  {
+   "tool": "JWT, Base64 and URL decoder",
+   "check": "RFC 4648 §10 and RFC 7519 §3.1 vectors; Buffer, encodeURIComponent and URL for UTF-8 text",
+   "inputs": 26,
+   "pass": 26,
+   "fail": 0
+  },
+  {
+   "tool": "Encrypt a file or text",
+   "check": "Node crypto decrypts the block independently; wrong password and changed byte refused; RFC 7914 PBKDF2 vector",
+   "inputs": 5,
+   "pass": 5,
+   "fail": 0,
+   "ms": 83,
+   "note": "600,000 PBKDF2 rounds (OWASP 2023 for SHA-256)"
+  },
+  {
+   "tool": "JSON formatter",
+   "check": "output vs Python json.dumps(indent=2, sort_keys); integers past 2^53 kept",
+   "inputs": 5,
+   "pass": 5,
+   "fail": 0
+  },
+  {
+   "tool": "JSON to TypeScript",
+   "check": "the TypeScript compiler (strict) accepts each sample typed with its generated interfaces",
+   "inputs": 3,
+   "pass": 3,
+   "fail": 0
+  },
+  {
+   "tool": "Timestamp and time zones",
+   "check": "seconds, milliseconds, negative and fractional stamps vs Date",
+   "inputs": 8,
+   "pass": 8,
+   "fail": 0
+  },
+  {
+   "tool": "Regex tester",
+   "check": "matches, indexes and groups vs String.prototype.matchAll",
+   "inputs": 4,
+   "pass": 4,
+   "fail": 0
+  },
+  {
+   "tool": "PII and secret redactor",
+   "check": "Luhn on published test cards, ISO 13616 mod-97 on SWIFT registry IBAN examples (each also with one digit changed), email detection",
+   "inputs": 75,
+   "pass": 75,
+   "fail": 0
+  },
+  {
+   "tool": "Password generator",
+   "check": "uniform draws (chi-square 62.8 < 98.3, 600k draws); every set used; entropy vs an exact big-integer count",
+   "inputs": 7,
+   "pass": 7,
+   "fail": 0,
+   "note": "Randomness comes from crypto.getRandomValues; this checks the mapping to characters, not the browser's generator."
+  },
+  {
+   "tool": "QR code generator",
+   "check": "jsQR decodes each code to the exact text (links, Arabic, Hindi, emoji, Wi-Fi escapes, 1,200 characters)",
+   "inputs": 17,
+   "pass": 17,
+   "fail": 0
+  },
+  {
+   "tool": "ZIP create and extract",
+   "check": "Python zipfile reads our archive byte for byte (Arabic and Hindi names, 30 MB file); we read Python's, paths stripped; 520 MB and 20,001-entry bombs refused",
+   "inputs": 9,
+   "pass": 9,
+   "fail": 0,
+   "ms": 1270
+  },
+  {
+   "tool": "LLM cost calculator",
+   "check": "monthly cost and order vs a hand calculation",
+   "inputs": 3,
+   "pass": 3,
+   "fail": 0
+  }
+ ]
+}

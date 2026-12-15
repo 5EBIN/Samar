@@ -1,0 +1,38 @@
+{
+ "area": "research",
+ "rows": [
+  {
+   "tool": "NPS, CSAT and CES calculator",
+   "check": "scores, means and 95% intervals vs hand-worked cases and an independent Python computation",
+   "inputs": 54,
+   "pass": 54,
+   "fail": 0
+  },
+  {
+   "tool": "Sample size calculator",
+   "check": "responses needed vs the standard table; margin for responses in; invitations",
+   "inputs": 16,
+   "pass": 16,
+   "fail": 0,
+   "note": "Krejcie and Morgan's table differs by 1 for some populations (it uses χ² = 3.841 and N − 1); the tool follows Cochran."
+  },
+  {
+   "tool": "Feedback and review analyser (VADER alone)",
+   "check": "100 hand-labelled reviews: 64/68 right where it picks a side (94%), 32% Unsure, 73/100 exact including mixed → Unsure",
+   "inputs": 100,
+   "pass": 64,
+   "fail": 4,
+   "ms": 9,
+   "example": "\"Support never replied to my ticket.\" (N) → Positive; \"The mechanic overcharged me and did not fix the problem.\" (N) → Positive; \"Nice design, but the battery is weak.\" (M) → Negative"
+  },
+  {
+   "tool": "Feedback and review analyser (VADER and the meaning check)",
+   "check": "100 hand-labelled reviews: 48/49 right where it picks a side (98%), 51% Unsure, 58/100 exact including mixed → Unsure",
+   "inputs": 100,
+   "pass": 48,
+   "fail": 1,
+   "ms": 74,
+   "example": "\"Average experience, nothing special.\" (M) → Negative"
+  }
+ ]
+}

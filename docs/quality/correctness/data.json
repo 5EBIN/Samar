@@ -2,6 +2,22 @@
  "area": "data",
  "rows": [
   {
+   "tool": "Table reader (CSV viewer, merge, split, join, anonymise, survey tools)",
+   "check": "rows vs Python csv, delimiter guess",
+   "inputs": 20,
+   "pass": 20,
+   "fail": 0,
+   "ms": 107,
+   "mb": 32
+  },
+  {
+   "tool": "Small CSV reader (parseCsv)",
+   "check": "rows vs Python csv",
+   "inputs": 18,
+   "pass": 18,
+   "fail": 0
+  },
+  {
    "tool": "CSV export (every tool)",
    "check": "round trip identical; 7 formula-like cells guarded with '",
    "inputs": 20,
@@ -14,7 +30,7 @@
    "inputs": 19,
    "pass": 19,
    "fail": 0,
-   "ms": 2105,
+   "ms": 1944,
    "mb": 0,
    "note": "the 200,000-character field is above Excel's 32,767-character cell limit, so it is left out"
   },

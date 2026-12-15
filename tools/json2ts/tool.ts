@@ -67,8 +67,12 @@ export function toTS(t: T, root: string): string {
     if (t.k === 'union') return t.ts.map(x => ty(x, hint)).join(' | ');
     return t.k;
   };
+  // The alias name is taken first, so an object inside a top-level union or list is named Root2, not Root (found by the
+  // correctness run: [1, "two", {…}] gave an interface and a type both called Root).
+  const alias = t.k === 'obj' ? '' : pascal(root) + (t.k === 'arr' ? 'List' : '');
+  if (alias) names.add(alias);
   const top = ty(t, root);
-  if (t.k !== 'obj') out.push(`export type ${pascal(root)}${t.k === 'arr' ? 'List' : ''} = ${top};`);
+  if (alias) out.push(`export type ${alias} = ${top};`);
   return out.reverse().join('\n\n');
 }
 

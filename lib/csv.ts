@@ -1,14 +1,16 @@
 // A small CSV reader (RFC 4180 quoting; CRLF, LF or CR line ends). Shared by the tools that read CSV.
-/** The demo's small CSV reader: quotes, doubled quotes, CRLF. */
+/** The demo's small CSV reader: quotes, doubled quotes, CRLF. A quote opens a quoted field only at the start of a field;
+ * anywhere else it is kept as text, as Python's csv module and spreadsheets read it (group 11 part 5). */
 export function parseCsv(t: string): string[][] {
   const R: string[][] = [];
-  let row: string[] = [], f = '', q = false;
+  let row: string[] = [], f = '', q = false, at = true;
   for (let i = 0; i < t.length; i++) {
-    const c = t[i]!;
+    const c = t[i]!, was = at;
+    at = false;
     if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
-    else if (c === '"') q = true;
-    else if (c === ',') { row.push(f); f = ''; }
-    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; }
+    else if (c === '"' && was) q = true;
+    else if (c === ',') { row.push(f); f = ''; at = true; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; at = true; }
     else f += c;
   }
   if (f || row.length) { row.push(f); R.push(row); }

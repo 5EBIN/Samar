@@ -1,0 +1,13 @@
+{
+ "area": "markdown",
+ "rows": [
+  {
+   "tool": "Markdown to HTML",
+   "check": "headings, emphasis, lists, links, tables, code, quotes vs hand-written expected HTML; script, javascript: links and event handlers removed",
+   "inputs": 11,
+   "pass": 11,
+   "fail": 0,
+   "note": "Not run against the full CommonMark spec suite (not available offline here)."
+  }
+ ]
+}

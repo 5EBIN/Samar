@@ -51,4 +51,10 @@ describe('JSON to TypeScript', () => {
     expect(JSON.parse(new TextDecoder().decode(r.files[0]!.bytes)).title).toBe('Thing');
     expect((await json2ts.pipeline(fakeCtx({}), [], { text: '[{"a":1}]' })).message).toBe('Merged 1 items into one type.');
   });
+  it('names an object inside a top-level union Root2, so it does not clash with the Root alias (group 11 part 5)', () => {
+    const out = generate('[1, "two", null, {"three": 3}]', 'ts').out;
+    expect(out).toContain('export interface Root2 {');
+    expect(out).toContain('export type Root = number | string | null | Root2;');
+    expect(out.match(/\bRoot\b(?!2)/g)).toHaveLength(1);
+  });
 });

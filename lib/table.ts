@@ -9,16 +9,18 @@ export const TABLE_ACCEPT = ['.csv', '.tsv', '.xlsx', '.xlsm', '.json', '.txt', 
 export const MAX_TABLE_BYTES = 50 * 1048576;
 export const MAX_ROWS = 200_000;
 
-/** The demo's CSV reader with any one-character delimiter (the demo turned tabs into commas, which split cells with commas in them). */
+/** The demo's CSV reader with any one-character delimiter (the demo turned tabs into commas, which split cells with commas in them).
+ * A quote opens a quoted field only at the start of a field, as in parseCsv. */
 export function parseDelimited(t: string, dl = ','): string[][] {
   const R: string[][] = [];
-  let row: string[] = [], f = '', q = false;
+  let row: string[] = [], f = '', q = false, at = true;
   for (let i = 0; i < t.length; i++) {
-    const c = t[i]!;
+    const c = t[i]!, was = at;
+    at = false;
     if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
-    else if (c === '"' && f === '') q = true;
-    else if (c === dl) { row.push(f); f = ''; }
-    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; }
+    else if (c === '"' && was) q = true;
+    else if (c === dl) { row.push(f); f = ''; at = true; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); R.push(row); row = []; f = ''; at = true; }
     else f += c;
   }
   if (f || row.length) { row.push(f); R.push(row); }

@@ -3,13 +3,13 @@
 exports[`ATS scoring (the demo's method) > scores the demo sample the way the demo did, with every part shown 1`] = `
 {
   "parts": [
-    "8 of 11 job keywords found",
-    "3 strong, 2 partial of 6",
+    "7 of 10 job keywords found",
+    "3 strong, 1 partial of 6",
     "5 of 5 standard sections",
     "2 of 4 bullets have a strong verb and a number",
     "Title words from “Frontend Engineer (React)”",
   ],
-  "score": 73,
+  "score": 70,
   "verdict": "Partial fit",
 }
 `;
@@ -17,7 +17,7 @@ exports[`ATS scoring (the demo's method) > scores the demo sample the way the de
 exports[`ATS scoring (the demo's method) > scores the demo sample the way the demo did, with every part shown 2`] = `
 [
   "Strong",
-  "Partial",
+  "Missing",
   "Strong",
   "Strong",
   "Partial",

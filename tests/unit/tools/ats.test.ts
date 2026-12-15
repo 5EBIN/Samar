@@ -16,16 +16,21 @@ describe('ATS scoring (the demo\'s method)', () => {
     // The demo's own code gives 77 (checked 2026-12-11), with the Next.js and AWS requirements Strong while next.js and
     // aws are listed as missing keywords. Sebin's 2026-12-13 ruling applies the real-world fix: a requirement naming a
     // skill the resume never shows is at most Partial, so coverage drops 21 -> 17 and the score 77 -> 73.
-    expect(r.score).toBe(73);
+    // Group 11 part 5: "js" is no longer found inside "Next.js", so the job no longer asks for JavaScript and the Next.js
+    // requirement no longer matches the skills line through it. That requirement is now Missing (the resume has no
+    // Next.js and no server-side rendering), coverage 17 -> 15 and the score 73 -> 70.
+    expect(r.score).toBe(70);
     expect(r.parts.map(p => [p.name, p.points, p.weight])).toEqual([
-      ['Keywords', 25, 35], ['Requirement coverage', 17, 25], ['Sections', 15, 15], ['Bullet quality', 9, 15], ['Job title', 7, 10],
+      ['Keywords', 25, 35], ['Requirement coverage', 15, 25], ['Sections', 15, 15], ['Bullet quality', 9, 15], ['Job title', 7, 10],
     ]);
     expect({ score: r.score, verdict: r.verdict, parts: r.parts.map(p => p.why) }).toMatchSnapshot();
     expect(r.keywords.miss).toEqual(expect.arrayContaining(['next.js', 'aws']));
     expect(r.keywords.hit).toEqual(expect.arrayContaining(['react', 'typescript', 'docker', 'sql']));
     expect(r.coverage.map(c => c.match)).toMatchSnapshot();
     expect(r.coverage.at(-1)).toMatchObject({ requirement: 'Communicate clearly with designers and product stakeholders', match: 'Missing' });
-    expect(r.coverage.filter(c => /Next\.js|AWS/.test(c.requirement)).map(c => [c.match, c.score])).toEqual([['Partial', 0.54], ['Partial', 0.54]]);
+    expect(r.coverage.filter(c => /Next\.js|AWS/.test(c.requirement)).map(c => [c.match, c.score])).toEqual([['Missing', 0], ['Partial', 0.54]]);
+    expect(r.keywords.hit).not.toContain('javascript'); // the job never asks for it
+    expect(r.keywords.miss).not.toContain('javascript');
     expect(r.bullets.map(b => [b.strongVerb, b.hasNumber])).toEqual([[true, true], [true, true], [false, false], [true, false]]);
     expect(r.meaning).toBe(false);
   });
@@ -38,6 +43,9 @@ describe('ATS scoring (the demo\'s method)', () => {
   it('matches skills by synonym on word boundaries only', () => {
     expect(has('Shipped with K8S', SKILLS.kubernetes!)).toBe(true);
     expect(has('Postgres and MySQL', SKILLS.sql!)).toBe(true);
+    expect(has('Experience with Next.js and Node.js', SKILLS.javascript!)).toBe(false); // group 11 part 5
+    expect(has('JS and TS', SKILLS.javascript!)).toBe(true);
+    expect(has('ES6/JS', SKILLS.javascript!)).toBe(true);
     expect(has('reactive programming', SKILLS.react!)).toBe(false);
     expect(has('set up CI/CD', SKILLS['ci/cd']!)).toBe(true);
     expect(has('javascript', SKILLS.java!)).toBe(false);
@@ -114,9 +122,12 @@ describe('ATS meaning match (blink-8M)', () => {
     expect(meant.coverage[0]!.score).toBeGreaterThan(words.coverage[0]!.score);
     expect(meant.coverage[0]).toMatchObject({ match: 'Strong', by: 'meaning' });
 
+    // On the sample, meaning changes one line only: the Next.js requirement goes from Missing to Partial (capped, because
+    // the resume never shows Next.js). Before group 11 part 5 it was already Partial by words, so nothing changed.
     const s = analyse(SAMPLE_RESUME, SAMPLE_JOB), sm = analyse(SAMPLE_RESUME, SAMPLE_JOB, await meaningSims(embedCtx(), SAMPLE_RESUME, SAMPLE_JOB));
-    expect(sm.coverage.map(c => c.match)).toEqual(s.coverage.map(c => c.match));
-    expect(sm.score).toBe(s.score);
+    expect(sm.coverage.map(c => c.match)).toEqual(s.coverage.map(c => (/Next\.js/.test(c.requirement) ? 'Partial' : c.match)));
+    expect(sm.coverage.find(c => /Next\.js/.test(c.requirement))!.score).toBeLessThanOrEqual(0.54);
+    expect(sm.score).toBe(s.score + 2);
   });
 
   it('caps a requirement at Partial when the resume never shows the skill it names (real-world fix)', async () => {

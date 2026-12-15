@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fromJson, fromLines, loadTable, parseDelimited, parseTable } from '@/lib/table';
+import { parseCsv } from '@/lib/csv';
 import { colIndex, readXlsx, workbookFrom } from '@/lib/xlsx';
 import { parseXml, all, textOf, unescapeXml } from '@/lib/xml';
 import { inFile, nodeCtx } from '../helpers-tools';
@@ -57,5 +58,18 @@ describe('survey tables', () => {
     await expect(nodeCtx.run('fflate', { op: 'unzip', zip: big.bytes!.slice().buffer, ext: ['.xml'], maxEntry: 1048576, maxTotal: 1e9 })).rejects.toThrow('unpacks to more');
     const ok = await nodeCtx.run('fflate', { op: 'unzip', zip: big.bytes!.slice().buffer, ext: ['.rels'], maxEntry: 1, maxTotal: 1 });
     expect(Object.keys(ok.files!)).toEqual([]); // only the asked-for kinds of entry are read
+  });
+});
+
+describe('quotes inside a field (group 11 part 5, found by the correctness run against Python csv)', () => {
+  const cases: [string, string[][]][] = [
+    ['a,b\n5" screen,ok\n', [['a', 'b'], ['5" screen', 'ok']]],
+    ['=HYPERLINK("http://x","y")\n', [['=HYPERLINK("http://x"', 'y)']]],
+    ['"quoted, comma","say ""hi"""\n', [['quoted, comma', 'say "hi"']]],
+    ['"ab"cd,x\n', [['abcd', 'x']]],
+  ];
+  it.each(cases)('parseCsv and parseDelimited read %j like Python csv', (text, rows) => {
+    expect(parseCsv(text)).toEqual(rows);
+    expect(parseDelimited(text, ',')).toEqual(rows);
   });
 });
