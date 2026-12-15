@@ -212,6 +212,36 @@ export default function LandingPageGenerator({ name }: { name: string }) {
     <div className="page">
       <ToolHead name={name} sub={`Describe the product. The generator assembles up to six different pages from a library of ${sectionCount()} hand-designed sections, checks them against layout rules, ranks them and keeps the most distinct. Pages are built by rules, not by an AI model, and the same brief always gives the same pages. The optional “Suggest type and style” uses a small model on your device only to match your description to a business type and style.`} />
       <div className="work ugw">
+        {/* The preview comes first in the page as well as on screen (.ug1 order 1): while a slow connection is still
+            delivering the page, the browser may draw what it has, and a form drawn alone in the left column would then
+            jump right when the preview arrives (desktop CLS 0.23 in the vitals gate, 2026-12-15). */}
+        <div className="card ug1">
+          <div className="ugth">{gen.results.map((x, i) => (
+            <div key={i} className="ugtw">
+              <button className={i === sel ? 'ugt on' : 'ugt'} aria-pressed={i === sel} onClick={() => setSel(i)}>
+                <Shadow p={x.page} width={DESK} className="ugs" still /><span>Option {i + 1}</span>
+              </button>
+              <small className="ugfp">{x.cand.secs.length} sections · {fpText(x.fp, x.order)}</small>
+            </div>))}</div>
+          <div className="spread ugbar">
+            <Seg label="Preview width" value={view} onChange={setView} options={[['desk', 'Desktop'], ['phone', 'Phone']]} />
+            <div className="row">
+              <button className="btn sm" disabled={!r} onClick={async () => void copyText(await doc())}>Copy HTML</button>
+              <button className="btn sm p" disabled={!r} onClick={async () => saveFile(base + '-page.html', new TextEncoder().encode(await doc()), 'text/html')}>Export HTML</button>
+            </div>
+          </div>
+          <div className="row ugbar2">
+            <span className="note m0">Design</span>
+            <button className="btn sm" disabled={!r} onClick={() => r && saveFile(base + '-tokens.json', new TextEncoder().encode(JSON.stringify(tokens(r.page), null, 2)), 'application/json')}>Tokens JSON</button>
+            <button className="btn sm" disabled={!r} onClick={() => r && saveFile(base + '-theme.css', new TextEncoder().encode(cssVars(r.page)), 'text/css')}>CSS variables</button>
+            <button className="btn sm" disabled={!r || !!busy} onClick={() => void png()}>{busy || 'PNG'}</button>
+            <span className="note m0 ml10">Content</span>
+            <button className="btn sm" disabled={!gen.content} onClick={() => gen.content && saveFile(base + '-content.csv', new TextEncoder().encode('﻿' + toCsv(gen.content)), 'text/csv')}>Export CSV</button>
+            <button className="btn sm" onClick={() => fileRef.current?.click()}>Import CSV</button>
+            <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; void importCsv(f); }} />
+          </div>
+          {r ? <Shadow p={r.page} width={view === 'desk' ? DESK : null} className={view === 'desk' ? 'ugpv' : 'ugpv phone'} /> : null}
+        </div>
         <div className="card stack ug2">
           <div><label htmlFor="ugds">Describe your business <span className="note inl">optional: suggests the type and style</span></label>
             <textarea id="ugds" className="ugta" maxLength={4000} placeholder="A small coffee place by the beach with cakes and karak" value={desc} onChange={e => { setDesc(e.target.value); setMatch(null); }} />
@@ -304,33 +334,6 @@ export default function LandingPageGenerator({ name }: { name: string }) {
           <p className="note">{gen.info}{gen.info && hydrated ? ` · ${gen.ms} ms` : ''}</p>
           <p className="note">Pages hold only what you give: stats, customer quotes, customer logos, plans and questions appear once you add them to the content CSV (Export CSV, fill it in, Import CSV).</p>
           <Msg m={msg ?? (gen.err ? { kind: 'err', text: gen.err } : null)} />
-        </div>
-        <div className="card ug1">
-          <div className="ugth">{gen.results.map((x, i) => (
-            <div key={i} className="ugtw">
-              <button className={i === sel ? 'ugt on' : 'ugt'} aria-pressed={i === sel} onClick={() => setSel(i)}>
-                <Shadow p={x.page} width={DESK} className="ugs" still /><span>Option {i + 1}</span>
-              </button>
-              <small className="ugfp">{x.cand.secs.length} sections · {fpText(x.fp, x.order)}</small>
-            </div>))}</div>
-          <div className="spread ugbar">
-            <Seg label="Preview width" value={view} onChange={setView} options={[['desk', 'Desktop'], ['phone', 'Phone']]} />
-            <div className="row">
-              <button className="btn sm" disabled={!r} onClick={async () => void copyText(await doc())}>Copy HTML</button>
-              <button className="btn sm p" disabled={!r} onClick={async () => saveFile(base + '-page.html', new TextEncoder().encode(await doc()), 'text/html')}>Export HTML</button>
-            </div>
-          </div>
-          <div className="row ugbar2">
-            <span className="note m0">Design</span>
-            <button className="btn sm" disabled={!r} onClick={() => r && saveFile(base + '-tokens.json', new TextEncoder().encode(JSON.stringify(tokens(r.page), null, 2)), 'application/json')}>Tokens JSON</button>
-            <button className="btn sm" disabled={!r} onClick={() => r && saveFile(base + '-theme.css', new TextEncoder().encode(cssVars(r.page)), 'text/css')}>CSS variables</button>
-            <button className="btn sm" disabled={!r || !!busy} onClick={() => void png()}>{busy || 'PNG'}</button>
-            <span className="note m0 ml10">Content</span>
-            <button className="btn sm" disabled={!gen.content} onClick={() => gen.content && saveFile(base + '-content.csv', new TextEncoder().encode('﻿' + toCsv(gen.content)), 'text/csv')}>Export CSV</button>
-            <button className="btn sm" onClick={() => fileRef.current?.click()}>Import CSV</button>
-            <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; void importCsv(f); }} />
-          </div>
-          {r ? <Shadow p={r.page} width={view === 'desk' ? DESK : null} className={view === 'desk' ? 'ugpv' : 'ugpv phone'} /> : null}
         </div>
       </div>
     </div>

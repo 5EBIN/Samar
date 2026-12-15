@@ -67,6 +67,16 @@ export function resolveFile(dir, pathname) {
 export function createServer(dir, config, testPages = null) {
   return http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
+    // With --test-pages this server also stands in for Vercel Web Analytics on our origin: the script path serves a
+    // test-only stub (tests/fixtures/pages/vercel-insights-stub.js) and the intake answers 204. Without it, as on
+    // Vercel with Analytics off, the script path is a 404.
+    if (testPages && url.pathname.startsWith('/_vercel/insights/')) {
+      if (req.method === 'POST' && /^\/_vercel\/insights\/(?:view|event|session)$/.test(url.pathname)) { req.resume(); req.on('end', () => { res.writeHead(204); res.end(); }); return; }
+      if (url.pathname === '/_vercel/insights/script.js') {
+        const stub = resolveFile(testPages, '/vercel-insights-stub.js');
+        if (stub) { for (const [k, v] of Object.entries(headersFor(config, url.pathname))) res.setHeader(k, v); res.writeHead(200, { 'Content-Type': TYPES['.js'] }); return fs.createReadStream(stub).pipe(res); }
+      }
+    }
     const testFile = testPages && url.pathname.startsWith('/tests/') ? resolveFile(testPages, url.pathname.slice('/tests'.length)) : null;
     if (url.pathname.endsWith('.html') && url.pathname !== '/404.html') { // cleanUrls: /x.html -> /x
       res.writeHead(308, { Location: url.pathname.replace(/(?:index)?\.html$/, '') || '/' }); return res.end();

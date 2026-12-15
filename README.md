@@ -12,12 +12,14 @@ Live: https://localkit.orchideai.com · Licence: Apache-2.0 · Status: pre-relea
 
 | Problem with typical online tools | Localkit |
 |---|---|
-| Files are uploaded to a server | Files never leave the tab; the page's Content Security Policy blocks outbound requests (`connect-src 'self'`) |
+| Files are uploaded to a server | Your files never leave your device: they are processed in the tab, and the page's Content Security Policy blocks requests to other sites (`connect-src 'self'`) |
 | Hundreds of thin tools | Fewer tools, each tested and documented, with a guide for every tool |
 | Opaque scores (ATS checkers, linters) | Deterministic scores; every point shows why and how to fix it |
 | AI features that send your data to an API | No LLM calls; static embeddings run locally |
 
 Verify it yourself: open DevTools → Network, use any tool, and check that no request carries your file.
+
+Analytics: anonymous page views via Vercel Web Analytics. No cookies, no cross-site tracking, and nothing you put into a tool is collected. The script and its requests stay on our own origin (`/_vercel/insights/*`); `public/va-init.js` cuts query strings and `#` parts from the reported address, drops custom events, and sends nothing when the browser sends Global Privacy Control. What Vercel records: [Vercel Web Analytics privacy and compliance](https://vercel.com/docs/analytics/privacy-policy).
 
 ## Tools
 
@@ -40,7 +42,7 @@ Stack: Next.js App Router (static export), TypeScript, Tailwind, next-intl, Serw
 
 ### Invariants (enforced in CI)
 
-1. No user file or text leaves the device (Playwright asserts zero fetch/xhr/beacon after load).
+1. No user file or text leaves the device. Playwright asserts that no request goes to another origin, and that the only analytics requests are page views to `/_vercel/insights/*` on our origin with no query string, no hash, no cookies and nothing typed or picked in any tool (`tests/e2e/analytics.spec.ts`).
 2. No library is imported outside its engine adapter.
 3. No `eval`, `new Function` or imports from strings; Trusted Types required.
 4. Tool output is never injected as HTML; SVG and Markdown go through DOMPurify.

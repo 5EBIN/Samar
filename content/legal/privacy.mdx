@@ -2,19 +2,19 @@
 slug: "privacy"
 title: "Privacy policy"
 description: "What we collect, what we never receive, and your rights."
-version: "1.2"
-updated: "2026-12-11"
+version: "1.3"
+updated: "2026-12-15"
 ---
-<div class="answer"><b>Quick answer</b><p>Files and text you use in our tools are processed on your device and are never sent to us. We receive only what any website receives (basic server logs), and anything you choose to email us. We use no analytics. We do not sell personal data and do not use your content to train AI.</p></div>
+<div class="answer"><b>Quick answer</b><p>Your files never leave your device: files and text you use in our tools are processed on your device and are never sent to us. We count anonymous page views with Vercel Web Analytics: no cookies, no cross-site tracking, and nothing you put into a tool is collected. Apart from that we receive only what any website receives (basic server logs), and anything you choose to email us. We do not sell personal data and do not use your content to train AI.</p></div>
 
 ## Our rules
 
-<ol class="steps"><li><b>No file or text you add is ever sent anywhere.</b></li><li><b>No session recording tools.</b> They capture what you type and see.</li><li><b>No analytics.</b> We run no analytics, advertising or tracking scripts.</li><li><b>Every claim on a page must be true when you use it</b>, including tool counts and “tested” dates.</li></ol>
+<ol class="steps"><li><b>No file or text you add is ever sent anywhere.</b></li><li><b>No session recording tools.</b> They capture what you type and see.</li><li><b>Anonymous page views only.</b> We count page views with Vercel Web Analytics: no cookies, no cross-site tracking, and nothing you put into a tool is collected (section 7). We run no advertising or tracking scripts.</li><li><b>Every claim on a page must be true when you use it</b>, including tool counts and “tested” dates.</li></ol>
 
 
 ## How it is enforced
 
-<p>The site sends a Content Security Policy that only allows connections back to our own address. Even if a bug or a compromised library tried to send your data elsewhere, the browser would block it.</p>
+<p>The site sends a Content Security Policy that only allows connections back to our own address. Even if a bug or a compromised library tried to send your data elsewhere, the browser would block it. Page views go to an address on our own site (<code>/_vercel/insights/</code>) that our host, Vercel, answers. Before a page view is sent, our own code cuts the query string and anything after <code>#</code> from the address, and drops anything that is not a page view.</p>
 
 
 ## Where there are exceptions
@@ -39,7 +39,7 @@ updated: "2026-12-11"
 
 ## 4. Information we do collect
 
-<div class="scroll"><table><thead><tr><th>Category</th><th>What</th><th>Source</th></tr></thead><tbody><tr><td>Technical logs</td><td>IP address, browser and device type, page requested, date and time, referring page</td><td>Automatically, by our hosting and content delivery providers, as for any website</td></tr><tr><td>Messages you send us</td><td>Your email address, name if given, and what you write</td><td>You, when you contact us or report a problem</td></tr><tr><td>Tool requests and votes</td><td>The request text and, if you give it, an email for updates</td><td>You</td></tr></tbody></table></div><p>We do not collect payment details, government ID numbers or precise location, and we do not ask you to create an account.</p>
+<div class="scroll"><table><thead><tr><th>Category</th><th>What</th><th>Source</th></tr></thead><tbody><tr><td>Technical logs</td><td>IP address, browser and device type, page requested, date and time, referring page</td><td>Automatically, by our hosting and content delivery providers, as for any website</td></tr><tr><td>Anonymous page views</td><td>The page address (without query string or <code>#</code> part), the referring page if your browser sends one, country, region and city worked out from your IP address, browser, operating system and device type, date and time. No cookies and nothing stored on your device. Nothing you type, pick or drop into a tool is included.</td><td>Automatically, by Vercel Web Analytics. Vercel counts visitors with a value made from the request that is reset every 24 hours, so a visit cannot be linked across days or across websites</td></tr><tr><td>Messages you send us</td><td>Your email address, name if given, and what you write</td><td>You, when you contact us or report a problem</td></tr><tr><td>Tool requests and votes</td><td>The request text and, if you give it, an email for updates</td><td>You</td></tr></tbody></table></div><p>We do not collect payment details, government ID numbers or precise location, and we do not ask you to create an account.</p>
 
 
 ## 5. Information stored only on your device
@@ -49,17 +49,17 @@ updated: "2026-12-11"
 
 ## 6. Why we use it and our legal basis
 
-<div class="scroll"><table><thead><tr><th>Purpose</th><th>Data</th><th>Legal basis</th></tr></thead><tbody><tr><td>Delivering and securing the site, preventing abuse</td><td>Technical logs</td><td>Legitimate interests</td></tr><tr><td>Answering your messages and requests</td><td>Messages</td><td>Legitimate interests, or steps you ask us to take</td></tr><tr><td>Meeting legal obligations and defending claims</td><td>Any of the above, as needed</td><td>Legal obligation; legitimate interests</td></tr></tbody></table></div><p>Under India's Digital Personal Data Protection Act, we rely on the legitimate uses the Act allows. Under the UAE Personal Data Protection Law, we rely on consent or the other lawful grounds the law provides.</p>
+<div class="scroll"><table><thead><tr><th>Purpose</th><th>Data</th><th>Legal basis</th></tr></thead><tbody><tr><td>Delivering and securing the site, preventing abuse</td><td>Technical logs</td><td>Legitimate interests</td></tr><tr><td>Knowing which pages and tools are used, to decide what to improve</td><td>Anonymous page views</td><td>Legitimate interests</td></tr><tr><td>Answering your messages and requests</td><td>Messages</td><td>Legitimate interests, or steps you ask us to take</td></tr><tr><td>Meeting legal obligations and defending claims</td><td>Any of the above, as needed</td><td>Legal obligation; legitimate interests</td></tr></tbody></table></div><p>Under India's Digital Personal Data Protection Act, we rely on the legitimate uses the Act allows. Under the UAE Personal Data Protection Law, we rely on consent or the other lawful grounds the law provides.</p>
 
 
 ## 7. Cookies and similar technologies
 
-<p>We do not use advertising or cross-site tracking cookies. Strictly necessary storage (section 5) needs no consent. We do not use analytics cookies or identifiers, so there is no consent banner. If your browser sends a Global Privacy Control signal, we honour it, although we do no tracking for it to refuse.</p>
+<p>We use no cookies of our own and no advertising or cross-site tracking cookies. Strictly necessary storage (section 5) needs no consent. Our page view counting (Vercel Web Analytics) sets no cookies and stores nothing on your device, so there is no consent banner. It records anonymous page views only, with no cross-site tracking, and nothing you put into a tool is collected. Vercel explains what it records at vercel.com/docs/analytics/privacy-policy. If your browser sends a Global Privacy Control signal, we honour it by not sending page views from your browser at all.</p>
 
 
 ## 8. Who we share data with
 
-<p>We do not sell or rent personal data, and we do not share it for advertising. We share the limited data above only with:</p><ul><li><b>Service providers</b> that host and deliver the site ([hosting provider], [CDN provider]). They act on our instructions under data processing terms.</li><li><b>Authorities</b>, when required by law or to protect rights, safety and security.</li><li><b>A successor</b>, if the site is transferred, merged or reorganised. This policy will continue to apply to data already collected, or you will be told.</li></ul>
+<p>We do not sell or rent personal data, and we do not share it for advertising. We share the limited data above only with:</p><ul><li><b>Service providers</b> that host and deliver the site ([hosting provider], [CDN provider]), and Vercel, which hosts the site and counts anonymous page views (Vercel Web Analytics). They act on our instructions under data processing terms.</li><li><b>Authorities</b>, when required by law or to protect rights, safety and security.</li><li><b>A successor</b>, if the site is transferred, merged or reorganised. This policy will continue to apply to data already collected, or you will be told.</li></ul>
 
 
 ## 9. International transfers
@@ -69,7 +69,7 @@ updated: "2026-12-11"
 
 ## 10. How long we keep data
 
-<div class="scroll"><table><thead><tr><th>Data</th><th>Kept for</th></tr></thead><tbody><tr><td>Technical logs</td><td>Up to [30] days, unless needed to investigate abuse</td></tr><tr><td>Messages and requests</td><td>Until resolved, then up to [12] months</td></tr><tr><td>Data on your device</td><td>Until you clear it</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Data</th><th>Kept for</th></tr></thead><tbody><tr><td>Technical logs</td><td>Up to [30] days, unless needed to investigate abuse</td></tr><tr><td>Anonymous page view counts</td><td>[As kept by Vercel Web Analytics for our plan]</td></tr><tr><td>Messages and requests</td><td>Until resolved, then up to [12] months</td></tr><tr><td>Data on your device</td><td>Until you clear it</td></tr></tbody></table></div>
 
 
 ## 11. Security
@@ -84,7 +84,7 @@ updated: "2026-12-11"
 
 ## 13. Children
 
-<p>The site is a general-audience tool and is not directed at children under 13. We do not knowingly collect personal data from children. Users under 18 should use the site with a parent or guardian's involvement, and we use no analytics for anyone. If you think a child has sent us personal data, contact us and we will delete it.</p>
+<p>The site is a general-audience tool and is not directed at children under 13. We do not knowingly collect personal data from children. Users under 18 should use the site with a parent or guardian's involvement. Our page view counting is the same anonymous count for everyone and builds no profile of anyone. If you think a child has sent us personal data, contact us and we will delete it.</p>
 
 
 ## 14. AI and automated results
@@ -99,12 +99,12 @@ updated: "2026-12-11"
 
 ## 16. Do Not Track
 
-<p>Browsers' Do Not Track signals have no agreed standard. We honour Global Privacy Control as described in section 7, and we do no tracking at all.</p>
+<p>Browsers' Do Not Track signals have no agreed standard. We honour Global Privacy Control as described in section 7. We do no cross-site tracking at all.</p>
 
 
 ## 17. Changes to this policy
 
-<p>If we change how we handle personal data, we will update this page, change the effective date and version, and for significant changes show a notice on the site before they take effect. We will not apply less protective terms to data already collected without your consent.</p><div class="scroll"><table><thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead><tbody><tr><td>1.2</td><td>11 Dec 2026</td><td>Removed analytics: the site uses none</td></tr><tr><td>1.1</td><td>11 Dec 2026</td><td>Added file search, landing page generator, fonts in exported pages, open-source code</td></tr><tr><td>1.0</td><td>11 Dec 2026</td><td>First version</td></tr></tbody></table></div>
+<p>If we change how we handle personal data, we will update this page, change the effective date and version, and for significant changes show a notice on the site before they take effect. We will not apply less protective terms to data already collected without your consent.</p><div class="scroll"><table><thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead><tbody><tr><td>1.3</td><td>15 Dec 2026</td><td>Added anonymous page views with Vercel Web Analytics: no cookies, no cross-site tracking, nothing from tools collected; query strings and <code>#</code> parts cut before sending; Global Privacy Control turns it off</td></tr><tr><td>1.2</td><td>11 Dec 2026</td><td>Removed analytics: the site uses none</td></tr><tr><td>1.1</td><td>11 Dec 2026</td><td>Added file search, landing page generator, fonts in exported pages, open-source code</td></tr><tr><td>1.0</td><td>11 Dec 2026</td><td>First version</td></tr></tbody></table></div>
 
 
 ## 18. Contact
