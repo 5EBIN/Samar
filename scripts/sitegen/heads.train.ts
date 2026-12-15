@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildStaticModel } from '@/engines/static-embed';
-import { predict, train, type Example, type HeadJson } from '@/engines/sitegen/head';
+import { predict, train, type Example, type HeadJson } from '@/engines/static-embed/head';
 import { cuePage, cueType } from '@/engines/sitegen/place';
 import { PAGE_ANCHORS, PAGE_KINDS, PAGE_SETS, TEXT_ANCHORS, TEXT_TYPES } from '@/engines/sitegen/route';
 
