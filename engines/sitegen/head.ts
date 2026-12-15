@@ -58,12 +58,12 @@ export function train(xs: Example[], classes: number, dim: number, o: { lambda: 
       for (let k = 0; k < classes; k++) { let t = b[k]!; const off = k * dim; for (let i = 0; i < dim; i++) t += w[off + i]! * x.v[i]! * sc; z[k] = t; if (t > m) m = t; }
       let tot = 0; for (let k = 0; k < classes; k++) { z[k] = Math.exp(z[k]! - m); tot += z[k]!; }
       for (let k = 0; k < classes; k++) {
-        const g = (z[k]! / tot - (k === x.y ? 1 : 0)) * cw[x.y]!; gb[k] += g; const off = k * dim;
-        for (let i = 0; i < dim; i++) gw[off + i] += g * x.v[i]! * sc;
+        const g = (z[k]! / tot - (k === x.y ? 1 : 0)) * cw[x.y]!; gb[k] = gb[k]! + g; const off = k * dim;
+        for (let i = 0; i < dim; i++) gw[off + i] = gw[off + i]! + g * x.v[i]! * sc;
       }
     }
-    for (let j = 0; j < w.length; j++) w[j] -= lr * (gw[j]! / xs.length + 2 * o.lambda * w[j]!);
-    for (let k = 0; k < classes; k++) b[k] -= lr * gb[k]! / xs.length;
+    for (let j = 0; j < w.length; j++) w[j] = w[j]! - lr * (gw[j]! / xs.length + 2 * o.lambda * w[j]!);
+    for (let k = 0; k < classes; k++) b[k] = b[k]! - lr * gb[k]! / xs.length;
   }
   // Fold the scale into the weights so inference needs none.
   return { w: Array.from(w, x => x * sc), b: Array.from(b) };

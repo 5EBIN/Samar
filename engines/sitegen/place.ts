@@ -20,9 +20,12 @@ const lines = (t: string) => t.split('\n').map(l => l.trim()).filter(Boolean);
 export function cueType(text: string): TextType | null {
   const t = text.toLowerCase(), ls = lines(text);
   if (ls.length >= 2 && ls.every(l => /^(?:\d+[.):]\s|step\s*\d|first\b|then\b|next\b|finally\b)/i.test(l))) return 'steps';
-  if (/^[^.!]{3,120}\?(\s|$)/.test(ls[0] ?? '')) return 'faq';
+  // A question someone asks: four words or more, or answered with yes or no ("Coming by bus? Lines 8 and 27 stop at the
+  // corner" is a lead-in, not a question).
+  const q = /^([^.!?]{3,120})\?\s*(.*)$/s.exec(text.trim());
+  if (q && ((q[1]!.match(/\S+/g) ?? []).length >= 4 || /^(yes|no|usually|sometimes|only|not)\b/i.test(q[2]!))) return 'faq';
   if (has(/\b(\d+\s?%|\d+\s?percent|half price|two for one|buy \w+ (and )?get|free (gift|delivery|class|dessert|coffee|drink)|no joining fee|eat (for )?free|happy hour)\b/, t)) return 'offer';
-  if (has(/\b(cancel(l?ation)?s?|refunds?|non-refundable|late arrivals?|must (be|bring|pay|stay|have)|not allowed|deposit|in advance)\b/, t)) return 'policy';
+  if (has(/\b(cancel(l?ation)?s?|refunds?|non-refundable|late arrivals?|must (be|bring|pay|stay|have)|not allowed|deposit|in advance|bring your|please (arrive|bring|note|give)|card only|no (cash|pets|dogs|outside food)|not (inside|allowed|accepted|returned|refundable))\b/, t)) return 'policy';
   if (has(/\b(car park|parking|metro|tram|bus (stop|station|lines?)|lift|elevator|entrance|ramp|step-free|wheelchair|floor|exit \d|across (the road|from)|next to the|opposite)\b/, t)) return 'visit';
   if (has(/\b(founded|since (19|20)\d\d|(opened|began|started|set up)( [a-z ]{0,30})? in (19|20)\d\d|our (story|history)|it (all )?(started|began))\b/, t)) return 'story';
   if (has(/\b(meet (the|our)|our (chef|head chef|baristas?|doctors?|nurses?|bakers?|coaches|teachers|stylists|team)|(is|are) led by|trained (in|as|at))\b/, t)) return 'team';
