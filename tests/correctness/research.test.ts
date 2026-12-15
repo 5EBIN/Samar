@@ -14,6 +14,8 @@ import { compute, DEFAULTS } from '@/tools/samplesize/tool';
 import { analyse } from '@/tools/survtext/tool';
 import { fakeCtx, nodeCtx } from '../helpers-tools';
 import { REVIEWS } from './fixtures/reviews';
+import { REVIEWS_TEST } from './fixtures/reviews-test';
+import HEAD_JSON from '@/tools/survtext/head.json';
 import { recorder, timed } from './record';
 
 const rec = recorder('research');
@@ -98,22 +100,41 @@ describe('feedback and review analyser', () => {
   const table = parseTable(rowsToCsv([['comment'], ...REVIEWS.map(r => [r[0]])]));
   const want = { P: 'Positive', N: 'Negative', M: 'Unsure' } as const;
 
-  it.each([['VADER alone', false], ['VADER and the meaning check', true]] as const)('labels 100 hand-labelled reviews (%s)', async (name, meaning) => {
-    const { v: a, ms } = await timed(() => analyse(meaning ? embedCtx : nodeCtx, table, { col: 0, seg: -1, meaning }));
-    expect(a.comments).toHaveLength(REVIEWS.length);
+  const score = async (set: [string, 'P' | 'N' | 'M'][], meaning: boolean) => {
+    const tb = parseTable(rowsToCsv([['comment'], ...set.map(r => [r[0]])]));
+    const { v: a, ms } = await timed(() => analyse(meaning ? embedCtx : nodeCtx, tb, { col: 0, seg: -1, meaning }));
+    expect(a.comments).toHaveLength(set.length);
     let labelled = 0, right = 0, unsure = 0, exact = 0;
     const wrong: string[] = [];
     a.comments.forEach((c, i) => {
-      const [text, l] = REVIEWS[i]!;
+      const [text, l] = set[i]!;
       if (c.label === want[l]) exact++;
       if (c.label === 'Unsure') { unsure++; return; }
       labelled++;
       if (c.label === want[l]) right++; else wrong.push(`"${text}" (${l}) → ${c.label}`);
     });
-    const acc = right / labelled;
-    console.log(`${name}: ${right}/${labelled} right where labelled (${(acc * 100).toFixed(1)}%), ${unsure} Unsure, exact ${exact}/100\n  ${wrong.join('\n  ')}`);
-    rec({ tool: `Feedback and review analyser (${name})`, check: `100 hand-labelled reviews: ${right}/${labelled} right where it picks a side (${(acc * 100).toFixed(0)}%), ${unsure}% Unsure, ${exact}/100 exact including mixed → Unsure`, inputs: 100, pass: right, fail: labelled - right, ms, example: wrong.slice(0, 3).join('; ') || undefined });
-    // Bars set before the run from the sample (VADER alone 12 of 13 sides right): a side, when given, is right at least 85% of the time.
-    expect(acc).toBeGreaterThanOrEqual(0.85);
+    return { right, labelled, unsure, exact, wrong, ms, acc: right / labelled, n: set.length };
+  };
+  const line = (r: Awaited<ReturnType<typeof score>>) =>
+    `${r.right}/${r.labelled} right where it picks a side (${(r.acc * 100).toFixed(0)}%), ${Math.round((r.unsure / r.n) * 100)}% Unsure, ${r.exact}/${r.n} exact including mixed → Unsure`;
+
+  // The 100 train the review head (scripts/survtext/head.train.ts), so with the meaning check on their score is
+  // in-sample; the cross-validated figure from training is what counts for them, and the fresh 50 confirm it.
+  it.each([['VADER alone', false], ['VADER and the meaning check', true]] as const)('labels 100 hand-labelled reviews (%s)', async (name, meaning) => {
+    const r = await score(REVIEWS, meaning);
+    const cv = HEAD_JSON.cv;
+    const note = meaning ? ` (training set; cross-validated: ${Math.round(cv.precision * cv.picked)}/${cv.picked} right, ${cv.unsure}% Unsure)` : '';
+    console.log(`${name} on 100: ${line(r)}${note}\n  ${r.wrong.join('\n  ')}`);
+    rec({ tool: `Feedback and review analyser (${name})`, check: `100 hand-labelled reviews: ${line(r)}${note}`, inputs: 100, pass: r.right, fail: r.labelled - r.right, ms: r.ms, example: r.wrong.slice(0, 3).join('; ') || undefined });
+    // Bars set before the first run (group 11): a side, when given, is right at least 85% of the time.
+    expect(r.acc).toBeGreaterThanOrEqual(0.85);
+  });
+  // Sebin, item 3 (2026-12-15): ≥ 95% right when it picks a side and ≤ 35% Unsure, confirmed on a fresh 50-review set
+  // committed before its first run (reviews-test.ts).
+  it.each([['VADER alone', false], ['VADER and the meaning check', true]] as const)('labels 50 fresh reviews (%s)', async (name, meaning) => {
+    const r = await score(REVIEWS_TEST, meaning);
+    console.log(`${name} on fresh 50: ${line(r)}\n  ${r.wrong.join('\n  ')}`);
+    rec({ tool: `Feedback and review analyser (${name})`, check: `50 fresh reviews: ${line(r)}`, inputs: 50, pass: r.right, fail: r.labelled - r.right, ms: r.ms, example: r.wrong.slice(0, 3).join('; ') || undefined });
+    if (meaning) { expect(r.acc).toBeGreaterThanOrEqual(0.95); expect(r.unsure / r.n).toBeLessThanOrEqual(0.35); }
   });
 });
