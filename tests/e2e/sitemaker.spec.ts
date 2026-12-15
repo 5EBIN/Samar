@@ -108,3 +108,91 @@ test('export: the site zip has every page and works offline; links in the previe
   await view.close();
   expect([...off, ...viewOff]).toEqual([]);
 });
+
+// Part 6E: drop-to-replace. A photo dropped on (or chosen for) the main picture replaces it in that design only, cropped
+// to the box's shape; "Use artwork again" brings the artwork back; the keyboard reaches the box with Tab and Enter.
+const pv = (page: Page) => page.locator('.ugpv');
+// What fills the main picture box: the artwork (an SVG) or a picture (its src), so a change of either shows.
+const heroSrc = (page: Page) => pv(page).evaluate(el => {
+  const t = el.shadowRoot!.querySelector('[data-slot="hero"]');
+  return t ? `${t.tagName.toLowerCase()}:${t.getAttribute('src') ?? t.outerHTML.length}` : null;
+});
+const png = (page: Page, w: number, h: number) => page.evaluate(async ([w, h]) => {
+  const c = new OffscreenCanvas(w!, h!), g = c.getContext('2d')!;
+  g.fillStyle = '#c0392b'; g.fillRect(0, 0, w!, h!); g.fillStyle = '#2980b9'; g.fillRect(0, 0, w! / 2, h!);
+  const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+  let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s);
+}, [w, h]);
+
+test('drop-to-replace: mouse drop and keyboard pick change the main picture in one design only, and can be undone', async ({ page, baseURL }) => {
+  test.setTimeout(90_000);
+  const off = offHost(page, baseURL!);
+  await page.goto(URL0);
+  await expect(page.locator('html[data-tool-ready]')).toBeAttached({ timeout: 30_000 });
+  const tiles = page.locator('.ugt');
+  await expect(tiles).toHaveCount(6);
+  // Find a design whose hero has a picture box (only those get a target).
+  let at = -1;
+  for (let i = 0; i < 6 && at < 0; i++) { await tiles.nth(i).click(); if (await heroSrc(page)) at = i; }
+  expect(at, 'a design with a picture hero').toBeGreaterThanOrEqual(0);
+  const art = (await heroSrc(page))!;
+  const label = await pv(page).evaluate(el => el.shadowRoot!.querySelector('[data-slot="hero"]')!.getAttribute('aria-label'));
+  expect(label).toMatch(/^Replace the main picture: drop a photo here, or press Enter to choose one\. Saved at 1600 × \d+ px\.$/);
+
+  // Mouse: a file dropped on the box.
+  const b64 = await png(page, 900, 300);
+  await pv(page).evaluate((el, b64) => {
+    const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const dt = new DataTransfer(); dt.items.add(new File([u], 'shop.png', { type: 'image/png' }));
+    const t = el.shadowRoot!.querySelector('[data-slot="hero"]')!;
+    t.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, composed: true, dataTransfer: dt }));
+    t.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, composed: true, dataTransfer: dt }));
+  }, b64);
+  await expect.poll(() => heroSrc(page)).not.toBe(art);
+  const mine = (await heroSrc(page))!;
+  expect(mine).toMatch(/^img:data:image\/(webp|jpeg|png);/);
+  // Cropped to the box's shape: the saved picture has the box's ratio, not the 3:1 file's.
+  const [boxR, picR] = await pv(page).evaluate(async el => {
+    const t = el.shadowRoot!.querySelector<HTMLImageElement>('[data-slot="hero"]')!, r = t.getBoundingClientRect();
+    await t.decode(); return [r.width / r.height, t.naturalWidth / t.naturalHeight];
+  });
+  expect(Math.abs(picR - boxR) / boxR).toBeLessThan(0.02);
+  const undo = page.getByRole('button', { name: /^Use (artwork|your first photo) again$/ });
+  await expect(undo).toBeVisible();
+
+  // Other designs keep their own picture; coming back shows the dropped one.
+  const other = at === 0 ? 1 : 0;
+  await tiles.nth(other).click();
+  expect(await heroSrc(page)).not.toBe(mine);
+  await expect(undo).toHaveCount(0);
+  await tiles.nth(at).click();
+  expect(await heroSrc(page)).toBe(mine);
+
+  // Undo brings the artwork back.
+  await undo.click();
+  await expect.poll(() => heroSrc(page)).toBe(art);
+
+  // Keyboard: Tab from the Export button reaches the box (after the preview's own nav links); Enter opens the file chooser.
+  // Playwright starts catching file choosers only after an async setup, so the wait starts before the Tab presses
+  // (started right before Enter, 3 runs in 15 missed a chooser that the page did open).
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Export site' }).focus();
+  let found = false;
+  for (let i = 0; i < 40 && !found; i++) {
+    await page.keyboard.press('Tab');
+    found = await pv(page).evaluate(el => el.shadowRoot!.activeElement?.getAttribute('data-slot') === 'hero');
+  }
+  expect(found, 'Tab reaches the main picture').toBe(true);
+  await page.keyboard.press('Enter');
+  await (await chooser).setFiles({ name: 'front.png', mimeType: 'image/png', buffer: Buffer.from(await png(page, 400, 400), 'base64') });
+  await expect.poll(() => heroSrc(page)).not.toBe(art);
+
+  // The export carries the new picture and no drop marks.
+  const dl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export site' }).click();
+  const z = unzipSync(fs.readFileSync((await (await dl).path())!));
+  const index = new TextDecoder().decode(z['index.html']!);
+  expect(index).not.toContain('data-slot');
+  expect(index).toMatch(/<img[^>]+class="im[ "]/);
+  expect(off).toEqual([]);
+});
