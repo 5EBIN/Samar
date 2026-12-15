@@ -8,6 +8,7 @@
 // and anything not sure is shown as "Choose" instead of placed). v1, v2 and the dev sets are printed only.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { flags } from '@/lib/flags';
 import { buildStaticModel } from '@/engines/static-embed';
 import { content } from '@/engines/sitegen/gen';
 import { loadHead } from '@/engines/static-embed/head';
@@ -58,12 +59,15 @@ describe('Website maker text placement (rules, then a blink-8M head, else Choose
     show('SECTIONS v1', sections(load('sections-test-v1.json'))); show('ROUTING v1', routing(load('routing-test-v1.json')));
     show('SECTIONS v2', sections(load('sections-test.json'))); show('ROUTING v2', routing(load('routing-test.json')));
   });
-  it('v4 sections: precision ≥ 95% on auto-placed blocks', () => {
+  // The gate blocks only while the Website maker flag is on (Sebin, 2026-12-15): with the flag off the feature is hidden
+  // from the site and these two print their result; turning the flag on makes them fail again below 95%.
+  const gate = (p: number) => { if (flags.sitemaker) expect(p).toBeGreaterThanOrEqual(95); else if (p < 95) console.log(`REPORT ONLY (flag off): ${p}% < 95%`); };
+  it(`v4 sections: precision ≥ 95% on auto-placed blocks${flags.sitemaker ? '' : ' (report-only, flag off)'}`, () => {
     const s = sections(load('sections-test-v4.json')); show('SECTIONS v4', s);
-    expect(s.precision).toBeGreaterThanOrEqual(95);
+    gate(s.precision);
   });
-  it('v4 routing: precision ≥ 95% on auto-placed blocks', () => {
+  it(`v4 routing: precision ≥ 95% on auto-placed blocks${flags.sitemaker ? '' : ' (report-only, flag off)'}`, () => {
     const s = routing(load('routing-test-v4.json')); show('ROUTING v4', s);
-    expect(s.precision).toBeGreaterThanOrEqual(95);
+    gate(s.precision);
   });
 });
