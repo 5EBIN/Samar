@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildStaticModel } from '@/engines/static-embed';
 import { content } from '@/engines/sitegen/gen';
-import { loadHead } from '@/engines/sitegen/head';
+import { loadHead } from '@/engines/static-embed/head';
 import { placeBlock, type Heads } from '@/engines/sitegen/place';
 import { PAGE_SETS, type PageKind, type TextType } from '@/engines/sitegen/route';
 import { CAFE, CLINIC } from '../../fixtures/uigen-full-briefs';

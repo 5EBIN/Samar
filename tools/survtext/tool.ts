@@ -1,20 +1,26 @@
 // Feedback and review analyser: sentiment and themes for survey comments or exported reviews (HANDOFF §6, tool 51).
-// Sentiment: VADER (published rules and lexicon), and, when the meaning check is on, a vote from blink-8M embeddings
-// against hand-written anchor sentences. A comment is Positive or Negative only when both agree; otherwise Unsure.
+// Sentiment (Sebin, item 3, 2026-12-15): customer-review cue phrases first (cues.ts: a complaint written with friendly
+// words reads as negative), then VADER (published rules and lexicon). When the meaning check is on, a small softmax head
+// over blink-8M embeddings, trained on 100 hand-labelled reviews (scripts/survtext/head.train.ts, head.json), also
+// reads the comment; the comment gets a side only when the head and VADER agree, and is Unsure when they disagree.
 // Themes: shared words; with the meaning check on, comments are grouped by the meaning of those themes (meaningThemes).
 import { z } from 'zod';
 import { rowsToCsv } from '@/lib/csv';
 import { loadTable, MAX_ROWS, MAX_TABLE_BYTES, TABLE_ACCEPT, type Table } from '@/lib/table';
 import { STOP as BASE_STOP } from '../rag/search';
 import { checkInput, ToolError, type Ctx, type ToolDef } from '../types';
-import { NEGATIVE, POSITIVE } from './anchors';
+import { loadHead, predict } from '@/engines/static-embed/head';
+import { negCue } from './cues';
+import HEAD_JSON from './head.json';
 
 export type Label = 'Positive' | 'Negative' | 'Unsure';
 export const LABELS: Label[] = ['Positive', 'Negative', 'Unsure'];
 export type Comment = {
   i: number; t: string; seg: string;
   c: number; why: [string, number][];   // VADER compound and the words behind it
-  m: number | null;                       // meaning vote: closeness to positive minus negative anchors; null when off
+  cue: string | null;                     // the complaint phrase that made VADER's side Negative, if any
+  m: number | null;                       // meaning lean: the head's P(positive) − P(negative); null when off
+  h: Label | null;                        // the head's own label; null when off
   auto: Label; label: Label; fixed: boolean;
   terms: string[]; theme: string;
 };
@@ -23,24 +29,34 @@ export type Analysis = { comments: Comment[]; meaning: boolean; tooMany: boolean
 
 /** VADER's own cut-offs are ±0.05; the demo and this tool use ±0.3 so weak scores read as Unsure. */
 export const VADER_CUT = 0.3;
-/** The meaning vote needs this margin (cosine, mean of the 5 closest anchors per side) to count. */
-export const VOTE_CUT = 0.02;
+/** The review head and, for the combined mode, the VADER cut-off chosen with it by cross-validation. */
+export const HEAD = loadHead(HEAD_JSON.head);
+export const HEAD_CUT = HEAD_JSON.cut;
 export const MEANING_MAX = 20_000;
-const TOP_K = 5, MAX_THEMES = 8, STRONG = 1.9;
+const MAX_THEMES = 8, STRONG = 1.9;
 
-export const vaderLabel = (c: number): Label => (c >= VADER_CUT ? 'Positive' : c <= -VADER_CUT ? 'Negative' : 'Unsure');
-export const voteLabel = (m: number): Label => (m >= VOTE_CUT ? 'Positive' : m <= -VOTE_CUT ? 'Negative' : 'Unsure');
-/** The hybrid rule: a side only when both methods pick it. */
-export const combine = (c: number, m: number | null): Label => { const v = vaderLabel(c); return m == null || voteLabel(m) === v ? v : 'Unsure'; };
+export const vaderLabel = (c: number, cut = VADER_CUT): Label => (c >= cut ? 'Positive' : c <= -cut ? 'Negative' : 'Unsure');
+/** VADER's side after the cue phrases: a complaint phrase makes it Negative whatever the words score. */
+export const ruleLabel = (c: number, cue: string | null, cut = VADER_CUT): Label => (cue ? 'Negative' : vaderLabel(c, cut));
+/** The head's label for one comment vector: its top class when at least `sure`, otherwise Unsure. */
+export function headLabel(v: Float32Array): { h: Label; m: number } {
+  const p = predict(HEAD, v);
+  return { h: (p.p >= HEAD.sure ? p.label : 'Unsure') as Label, m: p.probs.Positive! - p.probs.Negative! };
+}
+/** The hybrid rule: with the meaning check off, cues then VADER; with it on, a side only when the head agrees. */
+export const combine = (c: number, cue: string | null, h: Label | null): Label => {
+  if (h == null) return ruleLabel(c, cue);
+  const v = ruleLabel(c, cue, HEAD_CUT);
+  return v === h ? v : 'Unsure';
+};
 
 const STOP = new Set([...BASE_STOP, ...'was were very not but just really too also get got even still again one two time this that it im ive dont cant will would could all any been has had nobody never every thing things'.split(' ')]);
 const fold = (s: string) => s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '');
 /** Content words of a comment, as the lexicon spells them (no stemming, so valences can be looked up). */
 export const words = (s: string) => [...new Set((fold(s).match(/[\p{L}\p{N}]+/gu) ?? []).filter(w => w.length > 2 && !STOP.has(w) && !/^\d+$/.test(w)))];
 
+
 const dot = (a: Float32Array, b: Float32Array) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]! * b[i]!; return s; };
-const topMean = (v: Float32Array, A: Float32Array[]) => A.map(a => dot(v, a)).sort((x, y) => y - x).slice(0, TOP_K).reduce((x, y) => x + y, 0) / Math.min(TOP_K, A.length);
-export const vote = (v: Float32Array, P: Float32Array[], N: Float32Array[]) => topMean(v, P) - topMean(v, N);
 
 /** Word themes (the demo's): the most frequent shared non-sentiment words, each comment under its first match. */
 export function wordThemes(terms: string[][]): string[] {
@@ -119,17 +135,15 @@ export async function analyse(ctx: Ctx, t: Table, o: Pick<Options, 'col' | 'seg'
   const strong = new Set(uniq.filter((_, k) => Math.abs(vals![k]!) >= STRONG));
   const terms = allTerms.map(ts => ts.filter(w => !strong.has(w)));
   const tooMany = o.meaning && base.length > MEANING_MAX;
-  let margins: (number | null)[] = base.map(() => null), themes: string[];
+  let heads: ({ h: Label; m: number } | null)[] = base.map(() => null), themes: string[];
   if (o.meaning && !tooMany) {
-    const anchors = await embedAll(ctx, [...POSITIVE, ...NEGATIVE]);
-    const P = anchors.slice(0, POSITIVE.length), N = anchors.slice(POSITIVE.length);
     const V = await embedAll(ctx, texts, onProgress);
-    margins = V.map(v => vote(v, P, N));
+    heads = V.map(headLabel);
     themes = meaningThemes(V, terms);
   } else themes = wordThemes(terms);
   const comments = base.map((b, k) => {
-    const s = scores![k]!, m = margins[k]!, auto = combine(s.compound, m);
-    return { ...b, c: s.compound, why: s.why, m, auto, label: auto, fixed: false, terms: terms[k]!, theme: themes[k]! };
+    const s = scores![k]!, hd = heads[k]!, cue = negCue(b.t), auto = combine(s.compound, cue, hd?.h ?? null);
+    return { ...b, c: s.compound, why: s.why, cue, m: hd?.m ?? null, h: hd?.h ?? null, auto, label: auto, fixed: false, terms: terms[k]!, theme: themes[k]! };
   });
   return { comments, meaning: o.meaning && !tooMany, tooMany };
 }
@@ -158,8 +172,8 @@ export const counts = (cs: Comment[]) => ({ n: cs.length, p: cs.filter(x => x.la
 /** The export: one row per comment. Row numbers count the header as row 1, as a spreadsheet does. */
 export function toCsv(cs: Comment[]): string {
   return '﻿' + rowsToCsv([
-    ['row', 'segment', 'theme', 'sentiment', 'changed by hand', 'vader score', 'meaning score', 'comment'],
-    ...cs.map(x => [String(x.i + 2), x.seg, x.theme, x.label, x.fixed ? 'yes' : '', x.c.toFixed(4), x.m == null ? '' : x.m.toFixed(4), x.t]),
+    ['row', 'segment', 'theme', 'sentiment', 'changed by hand', 'vader score', 'complaint phrase', 'meaning score', 'comment'],
+    ...cs.map(x => [String(x.i + 2), x.seg, x.theme, x.label, x.fixed ? 'yes' : '', x.c.toFixed(4), x.cue ?? '', x.m == null ? '' : x.m.toFixed(4), x.t]),
   ]);
 }
 /** What "Ask with sources" hands to Search your files. */

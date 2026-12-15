@@ -143,7 +143,7 @@ export default function BackgroundRemover({ name }: { name: string }) {
             <>
               {busy && <Msg m={{ kind: 'warn', text: `${BUSY} ${Math.round(kept! * 100)}% of it is kept now. Check the edges, and use Keep and Erase to fix it.` }} />}
               <div className={output === 'png' ? 'checker' : ''}>
-                <canvas ref={canvas} className="bgx-out" style={{ touchAction: 'none', cursor: 'crosshair', width: '100%', height: 'auto' }}
+                <canvas ref={canvas} className="bgx-out bgx-canvas"
                   role="img" aria-label={`The subject of ${cutOf.img.file.name} with the background removed. Draw on it with the brush to keep or erase parts.`}
                   onPointerDown={down} onPointerMove={e => { if (drawing.current) dab(e); }} onPointerUp={up} onPointerCancel={up} />
               </div>
