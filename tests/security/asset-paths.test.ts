@@ -93,10 +93,11 @@ describe('Turbopack worker bootstrap URL', () => {
 
 const lock = readJson<{ files: Record<string, string> }>('vendor.lock.json').files;
 const sha = (f: string) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
-export function verify(vendorRoot: string): string[] {
+/** Checks every locked file under a public root: /vendor/... and, since group 10, the codec wasm under /models/v1/jsquash/. */
+export function verify(publicRoot: string): string[] {
   const bad: string[] = [];
   for (const [p, h] of Object.entries(lock)) {
-    const f = path.join(vendorRoot, p.replace(/^\/vendor\//, ''));
+    const f = path.join(publicRoot, p);
     if (!fs.existsSync(f) || sha(f) !== h) bad.push(p);
   }
   return bad;
@@ -105,14 +106,17 @@ export function verify(vendorRoot: string): string[] {
 describe('vendor.lock.json', () => {
   it('lists every vendored file, and every hash matches', () => {
     expect(Object.keys(lock).length).toBeGreaterThan(100);
-    expect(verify(path.join(ROOT, 'public/vendor'))).toEqual([]);
+    expect(verify(path.join(ROOT, 'public'))).toEqual([]);
   });
   it('a tampered file is refused', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lk-vendor-'));
-    fs.cpSync(path.join(ROOT, 'public/vendor'), tmp, { recursive: true });
+    fs.cpSync(path.join(ROOT, 'public/vendor'), path.join(tmp, 'vendor'), { recursive: true });
+    fs.cpSync(path.join(ROOT, 'public/models/v1/jsquash'), path.join(tmp, 'models/v1/jsquash'), { recursive: true });
     const target = Object.keys(lock).find(p => p.endsWith('purify.min.js'))!;
-    fs.appendFileSync(path.join(tmp, target.replace(/^\/vendor\//, '')), '\n;window.x=1');
-    expect(verify(tmp)).toEqual([target]);
+    fs.appendFileSync(path.join(tmp, target), '\n;window.x=1');
+    const wasm = Object.keys(lock).find(p => p.endsWith('mozjpeg_enc.wasm'))!;
+    fs.appendFileSync(path.join(tmp, wasm), '\0');
+    expect(verify(tmp).sort()).toEqual([target, wasm].sort());
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 });

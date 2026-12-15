@@ -1,0 +1,1200 @@
+{
+ "img/2569067123_aca715a2ee_o.jpg": {
+  "file": "img/2569067123_aca715a2ee_o.jpg",
+  "bytes": 829183,
+  "w": 2725,
+  "h": 2225,
+  "canvas-jpeg": {
+   "q": 49,
+   "bytes": 342423,
+   "ssim": 0.9810857763257407,
+   "paper": 0.9986048004183308,
+   "ms": 99,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 6714
+  },
+  "mozjpeg": {
+   "q": 63,
+   "bytes": 315033,
+   "ssim": 0.980157760422554,
+   "paper": 0.9988331710632192,
+   "ms": 606,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 10718
+  },
+  "canvas-webp": {
+   "q": 79,
+   "bytes": 321770,
+   "ssim": 0.9806238860150872,
+   "paper": 0.9988694169070972,
+   "ms": 498,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 7775
+  },
+  "webp": {
+   "q": 79,
+   "bytes": 322236,
+   "ssim": 0.9807550727488423,
+   "paper": 0.9988788296878066,
+   "ms": 624,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 9529
+  },
+  "avif": {
+   "q": 50,
+   "bytes": 136842,
+   "ssim": 0.9700422184389939,
+   "paper": 0.9975569596544235,
+   "ms": 5481,
+   "single": true
+  }
+ },
+ "img/Landscape_6.jpg": {
+  "file": "img/Landscape_6.jpg",
+  "bytes": 137628,
+  "w": 600,
+  "h": 450,
+  "canvas-jpeg": {
+   "q": 87,
+   "bytes": 105415,
+   "ssim": 0.9819930960801769,
+   "paper": 0.9975712754600284,
+   "ms": 5,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 627
+  },
+  "mozjpeg": {
+   "q": 90,
+   "bytes": 125610,
+   "ssim": 0.9815833938036683,
+   "paper": 0.998113025493493,
+   "ms": 109,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 1202
+  },
+  "canvas-webp": {
+   "q": 84,
+   "bytes": 89586,
+   "ssim": 0.9809589728962698,
+   "paper": 0.99537234173903,
+   "ms": 37,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 795
+  },
+  "webp": {
+   "q": 84,
+   "bytes": 89174,
+   "ssim": 0.9810845114488193,
+   "paper": 0.9954491420220274,
+   "ms": 41,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 858
+  },
+  "avif": {
+   "q": 63,
+   "bytes": 72214,
+   "ssim": 0.9810333381484001,
+   "paper": 0.993005971266297,
+   "ms": 446,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 3977
+  }
+ },
+ "img/Channel_digital_image_CMYK_color.jpg": {
+  "file": "img/Channel_digital_image_CMYK_color.jpg",
+  "bytes": 731616,
+  "w": 500,
+  "h": 333,
+  "canvas-jpeg": {
+   "q": 83,
+   "bytes": 56406,
+   "ssim": 0.9807974053941185,
+   "paper": 0.9807974053941185,
+   "ms": 3,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 657
+  },
+  "mozjpeg": {
+   "q": 87,
+   "bytes": 60415,
+   "ssim": 0.9811979535225654,
+   "paper": 0.9811979535225654,
+   "ms": 73,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 1105
+  },
+  "canvas-webp": {
+   "q": 80,
+   "bytes": 46416,
+   "ssim": 0.9808772305744592,
+   "paper": 0.9808772305744592,
+   "ms": 27,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 706
+  },
+  "webp": {
+   "q": 80,
+   "bytes": 46034,
+   "ssim": 0.9810270292837696,
+   "paper": 0.9810270292837696,
+   "ms": 25,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 672
+  },
+  "avif": {
+   "q": 58,
+   "bytes": 37598,
+   "ssim": 0.9805313182050129,
+   "paper": 0.9805313182050129,
+   "ms": 320,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 3193
+  }
+ },
+ "img/flowers.jpeg": {
+  "file": "img/flowers.jpeg",
+  "bytes": 85267,
+  "w": 1920,
+  "h": 1080,
+  "canvas-jpeg": {
+   "q": 20,
+   "bytes": 14608,
+   "ssim": 0.9869666878265505,
+   "paper": 0.9728363621773383,
+   "ms": 40,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 4936
+  },
+  "mozjpeg": {
+   "q": 20,
+   "bytes": 8188,
+   "ssim": 0.9869787500119167,
+   "paper": 0.972717147529535,
+   "ms": 161,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 6255
+  },
+  "canvas-webp": {
+   "q": 20,
+   "bytes": 7390,
+   "ssim": 0.9953820645170152,
+   "paper": 0.9929604133857166,
+   "ms": 128,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 5362
+  },
+  "webp": {
+   "q": 20,
+   "bytes": 6920,
+   "ssim": 0.9954113548977765,
+   "paper": 0.9930087666142059,
+   "ms": 139,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 5043
+  },
+  "avif": {
+   "q": 20,
+   "bytes": 1384,
+   "ssim": 0.9964252956438504,
+   "paper": 0.9917856405708918,
+   "ms": 2645,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 24586
+  }
+ },
+ "img/50020484-00001.png": {
+  "file": "img/50020484-00001.png",
+  "bytes": 86211,
+  "w": 2809,
+  "h": 2074,
+  "canvas-jpeg": {
+   "q": 20,
+   "bytes": 256351,
+   "ssim": 0.9961060319632404,
+   "paper": 0.9992528649029315,
+   "ms": 89,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 5080
+  },
+  "mozjpeg": {
+   "q": 20,
+   "bytes": 128377,
+   "ssim": 0.9940053584935332,
+   "paper": 0.998439877252267,
+   "ms": 417,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 9419
+  },
+  "canvas-webp": {
+   "q": 20,
+   "bytes": 195420,
+   "ssim": 0.9994732416980195,
+   "paper": 0.999898200403064,
+   "ms": 416,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 7646
+  },
+  "webp": {
+   "q": 20,
+   "bytes": 195054,
+   "ssim": 0.9994702862862787,
+   "paper": 0.9998965394505667,
+   "ms": 665,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 8938
+  },
+  "avif": {
+   "q": 50,
+   "bytes": 47817,
+   "ssim": 0.9999999977608974,
+   "paper": 0.9999999998317894,
+   "ms": 38717,
+   "single": true
+  },
+  "canvas-png": {
+   "bytes": 373277,
+   "ms": 37,
+   "identical": true
+  },
+  "oxipng": {
+   "bytes": 73008,
+   "ms": 1274,
+   "identical": true
+  }
+ },
+ "img/alpha-premultiply-1024x768-paper.png": {
+  "file": "img/alpha-premultiply-1024x768-paper.png",
+  "bytes": 260947,
+  "w": 1024,
+  "h": 768,
+  "canvas-jpeg": {
+   "q": 50,
+   "bytes": 45948,
+   "ssim": 0.9800609524141619,
+   "paper": 0.9975814226764002,
+   "ms": 22,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 1768
+  },
+  "mozjpeg": {
+   "q": 44,
+   "bytes": 31842,
+   "ssim": 0.9802164311125172,
+   "paper": 0.9974552640909061,
+   "ms": 72,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 2589
+  },
+  "canvas-webp": {
+   "q": 20,
+   "bytes": 105452,
+   "ssim": 0.999296216976127,
+   "paper": 0.9998176508467473,
+   "ms": 115,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 2451
+  },
+  "webp": {
+   "q": 20,
+   "bytes": 103652,
+   "ssim": 0.9992989362195605,
+   "paper": 0.9998180371793313,
+   "ms": 144,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 2817
+  },
+  "avif": {
+   "q": 28,
+   "bytes": 25082,
+   "ssim": 0.9809921673754631,
+   "paper": 0.9944066413143889,
+   "ms": 823,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 6926
+  },
+  "canvas-png": {
+   "bytes": 310742,
+   "ms": 12,
+   "identical": true
+  },
+  "oxipng": {
+   "bytes": 202132,
+   "ms": 779,
+   "identical": true
+  }
+ },
+ "img/5_webp_a.webp": {
+  "file": "img/5_webp_a.webp",
+  "bytes": 69906,
+  "w": 300,
+  "h": 300,
+  "canvas-jpeg": {
+   "q": 88,
+   "bytes": 24119,
+   "ssim": 0.9805603602667055,
+   "paper": 0.9805603602667055,
+   "ms": 2,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 307
+  },
+  "mozjpeg": {
+   "q": 90,
+   "bytes": 32003,
+   "ssim": 0.9809165314769652,
+   "paper": 0.9809165314769652,
+   "ms": 34,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 459
+  },
+  "canvas-webp": {
+   "q": 21,
+   "bytes": 41278,
+   "ssim": 0.980268084194297,
+   "paper": 0.980268084194297,
+   "ms": 15,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 446
+  },
+  "webp": {
+   "q": 21,
+   "bytes": 36590,
+   "ssim": 0.9804417734890242,
+   "paper": 0.9804417734890242,
+   "ms": 38,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 626
+  },
+  "avif": {
+   "q": 39,
+   "bytes": 16358,
+   "ssim": 0.9806337284310587,
+   "paper": 0.9806337284310587,
+   "ms": 323,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 2708
+  }
+ },
+ "img/4.webp": {
+  "file": "img/4.webp",
+  "bytes": 176972,
+  "w": 1024,
+  "h": 772,
+  "canvas-jpeg": {
+   "q": 82,
+   "bytes": 254449,
+   "ssim": 0.9807863041042463,
+   "paper": 0.9988845003017008,
+   "ms": 13,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 1597
+  },
+  "mozjpeg": {
+   "q": 89,
+   "bytes": 277049,
+   "ssim": 0.9818148095890087,
+   "paper": 0.9991004314734045,
+   "ms": 270,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 3253
+  },
+  "canvas-webp": {
+   "q": 44,
+   "bytes": 145222,
+   "ssim": 0.9807320380368123,
+   "paper": 0.994911973789024,
+   "ms": 98,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 2636
+  },
+  "webp": {
+   "q": 44,
+   "bytes": 145006,
+   "ssim": 0.9808516545864335,
+   "paper": 0.9949771411497083,
+   "ms": 111,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 2761
+  },
+  "avif": {
+   "q": 44,
+   "bytes": 147793,
+   "ssim": 0.9804594102576478,
+   "paper": 0.9940611193477822,
+   "ms": 1652,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 15939
+  }
+ },
+ "img/gradients-rgb8.png": {
+  "file": "img/gradients-rgb8.png",
+  "bytes": 795193,
+  "w": 1000,
+  "h": 1000,
+  "canvas-jpeg": {
+   "q": 20,
+   "bytes": 7473,
+   "ssim": 0.983175334760208,
+   "paper": 0.9752604689967991,
+   "ms": 12,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 1985
+  },
+  "mozjpeg": {
+   "q": 20,
+   "bytes": 4186,
+   "ssim": 0.9833150140676771,
+   "paper": 0.9754066264395154,
+   "ms": 81,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 2582
+  },
+  "canvas-webp": {
+   "q": 20,
+   "bytes": 3270,
+   "ssim": 0.9909777676597806,
+   "paper": 0.9928714806514854,
+   "ms": 60,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 2502
+  },
+  "webp": {
+   "q": 20,
+   "bytes": 2802,
+   "ssim": 0.9910037848204466,
+   "paper": 0.9928573939986383,
+   "ms": 93,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 3525
+  },
+  "avif": {
+   "q": 20,
+   "bytes": 754,
+   "ssim": 0.9930734296493554,
+   "paper": 0.9939759963406558,
+   "ms": 369,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 4622
+  },
+  "canvas-png": {
+   "bytes": 1366235,
+   "ms": 50,
+   "identical": true
+  },
+  "oxipng": {
+   "bytes": 682276,
+   "ms": 1767,
+   "identical": true
+  }
+ },
+ "img/tbgn2c16.png": {
+  "file": "img/tbgn2c16.png",
+  "bytes": 2041,
+  "w": 32,
+  "h": 32,
+  "canvas-jpeg": {
+   "q": 65,
+   "bytes": 1110,
+   "ssim": 0.9805338878541363,
+   "paper": 0.9805338878541363,
+   "ms": 0,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 7
+  },
+  "mozjpeg": {
+   "q": 81,
+   "bytes": 859,
+   "ssim": 0.9804994128745763,
+   "paper": 0.9804994128745763,
+   "ms": 2,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 20
+  },
+  "canvas-webp": {
+   "q": 35,
+   "bytes": 934,
+   "ssim": 0.9805371106595223,
+   "paper": 0.9805371106595223,
+   "ms": 1,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 13
+  },
+  "webp": {
+   "q": 32,
+   "bytes": 462,
+   "ssim": 0.9802874233003837,
+   "paper": 0.9802874233003837,
+   "ms": 1,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 11
+  },
+  "avif": {
+   "q": 38,
+   "bytes": 826,
+   "ssim": 0.9839110882621382,
+   "paper": 0.9839110882621382,
+   "ms": 8,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 70
+  },
+  "canvas-png": {
+   "bytes": 1961,
+   "ms": 1,
+   "identical": true
+  },
+  "oxipng": {
+   "bytes": 1589,
+   "ms": 3,
+   "identical": true
+  }
+ },
+ "img/swiss.png": {
+  "file": "img/swiss.png",
+  "bytes": 2632,
+  "w": 68,
+  "h": 68,
+  "canvas-jpeg": {
+   "q": 77,
+   "bytes": 1687,
+   "ssim": 0.9807859795666629,
+   "paper": 0.9807859795666629,
+   "ms": 0,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 20
+  },
+  "mozjpeg": {
+   "q": 83,
+   "bytes": 1422,
+   "ssim": 0.9804689063935207,
+   "paper": 0.9804689063935207,
+   "ms": 3,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 40
+  },
+  "canvas-webp": {
+   "q": 20,
+   "bytes": 850,
+   "ssim": 0.9815235823488623,
+   "paper": 0.9815235823488623,
+   "ms": 1,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 28
+  },
+  "webp": {
+   "q": 20,
+   "bytes": 368,
+   "ssim": 0.981300414283854,
+   "paper": 0.981300414283854,
+   "ms": 1,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 20
+  },
+  "avif": {
+   "q": 28,
+   "bytes": 507,
+   "ssim": 0.9804911823817533,
+   "paper": 0.9804911823817533,
+   "ms": 6,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 59
+  },
+  "canvas-png": {
+   "bytes": 5055,
+   "ms": 1,
+   "identical": true
+  },
+  "oxipng": {
+   "bytes": 2613,
+   "ms": 7,
+   "identical": true
+  }
+ },
+ "img/dot-and-lines.png": {
+  "file": "img/dot-and-lines.png",
+  "bytes": 463,
+  "w": 100,
+  "h": 100,
+  "canvas-jpeg": {
+   "q": 71,
+   "bytes": 1640,
+   "ssim": 0.9808042348800091,
+   "paper": 0.9808042348800091,
+   "ms": 0,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 29
+  },
+  "mozjpeg": {
+   "q": 75,
+   "bytes": 987,
+   "ssim": 0.9804711141519293,
+   "paper": 0.9804711141519293,
+   "ms": 3,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 48
+  },
+  "canvas-webp": {
+   "q": 20,
+   "bytes": 790,
+   "ssim": 0.983636956970874,
+   "paper": 0.983636956970874,
+   "ms": 1,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 49
+  },
+  "webp": {
+   "q": 20,
+   "bytes": 308,
+   "ssim": 0.9838856442693056,
+   "paper": 0.9838856442693056,
+   "ms": 1,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 55
+  },
+  "avif": {
+   "q": 20,
+   "bytes": 418,
+   "ssim": 1,
+   "paper": 1,
+   "ms": 19,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 184
+  },
+  "canvas-png": {
+   "bytes": 880,
+   "ms": 1,
+   "identical": true
+  },
+  "oxipng": {
+   "bytes": 183,
+   "ms": 9,
+   "identical": true
+  }
+ },
+ "img/photo-13mp.jpg": {
+  "file": "img/photo-13mp.jpg",
+  "bytes": 1885596,
+  "w": 4096,
+  "h": 3344,
+  "canvas-jpeg": {
+   "q": 44,
+   "bytes": 541565,
+   "ssim": 0.9800897692769345,
+   "paper": 0.9989389258409089,
+   "ms": 264,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 12105
+  },
+  "mozjpeg": {
+   "q": 58,
+   "bytes": 498254,
+   "ssim": 0.9804690534579026,
+   "paper": 0.9991950624307161,
+   "ms": 1401,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 23023
+  },
+  "canvas-webp": {
+   "q": 77,
+   "bytes": 457054,
+   "ssim": 0.9804771215830079,
+   "paper": 0.9992123864850386,
+   "ms": 1057,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 19172
+  },
+  "webp": {
+   "q": 77,
+   "bytes": 457740,
+   "ssim": 0.9806215848646724,
+   "paper": 0.9992149944660226,
+   "ms": 1238,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 20965
+  },
+  "avif": {
+   "q": 50,
+   "bytes": 207468,
+   "ssim": 0.9746556464237025,
+   "paper": 0.9985440980114616,
+   "ms": 9303,
+   "single": true
+  }
+ },
+ "img/photo-24mp.jpg": {
+  "file": "img/photo-24mp.jpg",
+  "bytes": 3195418,
+  "w": 6000,
+  "h": 4898,
+  "canvas-jpeg": {
+   "q": 27,
+   "bytes": 636780,
+   "ssim": 0.9800783650506064,
+   "paper": 0.9984515143615161,
+   "ms": 501,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 18815
+  },
+  "mozjpeg": {
+   "q": 35,
+   "bytes": 543255,
+   "ssim": 0.9806026037299392,
+   "paper": 0.9988206671757237,
+   "ms": 2299,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 34823
+  },
+  "canvas-webp": {
+   "q": 45,
+   "bytes": 476354,
+   "ssim": 0.9803943609325482,
+   "paper": 0.9990561744611728,
+   "ms": 1967,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 37976
+  },
+  "webp": {
+   "q": 45,
+   "bytes": 477668,
+   "ssim": 0.9804524148535896,
+   "paper": 0.9990570523282519,
+   "ms": 2631,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 43893
+  },
+  "avif": {
+   "q": 50,
+   "bytes": 319625,
+   "ssim": 0.9845139008958537,
+   "paper": 0.9992262599059624,
+   "ms": 16509,
+   "single": true
+  }
+ },
+ "img/photo-13mp.png": {
+  "file": "img/photo-13mp.png",
+  "bytes": 21874125,
+  "w": 4096,
+  "h": 3344,
+  "canvas-jpeg": {
+   "q": 42,
+   "bytes": 516650,
+   "ssim": 0.9800182176928646,
+   "paper": 0.998891693274163,
+   "ms": 182,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 11122
+  },
+  "mozjpeg": {
+   "q": 57,
+   "bytes": 473587,
+   "ssim": 0.9800703212937661,
+   "paper": 0.9991076240938453,
+   "ms": 1762,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 22366
+  },
+  "canvas-webp": {
+   "q": 76,
+   "bytes": 438354,
+   "ssim": 0.9806467346293849,
+   "paper": 0.9991819518033715,
+   "ms": 1267,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 17948
+  },
+  "webp": {
+   "q": 76,
+   "bytes": 439250,
+   "ssim": 0.9807822818227908,
+   "paper": 0.9991949575336259,
+   "ms": 1453,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 19491
+  },
+  "avif": {
+   "q": 50,
+   "bytes": 206532,
+   "ssim": 0.975718828529143,
+   "paper": 0.9985406580689333,
+   "ms": 9131,
+   "single": true
+  },
+  "canvas-png": {
+   "bytes": 16706709,
+   "ms": 444,
+   "identical": true
+  },
+  "oxipng": {
+   "bytes": 9250629,
+   "ms": 24561,
+   "identical": true
+  }
+ },
+ "img/gps.jpg": {
+  "file": "img/gps.jpg",
+  "bytes": 829387,
+  "w": 2725,
+  "h": 2225,
+  "canvas-jpeg": {
+   "q": 49,
+   "bytes": 342358,
+   "ssim": 0.981085282472397,
+   "paper": 0.9986061341408571,
+   "ms": 76,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 5733
+  },
+  "mozjpeg": {
+   "q": 63,
+   "bytes": 314883,
+   "ssim": 0.9801570200293604,
+   "paper": 0.9988342691299431,
+   "ms": 585,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 10420
+  },
+  "canvas-webp": {
+   "q": 79,
+   "bytes": 320372,
+   "ssim": 0.9805728776889054,
+   "paper": 0.9988741824108316,
+   "ms": 517,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 8214
+  },
+  "webp": {
+   "q": 79,
+   "bytes": 320660,
+   "ssim": 0.9806969796295842,
+   "paper": 0.9988820041544588,
+   "ms": 595,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 9882
+  },
+  "avif": {
+   "q": 50,
+   "bytes": 136767,
+   "ssim": 0.9700528241366275,
+   "paper": 0.997555494386073,
+   "ms": 4589,
+   "single": true
+  }
+ },
+ "img/document-photo.jpg": {
+  "file": "img/document-photo.jpg",
+  "bytes": 152805,
+  "w": 1200,
+  "h": 886,
+  "canvas-jpeg": {
+   "q": 61,
+   "bytes": 145603,
+   "ssim": 0.9824185074757403,
+   "paper": 0.9952594308493987,
+   "ms": 18,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 1955
+  },
+  "mozjpeg": {
+   "q": 74,
+   "bytes": 134762,
+   "ssim": 0.9810371615760544,
+   "paper": 0.9969834370466111,
+   "ms": 196,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 4124
+  },
+  "canvas-webp": {
+   "q": 89,
+   "bytes": 235506,
+   "ssim": 0.9815243476901881,
+   "paper": 0.996905305643755,
+   "ms": 117,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 3385
+  },
+  "webp": {
+   "q": 89,
+   "bytes": 235456,
+   "ssim": 0.9816299005654482,
+   "paper": 0.9969403409843824,
+   "ms": 143,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 3030
+  },
+  "avif": {
+   "q": 74,
+   "bytes": 151301,
+   "ssim": 0.9830915393092847,
+   "paper": 0.9958607236546393,
+   "ms": 1723,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 11259
+  }
+ },
+ "img/screenshot.png": {
+  "file": "img/screenshot.png",
+  "bytes": 1063928,
+  "w": 1588,
+  "h": 1132,
+  "canvas-jpeg": {
+   "q": 74,
+   "bytes": 175991,
+   "ssim": 0.9817997573728467,
+   "paper": 0.9984896936102526,
+   "ms": 25,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 3182
+  },
+  "mozjpeg": {
+   "q": 82,
+   "bytes": 153219,
+   "ssim": 0.9838435321575935,
+   "paper": 0.9988646095665378,
+   "ms": 250,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 5409
+  },
+  "canvas-webp": {
+   "q": 92,
+   "bytes": 154004,
+   "ssim": 0.9809985920086839,
+   "paper": 0.9981920994538444,
+   "ms": 159,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 4133
+  },
+  "webp": {
+   "q": 92,
+   "bytes": 153910,
+   "ssim": 0.9810607365802183,
+   "paper": 0.9981896430522154,
+   "ms": 200,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 4595
+  },
+  "avif": {
+   "q": 82,
+   "bytes": 125143,
+   "ssim": 0.9805912979656987,
+   "paper": 0.9980199706599159,
+   "ms": 1117,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 12347
+  },
+  "canvas-png": {
+   "bytes": 1744460,
+   "ms": 57,
+   "identical": true
+  },
+  "oxipng": {
+   "bytes": 688414,
+   "ms": 1429,
+   "identical": true
+  }
+ },
+ "img/document.webp": {
+  "file": "img/document.webp",
+  "bytes": 139254,
+  "w": 1588,
+  "h": 804,
+  "canvas-jpeg": {
+   "q": 74,
+   "bytes": 130310,
+   "ssim": 0.9810350828908196,
+   "paper": 0.9971501809522656,
+   "ms": 17,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 2528
+  },
+  "mozjpeg": {
+   "q": 80,
+   "bytes": 102493,
+   "ssim": 0.9805969865126813,
+   "paper": 0.9968730885252021,
+   "ms": 272,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 4735
+  },
+  "canvas-webp": {
+   "q": 76,
+   "bytes": 65908,
+   "ssim": 0.9800359105035765,
+   "paper": 0.9948899967481134,
+   "ms": 115,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 4016
+  },
+  "webp": {
+   "q": 77,
+   "bytes": 67302,
+   "ssim": 0.9801269572459549,
+   "paper": 0.9949370759066734,
+   "ms": 117,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 4277
+  },
+  "avif": {
+   "q": 57,
+   "bytes": 60105,
+   "ssim": 0.9800272609806049,
+   "paper": 0.9948538011659355,
+   "ms": 1158,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 9648
+  }
+ },
+ "img/photo-alpha.png": {
+  "file": "img/photo-alpha.png",
+  "bytes": 2659043,
+  "w": 1600,
+  "h": 1306,
+  "canvas-jpeg": {
+   "q": 74,
+   "bytes": 153708,
+   "ssim": 0.9805610546671417,
+   "paper": 0.9994029771121602,
+   "ms": 49,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 3879
+  },
+  "mozjpeg": {
+   "q": 81,
+   "bytes": 154470,
+   "ssim": 0.9804275899929459,
+   "paper": 0.9994375649387743,
+   "ms": 268,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 5603
+  },
+  "canvas-webp": {
+   "q": 85,
+   "bytes": 127212,
+   "ssim": 0.9804680127188156,
+   "paper": 0.9989164321684731,
+   "ms": 241,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 5254
+  },
+  "webp": {
+   "q": 85,
+   "bytes": 127260,
+   "ssim": 0.9806051783330054,
+   "paper": 0.9989272079852832,
+   "ms": 258,
+   "reached": true,
+   "tries": 7,
+   "totalMs": 5735
+  },
+  "avif": {
+   "q": 63,
+   "bytes": 82824,
+   "ssim": 0.9800989927183084,
+   "paper": 0.9986932487557947,
+   "ms": 1805,
+   "reached": true,
+   "tries": 8,
+   "totalMs": 18688
+  },
+  "canvas-png": {
+   "bytes": 2302307,
+   "ms": 74,
+   "identical": true
+  },
+  "oxipng": {
+   "bytes": 1609069,
+   "ms": 2409,
+   "identical": true
+  }
+ }
+}

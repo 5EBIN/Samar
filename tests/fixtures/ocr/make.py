@@ -35,10 +35,49 @@ def scanlike(im, seed):
         px[x, y] = max(0, min(255, px[x, y] - rnd.randrange(30, 90)))
     return im.filter(ImageFilter.GaussianBlur(0.6))
 
-page(EN, DEJAVU, 40).save(OUT / 'english.png', optimize=True)
-page(AR, DEJAVU, 44, 'rtl', 'ar').save(OUT / 'arabic.png', optimize=True)
-page(HI, FREESANS, 48, 'ltr', 'hi').save(OUT / 'hindi.png', optimize=True)
+import os
+ONLY = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None
+def save(im, name):
+    if ONLY is None or name in ONLY: im.save(OUT / name, optimize=True)
+
+save(page(EN, DEJAVU, 40), 'english.png')
+save(page(AR, DEJAVU, 44, 'rtl', 'ar'), 'arabic.png')
+save(page(HI, FREESANS, 48, 'ltr', 'hi'), 'hindi.png')
 # A scanned page fed in sideways: turned 90 degrees, a further 2 degree skew, speckle and blur.
 rot = scanlike(page(EN, DEJAVU, 40), 7).rotate(92, expand=True, fillcolor=245)
-rot.save(OUT / 'rotated-scan.png', optimize=True)
-scanlike(Image.new('L', (1100, 1400), 250), 11).save(OUT / 'blank.png', optimize=True)
+save(rot, 'rotated-scan.png')
+save(scanlike(Image.new('L', (1100, 1400), 250), 11), 'blank.png')
+
+# Group 10: two columns (read one after the other, not across), a ruled table (rows kept, page flagged), and a
+# photo-like page (tilted 3 degrees, lit from one side, grainy) for the clean-up.
+def columns():
+    f = ImageFont.truetype(DEJAVU, 30)
+    left = ['Opening hours', 'Monday to Friday', 'from nine to five.', 'Closed on Sundays.']
+    right = ['Parking is free', 'behind the building', 'for two hours.', 'Ask at reception.']
+    im = Image.new('L', (1400, 420), 255); d = ImageDraw.Draw(im)
+    for i, (a, b) in enumerate(zip(left, right)):
+        d.text((60, 50 + i * 80), a, font=f, fill=0); d.text((760, 50 + i * 80), b, font=f, fill=0)
+    return im
+def table():
+    f = ImageFont.truetype(DEJAVU, 28)
+    rows = [['Item', 'Qty', 'Price'], ['Coffee beans', '2', '45.00'], ['Milk', '6', '12.50'], ['Sugar', '1', '8.25'], ['Cups', '50', '30.00']]
+    xs, h = [60, 560, 800, 1100], 70
+    im = Image.new('L', (1160, 120 + len(rows) * h), 255); d = ImageDraw.Draw(im)
+    d.text((60, 20), 'Order summary', font=f, fill=0)
+    top = 90
+    for r in range(len(rows) + 1): d.line([(xs[0], top + r * h), (xs[-1], top + r * h)], fill=0, width=2)
+    for x in xs: d.line([(x, top), (x, top + len(rows) * h)], fill=0, width=2)
+    for r, row in enumerate(rows):
+        for c, t in enumerate(row): d.text((xs[c] + 20, top + r * h + 18), t, font=f, fill=0)
+    return im
+def photo():
+    im = page(EN, DEJAVU, 34, w=1100).rotate(3, expand=True, fillcolor=255, resample=Image.BICUBIC)
+    rnd = random.Random(5); px = im.load(); w, h = im.size
+    for y in range(h):
+        for x in range(w):
+            light = 0.55 + 0.45 * x / w   # dark on the left, as if lit from the right
+            px[x, y] = max(0, min(255, int(px[x, y] * light) + rnd.randrange(-14, 15)))
+    return im.filter(ImageFilter.GaussianBlur(0.8))
+save(columns(), 'columns.png')
+save(table(), 'table.png')
+save(photo(), 'photo.png')

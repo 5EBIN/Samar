@@ -1,0 +1,31 @@
+// OCR clean-up (Localkit's own code, no library): deskew, Sauvola binarisation, upscale small text, contrast
+// normalise, noise and border removal, crop to the text, and table ruling-line detection. Runs in the worker.
+// See engines/ocrprep/prep.ts for each step and docs/DECISIONS.md (2026-12-14, group 10 part 2) for the measurements.
+import { checkAbort, EngineError, type Engine } from '../types';
+import { prepare, toGray, toPgm, type PrepInfo } from './prep';
+
+/** rgba: the page as RGBA pixels (from the canvas engine's 'pixels' op). photo: blur pixel noise first. */
+export type OcrprepInput = { op: 'prepare'; rgba: Uint8Array; w: number; h: number; photo: boolean };
+/** pgm: the cleaned page as a binary PGM, which Tesseract reads directly. */
+export type OcrprepOutput = { pgm: Uint8Array; info: PrepInfo };
+
+const MAX_SIDE = 4096;
+/** Largest page after upscaling small text: about 16 megapixels, so the clean-up stays near 200 MB on a phone. */
+const MAX_AREA = 16_000_000;
+
+export const ocrprep: Engine<OcrprepInput, OcrprepOutput> = {
+  id: 'ocrprep',
+  license: 'MIT',
+  runtime: 'js',
+  async load() {},
+  async run(input, _opts, signal) {
+    if (input.op !== 'prepare') throw new EngineError('Unknown operation.');
+    const { rgba, w, h } = input;
+    if (!Number.isInteger(w) || !Number.isInteger(h) || w < 16 || h < 16 || w > MAX_SIDE || h > MAX_SIDE) throw new EngineError('That image is too small or too large.');
+    if (!(rgba instanceof Uint8Array) || rgba.length !== w * h * 4) throw new EngineError('Could not read that image.');
+    checkAbort(signal);
+    const r = prepare(toGray(rgba, w, h), { denoise: !!input.photo, maxArea: MAX_AREA, binarise: false });
+    checkAbort(signal);
+    return { pgm: toPgm(r.image), info: r.info };
+  },
+};

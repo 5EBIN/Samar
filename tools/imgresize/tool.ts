@@ -1,6 +1,7 @@
 // Resize and crop: the demo's imgresize. Crop to an aspect ratio from the centre, then scale to exact pixels.
 import { z } from 'zod';
 import { baseName } from '@/core/format';
+import { smallPng } from '../imgcodecs';
 import { checkInput, ToolError, type ToolDef } from '../types';
 
 export const RATIOS = [['Original', 0], ['1:1', 1], ['4:5', 0.8], ['16:9', 16 / 9], ['9:16', 9 / 16]] as const;
@@ -26,7 +27,7 @@ export type Options = z.infer<typeof Options>;
 
 export const imgresize: ToolDef<Options> = {
   id: 'imgresize',
-  engines: ['canvas'],
+  engines: ['canvas', 'jsquash'],
   accepts: ['image/'],
   limits: { maxBytes: 200 * 1048576, maxFiles: 1 },
   optionsSchema: Options,
@@ -40,8 +41,10 @@ export const imgresize: ToolDef<Options> = {
     const png = f.type === 'image/png';
     const type = png ? 'image/png' : 'image/jpeg';
     const r = await ctx.run('canvas', { op: 'encode', image: f.bytes, type, quality: 0.9, crop: cropRect(s.width, s.height, o.ratio), width: o.width, height: o.height });
+    // Group 10 part 3.1: a PNG is repacked with OxiPNG (lossless, same pixels) when it is small enough to be quick.
+    const bytes = png ? (await smallPng(ctx, r.bytes!, r.width, r.height)).bytes : r.bytes!;
     return {
-      files: [{ name: `${baseName(f.name)}-${r.width}x${r.height}${png ? '.png' : '.jpg'}`, type, bytes: r.bytes! }],
+      files: [{ name: `${baseName(f.name)}-${r.width}x${r.height}${png ? '.png' : '.jpg'}`, type, bytes }],
       message: `${r.width}×${r.height}px`,
       stats: { width: r.width, height: r.height },
     };

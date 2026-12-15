@@ -1,5 +1,6 @@
 // Canvas adapter (runtime: main thread). Wraps the browser's own image decoder and canvas encoder; no library.
 // Decoding goes through createImageBitmap, so an image file is only ever decoded, never run.
+import { closeFactor, lumaPlane } from '@/lib/ssim';
 import { EngineError, type Engine } from '../types';
 
 export type CanvasInput =
@@ -12,14 +13,21 @@ export type CanvasInput =
   | { op: 'ink'; /** w×h, 1 = ink, row by row. */ ink: Uint8Array; w: number; h: number }
   | { op: 'sampleSketch' }
   | { op: 'sampleArt'; /** 0 to 5: which of the six sample project boards. */ i: number }
-  | { op: 'sampleShot' };
+  | { op: 'sampleShot' }
+  /** The image's luma, alpha on white, near full size (lib/ssim.ts closeFactor): for comparing an encode with its original. */
+  | { op: 'luma'; image: ArrayBuffer }
+  /** RGBA pixels of an image scaled to width × height (high-quality resampling, no colour conversion): from an image file,
+   *  or from raw 8-bit samples (1 channel grey or 3 channels RGB, as a PDF stores them). For PDF image downsampling. */
+  /** RGBA pixels at width × height. Colours are kept as stored (a PDF image's colour space is the PDF's business) unless
+   *  srgb is set, which applies the image's own colour profile as display does; background fills under transparent pixels. */
+  | { op: 'resample'; image?: ArrayBuffer; raw?: { data: Uint8Array; width: number; height: number; channels: 1 | 3 }; width: number; height: number; srgb?: boolean; background?: string };
 /** A box to hide, in image pixels: x, y, width, height and how it is hidden. */
 export type Box = [number, number, number, number, BoxMode];
 export type BoxMode = 'black' | 'pix' | 'blur';
 export const MAX_BOXES = 500;
 export type EncodeType = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif';
 /** type is the format the browser actually wrote: a browser that cannot encode the one asked for writes PNG. */
-export type CanvasOutput = { bytes?: Uint8Array; width: number; height: number; type?: string };
+export type CanvasOutput = { bytes?: Uint8Array; width: number; height: number; type?: string; /** op 'luma': the down-sampled plane, width × height. */ luma?: Float32Array };
 
 export const MAX_SIDE = 16384;
 /** Largest canvas area drawn (about 160 MB of pixels); a larger target is refused instead of crashing the tab. */
@@ -166,6 +174,38 @@ export const canvasEngine: Engine<CanvasInput, CanvasOutput> = {
         const x = c.getContext('2d', { willReadFrequently: true })!;
         x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(b, 0, 0, w, h); b.close();
         return { bytes: new Uint8Array(x.getImageData(0, 0, w, h).data.buffer), width: w, height: h, type: 'raw/rgba' };
+      }
+      case 'luma': {
+        const b = await decode(input.image);
+        let c: HTMLCanvasElement;
+        try { c = canvas(b.width, b.height); } catch (e) { b.close(); throw e; }
+        const x = c.getContext('2d', { willReadFrequently: true })!;
+        x.drawImage(b, 0, 0); b.close();
+        const d = x.getImageData(0, 0, c.width, c.height);
+        c.width = c.height = 1;
+        const p = lumaPlane({ width: d.width, height: d.height, data: d.data }, closeFactor(d.width, d.height));
+        return { luma: p.plane, width: p.width, height: p.height, type: 'raw/luma' };
+      }
+      case 'resample': {
+        const { width: w, height: h } = input;
+        if (!(Number.isInteger(w) && Number.isInteger(h) && w >= 1 && h >= 1 && w <= MAX_SIDE && h <= MAX_SIDE && w * h <= MAX_AREA)) throw new EngineError('That size is not valid.');
+        const resize = { colorSpaceConversion: input.srgb ? 'default' : 'none', premultiplyAlpha: 'none', resizeWidth: w, resizeHeight: h, resizeQuality: 'high' } as const;
+        let b: ImageBitmap;
+        if (input.raw) {
+          const { data, width: W, height: H, channels: n } = input.raw;
+          if (!(data instanceof Uint8Array) || ![1, 3].includes(n) || !(W >= 1 && H >= 1 && W * H <= MAX_AREA) || data.length < W * H * n) throw new EngineError('Could not read that image.');
+          const d = new Uint8ClampedArray(W * H * 4);
+          for (let i = 0, j = 0; i < W * H; i++, j += n) { d[i * 4] = data[j]!; d[i * 4 + 1] = data[j + (n === 3 ? 1 : 0)]!; d[i * 4 + 2] = data[j + (n === 3 ? 2 : 0)]!; d[i * 4 + 3] = 255; }
+          b = await createImageBitmap(new ImageData(d, W, H), resize);
+        } else if (input.image) {
+          try { b = await createImageBitmap(new Blob([input.image]), resize); } catch { throw new EngineError('Could not read that image.'); }
+        } else throw new EngineError('Could not read that image.');
+        const c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true })!;
+        if (input.background) { x.fillStyle = input.background; x.fillRect(0, 0, w, h); }
+        x.drawImage(b, 0, 0); b.close();
+        const bytes = new Uint8Array(x.getImageData(0, 0, w, h).data.buffer);
+        c.width = c.height = 1;
+        return { bytes, width: w, height: h, type: 'raw/rgba' };
       }
       case 'ink': {
         // Clean line art as a PNG: ink in near-black (#111), everything else white, as the demo drew it.

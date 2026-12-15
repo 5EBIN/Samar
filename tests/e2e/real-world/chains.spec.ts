@@ -74,10 +74,12 @@ test.describe('real-world chains', () => {
     expect(imgs.bytes.toString('latin1')).not.toMatch(/GPS|Exif\0/);
 
     // 5. Compress PDF, lossless and strong.
+    const DONE = /^\d+% smaller\. [1-3] of 3 images made smaller; text and drawings unchanged\.$/;
     const lossless = await rec.step('Compress PDF: lossless', 'chain', async () => {
       await page.goto('/pdf/compress-pdf');
       await dropped(page, imgs.path);
       await expect(page.getByText('images.pdf')).toBeVisible();
+      await page.getByRole('button', { name: 'Lossless' }).click();
       await page.getByRole('button', { name: 'Compress', exact: true }).click();
       await expect(stat(page, 'Saved')).not.toContainText('–', { timeout: 120_000 });
       return rec.download(() => page.getByRole('button', { name: 'Save compressed PDF' }).click());
@@ -98,15 +100,16 @@ test.describe('real-world chains', () => {
       expect(strongDefault.msg).toMatch(/^Already optimised: Strong mode came out at [\d.]+ (B|KB|MB), not below the original [\d.]+ (B|KB|MB), so your original file is kept\.$/);
       expect(strongDefault.save).toBe('Save original PDF');
       expect(strongDefault.size).toBe(kb(imgs.bytes.length));
-    } else expect(strongDefault.msg).toMatch(/^\d+% smaller\.$/);
-    const strong = await rec.step('Compress PDF: strong, screen resolution', 'chain', async () => {
-      await page.locator('#cdpi').selectOption('1');
+    } else expect(strongDefault.msg).toMatch(DONE);
+    // Group 10 part 3.3: Strong no longer has a resolution choice (it is always 100 dpi); the lowest quality replaces "screen resolution".
+    const strong = await rec.step('Compress PDF: strong, lowest quality', 'chain', async () => {
+      await page.locator('#cq').fill('25');
       await page.getByRole('button', { name: 'Compress', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Compress', exact: true })).toBeEnabled({ timeout: 120_000 });
-      await expect(tool(page).locator('.msg.ok')).toHaveText(/^\d+% smaller\.$/);
+      await expect(tool(page).locator('.msg.ok')).toHaveText(DONE);
       return rec.download(() => page.getByRole('button', { name: 'Save compressed PDF' }).click());
     });
-    rec.note(`Compress PDF on 3 photos: ${imgs.bytes.length} B → lossless ${lossless.bytes.length} B, strong at screen resolution ${strong.bytes.length} B`);
+    rec.note(`Compress PDF on 3 photos: ${imgs.bytes.length} B → lossless ${lossless.bytes.length} B, strong at quality 25 ${strong.bytes.length} B`);
     expect((await pdfInfo(lossless.bytes)).pages).toBe(3);
     expect((await pdfInfo(strong.bytes)).pages).toBe(3);
     expect(lossless.bytes.length).toBeLessThanOrEqual(imgs.bytes.length);

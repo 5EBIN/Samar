@@ -1,0 +1,369 @@
+{
+ "qpdf": "12.2.0",
+ "wasm": {
+  "file": "qpdf.wasm",
+  "bytes": 1334286
+ },
+ "files": {
+  "pdf/tracemonkey.pdf": {
+   "file": "pdf/tracemonkey.pdf",
+   "before": 1016315,
+   "pages": 14,
+   "pdflib": {
+    "after": 962742,
+    "ms": 191,
+    "pages": 14,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 866294,
+    "ms": 268,
+    "exit": 0,
+    "pages": 14,
+    "textSame": true
+   }
+  },
+  "pdf/TAMReview.pdf": {
+   "file": "pdf/TAMReview.pdf",
+   "before": 674629,
+   "pages": 23,
+   "pdflib": {
+    "after": 647126,
+    "ms": 69,
+    "pages": 23,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 626817,
+    "ms": 233,
+    "exit": 0,
+    "pages": 23,
+    "textSame": true
+   }
+  },
+  "pdf/pdfjs_wikipedia.pdf": {
+   "file": "pdf/pdfjs_wikipedia.pdf",
+   "before": 207960,
+   "pages": 1,
+   "pdflib": {
+    "after": 147275,
+    "ms": 40,
+    "pages": 1,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 140684,
+    "ms": 77,
+    "exit": 0,
+    "pages": 1,
+    "textSame": true
+   }
+  },
+  "pdf/mixedfonts.pdf": {
+   "file": "pdf/mixedfonts.pdf",
+   "before": 405432,
+   "pages": 1,
+   "pdflib": {
+    "after": 389236,
+    "ms": 7,
+    "pages": 1,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 388855,
+    "ms": 91,
+    "exit": 0,
+    "pages": 1,
+    "textSame": true
+   }
+  },
+  "pdf/ArabicCIDTrueType.pdf": {
+   "file": "pdf/ArabicCIDTrueType.pdf",
+   "before": 39370,
+   "pages": 1,
+   "pdflib": {
+    "after": 35318,
+    "ms": 4,
+    "pages": 1,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 34497,
+    "ms": 20,
+    "exit": 0,
+    "pages": 1,
+    "textSame": true
+   }
+  },
+  "pdf/issue1905.pdf": {
+   "file": "pdf/issue1905.pdf",
+   "before": 918339,
+   "pages": 1,
+   "pdflib": {
+    "after": 913995,
+    "ms": 45,
+    "pages": 1,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 865283,
+    "ms": 344,
+    "exit": 0,
+    "pages": 1,
+    "textSame": true
+   }
+  },
+  "pdf/freeculture.pdf": {
+   "file": "pdf/freeculture.pdf",
+   "before": 2598727,
+   "pages": 352,
+   "pdflib": {
+    "after": 2418094,
+    "ms": 126,
+    "pages": 352,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 2387377,
+    "ms": 206,
+    "exit": 0,
+    "pages": 352,
+    "textSame": true
+   }
+  },
+  "pdf/160F-2019.pdf": {
+   "file": "pdf/160F-2019.pdf",
+   "before": 328400,
+   "pages": 1,
+   "pdflib": {
+    "after": 317575,
+    "ms": 92,
+    "pages": 1,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 312362,
+    "ms": 64,
+    "exit": 0,
+    "pages": 1,
+    "textSame": true
+   }
+  },
+  "pdf/annotation-text-widget.pdf": {
+   "file": "pdf/annotation-text-widget.pdf",
+   "before": 93171,
+   "pages": 1,
+   "pdflib": {
+    "after": 86933,
+    "ms": 21,
+    "pages": 1,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 82621,
+    "ms": 31,
+    "exit": 0,
+    "pages": 1,
+    "textSame": true
+   }
+  },
+  "pdf/annotation-choice-widget.pdf": {
+   "file": "pdf/annotation-choice-widget.pdf",
+   "before": 91556,
+   "pages": 1,
+   "pdflib": {
+    "after": 85625,
+    "ms": 8,
+    "pages": 1,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 80297,
+    "ms": 39,
+    "exit": 0,
+    "pages": 1,
+    "textSame": true
+   }
+  },
+  "pdf/canvas.pdf": {
+   "file": "pdf/canvas.pdf",
+   "before": 150904,
+   "pages": 2,
+   "pdflib": {
+    "after": 148466,
+    "ms": 30,
+    "pages": 2,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 149407,
+    "ms": 98,
+    "exit": 0,
+    "pages": 2,
+    "textSame": true
+   }
+  },
+  "pdf/issue6068.pdf": {
+   "file": "pdf/issue6068.pdf",
+   "before": 432895,
+   "pages": 1,
+   "pdflib": {
+    "after": 430489,
+    "ms": 4,
+    "pages": 1,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 430515,
+    "ms": 82,
+    "exit": 0,
+    "pages": 1,
+    "textSame": true
+   }
+  },
+  "pdf/alphatrans.pdf": {
+   "file": "pdf/alphatrans.pdf",
+   "before": 16910,
+   "pages": 1,
+   "pdflib": {
+    "after": 15526,
+    "ms": 3,
+    "pages": 1,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 15572,
+    "ms": 15,
+    "exit": 0,
+    "pages": 1,
+    "textSame": true
+   }
+  },
+  "pdf/scan-eng.pdf": {
+   "file": "pdf/scan-eng.pdf",
+   "before": 4539492,
+   "pages": 12,
+   "pdflib": {
+    "after": 4536603,
+    "ms": 35,
+    "pages": 12,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 4536637,
+    "ms": 54,
+    "exit": 0,
+    "pages": 12,
+    "textSame": true
+   }
+  },
+  "pdf/scan-ara.pdf": {
+   "file": "pdf/scan-ara.pdf",
+   "before": 2019022,
+   "pages": 10,
+   "pdflib": {
+    "after": 2016586,
+    "ms": 8,
+    "pages": 10,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 2016637,
+    "ms": 25,
+    "exit": 0,
+    "pages": 10,
+    "textSame": true
+   }
+  },
+  "pdf/scan-hin.pdf": {
+   "file": "pdf/scan-hin.pdf",
+   "before": 1890622,
+   "pages": 10,
+   "pdflib": {
+    "after": 1888186,
+    "ms": 9,
+    "pages": 10,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 1888239,
+    "ms": 23,
+    "exit": 0,
+    "pages": 10,
+    "textSame": true
+   }
+  },
+  "pdf/photos.pdf": {
+   "file": "pdf/photos.pdf",
+   "before": 4175815,
+   "pages": 6,
+   "pdflib": {
+    "after": 4174271,
+    "ms": 11,
+    "pages": 6,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 4174374,
+    "ms": 50,
+    "exit": 0,
+    "pages": 6,
+    "textSame": true
+   }
+  },
+  "pdf/long-150.pdf": {
+   "file": "pdf/long-150.pdf",
+   "before": 199987,
+   "pages": 150,
+   "pdflib": {
+    "after": 199913,
+    "ms": 75,
+    "pages": 150,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 198111,
+    "ms": 50,
+    "exit": 0,
+    "pages": 150,
+    "textSame": true
+   }
+  },
+  "pdf/form-made.pdf": {
+   "file": "pdf/form-made.pdf",
+   "before": 6305,
+   "pages": 1,
+   "pdflib": {
+    "after": 6241,
+    "ms": 2,
+    "pages": 1,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 4513,
+    "ms": 14,
+    "exit": 0,
+    "pages": 1,
+    "textSame": true
+   }
+  },
+  "pdf/mixed.pdf": {
+   "file": "pdf/mixed.pdf",
+   "before": 948701,
+   "pages": 8,
+   "pdflib": {
+    "after": 948622,
+    "ms": 15,
+    "pages": 8,
+    "textSame": true
+   },
+   "qpdf": {
+    "after": 945041,
+    "ms": 34,
+    "exit": 0,
+    "pages": 8,
+    "textSame": true
+   }
+  }
+ }
+}

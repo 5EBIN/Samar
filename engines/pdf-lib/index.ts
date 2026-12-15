@@ -1,6 +1,7 @@
 // pdf-lib adapter: the only file that imports pdf-lib.
 import { PDFDocument, PDFName, StandardFonts, degrees, rgb, type PDFFont } from 'pdf-lib';
 import { checkAbort, EngineError, type Engine } from '../types';
+import { listImages, replaceImage, type ImageItem } from './images';
 
 export type PdfLibInput =
   | { op: 'count'; pdf: ArrayBuffer }
@@ -9,6 +10,10 @@ export type PdfLibInput =
   | { op: 'extract'; pdf: ArrayBuffer; pages: number[] }
   | { op: 'sample'; title: string; pages: number; hue: [number, number, number] }
   | { op: 'clean'; pdf: ArrayBuffer }
+  /** The images that can be downsampled (engines/pdf-lib/images.ts): 8-bit RGB or grey, JPEG or Flate, drawn by page content. */
+  | { op: 'images'; pdf: ArrayBuffer }
+  /** New JPEGs in place of image streams (by id from 'images'); saved with object streams. */
+  | { op: 'replace-images'; pdf: ArrayBuffer; images: { id: string; jpeg: Uint8Array; width: number; height: number; gray: boolean }[] }
   | { op: 'compose'; pages: ImagePage[] }
   | { op: 'organize'; pdf: ArrayBuffer; pages: { n: number; rot: number }[]; perSheet: 1 | 2 | 4 }
   | { op: 'stamp'; pdf: ArrayBuffer; page: number; png: ArrayBuffer; box: Box }
@@ -23,7 +28,7 @@ export type FlatPage = { n: number; png: ArrayBuffer; size: [number, number] };
 export type Box = { x: number; y: number; width: number; height: number };
 /** One output page of size [w, h] points with one image drawn in box. */
 export type ImagePage = { size: [number, number]; image: ArrayBuffer; kind: 'jpg' | 'png'; box: Box };
-export type PdfLibOutput = { bytes?: Uint8Array; pageCount: number; sizes?: [number, number][]; /** Characters the standard fonts can't draw, left out of the text. */ dropped?: number };
+export type PdfLibOutput = { bytes?: Uint8Array; pageCount: number; images?: ImageItem[]; replaced?: number; sizes?: [number, number][]; /** Characters the standard fonts can't draw, left out of the text. */ dropped?: number };
 
 const MAX_PAGES = 5000;
 
@@ -85,6 +90,21 @@ export const pdfLib: Engine<PdfLibInput, PdfLibOutput> = {
         const d = await open(input.pdf);
         d.setProducer(''); d.setCreator('');
         return { bytes: await d.save({ useObjectStreams: true }), pageCount: d.getPageCount() };
+      }
+      case 'images': {
+        const d = await open(input.pdf);
+        return { images: listImages(d), pageCount: d.getPageCount() };
+      }
+      case 'replace-images': {
+        const d = await open(input.pdf);
+        let replaced = 0;
+        for (const im of input.images) {
+          checkAbort(signal);
+          if (!(im.jpeg instanceof Uint8Array) || im.jpeg[0] !== 0xff || im.jpeg[1] !== 0xd8 || !(im.width >= 1 && im.height >= 1)) throw new EngineError('An image is not a JPEG.');
+          if (replaceImage(d, im.id, im.jpeg, im.width, im.height, im.gray)) replaced++;
+        }
+        d.setProducer(''); d.setCreator('');
+        return { bytes: await d.save({ useObjectStreams: true }), pageCount: d.getPageCount(), replaced };
       }
       case 'compose': {
         if (!input.pages.length) throw new EngineError('Nothing to put in the PDF.');

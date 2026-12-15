@@ -32,7 +32,8 @@ export default [
     },
     rules: NO_DYNAMIC_CODE,
   },
-  { files: ['.lint-out/**/*.js', '.lint-out/**/*.jsx'], ignores: ['.lint-out/engines/**', '.lint-out/lib/content/**'], rules: ONLY_IN_ENGINES },
+  // Evaluation scripts (*.eval.ts) run in Node for measurements and are never built into the site, so they may call a library directly.
+  { files: ['.lint-out/**/*.js', '.lint-out/**/*.jsx'], ignores: ['.lint-out/engines/**', '.lint-out/lib/content/**', '.lint-out/scripts/**/*.eval.js'], rules: ONLY_IN_ENGINES },
   // The public boot scripts are classic scripts, not modules.
   { files: ['public/*.js', 'engines/**/*.cjs'], languageOptions: { sourceType: 'script' } },
   // Test-only probe pages: they call eval-like sinks on purpose to prove CSP and Trusted Types block them. Never built.

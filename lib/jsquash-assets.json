@@ -1,0 +1,42 @@
+{
+  "mozjpeg": {
+    "glue": "/vendor/@jsquash/jpeg/1.6.0/mozjpeg_enc.js",
+    "wasm": {
+      "url": "/models/v1/jsquash/jpeg-1.6.0/mozjpeg_enc.wasm",
+      "sha256": "24d4177f1c4963e2058b107189249651c61fdef125570e79b1dfb63c8bb49326",
+      "size": 251524
+    }
+  },
+  "webp": {
+    "glue": "/vendor/@jsquash/webp/1.5.0/webp_enc.js",
+    "wasm": {
+      "url": "/models/v1/jsquash/webp-1.5.0/webp_enc.wasm",
+      "sha256": "b6085bb6702f144e9dc6016d58d230b34a84976bf0d080b7390b4b4b137d6ab7",
+      "size": 281261
+    }
+  },
+  "webp-simd": {
+    "glue": "/vendor/@jsquash/webp/1.5.0/webp_enc_simd.js",
+    "wasm": {
+      "url": "/models/v1/jsquash/webp-1.5.0/webp_enc_simd.wasm",
+      "sha256": "39c279269ec1163b987b6d69749458e3d5b03b9585f58b6ca5455b76b504a305",
+      "size": 345584
+    }
+  },
+  "avif": {
+    "glue": "/vendor/@jsquash/avif/2.1.1/avif_enc.js",
+    "wasm": {
+      "url": "/models/v1/jsquash/avif-2.1.1/avif_enc.wasm",
+      "sha256": "d9f2a95164362af48558d176e619becfd49dd97b50b86c679b47100860522b3d",
+      "size": 3485872
+    }
+  },
+  "oxipng": {
+    "glue": "/vendor/@jsquash/oxipng/2.3.0/squoosh_oxipng.js",
+    "wasm": {
+      "url": "/models/v1/jsquash/oxipng-2.3.0/squoosh_oxipng_bg.wasm",
+      "sha256": "5ea3e53c0b4fc1b4e8d1511d35b89329d9376bec75a9c4d3c054774487e5f9a3",
+      "size": 164172
+    }
+  }
+}

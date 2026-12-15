@@ -5,26 +5,57 @@ import { parseCsv } from '@/lib/csv';
 
 export { parseCsv };
 /** conf: mean word confidence (0-100) when the passage was read with OCR; absent for text from the file itself. */
-export type Chunk = { src: string; loc: string; text: string; conf?: number };
+/** page and box (OCR only): which rendered page the passage was read from and where on it, [x, y, w, h] in that
+ *  page's pixels, so the answer can be shown beside the part of the page it came from. */
+export type Chunk = { src: string; loc: string; text: string; conf?: number; page?: string; box?: [number, number, number, number] };
 /** OCR passages whose mean word confidence is below this are marked "low confidence" (Sebin, 12-14). */
 export const LOW_CONF = 70;
 export const isLow = (c: { conf?: number }) => c.conf !== undefined && c.conf < LOW_CONF;
 /** One layout block from OCR, its paragraphs in reading order with each word's confidence. */
-export type OcrBlockIn = { paras: { text: string; conf: number[] }[] };
+export type OcrBlockIn = { paras: { text: string; conf: number[]; box?: [number, number, number, number] }[] };
 
 /**
  * Passages from one page read with OCR. Blocks are kept in Tesseract's reading order and a passage never joins text
  * from two blocks (columns, captions and table cells stay apart); paragraphs inside a block are grouped up to about
  * 120 words. Each passage keeps the mean confidence of its words.
  */
-export function chunkOcrPage(name: string, page: number, blocks: OcrBlockIn[]): Chunk[] {
+/** Joins Tesseract's blocks that continue one another down the same column (group 10). With automatic page segmentation
+ *  (PSM 3) Tesseract makes a block of nearly every paragraph, and a passage per paragraph was too short to hold most answers
+ *  (recall@5 fell; see docs/DECISIONS.md, 2026-12-14). A block joins the one before it when it starts below it and they
+ *  overlap across by at least half the narrower width, so two columns stay apart. Blocks without a box stay as they are. */
+export function joinColumnBlocks(blocks: OcrBlockIn[]): OcrBlockIn[] {
+  const boxOf = (b: OcrBlockIn) => {
+    const bs = b.paras.map(p => p.box).filter((x): x is [number, number, number, number] => !!x);
+    if (!bs.length) return undefined;
+    const x0 = Math.min(...bs.map(x => x[0])), y0 = Math.min(...bs.map(x => x[1]));
+    return [x0, y0, Math.max(...bs.map(x => x[0] + x[2])), Math.max(...bs.map(x => x[1] + x[3]))] as const;
+  };
+  const out: OcrBlockIn[] = [];
+  let last: readonly [number, number, number, number] | undefined;
+  for (const b of blocks) {
+    const bx = boxOf(b), prev = out[out.length - 1];
+    if (prev && last && bx) {
+      const overlap = Math.min(last[2], bx[2]) - Math.max(last[0], bx[0]), narrow = Math.min(last[2] - last[0], bx[2] - bx[0]);
+      if (bx[1] >= last[1] && narrow > 0 && overlap >= narrow / 2) {
+        prev.paras = [...prev.paras, ...b.paras];
+        last = [Math.min(last[0], bx[0]), last[1], Math.max(last[2], bx[2]), Math.max(last[3], bx[3])];
+        continue;
+      }
+    }
+    out.push({ ...b, paras: [...b.paras] }); last = bx;
+  }
+  return out;
+}
+export function chunkOcrPage(name: string, page: number, blocks: OcrBlockIn[], pageKey?: string): Chunk[] {
   const out: Chunk[] = [];
   blocks.forEach((b, bi) => {
     let buf: OcrBlockIn['paras'] = [], n = 0;
     const flush = () => {
       if (!buf.length) return;
       const conf = buf.flatMap(p => p.conf);
-      out.push({ src: name, loc: `page ${page} (OCR), block ${bi + 1}`, text: buf.map(p => p.text).join('\n\n'), conf: conf.length ? Math.round(conf.reduce((a, c) => a + c, 0) / conf.length) : 0 });
+      const bs = buf.map(p => p.box).filter((b): b is [number, number, number, number] => !!b);
+      const box: [number, number, number, number] | undefined = bs.length ? (() => { const x0 = Math.min(...bs.map(b => b[0])), y0 = Math.min(...bs.map(b => b[1])); return [x0, y0, Math.max(...bs.map(b => b[0] + b[2])) - x0, Math.max(...bs.map(b => b[1] + b[3])) - y0]; })() : undefined;
+      out.push({ src: name, loc: `page ${page} (OCR), block ${bi + 1}`, text: buf.map(p => p.text).join('\n\n'), conf: conf.length ? Math.round(conf.reduce((a, c) => a + c, 0) / conf.length) : 0, ...(pageKey && box ? { page: pageKey, box } : {}) });
       buf = []; n = 0;
     };
     for (const p of b.paras) {

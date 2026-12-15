@@ -358,7 +358,9 @@ test.describe('ported tools', () => {
       return out;
     });
     expect(writable).toEqual(expect.arrayContaining(['WebP', 'JPEG', 'PNG']));
-    await expect(page.locator('tbody tr td:first-child b')).toHaveText(writable);
+    // Since group 10, jSquash writes AVIF (and WebP) when the browser can't, so all four rows show in every browser,
+    // whatever `writable` says; AVIF in wasm takes a few seconds on a loaded machine.
+    await expect(page.locator('tbody tr td:first-child b')).toHaveText(['WebP', 'JPEG', 'PNG', 'AVIF'], { timeout: 30_000 });
     await expect(page.locator('.pill.ok', { hasText: 'Smallest' })).toHaveCount(1);
     const dl = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Save as PNG' }).click();

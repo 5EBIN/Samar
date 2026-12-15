@@ -4,8 +4,16 @@
  "k": 5,
  "relevance": "passage from the answer page holding at least 60% of the answer sentence's character trigrams; \"answer intact\": a passage from the answer page that contains the answer itself (case, spacing, Arabic letter forms and digits folded)",
  "lowConfidencePassages": {
-  "scan": "0 of 104",
-  "photo": "11 of 73"
+  "scan baseline": "0 of 104",
+  "scan psm3": "0 of 123",
+  "scan psm3 unjoined": "6 of 320",
+  "scan clean-up": "0 of 121",
+  "scan clean-up unjoined": "16 of 321",
+  "photo baseline": "11 of 73",
+  "photo psm3": "11 of 121",
+  "photo psm3 unjoined": "44 of 378",
+  "photo clean-up": "13 of 122",
+  "photo clean-up unjoined": "40 of 356"
  },
  "recall": {
   "truth": {
@@ -49,7 +57,7 @@
     "all": 115
    }
   },
-  "scan": {
+  "scan baseline": {
    "bm25": {
     "all": 100,
     "eng": 100,
@@ -90,7 +98,171 @@
     "all": 104
    }
   },
-  "photo": {
+  "scan psm3": {
+   "bm25": {
+    "all": 100,
+    "eng": 100,
+    "ara": 100,
+    "hin": 100
+   },
+   "bm25 (answer intact)": {
+    "all": 87.5,
+    "eng": 100,
+    "ara": 40,
+    "hin": 60
+   },
+   "blink": {
+    "all": 95,
+    "eng": 100,
+    "ara": 60,
+    "hin": 100
+   },
+   "blink (answer intact)": {
+    "all": 87.5,
+    "eng": 100,
+    "ara": 40,
+    "hin": 60
+   },
+   "hybrid": {
+    "all": 100,
+    "eng": 100,
+    "ara": 100,
+    "hin": 100
+   },
+   "hybrid (answer intact)": {
+    "all": 87.5,
+    "eng": 100,
+    "ara": 40,
+    "hin": 60
+   },
+   "passages": {
+    "all": 123
+   }
+  },
+  "scan psm3 unjoined": {
+   "bm25": {
+    "all": 97.5,
+    "eng": 100,
+    "ara": 80,
+    "hin": 100
+   },
+   "bm25 (answer intact)": {
+    "all": 87.5,
+    "eng": 100,
+    "ara": 40,
+    "hin": 60
+   },
+   "blink": {
+    "all": 92.5,
+    "eng": 93.3,
+    "ara": 80,
+    "hin": 100
+   },
+   "blink (answer intact)": {
+    "all": 82.5,
+    "eng": 93.3,
+    "ara": 40,
+    "hin": 60
+   },
+   "hybrid": {
+    "all": 92.5,
+    "eng": 96.7,
+    "ara": 60,
+    "hin": 100
+   },
+   "hybrid (answer intact)": {
+    "all": 85,
+    "eng": 96.7,
+    "ara": 40,
+    "hin": 60
+   },
+   "passages": {
+    "all": 320
+   }
+  },
+  "scan clean-up": {
+   "bm25": {
+    "all": 100,
+    "eng": 100,
+    "ara": 100,
+    "hin": 100
+   },
+   "bm25 (answer intact)": {
+    "all": 85,
+    "eng": 100,
+    "ara": 20,
+    "hin": 60
+   },
+   "blink": {
+    "all": 92.5,
+    "eng": 100,
+    "ara": 40,
+    "hin": 100
+   },
+   "blink (answer intact)": {
+    "all": 85,
+    "eng": 100,
+    "ara": 20,
+    "hin": 60
+   },
+   "hybrid": {
+    "all": 97.5,
+    "eng": 100,
+    "ara": 80,
+    "hin": 100
+   },
+   "hybrid (answer intact)": {
+    "all": 85,
+    "eng": 100,
+    "ara": 20,
+    "hin": 60
+   },
+   "passages": {
+    "all": 121
+   }
+  },
+  "scan clean-up unjoined": {
+   "bm25": {
+    "all": 97.5,
+    "eng": 100,
+    "ara": 80,
+    "hin": 100
+   },
+   "bm25 (answer intact)": {
+    "all": 85,
+    "eng": 100,
+    "ara": 20,
+    "hin": 60
+   },
+   "blink": {
+    "all": 87.5,
+    "eng": 93.3,
+    "ara": 60,
+    "hin": 80
+   },
+   "blink (answer intact)": {
+    "all": 80,
+    "eng": 93.3,
+    "ara": 20,
+    "hin": 60
+   },
+   "hybrid": {
+    "all": 95,
+    "eng": 96.7,
+    "ara": 80,
+    "hin": 100
+   },
+   "hybrid (answer intact)": {
+    "all": 82.5,
+    "eng": 96.7,
+    "ara": 20,
+    "hin": 60
+   },
+   "passages": {
+    "all": 321
+   }
+  },
+  "photo baseline": {
    "bm25": {
     "all": 100,
     "eng": 100,
@@ -129,6 +301,170 @@
    },
    "passages": {
     "all": 73
+   }
+  },
+  "photo psm3": {
+   "bm25": {
+    "all": 95,
+    "eng": 93.3,
+    "ara": 100,
+    "hin": 100
+   },
+   "bm25 (answer intact)": {
+    "all": 80,
+    "eng": 83.3,
+    "ara": 80,
+    "hin": 60
+   },
+   "blink": {
+    "all": 92.5,
+    "eng": 93.3,
+    "ara": 80,
+    "hin": 100
+   },
+   "blink (answer intact)": {
+    "all": 77.5,
+    "eng": 83.3,
+    "ara": 60,
+    "hin": 60
+   },
+   "hybrid": {
+    "all": 92.5,
+    "eng": 90,
+    "ara": 100,
+    "hin": 100
+   },
+   "hybrid (answer intact)": {
+    "all": 80,
+    "eng": 83.3,
+    "ara": 80,
+    "hin": 60
+   },
+   "passages": {
+    "all": 121
+   }
+  },
+  "photo psm3 unjoined": {
+   "bm25": {
+    "all": 90,
+    "eng": 86.7,
+    "ara": 100,
+    "hin": 100
+   },
+   "bm25 (answer intact)": {
+    "all": 77.5,
+    "eng": 80,
+    "ara": 80,
+    "hin": 60
+   },
+   "blink": {
+    "all": 82.5,
+    "eng": 83.3,
+    "ara": 60,
+    "hin": 100
+   },
+   "blink (answer intact)": {
+    "all": 72.5,
+    "eng": 76.7,
+    "ara": 60,
+    "hin": 60
+   },
+   "hybrid": {
+    "all": 85,
+    "eng": 83.3,
+    "ara": 80,
+    "hin": 100
+   },
+   "hybrid (answer intact)": {
+    "all": 75,
+    "eng": 76.7,
+    "ara": 80,
+    "hin": 60
+   },
+   "passages": {
+    "all": 378
+   }
+  },
+  "photo clean-up": {
+   "bm25": {
+    "all": 97.5,
+    "eng": 96.7,
+    "ara": 100,
+    "hin": 100
+   },
+   "bm25 (answer intact)": {
+    "all": 82.5,
+    "eng": 90,
+    "ara": 60,
+    "hin": 60
+   },
+   "blink": {
+    "all": 92.5,
+    "eng": 96.7,
+    "ara": 60,
+    "hin": 100
+   },
+   "blink (answer intact)": {
+    "all": 77.5,
+    "eng": 90,
+    "ara": 20,
+    "hin": 60
+   },
+   "hybrid": {
+    "all": 97.5,
+    "eng": 96.7,
+    "ara": 100,
+    "hin": 100
+   },
+   "hybrid (answer intact)": {
+    "all": 82.5,
+    "eng": 90,
+    "ara": 60,
+    "hin": 60
+   },
+   "passages": {
+    "all": 122
+   }
+  },
+  "photo clean-up unjoined": {
+   "bm25": {
+    "all": 97.5,
+    "eng": 96.7,
+    "ara": 100,
+    "hin": 100
+   },
+   "bm25 (answer intact)": {
+    "all": 82.5,
+    "eng": 90,
+    "ara": 60,
+    "hin": 60
+   },
+   "blink": {
+    "all": 80,
+    "eng": 80,
+    "ara": 60,
+    "hin": 100
+   },
+   "blink (answer intact)": {
+    "all": 70,
+    "eng": 76.7,
+    "ara": 40,
+    "hin": 60
+   },
+   "hybrid": {
+    "all": 90,
+    "eng": 90,
+    "ara": 80,
+    "hin": 100
+   },
+   "hybrid (answer intact)": {
+    "all": 77.5,
+    "eng": 86.7,
+    "ara": 40,
+    "hin": 60
+   },
+   "passages": {
+    "all": 356
    }
   }
  }

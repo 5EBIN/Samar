@@ -1,6 +1,8 @@
 // The engine allow-list (HANDOFF §4.3, security check 1). Static imports only: the worker host runs nothing else.
 import { fflate } from './fflate';
+import { jsquash } from './jsquash';
 import { marked } from './marked';
+import { ocrprep } from './ocrprep';
 import { pdfLib } from './pdf-lib';
 import { qrcodeGenerator } from './qrcode-generator';
 import { staticEmbed } from './static-embed';
@@ -10,7 +12,9 @@ import type { Engine } from './types';
 
 export const ENGINES = Object.freeze({
   fflate,
+  jsquash,
   marked,
+  ocrprep,
   'pdf-lib': pdfLib,
   'qrcode-generator': qrcodeGenerator,
   'static-embed': staticEmbed,

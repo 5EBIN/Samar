@@ -80,6 +80,17 @@ export const GOALS: Goal[] = ['sell', 'lead', 'visit', 'book'];
 export const cols = (n: number) => (n % 3 === 0 ? 3 : n % 2 === 0 ? 2 : n === 5 ? 5 : 1);
 /** The bento holds three to five items; with four, the last one takes the whole bottom row so no cell is left empty. */
 export const bentoClass = (i: number, n: number) => `cd n${i}${i === 3 && n === 4 ? ' last' : ''}`;
+/** Words on a feature card, its title and its line together. */
+export const cardWords = (f: readonly [string, string]) => `${f[0]} ${f[1]}`.split(/\s+/).filter(Boolean).length;
+/** The bento's large card needs enough text to fill it (Sebin, group 11): under BENTO_BIG words it would be one line in
+ * a large box. So the first card with enough words moves into the large slot (the others keep their order), and when no
+ * card has enough, the large slot becomes an ordinary tile. Returns the cards in order and whether the first is large. */
+export const BENTO_BIG = 15;
+export const bentoCards = <T extends readonly [string, string]>(feats: readonly T[]): [T[], boolean] => {
+  const j = feats.findIndex(f => cardWords(f) >= BENTO_BIG);
+  if (j < 0) return [[...feats], false];
+  return [[feats[j]!, ...feats.filter((_, i) => i !== j)], true];
+};
 
 /** The picture in a hero: the user's own image when given, otherwise a plain box of the intended size that says so. */
 export const SLOT: Record<string, [number, number, string]> = { split: [1200, 900, 'r43'], center: [1600, 900, 'r169'], bento: [800, 600, 'r43'], framed: [1000, 800, 'r54'] };
@@ -162,7 +173,7 @@ export const L: Record<Kind, Record<string, Variant>> = {
   },
   feat: {
     grid: { f: 'cb', d: 3, h: (c, x) => sec(null, h('h2', null, featHead(c)), h('div', { class: `g c${cols(c.feats.length)}` }, c.feats.map((f, i) => h('div', { class: 'cd' }, icon(c, i), h('h3', null, f[0]), p(null, f[1]))))) },
-    bento: { f: 'b', d: 3, need: c => c.feats.length >= 3 && c.feats.length <= 5, h: (c, x) => sec(null, h('h2', null, featHead(c)), h('div', { class: 'bn' }, c.feats.map((f, i, all) => h('div', { class: bentoClass(i, all.length) }, h('h3', null, f[0]), p(null, f[1]))))) },
+    bento: { f: 'b', d: 3, need: c => c.feats.length >= 3 && c.feats.length <= 5, h: (c, x) => sec(null, h('h2', null, featHead(c)), h('div', { class: 'bn' }, ((([cards, big]) => cards.map((f, i, all) => h('div', { class: bentoClass(i, all.length) + (i === 0 && !big ? ' tile' : '') }, h('h3', null, f[0]), p(null, f[1]))))(bentoCards(c.feats))))) },
     // Numbered only when the features are steps; otherwise the same rows, marked, under the type's own heading.
     rows: { f: 'ceb', d: 2, need: c => c.feats.length >= 2, h: (c, x) => sec(null, h('h2', null, featHead(c)), c.feats.map((f, i) => h('div', { class: 'zr tx' }, h('div', null, featSteps(c) ? h('p', { class: 'num' }, String(i + 1).padStart(2, '0')) : icon(c, i), h('h3', null, f[0])), p(null, f[1])))) },
     list: { f: 'ce', d: 2, h: (c, x) => sec('two', h('h2', null, featHead(c)), h('dl', null, c.feats.map(f => h('div', null, h('dt', null, f[0]), f[1] ? h('dd', null, f[1]) : null)))) },
@@ -399,15 +410,15 @@ export function css(t: Theme, F: Family, scale: number): string {
 /** Grid rules that keep every row full (one column, five as two over three, the four-item bento's last row). Added
  * after the demo's style sheet, which stays as it was. */
 export const fillCss = () => '.pg .c1{grid-template-columns:minmax(0,1fr)}.pg .c5{grid-template-columns:repeat(6,minmax(0,1fr))}'
-  + '.pg .c5>:nth-child(-n+2){grid-column:span 3}.pg .c5>:nth-child(n+3){grid-column:span 2}.pg .bn .n3.last{grid-column:span 3}'
-  + '@container (max-width:760px){.pg .c5{grid-template-columns:minmax(0,1fr)}.pg .c5>:nth-child(n),.pg .bn .n3.last{grid-column:auto}}';
+  + '.pg .c5>:nth-child(-n+2){grid-column:span 3}.pg .c5>:nth-child(n+3){grid-column:span 2}.pg .bn .n3.last{grid-column:span 3}.pg .bn .n0.tile{grid-column:auto;grid-row:auto}.pg .bn:has(.n0.tile){grid-auto-rows:auto}'
+  + '@container (max-width:760px){.pg .c5{grid-template-columns:minmax(0,1fr)}.pg .c5>:nth-child(n),.pg .bn .n3.last{grid-column:auto}.pg .zr.tx{gap:8px}}';
 /** Rules for what replaced the demo's sample content: the image slot, text-only feature rows, two to four stats, and
  * the split navigation's text link (Sebin, 2026-12-13). */
 export const slotCss = () => '.pg .slot{display:grid;place-content:center;gap:4px;text-align:center;width:100%;border:2px dashed var(--line);border-radius:var(--r);background:var(--alt);color:var(--mute);font-size:15px}'
   + '.pg .slot b{color:var(--ink);font-weight:650}.pg .r43{aspect-ratio:4/3}.pg .r169{aspect-ratio:16/9}.pg .r54{aspect-ratio:5/4}'
   + '.pg .im{display:block;width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line)}'
   + '.pg .hero.split>.slot,.pg .hero.split>.im{max-width:560px}.pg .hero.ctr>.slot,.pg .hero.ctr>.im{max-width:860px;margin:32px auto 0}'
-  + '.pg .bs.b .slot{background:var(--bg)}.pg .hero.bh .bs.b.tall{grid-row:span 2}.pg .bn .n0 h3{font-size:clamp(22px,2.4cqi,30px)}'
+  + '.pg .bs.b .slot{background:var(--bg)}.pg .hero.bh .bs.b.tall{grid-row:span 2}.pg .bn .n0:not(.tile) h3{font-size:clamp(22px,2.4cqi,30px)}'
   + '.pg .zr.tx{align-items:start;margin-top:0;padding:22px 0;border-top:1px solid var(--line)}.pg .zr.tx h3{margin:0}'
   + '.pg .sts.k1{grid-template-columns:minmax(0,1fr)}.pg .sts.k2{grid-template-columns:repeat(2,minmax(0,1fr))}.pg .sts.k4{grid-template-columns:repeat(4,minmax(0,1fr))}'
   + '@container (max-width:760px){.pg .hero.bh .bs.b.tall{grid-row:auto}.pg .sts.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.pg .nv .nl.r a:first-child{display:revert}.pg .nv .nl.r .lk{display:none}}'

@@ -1,0 +1,270 @@
+{
+ "note": "Quality-run files (group 10 part 4). Downloaded files are test data only, never committed or served.",
+ "files": {
+  "pdf/tracemonkey.pdf": {
+   "kind": "text",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/tracemonkey.pdf",
+   "note": "research paper, 14 pages, links",
+   "sha256": "3662ff519e485810520552bf301d8c3b2b917fd2f83303f4965d7abed367e113",
+   "bytes": 1016315
+  },
+  "pdf/TAMReview.pdf": {
+   "kind": "text",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/TAMReview.pdf",
+   "note": "review, Type 1 fonts",
+   "sha256": "a6db6d2f5e4f97e1e28a5919a875a40b89e38d0229b33cc023ca4d353f3ab3ec",
+   "bytes": 674629
+  },
+  "pdf/pdfjs_wikipedia.pdf": {
+   "kind": "text",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/pdfjs_wikipedia.pdf",
+   "note": "web page printed to PDF",
+   "sha256": "4a10e1aee6565b5f329f073470cf95410272412510985948dc86399b57d7b4db",
+   "bytes": 207960
+  },
+  "pdf/mixedfonts.pdf": {
+   "kind": "text",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/mixedfonts.pdf",
+   "note": "many embedded font types",
+   "sha256": "04f17b84112d8130d75601f8f9c2027481a19df595aacb753ca3f9f3b08b2350",
+   "bytes": 405432
+  },
+  "pdf/ArabicCIDTrueType.pdf": {
+   "kind": "text",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/ArabicCIDTrueType.pdf",
+   "note": "Arabic CID TrueType text",
+   "sha256": "1cad1de912ba29f89a6d8b08bc5b0f84382874ffedab2c8f9e05ef608c265bb1",
+   "bytes": 39370
+  },
+  "pdf/issue1905.pdf": {
+   "kind": "text",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/issue1905.pdf",
+   "note": "text with drawings",
+   "sha256": "a75f3220b351d509e954ba30ea131e55a2c7530d96586eb0968a1d7d1d8b3c56",
+   "bytes": 918339
+  },
+  "pdf/freeculture.pdf": {
+   "kind": "long",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/freeculture.pdf",
+   "note": "book, 100+ pages, outline",
+   "sha256": "753441c619c529c8d0fc3e7e470f07c9547838fc7229bea8c1dcf854acee03b4",
+   "bytes": 2598727
+  },
+  "pdf/160F-2019.pdf": {
+   "kind": "form",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/160F-2019.pdf",
+   "note": "government tax form with fields",
+   "sha256": "f41f0818365ffd14ca4e55c0556355193bd76632b970d60cc2dec554cac6f379",
+   "bytes": 328400
+  },
+  "pdf/annotation-text-widget.pdf": {
+   "kind": "form",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-text-widget.pdf",
+   "note": "text fields",
+   "sha256": "9f091ceb368ad0406094efaa6c50d5033735ee52f383e0973dc53a7467089d7c",
+   "bytes": 93171
+  },
+  "pdf/annotation-choice-widget.pdf": {
+   "kind": "form",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/annotation-choice-widget.pdf",
+   "note": "choice fields",
+   "sha256": "2fcab2aed82afe9775359c1d166fb7aae77e99d25fe03be177e233d02d572538",
+   "bytes": 91556
+  },
+  "pdf/canvas.pdf": {
+   "kind": "image",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/canvas.pdf",
+   "note": "vector and image drawing",
+   "sha256": "3548b2605bef8ff9656efe8ef8fd94814dfbcf94f547c7d1ff8603e8a46cef6b",
+   "bytes": 150904
+  },
+  "pdf/issue6068.pdf": {
+   "kind": "image",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/issue6068.pdf",
+   "note": "image-heavy page",
+   "sha256": "7cfdedacb3caadfe7b3a3bb92c58231f9380cfebda9f3922fcb0eb9eaea3b56b",
+   "bytes": 432895
+  },
+  "pdf/alphatrans.pdf": {
+   "kind": "image",
+   "source": "https://raw.githubusercontent.com/mozilla/pdf.js/master/test/pdfs/alphatrans.pdf",
+   "note": "transparency groups",
+   "sha256": "234c0ab8e9458f4d17133b08d2b66170eeb92be2a80e1508aa5117a2bf568f63",
+   "bytes": 16910
+  },
+  "img/2569067123_aca715a2ee_o.jpg": {
+   "kind": "jpg",
+   "source": "https://raw.githubusercontent.com/lovell/sharp/main/test/fixtures/2569067123_aca715a2ee_o.jpg",
+   "note": "camera photo, 6 MP",
+   "sha256": "0de3824939c164c81b2742b83b51a0f621ed1142b57ef8ad3f33a5a2c2634dd0",
+   "bytes": 829183
+  },
+  "img/Landscape_6.jpg": {
+   "kind": "jpg",
+   "source": "https://raw.githubusercontent.com/lovell/sharp/main/test/fixtures/Landscape_6.jpg",
+   "note": "EXIF orientation 6",
+   "sha256": "a05082c57819232106a0612f57268efab011f7a2a477483b878a2b4509cd8e59",
+   "bytes": 137628
+  },
+  "img/Channel_digital_image_CMYK_color.jpg": {
+   "kind": "jpg",
+   "source": "https://raw.githubusercontent.com/lovell/sharp/main/test/fixtures/Channel_digital_image_CMYK_color.jpg",
+   "note": "CMYK JPEG",
+   "sha256": "3a17e3cca71f580d84ce054a5dd7e303766b3448a76d4583923f615a5eb5eb48",
+   "bytes": 731616
+  },
+  "img/flowers.jpeg": {
+   "kind": "jpg",
+   "source": "https://raw.githubusercontent.com/lovell/sharp/main/test/fixtures/flowers.jpeg",
+   "note": "photo",
+   "sha256": "26f2c78df8d2466183e31d0e16e66fa2c5e8dc2ff56815ba505580d91b9c7183",
+   "bytes": 85267
+  },
+  "img/50020484-00001.png": {
+   "kind": "png",
+   "source": "https://raw.githubusercontent.com/lovell/sharp/main/test/fixtures/50020484-00001.png",
+   "note": "transparency",
+   "sha256": "3de638608384bad76837a61e0942e919e9a64916f0e10a3e7dac8a0b48ba2f98",
+   "bytes": 86211
+  },
+  "img/alpha-premultiply-1024x768-paper.png": {
+   "kind": "png",
+   "source": "https://raw.githubusercontent.com/lovell/sharp/main/test/fixtures/alpha-premultiply-1024x768-paper.png",
+   "note": "transparency, soft edges",
+   "sha256": "8771891ed5d530e121ff7d935e763411ff27d3fafc99be0c6cb21029e1fa6caf",
+   "bytes": 260947
+  },
+  "img/5_webp_a.webp": {
+   "kind": "webp",
+   "source": "https://raw.githubusercontent.com/lovell/sharp/main/test/fixtures/5_webp_a.webp",
+   "note": "transparency",
+   "sha256": "96a0128fdd15184b92f3bf1fd54d5739fbe0dfc819e04bc6acf5686f04e8d610",
+   "bytes": 69906
+  },
+  "img/4.webp": {
+   "kind": "webp",
+   "source": "https://raw.githubusercontent.com/lovell/sharp/main/test/fixtures/4.webp",
+   "note": "photo",
+   "sha256": "0858d0afcb2921ded36b05586204f2459d965feb7db54cb083e3cfa059589dd9",
+   "bytes": 176972
+  },
+  "img/gradients-rgb8.png": {
+   "kind": "png",
+   "source": "https://raw.githubusercontent.com/lovell/sharp/main/test/fixtures/gradients-rgb8.png",
+   "note": "smooth gradients",
+   "sha256": "fc677819c1481a37518fe4060199e47809b5f0bc0d9c2076b33e9ed86aea596e",
+   "bytes": 795193
+  },
+  "img/tbgn2c16.png": {
+   "kind": "png",
+   "source": "https://raw.githubusercontent.com/lovell/sharp/main/test/fixtures/tbgn2c16.png",
+   "note": "16-bit with transparency",
+   "sha256": "49711ee271f96099521b83b75d58ed2f76d42ed46cb3c06656fde2cad697cf59",
+   "bytes": 2041
+  },
+  "img/swiss.png": {
+   "kind": "png",
+   "source": "https://raw.githubusercontent.com/lovell/sharp/main/test/fixtures/swiss.png",
+   "note": "flat graphic",
+   "sha256": "48528dcb29f1b018cfdcb82e38338201f823b5d00d1faeac8b285d609dfcb0be",
+   "bytes": 2632
+  },
+  "img/dot-and-lines.png": {
+   "kind": "png",
+   "source": "https://raw.githubusercontent.com/lovell/sharp/main/test/fixtures/dot-and-lines.png",
+   "note": "line art",
+   "sha256": "e68610a0d28739784c19e9c341542884afd61dce06b55298500ced0a496d7fe9",
+   "bytes": 463
+  },
+  "img/photo-13mp.jpg": {
+   "kind": "jpg",
+   "source": "the 6 MP camera photo enlarged to 13.7 MP (12 MP+ load test)",
+   "sha256": "d9d5af4dc739339b605cab3082446d3de0965a3dac1dd7188e099975c8b88a21",
+   "bytes": 1885596
+  },
+  "img/photo-24mp.jpg": {
+   "kind": "jpg",
+   "source": "the 6 MP camera photo enlarged to 29 MP (memory test)",
+   "sha256": "79fd6d29e27eab9cd91155c67c40a74590def821a0e86b30139f8374823c6ff8",
+   "bytes": 3195418
+  },
+  "img/photo-13mp.png": {
+   "kind": "png",
+   "source": "the camera photo as a 13.7 MP PNG",
+   "sha256": "c980a52d3c4aa39de63472edde204901cbcc45e12190b2edb6a3148d61c23980",
+   "bytes": 21874125
+  },
+  "img/gps.jpg": {
+   "kind": "jpg",
+   "source": "the camera photo with camera and GPS location EXIF added",
+   "sha256": "f2c0a4a88aae5635b328dca16477242c39e84e17998965264db7edee3b516829",
+   "bytes": 829387
+  },
+  "img/document-photo.jpg": {
+   "kind": "jpg",
+   "source": "OCR evaluation set (scripts/ocr-eval)",
+   "sha256": "a0f646f6d8f46b4143dd2b083b4efc3b9433a4d9dac18c60e71f784817edee77",
+   "bytes": 152805
+  },
+  "img/screenshot.png": {
+   "kind": "png",
+   "source": "a text page as PNG (screenshot-like)",
+   "sha256": "8a2ce7bb1c3f09fc757b2a11ae5005e86bf32696867564ad8583869ec5690f0e",
+   "bytes": 1063928
+  },
+  "img/document.webp": {
+   "kind": "webp",
+   "source": "a text page as WebP",
+   "sha256": "ba5a86e80177ac612bc1031ae983db8b4d63f5e7bc1645b004428bc6cd43e593",
+   "bytes": 139254
+  },
+  "img/photo-alpha.png": {
+   "kind": "png",
+   "source": "photo cut to a circle (transparent corners)",
+   "sha256": "401bf868e52c329deb9cc996445db455c4a83f25e8f6827efde6e836fb29f9ea",
+   "bytes": 2659043
+  },
+  "pdf/scan-eng.pdf": {
+   "kind": "scanned",
+   "source": "12 English OCR pages, scanned",
+   "sha256": "eb264926bf4dfc23ba78a6173382445f2d19c8ae3b0d4b419e44c41ab4c44f8e",
+   "bytes": 4539492
+  },
+  "pdf/scan-ara.pdf": {
+   "kind": "scanned",
+   "source": "Arabic OCR pages, scanned",
+   "sha256": "458e030bb86f33624eb5db1f113cdcf73817243440844181185639ad802c642e",
+   "bytes": 2019022
+  },
+  "pdf/scan-hin.pdf": {
+   "kind": "scanned",
+   "source": "Hindi OCR pages, scanned",
+   "sha256": "a31f65fed83611dbb5dc4eccecffe2d048f2632a47dbbf73a2e0d9d037ecc822",
+   "bytes": 1890622
+  },
+  "pdf/photos.pdf": {
+   "kind": "image",
+   "source": "six photos at full size, one a page (phone photos to PDF)",
+   "sha256": "cbe92fbf6f5b925ba59b73d78e59ea5151e52766f1c9559a1e603a60a10d0197",
+   "bytes": 4175815
+  },
+  "pdf/long-150.pdf": {
+   "kind": "long",
+   "source": "150 pages of text (pdf-lib)",
+   "sha256": "6fbba1abbc8b71dc0a90a85e74dced092e3d17eee62c8b51a4d6f20d2735f1e2",
+   "bytes": 199987
+  },
+  "pdf/form-made.pdf": {
+   "kind": "form",
+   "source": "filled form with text, checkbox and dropdown fields (pdf-lib)",
+   "sha256": "390940e22d742d43605a9606c2042a808b427e700bb59d3343d21d5542bdc71d",
+   "bytes": 6305
+  },
+  "pdf/mixed.pdf": {
+   "kind": "scanned",
+   "source": "four text pages then four scanned pages",
+   "sha256": "5b75388b46273035d8fbf4062c5c11625b9d90169fa5656006b1db76504a273b",
+   "bytes": 948701
+  }
+ }
+}

@@ -5,7 +5,7 @@ import { motionCss } from '@/tools/uigen/motion';
 import { parseCsv } from '@/lib/csv';
 import { faceCss, familiesOf, toBase64, woff2Url } from '@/tools/uigen/fonts';
 import {
-  available, bentoClass, build, BUTTONS, cols, content, css, csvCell, fillCss, briefCss, cssVars, exportDoc, FAM, famFor, fromCsv, hex2lch, L, missing, mood, page, plans,
+  available, bentoCards, bentoClass, BENTO_BIG, build, cardWords, BUTTONS, cols, content, css, csvCell, fillCss, briefCss, cssVars, exportDoc, FAM, famFor, fromCsv, hex2lch, L, missing, mood, page, plans,
   sectionCount, slotCss, theme, tokens, toCsv, type Brief as GenBrief, type Content, type CsvContent, type FamilyId, type Goal,
 } from '@/tools/uigen/gen';
 import { applyCsv, DEFAULTS, EMPTY, generate, isSample, nextSeed, Options, sampleFields, uigen } from '@/tools/uigen/tool';
@@ -367,6 +367,29 @@ describe('tool', () => {
     expect(generate(opts, extra).content.feats).toEqual([['Step 1: Book', 'Pick a time: any day'], ['=HYPERLINK("http://x.test")', ''], ['C', 'c']]);
     // Once the box is edited, its lines are the features again.
     expect(generate({ ...opts, features: 'A: a\nB: b\nC: c' }, extra).content.feats).toEqual([['A', 'a'], ['B', 'b'], ['C', 'c']]);
+  });
+  it('never leaves a large bento card with one short line (group 11): the first card with enough words takes the large slot, else it is an ordinary tile', () => {
+    const short = (t: string): [string, string] => [t, 'One short line.'];
+    const long = (t: string): [string, string] => [t, 'A longer description that runs well past fifteen words so the large card has enough text to fill it.'];
+    expect(cardWords(short('Coffee'))).toBeLessThan(BENTO_BIG);
+    expect(cardWords(long('Coffee'))).toBeGreaterThanOrEqual(BENTO_BIG);
+    // The first card is long enough: order kept, large.
+    expect(bentoCards([long('A'), short('B'), short('C')])).toEqual([[long('A'), short('B'), short('C')], true]);
+    // A later card is long enough: it moves to the front, the rest keep their order.
+    expect(bentoCards([short('A'), short('B'), long('C'), short('D')])).toEqual([[long('C'), short('A'), short('B'), short('D')], true]);
+    // None is: the order is kept and the first card is an ordinary tile.
+    expect(bentoCards([short('A'), short('B'), short('C')])).toEqual([[short('A'), short('B'), short('C')], false]);
+    const bento = (feats: [string, string][]) => toHtml(L.feat.bento!.h({ ...FULL, feats }, { kinds: [], h1: null, h2: null }));
+    expect(bento([short('A'), short('B'), short('C')])).toContain('class="cd n0 tile"');
+    const html = bento([short('A'), short('B'), long('C')]);
+    expect(html).not.toContain(' tile"');
+    expect(html.indexOf('<h3>C</h3>')).toBeLessThan(html.indexOf('<h3>A</h3>'));
+    // The small first tile takes one cell; the large title size is for the large card only.
+    expect(fillCss()).toContain('.pg .bn .n0.tile{grid-column:auto;grid-row:auto}.pg .bn:has(.n0.tile){grid-auto-rows:auto}');
+    expect(slotCss()).toContain('.pg .bn .n0:not(.tile) h3{');
+  });
+  it("keeps a text-only feature row's title next to its line at phone width (group 11)", () => {
+    expect(fillCss()).toMatch(/@container \(max-width:760px\)\{[^@]*\.pg \.zr\.tx\{gap:8px\}/);
   });
   it('fills every row of a grid: features in 3, 2, or two over three; the bento with four; an odd number of questions', () => {
     expect([3, 4, 5, 6].map(cols)).toEqual([3, 2, 5, 3]);

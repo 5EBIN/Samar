@@ -2,7 +2,7 @@
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import { art, ART_KINDS } from '@/tools/uigen/art';
-import { choose, compose, fpKey, gates, heroFits, isRotation, macroPlans, MAX_ABOUT_FIRST, MAX_SHARED, MIN_WORDS, orderFits, sameOrder, SHAPE, shared, type Assembled } from '@/tools/uigen/compose';
+import { choose, compose, fpKey, gates, heroFits, isRotation, macroPlans, MAX_ABOUT_FIRST, MAX_SHARED, MIN_WORDS, orderFits, RUN, sharesRun, sameOrder, SHAPE, shared, type Assembled } from '@/tools/uigen/compose';
 import { ICON_NODES } from '@/tools/uigen/icon-data';
 import { BLINK_MIN, iconAnchors, iconHints, ICONS, pickIcons } from '@/tools/uigen/icons';
 import { content, exportDoc, features, featSteps, L, stepsLike, type Content } from '@/tools/uigen/gen';
@@ -360,6 +360,17 @@ describe('generator visual fixes (group 10)', () => {
       expect(g.results).toHaveLength(6);
       expect(orders.filter(o => o[0] === 'about').length, txt).toBeLessThanOrEqual(MAX_ABOUT_FIRST);
       orders.forEach((x, i) => orders.forEach((y, j) => { if (i < j) expect(isRotation(x, y), `${x.join(' ')} / ${y.join(' ')}`).toBe(false); }));
+    }
+  });
+  it('no two options in a set share a run of three middle sections in the same order (group 11)', () => {
+    expect(RUN).toBe(3);
+    expect(sharesRun(['about', 'features', 'items', 'faq'], ['quote', 'about', 'features', 'items'])).toBe(true);
+    expect(sharesRun(['about', 'features', 'items'], ['features', 'about', 'items'])).toBe(false);
+    expect(sharesRun(['a', 'b', 'c', 'd'], ['b', 'c', 'e', 'a'])).toBe(false);
+    expect(sharesRun(['a', 'b'], ['a', 'b'])).toBe(false);
+    for (const b of [CLINIC, CAFE, ...TYPE_IDS.filter(t => sampleFields(t).audience).map(t => ({ opts: { ...DEFAULTS, ...sampleFields(t) }, extra: CLINIC.extra }))]) for (const g of all(b)) {
+      const orders = g.results.map(r => r.order);
+      orders.forEach((x, i) => orders.forEach((y, j) => { if (i < j) expect(sharesRun(x, y), `${x.join(' ')} / ${y.join(' ')}`).toBe(false); }));
     }
   });
   it('the order rules give way only where a brief has too few orders, never on the clinic and café sheets', () => {

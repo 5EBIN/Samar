@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { checkInput, ToolError, type Ctx, type InFile, type ToolDef } from '../types';
 import { LANGS, type Lang } from '@/engines/tesseract';
-import { buildIndex, buildPrompt, chunkFile, chunkOcrPage, chunkText, denseIndex, hybrid, isLow, search, type Chunk, type Dense, type Hit, type Index } from './search';
+import { buildIndex, buildPrompt, chunkFile, chunkOcrPage, joinColumnBlocks, chunkText, denseIndex, hybrid, isLow, search, type Chunk, type Dense, type Hit, type Index } from './search';
 
 export const MAX_PDF_PAGES = 300;
 export const Options = z.object({
@@ -18,7 +18,9 @@ export const MIN_PAGE_TEXT = 16;
 /** Scanned pages read with OCR per search, so a large scan can't stall the tab for long. */
 export const MAX_OCR_PAGES = 50;
 
-export type Sources = { texts: [string, string][]; chunks: Chunk[]; failed: string[]; notes: string[] };
+/** pages: each OCR'd page's rendered image (PNG), by the key its passages carry, so an answer can show the region it
+ *  was read from beside it. */
+export type Sources = { texts: [string, string][]; chunks: Chunk[]; failed: string[]; notes: string[]; pages: Map<string, Uint8Array> };
 const pageList = (ns: number[]) => ns.length === 1 ? `Page ${ns[0]}` : `Pages ${ns.slice(0, -1).join(', ')} and ${ns.at(-1)}`;
 
 /**
@@ -28,7 +30,7 @@ const pageList = (ns: number[]) => ns.length === 1 ? `Page ${ns[0]}` : `Pages ${
  * Unreadable files are listed, not fatal.
  */
 export async function readSources(ctx: Ctx, files: InFile[], ocrLangs: Lang[] = ['eng'], onProgress?: (p: number) => void): Promise<Sources> {
-  const texts: [string, string][] = [], chunks: Chunk[] = [], failed: string[] = [], notes: string[] = [];
+  const texts: [string, string][] = [], chunks: Chunk[] = [], failed: string[] = [], notes: string[] = [], pageImgs = new Map<string, Uint8Array>();
   for (const f of files) {
     try {
       if (f.name.toLowerCase().endsWith('.pdf') || f.type === 'application/pdf') {
@@ -43,8 +45,13 @@ export async function readSources(ctx: Ctx, files: InFile[], ocrLangs: Lang[] = 
           if (!scanned.includes(n)) { chunks.push(...chunkText(f.name, t).map(c => ({ ...c, loc: `page ${n}, ${c.loc}` }))); continue; }
           if (!read.includes(n)) continue;
           const img = await ctx.run('pdfjs', { op: 'render', pdf: f.bytes.slice(0), scale: 2, type: 'image/png', pages: [n] });
-          const o = await ctx.run('tesseract', { op: 'recognize', image: img.pages![0]!.bytes, langs: ocrLangs, detail: true });
-          chunks.push(...chunkOcrPage(f.name, n, o.blocks ?? []));
+          // PSM 3 (automatic layout) so columns are read one after the other, not across (group 10).
+          const png = img.pages![0]!.bytes;
+          const o = await ctx.run('tesseract', { op: 'recognize', image: png, langs: ocrLangs, detail: true, psm: 3 });
+          const key = `${files.indexOf(f)}:${n}`;
+          const cs = chunkOcrPage(f.name, n, joinColumnBlocks(o.blocks ?? []), key);
+          if (cs.some(c => c.box)) pageImgs.set(key, png);
+          chunks.push(...cs);
           done.push(n);
           onProgress?.(done.length / read.length);
         }
@@ -53,7 +60,7 @@ export async function readSources(ctx: Ctx, files: InFile[], ocrLangs: Lang[] = 
       } else texts.push([f.name, new TextDecoder().decode(f.bytes)]);
     } catch { failed.push(f.name); }
   }
-  return { texts, chunks, failed, notes };
+  return { texts, chunks, failed, notes, pages: pageImgs };
 }
 
 export const chunkAll = (texts: [string, string][]): Chunk[] => texts.flatMap(([n, t]) => chunkFile(n, t));

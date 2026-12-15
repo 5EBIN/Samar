@@ -4,12 +4,20 @@
 // blink-8M alone and the hybrid, on ground-truth text vs the OCR text of the scans and of the photos.
 //   OCR_EVAL_DIR=/tmp/ocr-eval npx vitest run -c scripts/ocr-eval/vitest.config.ts
 // Writes docs/ocr-eval/retrieval.json. OCR reads are cached in $OCR_EVAL_DIR/node-ocr so a rerun is quick.
+// Group 10 part 2.5: each capture is read three ways: the site before group 10 (baseline: no page segmentation mode
+// passed, so Tesseract's PSM 6), with page segmentation mode 3 and blocks joined down each column (psm3: what the
+// question-answering tool does now with scanned PDF pages), and psm3 with our clean-up first (clean-up: what the OCR
+// tool does with images; the question-answering tool does not clean PDF pages, as the OCR tool does not by default),
+// so the same 40 questions show what each change did.
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { buildStaticModel } from '@/engines/static-embed';
+import sharp from 'sharp';
 import { closeTesseract, configureTesseract, tesseract, type Lang, type OcrBlock } from '@/engines/tesseract';
-import { buildIndex, chunkOcrPage, chunkText, denseIndex, denseRank, hybrid, search, type Chunk } from '@/tools/rag/search';
+import { ocrprep } from '@/engines/ocrprep';
+import { cleanByDefault } from '@/tools/ocr/tool';
+import { buildIndex, chunkOcrPage, chunkText, joinColumnBlocks, denseIndex, denseRank, hybrid, search, type Chunk } from '@/tools/rag/search';
 import { patchedNodeWorker } from '../tesseract-patch.mjs';
 
 const DIR = process.env.OCR_EVAL_DIR ?? '/tmp/ocr-eval';
@@ -33,11 +41,20 @@ const fold = (t: string) => t.normalize('NFKC').toLowerCase().replace(/\u0640/g,
 const exact = (c: Chunk, q: Q) => c.src === q.page && fold(c.text).includes(fold(q.a));
 const holds = (c: Chunk, q: Q) => { if (c.src !== q.page) return false; const s = grams(q.sentence), t = grams(c.text); let n = 0; for (const g of s) if (t.has(g)) n++; return n / s.size >= 0.6; };
 
-async function ocrBlocks(file: string, lang: Lang): Promise<{ blocks: OcrBlock[]; ms: number }> {
-  const cache = path.join(DIR, 'node-ocr', path.basename(file) + '.json');
+type Mode = 'baseline' | 'psm3' | 'site';
+const MODES: Mode[] = ['baseline', 'psm3', 'site'];
+async function ocrBlocks(file: string, lang: Lang, mode: Mode, kind: 'scan' | 'photo'): Promise<{ blocks: OcrBlock[]; ms: number }> {
+  const cache = path.join(DIR, 'node-ocr', `${path.basename(file)}${mode === 'baseline' ? '' : `.${mode}`}.json`);
   if (fs.existsSync(cache)) return JSON.parse(fs.readFileSync(cache, 'utf8'));
   const t0 = performance.now();
-  const r = await tesseract.run({ op: 'recognize', image: new Uint8Array(fs.readFileSync(file)), langs: [lang], detail: true }, {});
+  let image: Uint8Array = new Uint8Array(fs.readFileSync(file)), clean = false;
+  if (mode === 'site' && cleanByDefault('auto', false, [lang])) {
+    // An image (not a PDF page): the OCR tool cleans it up first by default; both captures arrive as images here.
+    const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    image = (await ocrprep.run({ op: 'prepare', rgba: new Uint8Array(data), w: info.width, h: info.height, photo: kind === 'photo' }, {}, new AbortController().signal, () => {})).pgm;
+    clean = true;
+  }
+  const r = await tesseract.run({ op: 'recognize', image, langs: [lang], detail: true, ...(mode === 'baseline' ? { psm: 6 as const } : { psm: 3 as const, rotate: !clean }) }, {});
   const out = { blocks: r.blocks ?? [], ms: Math.round(performance.now() - t0) };
   fs.mkdirSync(path.dirname(cache), { recursive: true });
   fs.writeFileSync(cache, JSON.stringify(out));
@@ -45,15 +62,21 @@ async function ocrBlocks(file: string, lang: Lang): Promise<{ blocks: OcrBlock[]
 }
 
 it.skipIf(!man)('recall@5 on ground truth vs OCR text', async () => {
-  const versions: Record<string, Chunk[]> = { truth: [], scan: [], photo: [] };
-  const lowShare: Record<string, [number, number]> = { scan: [0, 0], photo: [0, 0] };
+  const versions: Record<string, Chunk[]> = { truth: [] };
+  const lowShare: Record<string, [number, number]> = {};
   for (const p of man!.pages) {
     versions.truth!.push(...chunkText(p.id, fs.readFileSync(path.join(DIR, p.gt), 'utf8')));
-    for (const kind of ['scan', 'photo'] as const) {
-      const { blocks } = await ocrBlocks(path.join(DIR, p[kind]), p.lang);
-      const cs = chunkOcrPage(p.id, 1, blocks).map(c => ({ ...c, src: p.id }));
-      versions[kind]!.push(...cs);
-      lowShare[kind]![0] += cs.filter(c => (c.conf ?? 100) < 70).length; lowShare[kind]![1] += cs.length;
+    for (const kind of ['scan', 'photo'] as const) for (const mode of MODES) {
+      const { blocks } = await ocrBlocks(path.join(DIR, p[kind]), p.lang, mode, kind);
+      // The site joins Tesseract's blocks down each column before chunking (tools/rag/tool.ts); PSM 6 makes one block per
+      // page region already. "unjoined" keeps the PSM 3 blocks as Tesseract gave them, as first measured.
+      const ways: [string, typeof blocks][] = mode === 'baseline' ? [[mode, blocks]] : [[mode, joinColumnBlocks(blocks)], [`${mode} unjoined`, blocks]];
+      for (const [name, bs] of ways) {
+        const cs = chunkOcrPage(p.id, 1, bs).map(c => ({ ...c, src: p.id }));
+        const v = `${kind} ${name.replace('site', 'clean-up')}`;
+        (versions[v] ??= []).push(...cs);
+        const ls = (lowShare[v] ??= [0, 0]); ls[0] += cs.filter(c => (c.conf ?? 100) < 70).length; ls[1] += cs.length;
+      }
     }
   }
   const result: Record<string, Record<string, Record<string, number>>> = {};

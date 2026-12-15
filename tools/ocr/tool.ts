@@ -1,9 +1,15 @@
 // OCR: image or scanned PDF to text (HANDOFF §15). Tesseract runs in its own worker; nothing leaves the device.
 // A page whose first read is poor is tried again turned a quarter, three quarters and half way round, so a page
 // scanned sideways or upside down still reads; the best read by Tesseract's confidence wins.
+// Since group 10 (Sebin, 12-14): Tesseract finds columns and blocks itself (page segmentation mode 3, was its
+// single-block default), photos are cleaned up first (engines/ocrprep: straightened, small text enlarged, contrast
+// evened, cropped to the text), and tables are kept as rows with tab-separated cells and flagged, because a table's
+// rows can be lost while Tesseract's confidence stays high. Measurements: docs/ocr-eval/compare.md.
 import { z } from 'zod';
 import { baseName } from '@/core/format';
-import { LANGS } from '@/engines/tesseract';
+import { LANGS, type OcrLine } from '@/engines/tesseract';
+import type { PrepInfo } from '@/engines/ocrprep/prep';
+import { pageText, wordHeight } from './layout';
 import { checkInput, ToolError, type ToolDef } from '../types';
 
 export const LANG_NAMES: Record<(typeof LANGS)[number], string> = { eng: 'English', ara: 'Arabic', hin: 'Hindi' };
@@ -19,18 +25,30 @@ export const CHECK_BELOW = 70;
 export const Options = z.object({
   langs: z.array(z.enum(LANGS)).min(1).max(LANGS.length).refine(a => new Set(a).size === a.length, 'Each language once.'),
   maxPages: z.number().int().min(1).max(MAX_PAGES),
+  /** Clean the page up before reading: auto does it for photos and other images, not for PDF pages (rendered clean). */
+  cleanup: z.enum(['auto', 'on', 'off']),
 }).strict();
 export type Options = z.infer<typeof Options>;
-export const DEFAULTS: Options = { langs: ['eng'], maxPages: 20 };
+export const DEFAULTS: Options = { langs: ['eng'], maxPages: 20, cleanup: 'auto' };
+
+/** Whether a page is cleaned up before reading. auto: images yes, PDF pages no (rendered clean); see the clean-up
+ *  measurements in docs/ocr-eval/compare.md. */
+export function cleanByDefault(cleanup: Options['cleanup'], pdf: boolean, _langs: Options['langs']): boolean {
+  return cleanup === 'on' || (cleanup === 'auto' && !pdf);
+}
+/** Shown when a page holds a table (Sebin, 12-14). */
+export const TABLE_NOTE = 'This page has a table; rows may be lost.';
 
 export const wordCount = (s: string) => (s.match(/\S+/g) ?? []).length;
 const isPdf = (f: { name: string; type: string }) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
 
-export type PageRead = { text: string; confidence: number; turn: 0 | 1 | 2 | 3 };
+/** lines: the words with their boxes, in the image Tesseract read; prep: how that image was made from the page
+ * (absent when the page was read as given), to map a box back onto the page. */
+export type PageRead = { text: string; confidence: number; turn: 0 | 1 | 2 | 3; table: boolean; lines: OcrLine[]; prep?: PrepInfo };
 
 export const ocr: ToolDef<Options> = {
   id: 'ocr',
-  engines: ['tesseract', 'canvas', 'pdfjs'],
+  engines: ['tesseract', 'canvas', 'pdfjs', 'ocrprep'],
   accepts: ['image/', 'application/pdf', '.pdf'],
   limits: { maxBytes: 200 * 1048576, maxFiles: 1, maxPages: MAX_PAGES },
   optionsSchema: Options,
@@ -40,7 +58,8 @@ export const ocr: ToolDef<Options> = {
     const f = files[0];
     if (!f) throw new ToolError('Add an image or a scanned PDF.');
     let images: Uint8Array[], total = 1;
-    if (isPdf(f)) {
+    const pdf = isPdf(f), clean = cleanByDefault(o.cleanup, pdf, o.langs);
+    if (pdf) {
       const r = await ctx.run('pdfjs', { op: 'render', pdf: f.bytes, scale: 2, type: 'image/png', maxPages: o.maxPages });
       images = (r.pages ?? []).map(p => p.bytes);
       total = r.numPages;
@@ -52,7 +71,7 @@ export const ocr: ToolDef<Options> = {
     const reads: PageRead[] = [];
     for (let i = 0; i < images.length; i++) {
       const step = (p: number) => onProgress?.((i + p) / images.length);
-      reads.push(await readPage(ctx, images[i]!, o.langs, step));
+      reads.push(await readPage(ctx, images[i]!, o.langs, step, { clean, photo: !pdf }));
       step(1);
     }
     const pages = reads.length, text = reads.map(r => r.text);
@@ -61,7 +80,8 @@ export const ocr: ToolDef<Options> = {
     const words = wordCount(text.join('\n'));
     const confidence = found.length ? Math.round(found.reduce((s, r) => s + r.confidence, 0) / found.length) : 0;
     const turned = reads.filter(r => r.turn).length;
-    const stats = { pages, words, confidence, turned };
+    const tables = reads.map((r, i) => r.table ? i + 1 : 0).filter(Boolean);
+    const stats = { pages, words, confidence, turned, tables: tables.length };
     if (!words) {
       return { files: [], kind: 'warn', stats,
         message: `No text found${pages > 1 ? ` on ${pages} pages` : ''}. Try a sharper photo, or check the language.` };
@@ -71,20 +91,39 @@ export const ocr: ToolDef<Options> = {
     if (total > pages) parts.push(`Only the first ${pages} of ${total} pages were read.`);
     const check = confidence < CHECK_BELOW;
     if (check) parts.push('Some of it may be wrong because the image is blurry, small or faint, so check it before you use it.');
+    if (tables.length) parts.push(pages > 1 ? `${tables.length === 1 ? 'Page' : 'Pages'} ${tables.join(', ')} ${tables.length === 1 ? 'has a table' : 'have tables'}; rows may be lost, so check them. Rows are kept as lines with cells separated by tabs.` : `${TABLE_NOTE} Rows are kept as lines with cells separated by tabs.`);
     return {
       files: [{ name: `${baseName(f.name)}-text.txt`, type: 'text/plain', bytes: new TextEncoder().encode(all + '\n') }],
-      message: parts.join(' '), kind: check || total > pages ? 'warn' : 'ok', stats,
+      message: parts.join(' '), kind: check || tables.length || total > pages ? 'warn' : 'ok', stats,
     };
   },
 };
 
+type Ctx = Parameters<ToolDef<Options>['pipeline']>[0];
+/** clean: run the clean-up first; photo: also smooth pixel noise (camera pictures, not rendered PDF pages). */
+export type ReadHow = { clean: boolean; photo: boolean };
+
+/** One read of one image as it stands: cleaned up first when asked, then Tesseract in page segmentation mode 3. */
+async function readOnce(ctx: Ctx, png: Uint8Array, langs: Options['langs'], how: ReadHow, onProgress?: (p: number) => void): Promise<Omit<PageRead, 'turn'>> {
+  let image = png, prep: PrepInfo | undefined;
+  if (how.clean) {
+    const px = await ctx.run('canvas', { op: 'pixels', image: png.slice().buffer, maxSide: 4096 });
+    const r = await ctx.run('ocrprep', { op: 'prepare', rgba: px.bytes!, w: px.width, h: px.height, photo: how.photo });
+    image = r.pgm; prep = r.info;
+  }
+  const r = await ctx.run('tesseract', { op: 'recognize', image, langs, psm: 3, rotate: !prep, layout: true }, onProgress);
+  const lines = r.lines ?? [];
+  const t = pageText(lines, prep?.table ?? null, prep?.letter ?? wordHeight(lines));
+  return { text: t.text || r.text, confidence: r.confidence, table: t.table, lines, ...(prep ? { prep } : {}) };
+}
+
 /** Reads one page; a poor first read is tried again turned, and the most confident read is kept. */
-export async function readPage(ctx: Parameters<ToolDef<Options>['pipeline']>[0], png: Uint8Array, langs: Options['langs'], onProgress?: (p: number) => void): Promise<PageRead> {
-  let best: PageRead = { ...(await ctx.run('tesseract', { op: 'recognize', image: png, langs }, p => onProgress?.(p * 0.97))), turn: 0 };
+export async function readPage(ctx: Ctx, png: Uint8Array, langs: Options['langs'], onProgress?: (p: number) => void, how: ReadHow = { clean: false, photo: false }): Promise<PageRead> {
+  let best: PageRead = { ...(await readOnce(ctx, png, langs, how, p => onProgress?.(p * 0.97))), turn: 0 };
   if (best.confidence >= RETRY_BELOW) return best;
   for (const turn of [1, 3, 2] as const) {
     const r = await ctx.run('canvas', { op: 'encode', image: png.slice().buffer, type: 'image/png', turn });
-    const read = await ctx.run('tesseract', { op: 'recognize', image: r.bytes!, langs });
+    const read = await readOnce(ctx, r.bytes!, langs, how);
     if (read.text && read.confidence > best.confidence) best = { ...read, turn };
     if (best.confidence >= GOOD) break;
   }

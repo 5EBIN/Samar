@@ -54,7 +54,7 @@ export default function ImageConverter({ name }: { name: string }) {
               })}</tbody>
             </table>
           </div>
-          <p className="note m0">JPEG has no transparency, so transparent areas become white. PNG is lossless and ignores the quality. AVIF appears when your browser can encode it.</p>
+          <p className="note m0">JPEG has no transparency, so transparent areas become white. PNG is lossless and ignores the quality; it is repacked to be as small as it can be. AVIF is made for images up to 4 megapixels when your browser cannot write it itself, because it takes long.</p>
           <Msg m={msg} />
         </div>
       </div>

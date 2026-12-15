@@ -7,3 +7,8 @@ declare module '*/tesseract.js/7.0.0/tesseract.esm.min.js' {
   const tesseract: typeof import('tesseract.js');
   export default tesseract;
 }
+// jSquash glue served from /vendor (engines/jsquash): Emscripten factories and OxiPNG's wasm-bindgen module.
+declare module '/vendor/@jsquash/*' {
+  const value: unknown;
+  export default value;
+}

@@ -19,6 +19,21 @@ import { chunkAll, embedChunks, find, rag, readSources } from './tool';
 
 const MODEL_MB = 31;
 
+/** A PNG's size from its header (IHDR width and height). */
+const pngSize = (b: Uint8Array) => { const v = new DataView(b.buffer, b.byteOffset, b.byteLength); return { w: v.getUint32(16), h: v.getUint32(20) }; };
+
+/** The part of a scanned page a passage was read from, beside the passage, so digits can be checked against the
+ *  page itself (group 10). The page image stays a blob URL in this tab; the crop is an SVG view box onto it. */
+function PageCrop({ url, size, box }: { url: string; size: { w: number; h: number }; box: [number, number, number, number] }) {
+  const pad = 12, x = Math.max(0, box[0] - pad), y = Math.max(0, box[1] - pad);
+  const w = Math.min(size.w - x, box[2] + 2 * pad), h = Math.min(size.h - y, box[3] + 2 * pad);
+  return (
+    <svg className="ocrcrop mt8" role="img" aria-label="The part of the page this passage was read from" viewBox={`${x} ${y} ${w} ${h}`} width={Math.round(w / 2)} height={Math.round(h / 2)}>
+      <image href={url} width={size.w} height={size.h} />
+    </svg>
+  );
+}
+
 /** The sample index and its first results, built while rendering, so the server sends the page as it looks once
  * started and nothing moves (vitals gate, 12-14). Keyword search only, as on a first visit. */
 function sampleStart() {
@@ -43,6 +58,8 @@ export default function SearchYourFiles({ name }: { name: string }) {
   const [progress, setProgress] = useState(0);
   const [msg, setMsg] = useState<MsgState>(null);
   const seq = useRef(0);
+  const [pages, setPages] = useState<Map<string, { url: string; size: { w: number; h: number } }>>(new Map());
+  useEffect(() => () => { for (const p of pages.values()) URL.revokeObjectURL(p.url); }, [pages]);
 
   const prompt = hits ? buildPrompt(q.trim(), hits) : '';
 
@@ -81,8 +98,9 @@ export default function SearchYourFiles({ name }: { name: string }) {
     try { checkInput(rag, files.map(f => ({ name: f.name, type: f.type, size: f.size, bytes: new ArrayBuffer(0) }))); }
     catch (e) { setMsg({ kind: 'err', text: errorText(e) }); return; }
     setBusy('Reading files…'); setProgress(0);
-    const { texts, chunks, failed, notes } = await readSources(browserCtx, await readFiles(files), [ocrLang], p => { setBusy('Reading scanned pages with OCR…'); setProgress(p); });
+    const { texts, chunks, failed, notes, pages: imgs } = await readSources(browserCtx, await readFiles(files), [ocrLang], p => { setBusy('Reading scanned pages with OCR…'); setProgress(p); });
     setBusy(''); setProgress(0);
+    setPages(new Map([...imgs].map(([key, png]) => [key, { url: URL.createObjectURL(new Blob([png as BlobPart], { type: 'image/png' })), size: pngSize(png) }])));
     const said = [...notes, ...(failed.length ? [`Could not read ${failed.join(', ')}.`] : [])];
     if (said.length) setMsg({ kind: failed.length ? 'warn' : 'ok', text: said.join(' ') });
     const names = [...new Set([...texts.map(([n]) => n), ...chunks.map(c => c.src)])];
@@ -119,6 +137,7 @@ export default function SearchYourFiles({ name }: { name: string }) {
               <div className="fl hit" key={i}>
                 <div className="spread"><b>[{i + 1}] {h.src} · {h.loc}</b><span className="row g6">{isLow(h) ? <span className="tag warn" title={`Read with OCR at ${h.conf}% confidence: check the words before you rely on them.`}>low confidence</span> : null}<span className="tag">{h.via === 'keywords' && !dense ? `score ${h.score.toFixed(2)}` : h.via === 'both' ? 'words + meaning' : h.via === 'meaning' ? 'meaning' : 'words'}</span></span></div>
                 <p className="sub pre mt8">{markParts(h.text.length > 600 ? h.text.slice(0, 600) + '…' : h.text, h.terms).map((p, j) => p.hit ? <mark key={j}>{p.text}</mark> : p.text)}</p>
+                {h.page && h.box && pages.get(h.page) ? <PageCrop {...pages.get(h.page)!} box={h.box} /> : null}
               </div>
             ))}
           </> : <Msg m={{ kind: 'warn', text: dense ? 'No passage matches that question. Try other words.' : 'No passage shares a word with that question. Try other words, or turn on meaning-based search to catch synonyms.' }} />}

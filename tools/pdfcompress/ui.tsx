@@ -17,9 +17,8 @@ type Out = { bytes: Uint8Array; saved: number; name: string; kept: boolean };
 
 export default function CompressPdf({ name }: { name: string }) {
   const [file, setFile] = useState<File | null>(null);
-  const [mode, setMode] = useState<'lossless' | 'strong'>('lossless');
-  const [quality, setQuality] = useState(60);
-  const [scale, setScale] = useState<1 | 1.5 | 2>(1.5);
+  const [mode, setMode] = useState<'lossless' | 'balanced' | 'strong'>('balanced');
+  const [quality, setQuality] = useState(70);
   const [out, setOut] = useState<Out | null>(null);
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<MsgState>(null);
@@ -31,7 +30,7 @@ export default function CompressPdf({ name }: { name: string }) {
     if (!file) return;
     setBusy('Compressing…'); setMsg(null);
     try {
-      const r = await runTool(pdfcompress, [file], mode === 'lossless' ? { mode } : { mode, quality, scale }, p => setBusy(`Compressing… ${Math.round(p * 100)}%`));
+      const r = await runTool(pdfcompress, [file], mode === 'lossless' ? { mode } : { mode, quality }, p => setBusy(`Compressing… ${Math.round(p * 100)}%`));
       setOut({ bytes: r.files[0]!.bytes, saved: r.stats!.saved!, name: r.files[0]!.name, kept: r.files[0]!.name === file.name });
       setMsg({ kind: r.kind ?? 'ok', text: r.message });
     } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
@@ -51,7 +50,7 @@ export default function CompressPdf({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub="Two modes: lossless cleanup keeps text selectable; strong re-renders each page as an image for the smallest file." />
+      <ToolHead name={name} sub="Shrinks the photos and scans inside a PDF to 150 dpi (Strong: 100 dpi). Text, fonts and drawings stay as they are, so text stays selectable." />
       <div className="work">
         <div className="card">
           <Dropzone accept=".pdf,application/pdf" title={file ? file.name : 'Drop a PDF here'} hint={file ? `${kb(file.size)} · drop another to replace` : 'or tap to choose'} onFiles={fs => load(fs[0]!)} />
@@ -63,15 +62,12 @@ export default function CompressPdf({ name }: { name: string }) {
           <div className="mt8"><Bar percent={out?.saved ?? 0} label="Size saved" /></div>
         </div>
         <div className="card stack">
-          <div><label>Mode</label><Seg label="Mode" value={mode} onChange={setMode} options={[['lossless', 'Lossless'], ['strong', 'Strong']]} /></div>
-          {mode === 'strong' && (
+          <div><label>Mode</label><Seg label="Mode" value={mode} onChange={setMode} options={[['lossless', 'Lossless'], ['balanced', 'Balanced'], ['strong', 'Strong']]} /></div>
+          <p className="hint">{mode === 'lossless' ? 'Repacks the file without touching any image.' : `Images bigger than ${mode === 'strong' ? 100 : 150} dpi at the size they are printed are scaled down and saved as JPEG. Logos and charts with few colours are left alone.`}</p>
+          {mode !== 'lossless' && (
             <div>
               <label htmlFor="cq">Image quality {quality}%</label>
               <input type="range" id="cq" min={25} max={90} value={quality} onChange={e => setQuality(+e.target.value)} />
-              <label htmlFor="cdpi" className="mt8">Resolution</label>
-              <select id="cdpi" className="field" value={scale} onChange={e => setScale(+e.target.value as 1 | 1.5 | 2)}>
-                <option value={1}>Screen (72 dpi)</option><option value={1.5}>Readable (110 dpi)</option><option value={2}>Print (144 dpi)</option>
-              </select>
             </div>
           )}
           <button className="btn p wide" disabled={!file || !!busy} onClick={go}>{busy.startsWith('Compressing') ? busy : 'Compress'}</button>
@@ -80,7 +76,7 @@ export default function CompressPdf({ name }: { name: string }) {
           <Msg m={msg} />
         </div>
       </div>
-      <p className="note">Strong mode turns pages into images, so text is no longer selectable; use Lossless for documents you need to search or edit.</p>
+      <p className="note">Every mode keeps text selectable and searchable. If the result is not smaller, you get your original file back.</p>
     </div>
   );
 }

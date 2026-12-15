@@ -11,7 +11,7 @@ import { errorText, runTool } from '@/core/run';
 import { copyText, saveFile } from '@/core/save';
 import { LANGS, type Lang } from '@/engines/tesseract';
 import routes from '@/manifest/routes.json';
-import { DEFAULTS, LANG_NAMES, ocr } from './tool';
+import { DEFAULTS, LANG_NAMES, ocr, type Options } from './tool';
 
 type Out = { text: string; pages: number; words: number; confidence: number };
 
@@ -19,16 +19,17 @@ export default function Ocr({ name }: { name: string }) {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [langs, setLangs] = useState<Lang[]>(DEFAULTS.langs);
+  const [cleanup, setCleanup] = useState<Options['cleanup']>(DEFAULTS.cleanup);
   const [out, setOut] = useState<Out | null>(null);
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<MsgState>(null);
   const run = useRef(0);
 
-  const read = async (f: File, ls: Lang[]) => {
+  const read = async (f: File, ls: Lang[], cl: Options['cleanup'] = cleanup) => {
     const id = ++run.current;
     setFile(f); setOut(null); setMsg(null); setBusy('Reading…');
     try {
-      const r = await runTool(ocr, [f], { ...DEFAULTS, langs: ls }, p => { if (id === run.current) setBusy(`Reading… ${Math.round(p * 100)}%`); });
+      const r = await runTool(ocr, [f], { ...DEFAULTS, langs: ls, cleanup: cl }, p => { if (id === run.current) setBusy(`Reading… ${Math.round(p * 100)}%`); });
       if (id !== run.current) return;
       const s = r.stats!;
       setOut({ text: r.files[0] ? new TextDecoder().decode(r.files[0].bytes).trimEnd() : '', pages: s.pages!, words: s.words!, confidence: s.confidence! });
@@ -55,7 +56,7 @@ export default function Ocr({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub="Photos of pages, screenshots and scanned PDFs become text you can copy. The reading happens in this tab, and nothing is uploaded." />
+      <ToolHead name={name} sub="Photos of pages, screenshots and scanned PDFs become text you can copy. Columns are read in order and tables keep their rows. The reading happens in this tab, and nothing is uploaded." />
       <div className="work">
         <div className="card">
           <div className="spread">
@@ -76,6 +77,13 @@ export default function Ocr({ name }: { name: string }) {
               {LANGS.map(l => <button key={l} type="button" className={langs.includes(l) ? 'chip on' : 'chip'} aria-pressed={langs.includes(l)} onClick={() => toggle(l)}>{LANG_NAMES[l]}</button>)}
             </div>
           </div>
+          <div><label htmlFor="ocl">Clean up before reading</label>
+            <select id="ocl" className="field" value={cleanup} onChange={e => setCleanup(e.target.value as Options['cleanup'])}>
+              <option value="auto">Photos and images (not PDF pages)</option>
+              <option value="on">Always</option>
+              <option value="off">Never</option>
+            </select>
+          </div>
           {changed && <button className="btn wide" onClick={() => file && void read(file, langs)}>Read again</button>}
           <div className="stats">
             <div className="stat"><span>Pages</span><b>{out ? out.pages : '–'}</b></div>
@@ -85,7 +93,7 @@ export default function Ocr({ name }: { name: string }) {
           <button className="btn wide" disabled={!!busy} onClick={sample}>{busy === 'Making sample…' ? busy : 'Try a sample screenshot'}</button>
           <Msg m={msg} />
           <div className="note mt8">
-            <p className="m0">Works best on clear printed text. Multi-column pages may come out in the wrong order; tables come out as plain text.</p>
+            <p className="m0">Works best on clear printed text. Columns are found and read one after the other. Photos are straightened, enlarged and evenly lit before reading. Tables come out one row per line, cells split by tabs, and a page with a table is flagged, because rows can still be lost.</p>
             <ul className="ocrtips">
               <li>Crop to the text.</li>
               <li>Photograph the page flat, in good light.</li>

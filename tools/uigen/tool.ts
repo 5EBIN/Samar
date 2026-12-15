@@ -1,3 +1,6 @@
+// STANDING RULE (Sebin, 2026-12-15): no model, blink or any other, ever scores, ranks or compares layouts or design
+// candidates. Models only read text (brief matching, icons, content routing, section-type matching). Layout choice
+// stays with hand-written rules, the energy score, fingerprint diversity and the gates.
 import { z } from 'zod';
 import { parseCsv } from '@/lib/csv';
 import { checkInput, ToolError, type ToolDef } from '../types';
@@ -114,7 +117,9 @@ export function wildFor(type: TypeId, fk: FamilyKey, avoid?: ReadonlySet<string>
   return list.find(f => !shown.has(f)) ?? list[0] ?? null;
 }
 /** The session's shown fingerprints plus these results', for the next More options. */
-export const seenWith = (seen: ReadonlySet<string>, g: Generated) => new Set([...seen, ...g.results.map(r => fpKey(r.fp))]);
+/** The session's shown pages: each fingerprint key, and (group 11) an `order:` entry with its section order, so More
+ * options can keep its new pages apart from the shown ones on all seven axes. */
+export const seenWith = (seen: ReadonlySet<string>, g: Generated) => new Set([...seen, ...g.results.flatMap(r => [fpKey(r.fp), `order:${fpKey(r.fp)}#${r.order.join('>')}`])]);
 
 /** Tone words to families. */
 export const TONE_FAMILY: Record<Exclude<Tone, 'auto'>, FamilyKey> = { playful: 'playful', bold: 'bold', elegant: 'elegant-dark', calm: 'boutique', friendly: 'organic', professional: 'minimal' };

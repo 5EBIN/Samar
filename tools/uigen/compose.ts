@@ -1,3 +1,6 @@
+// STANDING RULE (Sebin, 2026-12-15): no model, blink or any other, ever scores, ranks or compares layouts or design
+// candidates. Models only read text (brief matching, icons, content routing, section-type matching). Layout choice
+// stays with hand-written rules, the energy score, fingerprint diversity and the gates.
 // Composer (Sebin, 2026-12-13, group 7). Picks six fingerprints (shape, surface, hero, grid, type pair, colour
 // scheme) that differ from each other, then assembles each page by rules: the business type's recipe and order
 // rules, the shape's lead sections, and the anti-pattern gates. Candidates are compared only with each other (patent
@@ -204,8 +207,26 @@ export function macroPlans(order: readonly Part[], av: Set<Slot>, rec?: Recipe):
   return out;
 }
 
+/** Plans that fit a set's order rules: the given ones that fit, else each with one section moved, else two. Moves keep
+ * the recipe's order rules and reviews before pricing. Ordered as given, so the shape's own order stays first. */
+function fitting(plans: Slot[][], set: readonly (readonly Part[])[], rec?: Recipe): Slot[][] {
+  const ok = (pl: Slot[]) => (!rec || keepsOrder(rec, pl)) && !(pl.includes('price') && pl.indexOf('quote') > pl.indexOf('price')) && orderFits(set, pl as Part[]);
+  const moves = (pl: Slot[]) => { const out: Slot[][] = []; for (let i = 0; i < pl.length; i++) for (let j = 0; j < pl.length; j++) if (i !== j && j !== i + 1) { const q = [...pl]; const [x] = q.splice(i, 1); q.splice(j > i ? j - 1 : j, 0, x!); out.push(q); } return out; };
+  let level = plans;
+  for (let depth = 0; depth < 3; depth++) {
+    const seen = new Set<string>(), out: Slot[][] = [];
+    for (const pl of level) { const k = pl.join(); if (!seen.has(k) && ok(pl)) { seen.add(k); out.push(pl); } }
+    if (out.length) return out;
+    if (depth === 2) break;
+    const next: Slot[][] = [], nk = new Set<string>();
+    for (const pl of level) for (const q of moves(pl)) { const k = q.join(); if (!nk.has(k)) { nk.add(k); next.push(q); } }
+    level = next.slice(0, 4000);
+  }
+  return [];
+}
+
 /** Middle sections, cta and nav for one fingerprint, or null when no arrangement passes the gates. */
-export function arrange(fp: Fingerprint, c: Content, seed: number): { plan: Slot[]; picks: [Kind, string][]; cta: string; a: Assembled } | null {
+export function arrange(fp: Fingerprint, c: Content, seed: number, set: readonly (readonly Part[])[] = []): { plan: Slot[]; picks: [Kind, string][]; cta: string; a: Assembled } | null {
   const m = MACROS[fp.macro], c2 = rest(c, fp.hero), rec = c.type ? RECIPES[c.type] : undefined;
   const av = available(c2), took = TAKES[fp.hero];
   const met = (k: Part) => av.has(k) || took === k;
@@ -215,8 +236,12 @@ export function arrange(fp: Fingerprint, c: Content, seed: number): { plan: Slot
   if (fp.macro === 'schedule' && !c.hours.length) return null;
   const r = rng(`${seed}|${fpKey(fp)}|plan`);
   // The shape's own order first, with optional sections dropped or two neighbours swapped only where the gates need it.
-  const own = macroPlans(m.order, av, rec), base = own[0] ?? [];
+  // With other pages of the set given (group 11), only orders that fit the set's order rules (orderFits) are tried:
+  // the shape's own plans first, then each with one section moved, then two, the least moved scoring best.
+  const own0 = macroPlans(m.order, av, rec), base = own0[0] ?? [];
+  const own = set.length ? fitting(own0, set, rec) : own0;
   const dist = (pl: Slot[]) => { let d = 0; for (let i = 0; i < pl.length; i++) for (let j = i + 1; j < pl.length; j++) if (base.indexOf(pl[i]!) > base.indexOf(pl[j]!)) d++; return d; };
+  if (set.length && own0.length && !own.length) return null;
   const scored = [...own.map(pl => ({ pl, s: 20 + pl.length * 1.2 - dist(pl) * 2 + r() * 0.3 })),
     ...(own.length ? [] : (plans(av, rec).length ? plans(av, rec) : plans(av)).map(pl => ({ pl, s: pl.length * 0.6 + r() * 0.8 })))]
     .filter(x => x.pl.length >= m.min).sort((x, y) => y.s - x.s);
@@ -312,9 +337,21 @@ export const isRotation = (x: readonly string[], y: readonly string[]) => x.leng
   && x.some((_, k) => x.every((v, i) => v === y[(i + k) % y.length]));
 /** At most this many of a set open with About right after the hero (Sebin, 12-14, group 10). */
 export const MAX_ABOUT_FIRST = 2;
-/** Whether a page may join a set by the order rules: no order a rotation of another's, About first in at most two. */
+/** Length of a run of middle sections two pages of a set may not share (Sebin, 12-15, group 11): about → features →
+ * items in two options reads as the same page however the rest is ordered. */
+export const RUN = 3;
+/** Whether two section orders share a run of `len` consecutive sections in the same order. */
+export const sharesRun = (x: readonly string[], y: readonly string[], len = RUN) => {
+  if (x.length < len || y.length < len) return false;
+  const runs = new Set<string>();
+  for (let i = 0; i + len <= x.length; i++) runs.add(x.slice(i, i + len).join('>'));
+  for (let i = 0; i + len <= y.length; i++) if (runs.has(y.slice(i, i + len).join('>'))) return true;
+  return false;
+};
+/** Whether a page may join a set by the order rules: no order a rotation of another's, no shared run of three middle
+ * sections, About first in at most two. */
 export const orderFits = (set: readonly (readonly Part[])[], ord: readonly Part[]) =>
-  !set.some(o => isRotation(o, ord)) && !(ord[0] === 'about' && set.filter(o => o[0] === 'about').length >= MAX_ABOUT_FIRST);
+  !set.some(o => isRotation(o, ord) || sharesRun(o, ord)) && !(ord[0] === 'about' && set.filter(o => o[0] === 'about').length >= MAX_ABOUT_FIRST);
 export function choose(c: Content, o: ChooseOpts): Pick[] {
   const rec = c.type ? RECIPES[c.type] : null, n = o.n ?? 6, r = rng(`choose|${o.seed}`);
   // The type's families, then one wildcard from outside them (Sebin, 12-14): each set of six carries it.
@@ -350,7 +387,7 @@ export function choose(c: Content, o: ChooseOpts): Pick[] {
   // Arrangements by fingerprint: the section order is known before a page is built, so a page that breaks the order
   // rules is passed over without building it.
   const arr = new Map<string, ReturnType<typeof arrange>>();
-  const arrOf = (f: Fingerprint) => { const k = fpKey(f); let a = arr.get(k); if (a === undefined) arr.set(k, a = arrange(f, c, o.seed)); return a; };
+  const arrOf = (f: Fingerprint, set: readonly (readonly Part[])[] = []) => { const k = fpKey(f) + '#' + set.map(x => x.join('>')).join(';'); let a = arr.get(k); if (a === undefined) arr.set(k, a = arrange(f, c, o.seed, set)); return a; };
   const out: Pick[] = [], bad = new Set<string>(), uses = new Map<string, number>();
   const use = (k: string) => uses.get(k) ?? 0;
   /** The last free place goes to the wildcard when no page has it yet. */
@@ -358,9 +395,16 @@ export function choose(c: Content, o: ChooseOpts): Pick[] {
   const orderOf = (b: { a: Assembled }) => b.a.middle.map(s => s.kind as Part);
   // More options: prefer pages unlike the ones already shown too, not only unlike each other (a soft rule: if the
   // brief leaves few shapes, near repeats still come rather than no pages).
-  const prev = [...(o.avoid ?? [])].map(k => k.split('|')).filter(a => a.length === FP_KEYS.length)
+  const prev = [...(o.avoid ?? [])].filter(k => !k.startsWith('order:')).map(k => k.split('|')).filter(a => a.length === FP_KEYS.length)
     .map(a => Object.fromEntries(FP_KEYS.map((k, i) => [k, a[i]])) as unknown as Fingerprint);
   const near = (f: Fingerprint) => prev.reduce((m, p0) => Math.max(m, shared(p0, f)), 0);
+  // Shown pages with their orders (seenWith's `order:` entries): a new page shares at most three of seven with each,
+  // unless no page can fill the place that way (then the order rules and this give way together).
+  const shownPages = [...(o.avoid ?? [])].filter(k => k.startsWith('order:')).map(k => {
+    const [key, ord] = k.slice(6).split('#'); const a = key!.split('|');
+    return { fp: Object.fromEntries(FP_KEYS.map((k2, i) => [k2, a[i]])) as unknown as Fingerprint, order: (ord ? ord.split('>') : []) as Part[] };
+  });
+  const apartFromShown = (f: Fingerprint, ord: readonly Part[]) => !shownPages.some(p0 => shared(p0.fp, f, p0.order, ord) > MAX_SHARED);
   // The order rules (orderFits) hold whenever another page can take the place; a thin brief has few orders to give
   // (three sections make six orders in two rotation families), so a place no page fills by the rules is filled
   // without them rather than left empty.
@@ -377,15 +421,15 @@ export function choose(c: Content, o: ChooseOpts): Pick[] {
       const v = q.s - 1.2 * Math.max(0, near(q.fp) - 2) - 2 * use('o' + opens.get(canKey(q.fp))) - 6 * use('m' + q.fp.macro) - 1.2 * use('f' + q.fp.family) - 0.9 * use('h' + q.fp.hero) - 0.4 * use('s' + q.fp.scheme) - 0.3 * use('g' + q.fp.grid);
       if (best && v <= best.v) continue;
       // The order rules, checked only for a page that would win: its order is known from the arrangement.
-      const ar = relax ? null : arrOf(q.fp);
-      if (ar && !orderFits(orders, orderOf(ar))) { skip.add(key); continue; }
+      // Its order is fitted to the set when another order of the shape can fit; a shape with none is passed over.
+      if (!relax) { const a = arrOf(q.fp, orders); if (!a || !apartFromShown(q.fp, orderOf(a))) { skip.add(key); continue; } }
       best = { fp: q.fp, v };
     }
     if (!best) { if (!relax && skip.size) { relax = true; skip.clear(); continue; } break; }
-    const ar = arrangeable(best.fp) ? arrOf(best.fp) : null, ord = ar ? orderOf(ar) : [];
+    const ar = arrangeable(best.fp) ? (relax ? arrOf(best.fp) : arrOf(best.fp, out.map(p0 => p0.order))) : null, ord = ar ? orderOf(ar) : [];
     // Seven axes: the section order counts too, so two pages share at most three of seven.
     if (!ar || out.some(p0 => shared(p0.fp, best!.fp, p0.order, ord) > MAX_SHARED)) { bad.add(fpKey(best.fp)); continue; }
-    if (!relax && !orderFits(out.map(p0 => p0.order), ord)) { skip.add(fpKey(best.fp)); continue; }
+    if (!relax && (!orderFits(out.map(p0 => p0.order), ord) || !apartFromShown(best.fp, ord))) { skip.add(fpKey(best.fp)); continue; }
     const built = compose(best.fp, c, o.seed, o.hue(out.length), o.chroma, ar);
     if (!built) { bad.add(fpKey(best.fp)); continue; }
     out.push({ fp: best.fp, ...built, order: orderOf(built) });
@@ -413,9 +457,9 @@ export function choose(c: Content, o: ChooseOpts): Pick[] {
     };
     if (!dfs(0)) continue;
     if (wild && !pick.some(f => f.family === wild)) continue;
-    const ars = pick.map(arrOf);
-    if (!ars.every(Boolean)) continue;
-    const orders = ars.map(a => orderOf(a!));
+    const ars: ReturnType<typeof arrange>[] = [], orders: Part[][] = [];
+    for (const f of pick) { const a = arrOf(f, strict ? orders : []); ars.push(a); if (!a) break; orders.push(orderOf(a)); }
+    if (!ars.every(Boolean) || ars.length < pick.length) continue;
     if (pick.some((f, i) => pick.some((g, j) => i < j && shared(f, g, orders[i], orders[j]) > MAX_SHARED))) continue;
     if (strict && orders.some((ord, i) => !orderFits(orders.slice(0, i), ord))) continue;
     const built = pick.map((f, i) => compose(f, c, o.seed, o.hue(i), o.chroma, ars[i]));

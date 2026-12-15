@@ -8,6 +8,12 @@ export default defineConfig({
       // The browser loads pdf.js from /vendor; in Node the same version comes from its Node build.
       { find: /^\/vendor\/pdfjs-dist\/6\.5\.438\/pdf\.min\.mjs$/, replacement: 'pdfjs-dist/legacy/build/pdf.mjs' },
       // Same for tesseract.js: the browser loads the patched ESM build from /vendor; Node uses the package's Node build.
+      // jSquash glue (group 10): the browser loads it from /vendor; in Node the same files come from the packages. Unit tests
+      // stand in for the encoders, so these are only resolved, never run.
+      { find: /^\/vendor\/@jsquash\/jpeg\/1\.6\.0\/(.+)$/, replacement: '@jsquash/jpeg/codec/enc/$1' },
+      { find: /^\/vendor\/@jsquash\/webp\/1\.5\.0\/(.+)$/, replacement: '@jsquash/webp/codec/enc/$1' },
+      { find: /^\/vendor\/@jsquash\/avif\/2\.1\.1\/(.+)$/, replacement: '@jsquash/avif/codec/enc/$1' },
+      { find: /^\/vendor\/@jsquash\/oxipng\/2\.3\.0\/(.+)$/, replacement: '@jsquash/oxipng/codec/pkg/$1' },
       { find: /^\/vendor\/tesseract\.js\/7\.0\.0\/tesseract\.esm\.min\.js$/, replacement: 'tesseract.js' },
     ],
   },

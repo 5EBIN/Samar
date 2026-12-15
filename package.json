@@ -24,7 +24,8 @@
     "licenses": "node scripts/license-check.mjs",
     "check:budgets": "node scripts/byte-budget.mjs out",
     "budgets:write": "node scripts/byte-budget.mjs out --write",
-    "models": "node models/fetch-models.mjs"
+    "models": "node models/fetch-models.mjs",
+    "ocr:own": "node scripts/ocr-eval/own.mjs"
   },
   "dependencies": {
     "comlink": "4.4.2",
@@ -49,6 +50,12 @@
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/space-grotesk": "5.3.0",
     "@huggingface/transformers": "4.3.2",
+    "@jsquash/avif": "2.1.1",
+    "@jsquash/jpeg": "1.6.0",
+    "@jsquash/oxipng": "2.3.0",
+    "@jsquash/png": "3.1.1",
+    "@jsquash/webp": "1.5.0",
+    "@neslinesli93/qpdf-wasm": "0.3.1",
     "@next/eslint-plugin-next": "16.5.0",
     "@playwright/test": "1.65.2",
     "@serwist/build": "9.6.0",

@@ -104,6 +104,38 @@ const gateHashes = {};
   }
 }
 
+// jSquash codecs (group 10 part 3, Apache-2.0): the Emscripten / wasm-bindgen glue is served from /vendor and loaded
+// by engines/jsquash only when its format is used; each .wasm goes under /models/v1/jsquash/ so it is fetched through
+// core/model-store (sha256 checked before every use, kept in the Cache API for offline use). Single-threaded builds only:
+// the site is not cross-origin isolated, so the threaded builds could not run.
+const jsquashAssets = {};
+{
+  const codecs = {
+    mozjpeg: ['@jsquash/jpeg', 'codec/enc/mozjpeg_enc.js', 'codec/enc/mozjpeg_enc.wasm'],
+    webp: ['@jsquash/webp', 'codec/enc/webp_enc.js', 'codec/enc/webp_enc.wasm'],
+    'webp-simd': ['@jsquash/webp', 'codec/enc/webp_enc_simd.js', 'codec/enc/webp_enc_simd.wasm'],
+    avif: ['@jsquash/avif', 'codec/enc/avif_enc.js', 'codec/enc/avif_enc.wasm'],
+    oxipng: ['@jsquash/oxipng', 'codec/pkg/squoosh_oxipng.js', 'codec/pkg/squoosh_oxipng_bg.wasm'],
+  };
+  const modelsRoot = path.join(root, 'public/models/v1/jsquash');
+  fs.rmSync(modelsRoot, { recursive: true, force: true });
+  for (const [id, [pkg, glue, wasm]] of Object.entries(codecs)) {
+    const v = ver(pkg), short = pkg.split('/')[1];
+    const g = `@jsquash/${short}/${v}/${path.basename(glue)}`, gto = path.join(outRoot, g);
+    fs.mkdirSync(path.dirname(gto), { recursive: true });
+    fs.copyFileSync(nm(`${pkg}/${glue}`), gto);
+    hashes['/vendor/' + g] = sha(fs.readFileSync(gto));
+    const lic = `@jsquash/${short}/${v}/LICENSE`;
+    fs.copyFileSync(nm(`${pkg}/LICENSE`), path.join(outRoot, lic));
+    hashes['/vendor/' + lic] = sha(fs.readFileSync(path.join(outRoot, lic)));
+    const w = `${short}-${v}/${path.basename(wasm)}`, wto = path.join(modelsRoot, w), buf = fs.readFileSync(nm(`${pkg}/${wasm}`));
+    fs.mkdirSync(path.dirname(wto), { recursive: true });
+    fs.writeFileSync(wto, buf);
+    hashes['/models/v1/jsquash/' + w] = sha(buf);
+    jsquashAssets[id] = { glue: '/vendor/' + g, wasm: { url: '/models/v1/jsquash/' + w, sha256: sha(buf), size: buf.length } };
+  }
+}
+
 const lockPath = path.join(root, 'vendor.lock.json');
 const sorted = Object.fromEntries(Object.entries(hashes).sort(([a], [b]) => a.localeCompare(b)));
 if (update || !fs.existsSync(lockPath)) {
@@ -115,4 +147,5 @@ if (update || !fs.existsSync(lockPath)) {
   if (bad.length) { console.error('vendor: files differ from vendor.lock.json:\n  ' + bad.join('\n  ')); process.exit(1); }
 }
 fs.writeFileSync(path.join(root, 'lib/vendor-assets.json'), JSON.stringify(assets, null, 2) + '\n');
+fs.writeFileSync(path.join(root, 'lib/jsquash-assets.json'), JSON.stringify(jsquashAssets, null, 2) + '\n');
 console.log(`vendor: ${Object.keys(sorted).length} files verified for ${Object.keys(ENGINES).length} engines, ${Object.keys(gateHashes).length} gate-only`);

@@ -18,11 +18,17 @@ const HASHES = lock.tesseract.files as Record<string, string>;
 export const DATA_PATH = lock.tesseract.path;
 
 /** detail: also return the page's blocks and paragraphs in Tesseract's reading order, with each word's confidence. */
-export type TesseractInput = { op: 'recognize'; image: Uint8Array; langs: Lang[]; detail?: boolean };
+/** psm: Tesseract's page segmentation mode; 3 finds columns and blocks (the site's default since group 10), 6 reads the
+ *  page as one block (Tesseract's own default, what the site used before). rotate: try the four turns first (off for a
+ *  page the clean-up already straightened). layout: also return every line's words with their boxes. */
+export type TesseractInput = { op: 'recognize'; image: Uint8Array; langs: Lang[]; detail?: boolean; psm?: 3 | 6; rotate?: boolean; layout?: boolean };
 /** One layout block; its paragraphs in order. conf holds each word's confidence, 0 to 100. */
-export type OcrBlock = { paras: { text: string; conf: number[] }[] };
+export type OcrBlock = { paras: { text: string; conf: number[]; box?: [number, number, number, number] }[] };
 /** confidence is Tesseract's mean word confidence, 0 to 100 (0 when no text was found). */
-export type TesseractOutput = { text: string; confidence: number; blocks?: OcrBlock[] };
+export type TesseractOutput = { text: string; confidence: number; blocks?: OcrBlock[]; lines?: OcrLine[] };
+/** One line of words, in Tesseract's reading order, with its block and paragraph numbers. */
+export type OcrWord = { text: string; conf: number; x0: number; y0: number; x1: number; y1: number };
+export type OcrLine = { block: number; para: number; words: OcrWord[] };
 
 export type TesseractConfig = {
   /** Script the worker starts with. In the browser, Localkit's worker entry (Trusted Types policy, then the patched worker). */
@@ -100,6 +106,8 @@ async function start(langs: Lang[]): Promise<TessWorker> {
   } finally { clearTimeout(timer); }
 }
 
+/** The page segmentation mode each worker is set to (Tesseract starts at 6). */
+const psmOf = new WeakMap<TessWorker, number>();
 /** The worker for these languages; a different set replaces the old worker. A failed start is not kept. */
 function workerFor(langs: Lang[]): Promise<TessWorker> {
   const key = langs.join('+');
@@ -118,16 +126,36 @@ export async function closeTesseract() {
   if (c) await c.worker.then(w => w.terminate(), () => {});
 }
 
-type RawWord = { text?: string; confidence?: number };
+type RawWord = { text?: string; confidence?: number; bbox?: { x0?: number; y0?: number; x1?: number; y1?: number } };
 type RawBlock = { paragraphs?: { text?: string; lines?: { words?: RawWord[] }[] }[] };
-/** Keeps only what the search needs from tesseract.js's block tree: paragraph text and word confidences. */
+/** Every line's words with their boxes, from tesseract.js's block tree. */
+export function toLines(raw: unknown): OcrLine[] {
+  if (!Array.isArray(raw)) return [];
+  const out: OcrLine[] = [];
+  (raw as RawBlock[]).forEach((b, bi) => (b.paragraphs ?? []).forEach((p, pi) => (p.lines ?? []).forEach(l => {
+    const words = (l.words ?? []).filter(w => (w.text ?? '').trim()).map(w => ({
+      text: (w.text ?? '').trim(), conf: Math.round(w.confidence ?? 0),
+      x0: w.bbox?.x0 ?? 0, y0: w.bbox?.y0 ?? 0, x1: w.bbox?.x1 ?? 0, y1: w.bbox?.y1 ?? 0,
+    }));
+    if (words.length) out.push({ block: bi, para: pi, words });
+  })));
+  return out;
+}
+/** Keeps only what the search needs from tesseract.js's block tree: paragraph text, word confidences and the
+ *  paragraph's box on the image, [x, y, w, h] (the union of its word boxes). */
 export function toBlocks(raw: unknown): OcrBlock[] {
   if (!Array.isArray(raw)) return [];
   return (raw as RawBlock[]).map(b => ({
-    paras: (b.paragraphs ?? []).map(p => ({
-      text: (p.text ?? '').replace(/\s+/g, ' ').trim(),
-      conf: (p.lines ?? []).flatMap(l => (l.words ?? []).filter(w => (w.text ?? '').trim()).map(w => Math.round(w.confidence ?? 0))),
-    })).filter(p => p.text),
+    paras: (b.paragraphs ?? []).map(p => {
+      const ws = (p.lines ?? []).flatMap(l => (l.words ?? []).filter(w => (w.text ?? '').trim()));
+      const bb = ws.map(w => w.bbox).filter((x): x is NonNullable<RawWord['bbox']> => !!x && x.x1 !== undefined);
+      const x0 = Math.min(...bb.map(x => x.x0 ?? 0)), y0 = Math.min(...bb.map(x => x.y0 ?? 0));
+      return {
+        text: (p.text ?? '').replace(/\s+/g, ' ').trim(),
+        conf: ws.map(w => Math.round(w.confidence ?? 0)),
+        ...(bb.length ? { box: [x0, y0, Math.max(...bb.map(x => x.x1 ?? 0)) - x0, Math.max(...bb.map(x => x.y1 ?? 0)) - y0] as [number, number, number, number] } : {}),
+      };
+    }).filter(p => p.text),
   })).filter(b => b.paras.length);
 }
 
@@ -150,10 +178,13 @@ export const tesseract: Engine<TesseractInput, TesseractOutput> = {
       signal?.addEventListener('abort', stop, { once: true });
     });
     try {
-      const r = await Promise.race([worker.recognize(input.image as never, { rotateAuto: true }, { text: true, blocks: !!input.detail }), aborted]);
+      const psm = input.psm === 6 ? 6 : 3;
+      if (psmOf.get(worker) !== psm) { await Promise.race([worker.setParameters({ tessedit_pageseg_mode: String(psm) as never }), aborted]); psmOf.set(worker, psm); }
+      const r = await Promise.race([worker.recognize(input.image as never, { rotateAuto: input.rotate !== false }, { text: true, blocks: !!(input.detail || input.layout) }), aborted]);
       const text = (r.data.text ?? '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
       const out: TesseractOutput = { text, confidence: text ? Math.round(r.data.confidence ?? 0) : 0 };
       if (input.detail) out.blocks = toBlocks(r.data.blocks);
+      if (input.layout) out.lines = toLines(r.data.blocks);
       return out;
     } catch (e) {
       if (e instanceof EngineError) throw e;

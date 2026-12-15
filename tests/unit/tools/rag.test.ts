@@ -4,10 +4,10 @@ import { buildStaticModel } from '@/engines/static-embed';
 import { tokRange } from '@/lib/tokens';
 import {
   bm25, buildIndex, buildPrompt, chunkCsv, chunkFile, chunkJson, chunkText, denseIndex, denseRank, htmlToText, hybrid, markParts,
-  chunkOcrPage, isLow, LOW_CONF, MIN_COS, parseCsv, RRF_K, SAMPLE, SAMPLE_QUESTION, search, stem, tokens,
+  chunkOcrPage, joinColumnBlocks, isLow, LOW_CONF, MIN_COS, parseCsv, RRF_K, SAMPLE, SAMPLE_QUESTION, search, stem, tokens,
 } from '@/tools/rag/search';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
-import { rag } from '@/tools/rag/tool';
+import { rag, readSources } from '@/tools/rag/tool';
 import type { Ctx } from '@/tools/types';
 import '../../helpers-pdfjs';
 import '../../helpers-pdfjs';
@@ -204,5 +204,44 @@ describe('scanned files (OCR pages, group 9)', () => {
     expect(t).toContain('[1] mixed.pdf, page 2 (OCR), block 1 (low confidence: read with OCR at 60%, may contain misread words)\nHeadphones can be returned within 14 days.');
     expect(t).toContain('mixed.pdf, page 1, para 1\nGift cards cannot be returned.');
     expect(r.stats).toMatchObject({ passages: 2, hits: 2, lowConfidence: 1 });
+  });
+  it('reads scanned pages with automatic layout (PSM 3) and keeps the page image for passages with a box (group 10)', async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([400, 400]); doc.addPage([400, 400]);
+    const pdf = inFile('scan.pdf', await doc.save(), 'application/pdf');
+    const seen: Record<string, unknown>[] = [];
+    const ctx = fakeCtx({
+      'pdfjs:render': i => ({ numPages: 2, pages: (i.pages as number[]).map(n => ({ n, bytes: new Uint8Array([n]), width: 1, height: 1, ptWidth: 1, ptHeight: 1 })) }),
+      // Page 1 has a box, page 2 none (an older engine): only page 1 keeps its image.
+      'tesseract:recognize': i => ({ text: 'x', confidence: 90, blocks: [{ paras: [{ ...para('Total due 412.50', 90), ...((i.image as Uint8Array)[0] === 1 ? { box: [10, 20, 30, 40] } : {}) }] }] }),
+    }, seen as unknown[]);
+    const s = await readSources(ctx, [pdf]);
+    expect(seen.filter(x => x.op === 'recognize').every(x => x.psm === 3)).toBe(true);
+    expect(s.chunks.map(c => [c.page, c.box])).toEqual([['0:1', [10, 20, 30, 40]], [undefined, undefined]]);
+    expect([...s.pages.keys()]).toEqual(['0:1']);
+    expect([...s.pages.get('0:1')!]).toEqual([1]);
+  });
+  it('a block\'s box covers all its paragraphs', () => {
+    const c = chunkOcrPage('a.pdf', 1, [{ paras: [{ ...para('one', 90), box: [10, 10, 20, 5] }, { ...para('two', 90), box: [5, 30, 10, 10] }] }], 'k');
+    expect(c[0]).toMatchObject({ page: 'k', box: [5, 10, 25, 30] });
+  });
+});
+
+describe('joinColumnBlocks (group 10)', () => {
+  const p = (text: string, box: [number, number, number, number]) => ({ text, conf: [90], box });
+  it('joins blocks down one column and keeps two columns apart', () => {
+    const left1 = { paras: [p('L1', [10, 10, 200, 40])] }, left2 = { paras: [p('L2', [12, 70, 190, 40])] };
+    const right1 = { paras: [p('R1', [300, 10, 200, 40])] }, right2 = { paras: [p('R2', [300, 70, 200, 40])] };
+    const out = joinColumnBlocks([left1, left2, right1, right2]);
+    expect(out.map(b => b.paras.map(x => x.text))).toEqual([['L1', 'L2'], ['R1', 'R2']]);
+  });
+  it('does not join a block that starts above the one before, or one without a box', () => {
+    const a = { paras: [p('A', [10, 100, 200, 40])] }, up = { paras: [p('B', [10, 20, 200, 40])] }, nobox = { paras: [{ text: 'C', conf: [90] }] };
+    expect(joinColumnBlocks([a, up, nobox]).map(b => b.paras.map(x => x.text))).toEqual([['A'], ['B'], ['C']]);
+  });
+  it('leaves its input unchanged', () => {
+    const a = { paras: [p('A', [10, 10, 200, 40])] }, b = { paras: [p('B', [10, 60, 200, 40])] };
+    joinColumnBlocks([a, b]);
+    expect(a.paras.map(x => x.text)).toEqual(['A']);
   });
 });

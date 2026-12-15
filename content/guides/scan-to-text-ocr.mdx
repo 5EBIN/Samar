@@ -5,7 +5,7 @@ description: "Read English, Arabic or Hindi text from images and scanned PDFs wi
 type: "How-to"
 pillar: "PDF"
 tool: "ocr"
-updated: "2026-12-12"
+updated: "2026-12-14"
 mins: 4
 related: ["copy-text-from-pdf","images-to-one-pdf","estimate-prompt-tokens"]
 ---
@@ -13,7 +13,7 @@ related: ["copy-text-from-pdf","images-to-one-pdf","estimate-prompt-tokens"]
 
 ## Steps
 
-<ol class="steps"><li><b>Pick the language</b> of the text.</li><li><b>Drop</b> an image or a scanned PDF.</li><li><b>Wait</b> while it reads. Pages that are sideways or upside down are turned and read again.</li><li><b>Copy</b> or <b>Save .txt</b>. Click Read again after changing the language.</li></ol>
+<ol class="steps"><li><b>Pick the language</b> of the text.</li><li><b>Drop</b> an image or a scanned PDF.</li><li><b>Wait</b> while it reads. Photos are cleaned up first, and pages that are sideways or upside down are turned and read again.</li><li><b>Copy</b> or <b>Save .txt</b>. Click Read again after changing the language.</li></ol>
 
 ## First-time download
 
@@ -24,6 +24,8 @@ related: ["copy-text-from-pdf","images-to-one-pdf","estimate-prompt-tokens"]
 ## Accuracy
 
 <p>Clear, straight, well-lit scans read best. When the engine is unsure about a page it warns you to check the text. Handwriting is not supported.</p>
+
+<ul><li><b>Columns</b> are found and read one after the other, not across the page.</li><li><b>Photos</b> are cleaned up before reading: straightened, small text enlarged, uneven light evened out, and the page cropped to its text. PDF pages are rendered clean, so they skip this unless you choose Always.</li><li><b>Tables</b> come out one row per line with the cells split by tabs. A page with a table is flagged, because rows can still be lost even when the engine is confident.</li></ul>
 
 ## Limits
 

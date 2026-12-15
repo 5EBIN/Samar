@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import lock from '@/models.lock.json';
 import { checkedData, closeTesseract, configureTesseract, langKey, tesseract, type Lang } from '@/engines/tesseract';
 import { INTEGRITY_FAILED, LOAD_FAILED } from '@/engines/types';
-import { DEFAULTS, ocr, Options, RETRY_BELOW } from '@/tools/ocr/tool';
+import { DEFAULTS, ocr, Options, RETRY_BELOW, TABLE_NOTE } from '@/tools/ocr/tool';
 import { NO_CDN, patchedNodeWorker, patchTesseract } from '../../../scripts/tesseract-patch.mjs';
 import { fakeCtx, inFile } from '../../helpers-tools';
 
@@ -63,8 +63,14 @@ const encode = (i: Record<string, unknown>) => {
   const png = new Uint8Array(i.image as ArrayBuffer), turn = Number(i.turn ?? 0);
   return { bytes: turn ? turnPng(png, turn) : png, width: 0, height: 0, type: 'image/png' };
 };
+/** The canvas engine's 'pixels' op on the grey fixtures: RGBA, never enlarged. */
+const pixels = (i: Record<string, unknown>) => {
+  const { w, h, px } = readGrey(new Uint8Array(i.image as ArrayBuffer)), out = new Uint8Array(w * h * 4);
+  for (let k = 0; k < w * h; k++) { out[k * 4] = out[k * 4 + 1] = out[k * 4 + 2] = px[k]!; out[k * 4 + 3] = 255; }
+  return { bytes: out, width: w, height: h, type: 'raw/rgba' };
+};
 const run = (name: string, langs: Lang[], seen: unknown[] = []) =>
-  ocr.pipeline(fakeCtx({ 'canvas:encode': encode }, seen), [inFile(name, fixture(name), 'image/png')], { ...DEFAULTS, langs });
+  ocr.pipeline(fakeCtx({ 'canvas:encode': encode, 'canvas:pixels': pixels }, seen), [inFile(name, fixture(name), 'image/png')], { ...DEFAULTS, langs });
 const text = async (r: Awaited<ReturnType<typeof run>>) => new TextDecoder().decode(r.files[0]!.bytes);
 
 describe('OCR with Tesseract (real engine, Node)', () => {
@@ -91,6 +97,41 @@ describe('OCR with Tesseract (real engine, Node)', () => {
     expect((await tesseract.run({ op: 'recognize', image: fixture('english.png'), langs: ['eng'] }, {})).blocks).toBeUndefined();
   });
 
+  it('reads two columns one after the other, not across (page segmentation mode 3, group 10)', async () => {
+    const t = (await text(await run('columns.png', ['eng']))).replace(/\s+/g, ' ');
+    expect(t).toContain('Opening hours Monday to Friday from nine to five. Closed on Sundays.');
+    expect(t).toContain('Parking is free behind the building for two hours. Ask at reception.');
+    expect(t.indexOf('Closed on Sundays')).toBeLessThan(t.indexOf('Parking is free'));
+  });
+
+  it('keeps a ruled table as rows of tab-separated cells and flags the page', async () => {
+    const r = await run('table.png', ['eng']);
+    const t = await text(r);
+    for (const row of ['Item\tQty\tPrice', 'Coffee beans\t2\t45.00', 'Milk\t6\t12.50', 'Sugar\t1\t8.25', 'Cups\t50\t30.00']) expect(t).toContain(row);
+    expect(t).toContain('Order summary');
+    expect(r.kind).toBe('warn');
+    expect(r.message).toContain(TABLE_NOTE);
+    expect(r.stats).toMatchObject({ tables: 1 });
+  });
+
+  it('flags no table on a page of plain text', async () => {
+    for (const f of ['english.png', 'columns.png', 'photo.png']) {
+      const r = await run(f, ['eng']);
+      expect(r.message).not.toContain(TABLE_NOTE);
+      expect(r.stats).toMatchObject({ tables: 0 });
+    }
+  });
+
+  it('cleans up a photo (tilted, unevenly lit, grainy) and reads it; without the clean-up it reads worse', async () => {
+    const lines = ['INVOICE 1042', '08 December 2026', 'AED 1,250.00', 'Thank you for your business'];
+    const found = (t: string) => lines.filter(l => t.includes(l)).length;
+    const on = await text(await run('photo.png', ['eng']));
+    const r = await ocr.pipeline(fakeCtx({ 'canvas:encode': encode, 'canvas:pixels': pixels }), [inFile('photo.png', fixture('photo.png'), 'image/png')], { ...DEFAULTS, langs: ['eng'], cleanup: 'off' });
+    const off = r.files[0] ? await text(r) : ''; // no file: nothing was read at all
+    expect(found(on)).toBe(4);
+    expect(found(on)).toBeGreaterThanOrEqual(found(off));
+  });
+
   it('reads Arabic, right to left', async () => {
     const t = await text(await run('arabic.png', ['ara']));
     for (const w of ['فاتورة', 'رقم', 'المبلغ', 'المستحق', 'ومئتان', 'وخمسون', 'درهم', 'شكرا', 'لتعاملكم', 'معنا']) expect(t).toContain(w);
@@ -113,7 +154,8 @@ describe('OCR with Tesseract (real engine, Node)', () => {
     expect(r.stats!.confidence).toBeGreaterThanOrEqual(80);
     expect(r.message).toContain('The page was sideways or upside down, so it was read turned.');
     // First read upright, then a quarter turn, which is good enough to stop.
-    expect(seen.map(s => (s as { turn?: number }).turn ?? 0)).toEqual([0, 1]);
+    // Encodes only: the clean-up's pixel reads (one per read) are recorded in `seen` too.
+    expect(seen.filter(s => (s as { op: string }).op === 'encode').map(s => (s as { turn?: number }).turn ?? 0)).toEqual([0, 1]);
   });
 
   it('finds no text on a blank page, after trying every turn', async () => {
@@ -123,7 +165,7 @@ describe('OCR with Tesseract (real engine, Node)', () => {
     expect(r.kind).toBe('warn');
     expect(r.message).toBe('No text found. Try a sharper photo, or check the language.');
     expect(r.stats).toMatchObject({ words: 0, confidence: 0, turned: 0 });
-    expect(seen.map(s => (s as { turn?: number }).turn ?? 0)).toEqual([0, 1, 3, 2]);
+    expect(seen.filter(s => (s as { op: string }).op === 'encode').map(s => (s as { turn?: number }).turn ?? 0)).toEqual([0, 1, 3, 2]);
   });
 
   it('reads with two languages at once', async () => {
@@ -136,7 +178,7 @@ describe('OCR with Tesseract (real engine, Node)', () => {
       'pdfjs:render': () => ({ numPages: 3, pages: [fixture('english.png'), fixture('blank.png')].map((bytes, i) => ({ n: i + 1, bytes, width: 1, height: 1, ptWidth: 1, ptHeight: 1 })) }),
       'canvas:encode': encode,
     });
-    const r = await ocr.pipeline(ctx, [inFile('scan.pdf', new Uint8Array([37, 80, 68, 70]), 'application/pdf')], { langs: ['eng'], maxPages: 2 });
+    const r = await ocr.pipeline(ctx, [inFile('scan.pdf', new Uint8Array([37, 80, 68, 70]), 'application/pdf')], { ...DEFAULTS, langs: ['eng'], maxPages: 2 });
     const t = await text(r);
     expect(t.startsWith('--- Page 1 ---\n\nINVOICE 1042')).toBe(true);
     expect(t).toContain('--- Page 2 ---\n\n(no text found)');
@@ -185,7 +227,9 @@ describe('OCR options and engine input', () => {
     expect(Options.safeParse({ langs: ['fra'], maxPages: 5 }).success).toBe(false);
     expect(Options.safeParse({ langs: [], maxPages: 5 }).success).toBe(false);
     expect(Options.safeParse({ langs: ['hin', 'eng'], maxPages: 51 }).success).toBe(false);
-    expect(Options.safeParse({ langs: ['hin', 'eng'], maxPages: 50 }).success).toBe(true);
+    expect(Options.safeParse({ langs: ['hin', 'eng'], maxPages: 50, cleanup: 'auto' }).success).toBe(true);
+    expect(Options.safeParse({ langs: ['hin', 'eng'], maxPages: 50 }).success).toBe(false);
+    expect(Options.safeParse({ ...DEFAULTS, cleanup: 'always' }).success).toBe(false);
     expect(Options.safeParse({ ...DEFAULTS, extra: 1 }).success).toBe(false);
   });
   it('orders languages the same way every time, so one worker serves the same set', () => {

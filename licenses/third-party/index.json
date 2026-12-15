@@ -150,6 +150,52 @@
     "mbedtls-3.6.7-LICENSE.txt"
    ],
    "source": "https://github.com/Mbed-TLS/mbedtls/blob/mbedtls-3.6.7/LICENSE"
+  },
+  {
+   "name": "MozJPEG (with libjpeg-turbo)",
+   "version": "as built in @jsquash/jpeg 1.6.0",
+   "license": "IJG, BSD-3-Clause, Zlib",
+   "bundledIn": "@jsquash/jpeg",
+   "use": "JPEG encoding in the image tools and PDF compression (loaded only when used)",
+   "files": [
+    "mozjpeg-LICENSE.md",
+    "mozjpeg-README-ijg-legal.txt"
+   ],
+   "source": "https://github.com/mozilla/mozjpeg/blob/master/LICENSE.md"
+  },
+  {
+   "name": "libwebp (in jSquash)",
+   "version": "as built in @jsquash/webp 1.5.0",
+   "license": "BSD-3-Clause",
+   "bundledIn": "@jsquash/webp",
+   "use": "WebP encoding where the browser cannot write WebP (loaded only when used)",
+   "files": [
+    "jsquash-libwebp-COPYING.txt",
+    "jsquash-libwebp-PATENTS.txt"
+   ],
+   "source": "https://github.com/webmproject/libwebp/blob/main/COPYING"
+  },
+  {
+   "name": "libavif",
+   "version": "as built in @jsquash/avif 2.1.1",
+   "license": "BSD-2-Clause",
+   "bundledIn": "@jsquash/avif",
+   "use": "AVIF encoding in the image tools (loaded only when used)",
+   "files": [
+    "libavif-LICENSE.txt"
+   ],
+   "source": "https://github.com/AOMediaCodec/libavif/blob/main/LICENSE"
+  },
+  {
+   "name": "OxiPNG",
+   "version": "as built in @jsquash/oxipng 2.3.0",
+   "license": "MIT",
+   "bundledIn": "@jsquash/oxipng",
+   "use": "Lossless PNG optimising in the image tools (loaded only when used)",
+   "files": [
+    "oxipng-LICENSE.txt"
+   ],
+   "source": "https://github.com/shssoichiro/oxipng/blob/master/LICENSE"
   }
  ],
  "sha256": {
@@ -167,6 +213,12 @@
   "onnxruntime-1.31.1-ThirdPartyNotices.txt": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3",
   "openlibm-LICENSE.md": "b1843fbf5b03f519a5f0a44fce751bdd1022ae7148614923f9d6293e17a18b17",
   "tesseract-LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-  "zlib-LICENSE.txt": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2"
+  "zlib-LICENSE.txt": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+  "mozjpeg-LICENSE.md": "96f5b328adbb78eeaaec6980d73fd558cb1e4d62560ed615646bc3cf5e532430",
+  "libavif-LICENSE.txt": "165abf92cc04b39e80d29cadea7a6a7e8fddf59407d4ad2616507a7ebe8216f9",
+  "oxipng-LICENSE.txt": "1bc9688d785fa50345f803824ddde000bdabedda9d1803dc41a1fedd81f784fc",
+  "mozjpeg-README-ijg-legal.txt": "8bbf0e58ffd246af32f33a6f6e1a3dda17f05f86f3da9456d6e552848ab472c2",
+  "jsquash-libwebp-COPYING.txt": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+  "jsquash-libwebp-PATENTS.txt": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c"
  }
 }
