@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foreignHosts, unsafePdfCalls, scan, INLINE_SCRIPT_HASHES, THIRD_PARTY_ALLOW } from '../../scripts/postbuild-check.mjs';
+import { foreignHosts, previewProblems, unsafePdfCalls, scan, INLINE_SCRIPT_HASHES, THIRD_PARTY_ALLOW } from '../../scripts/postbuild-check.mjs';
 
 describe('build-output scan', () => {
   it('has no runtime allow-list and no allowed inline scripts', () => {
@@ -45,5 +45,14 @@ describe('build-output scan', () => {
     expect(problems.some(p => p.includes('Vercel Toolbar injected — disable it in project settings') && p.includes('vercel.live'))).toBe(true);
     expect(problems.some(p => p.includes('URL to another host evil.example'))).toBe(true);
     expect(problems.filter(p => p.includes('URL to another host')).some(p => p.includes('vercel.live'))).toBe(false);
+  });
+});
+
+describe('preview flags (Website maker flag, 2026-12-15)', () => {
+  it('a production build with preview flags fails; a test build or a build without them passes', () => {
+    expect(previewProblems({ NEXT_PUBLIC_LK_PREVIEW_FLAGS: 'sitemaker', NEXT_PUBLIC_SITE_URL: 'https://localkit.orchideai.com' })).toHaveLength(1);
+    expect(previewProblems({ NEXT_PUBLIC_LK_PREVIEW_FLAGS: 'sitemaker', VERCEL_ENV: 'production' })).toHaveLength(1);
+    expect(previewProblems({ NEXT_PUBLIC_LK_PREVIEW_FLAGS: 'sitemaker', NEXT_PUBLIC_SITE_URL: 'http://127.0.0.1:4173' })).toEqual([]);
+    expect(previewProblems({ NEXT_PUBLIC_SITE_URL: 'https://localkit.orchideai.com' })).toEqual([]);
   });
 });

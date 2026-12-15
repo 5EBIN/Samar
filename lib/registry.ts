@@ -2,6 +2,7 @@
 import manifestJson from '@/manifest/tools.json';
 import routesJson from '@/manifest/routes.json';
 import contentJson from '@/.generated/content.json';
+import { FLAG_TOOLS, flags } from '@/lib/flags';
 
 export type Tool = (typeof manifestJson.tools)[number];
 export type Guide = (typeof contentJson.guides)[number];
@@ -10,11 +11,14 @@ export type Legal = (typeof contentJson.legal)[number];
 
 const rank = (id: string) => { const i = manifestJson.order.indexOf(id); return i < 0 ? 999 : i; };
 /** Every tool in the manifest, including those switched off. */
-export const allTools: Tool[] = [...manifestJson.tools].sort((a, b) => rank(a.id) - rank(b.id));
+/** A tool behind a flag (lib/flags.ts) is off in the manifest; its flag shows it, marked as a preview. */
+const flagged = (t: Tool): Tool => { const f = FLAG_TOOLS[t.id]; return f && flags[f] ? { ...t, status: 'preview', preview: true } : t; };
+export const allTools: Tool[] = [...manifestJson.tools].map(flagged).sort((a, b) => rank(a.id) - rank(b.id));
 /** The tools the site shows: a tool with status "off" has no page, nav entry, count or sitemap line (Sebin, 2026-12-11). */
 export const tools: Tool[] = allTools.filter(t => t.status !== 'off');
 export const categories = manifestJson.categories;
-export const routes: Record<string, string> = routesJson;
+/** routes.json lists the shown tools; a flagged tool gets its route only while its flag is on. */
+export const routes: Record<string, string> = { ...routesJson, ...Object.fromEntries(allTools.filter(t => FLAG_TOOLS[t.id] && t.status !== 'off').map(t => [t.id, t.route])) };
 export const guides: Guide[] = contentJson.guides;
 export const posts: Post[] = [...contentJson.posts].sort((a, b) => b.updated.localeCompare(a.updated));
 export const legal: Legal[] = contentJson.legal;

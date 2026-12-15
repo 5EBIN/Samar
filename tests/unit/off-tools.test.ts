@@ -7,7 +7,8 @@ import { allTools, routes, toolById, tools } from '@/lib/registry';
 import { suggestFor } from '@/lib/suggest';
 import { read, readJson } from '../helpers';
 
-const OFF = ['stt'];
+// The Website maker (group 11 part 6) is off behind its flag (lib/flags.ts) until it meets its gates.
+const OFF = ['sitemaker', 'stt'];
 const publicIds = new Set(tools.map(t => t.id));
 
 describe('switched-off tools', () => {
