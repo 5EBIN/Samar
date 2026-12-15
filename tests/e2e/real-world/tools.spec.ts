@@ -721,10 +721,12 @@ test.describe('text and dev', () => {
     await rec.step('edge (non-English): 50 lines of Hindi', 'edge', async () => {
       await setText(page.getByLabel('Text'), hi);
       rec.note(`Word counter, 50 Hindi lines: ${await counts.locator('.stat', { hasText: 'Words' }).locator('b').textContent()} words (whitespace split with a letter or digit: ${words})`);
-      // The browser's own word breaker is the reference (Chromium's splits one Hindi word more than Node's).
+      // Since the Part 5 fix, words are counted as Word, Google Docs and wc count them: a run between spaces with a letter
+      // or digit is one word (the segmenter is kept for Chinese, Japanese and Thai only). That count is the reference;
+      // the browser's word breaker is still checked to agree within 3.
       const seg = await page.evaluate(t => [...new Intl.Segmenter(undefined, { granularity: 'word' }).segment(t)].filter(x => x.isWordLike).length, hi);
       expect(Math.abs(seg - words)).toBeLessThanOrEqual(3);
-      await expect(counts.locator('.stat', { hasText: 'Words' })).toContainText(seg.toLocaleString('en'));
+      await expect(counts.locator('.stat', { hasText: 'Words' })).toContainText(words.toLocaleString('en'));
     });
     await rec.step('edge (huge): words-19mb.txt', 'edge', async () => {
       const big = fs.readFileSync(large('words-19mb.txt'), 'utf8');

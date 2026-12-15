@@ -1,5 +1,5 @@
 {
- "written": "2026-12-15, for tuning",
+ "written": "2026-12-15, for tuning; 2026-12-15 later: more items added for the softmax heads (item 1), after the v3 first run",
  "items": [
   {
    "text": "Fresh orange juice and smoothies made to order.",
@@ -220,6 +220,211 @@
    "text": "Can family members come into the room? One adult may join you.",
    "set": "clinic",
    "page": "faq"
+  },
+  {
+   "text": "Physiotherapy sessions for neck, back and joint pain.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Vaccines for babies and school-age children.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Women's health checks and pregnancy care.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Allergy testing with results explained by the doctor.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Diabetes clinic: monitoring, advice and medication reviews.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Minor surgery such as stitches and mole removal.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Eye checks and referrals to a specialist when needed.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Hearing checks and ear cleaning.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "We offer telehealth calls for follow-ups.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Sports medicals and fitness-to-work checks.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Do I have to pay before seeing the doctor?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Can you send my prescription to the pharmacy?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "How early should I arrive for a scan?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Will my insurer be billed directly?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Can I choose a female doctor?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Results are shared by email or in the patient app.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Enter from the side street; the front door is for the pharmacy.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "There are disabled parking spaces right by the door.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Five minutes' walk from the tram stop at City Hall.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Call reception to book or move an appointment.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Patients say we feel like a family doctor, not a factory.",
+   "set": "clinic",
+   "page": "home"
+  },
+  {
+   "text": "Good care without the long wait.",
+   "set": "clinic",
+   "page": "home"
+  },
+  {
+   "text": "Flat whites, cortados and a single-origin pour-over.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Shakshuka, avocado toast and granola bowls until noon.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Fresh juices: orange, carrot-ginger and watermelon.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Cookies and cinnamon buns baked in-house.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Decaf and herbal teas for the evening crowd.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Lunch boxes for offices, ordered the day before.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "We buy our beans directly from farms in Ethiopia and Colombia.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Started by a former teacher who wanted a place for the neighbourhood.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Our staff are paid a living wage and share the tips.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "The tables were built from an old boat by a local carpenter.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Ten years on the same corner and still family run.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Paid parking on the street; the first hour is free on weekends.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "We are tucked behind the cinema, look for the string lights.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Ring us to order ahead and skip the queue.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Our garden entrance has no steps.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Near the clock tower, a short walk from the bus station.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "The kind of place where the barista knows your order.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "Great coffee, kind people and a sunny terrace.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "Regulars come for the cake and stay for the chat.",
+   "set": "cafe",
+   "page": "home"
   }
  ]
 }

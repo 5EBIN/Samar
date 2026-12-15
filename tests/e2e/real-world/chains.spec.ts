@@ -525,7 +525,7 @@ test.describe('real-world chains', () => {
     const fm = await rec.step('Feedback analyser: with the meaning check', 'chain', async () => {
       await page.getByLabel(/Meaning check/).check();
       await expect(page.getByLabel(/Meaning check/)).toBeEnabled({ timeout: 180_000 });
-      await expect(tool(page).locator('.fl.cmt').first()).toContainText('Meaning vote', { timeout: 180_000 });
+      await expect(tool(page).locator('.fl.cmt').first()).toContainText(/Meaning check: (Positive|Negative|Unsure)/, { timeout: 180_000 });
       const n = async (k: string) => Number(await stat(page, k).locator('b').textContent());
       return { p: await n('Positive'), ng: await n('Negative'), u: await n('Unsure') };
     });

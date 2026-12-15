@@ -18,21 +18,37 @@
   },
   {
    "tool": "Feedback and review analyser (VADER alone)",
-   "check": "100 hand-labelled reviews: 64/68 right where it picks a side (94%), 32% Unsure, 73/100 exact including mixed → Unsure",
+   "check": "100 hand-labelled reviews: 71/73 right where it picks a side (97%), 27% Unsure, 80/100 exact including mixed → Unsure",
    "inputs": 100,
-   "pass": 64,
-   "fail": 4,
-   "ms": 9,
-   "example": "\"Support never replied to my ticket.\" (N) → Positive; \"The mechanic overcharged me and did not fix the problem.\" (N) → Positive; \"Nice design, but the battery is weak.\" (M) → Negative"
+   "pass": 71,
+   "fail": 2,
+   "ms": 8,
+   "example": "\"Nice design, but the battery is weak.\" (M) → Negative; \"Average experience, nothing special.\" (M) → Negative"
   },
   {
    "tool": "Feedback and review analyser (VADER and the meaning check)",
-   "check": "100 hand-labelled reviews: 48/49 right where it picks a side (98%), 51% Unsure, 58/100 exact including mixed → Unsure",
+   "check": "100 hand-labelled reviews: 77/77 right where it picks a side (100%), 23% Unsure, 88/100 exact including mixed → Unsure (training set; cross-validated: 71/73 right, 27% Unsure)",
    "inputs": 100,
-   "pass": 48,
-   "fail": 1,
-   "ms": 74,
-   "example": "\"Average experience, nothing special.\" (M) → Negative"
+   "pass": 77,
+   "fail": 0,
+   "ms": 21
+  },
+  {
+   "tool": "Feedback and review analyser (VADER alone)",
+   "check": "50 fresh reviews: 28/32 right where it picks a side (88%), 36% Unsure, 32/50 exact including mixed → Unsure",
+   "inputs": 50,
+   "pass": 28,
+   "fail": 4,
+   "ms": 1,
+   "example": "\"Our plumber came the same evening and fixed the leak properly.\" (P) → Negative; \"The new version deleted my saved notes.\" (N) → Positive; \"Lovely view, but the food was only okay.\" (M) → Positive"
+  },
+  {
+   "tool": "Feedback and review analyser (VADER and the meaning check)",
+   "check": "50 fresh reviews: 23/23 right where it picks a side (100%), 54% Unsure, 29/50 exact including mixed → Unsure",
+   "inputs": 50,
+   "pass": 23,
+   "fail": 0,
+   "ms": 10
   }
  ]
 }

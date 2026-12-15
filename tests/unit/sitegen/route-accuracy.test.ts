@@ -2,7 +2,10 @@
 // routing, each on a 40-item labelled set. Target ≥ 90% each. History, kept honest:
 // - v1 test sets (450a80d) were committed before the first run. First run: 45% / 22.5%. After tuning on the dev sets
 //   only: 85% / 75%. Their misses were then seen, so v1 is printed only from here on.
-// - v2 test sets (c0d5f68) were written after tuning and committed before their first run; they are the gate.
+// - v2 test sets (c0d5f68) were written after tuning and committed before their first run; they were the gate until
+//   Sebin's ruling of 2026-12-15 13:02 replaced both 90% tests with tests/unit/sitegen/place-accuracy.test.ts
+//   (cue rules, then softmax heads; precision ≥ 95% on auto-placed blocks on a fresh held-out set). This file now
+//   prints the old anchor matcher's numbers only.
 // The dev sets are printed only; the anchors are tuned on them.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -46,19 +49,17 @@ describe('Website maker text matching (blink-8M, text only)', () => {
       expect(seen.has(x.text.toLowerCase()), x.text).toBe(false);
   });
   it('section types: dev set (printed)', async () => { const r = await sections(load('sections-dev.json')); console.log('SEC DEV', r.pct, r.blinkOnly, '\n' + r.miss.join('\n')); });
-  it('section types: ≥ 90% on the 40-item test set', async () => {
+  it('section types: v2 test set (printed; gate replaced by place-accuracy)', async () => {
     const r = await sections(load('sections-test.json'));
     console.log('SEC TEST', r.pct, 'blink-only', r.blinkOnly, '\n' + r.miss.join('\n'));
-    expect(r.pct).toBeGreaterThanOrEqual(90);
   });
   it('v1 test sets, seen (printed)', async () => {
     const a = await sections(load('sections-test-v1.json')), b = await routing(load('routing-test-v1.json'));
     console.log('V1 SEC', a.pct, 'V1 ROUTE', b.pct, '\n' + [...a.miss, ...b.miss].join('\n'));
   });
   it('page routing: dev set (printed)', async () => { const r = await routing(load('routing-dev.json')); console.log('ROUTE DEV', r.pct, '\n' + r.miss.join('\n')); });
-  it('page routing: ≥ 90% on the 40-item test set', async () => {
+  it('page routing: v2 test set (printed; gate replaced by place-accuracy)', async () => {
     const r = await routing(load('routing-test.json'));
     console.log('ROUTE TEST', r.pct, 'asked', r.asked, '\n' + r.miss.join('\n'));
-    expect(r.pct).toBeGreaterThanOrEqual(90);
   });
 });

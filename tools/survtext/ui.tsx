@@ -117,7 +117,7 @@ export default function FeedbackAnalyser({ name }: { name: string }) {
                 </div>
                 <p className="sub mt4 mb0">{x.t}</p>
                 <div className="spread mt4">
-                  <p className="note m0">{x.why.length ? <>Because: {x.why.map(([w, v]) => `${w} ${v > 0 ? '+' : ''}${v}`).join(', ')}</> : 'No sentiment words found.'}{x.m != null && <> · Meaning vote {signed(x.m * 10)}</>}</p>
+                  <p className="note m0">{x.cue ? <>Complaint phrase: “{x.cue}”</> : x.why.length ? <>Because: {x.why.map(([w, v]) => `${w} ${v > 0 ? '+' : ''}${v}`).join(', ')}</> : 'No sentiment words found.'}{x.h != null && <> · Meaning check: {x.h}</>}</p>
                   <select className="field lsel" aria-label={`Label for row ${x.i + 2}`} value={x.label} onChange={e => fix(x.i, e.target.value as Label)}>{LABELS.map(l => <option key={l}>{l}</option>)}</select>
                 </div>
               </div>
@@ -140,7 +140,7 @@ export default function FeedbackAnalyser({ name }: { name: string }) {
               <select id="tg" className="field" value={seg} onChange={e => change(col, +e.target.value, meaning)}><option value={-1}>Nothing</option>{table?.h.map((h, i) => <option key={i} value={i}>{h}</option>)}</select></div>
           </div>
           <label className="ck"><input type="checkbox" checked={meaning} disabled={!!busy} onChange={e => change(col, seg, e.target.checked)} /> Meaning check (blink-8M, about {MODEL_MB} MB the first time)</label>
-          <p className="note mt0"><b>Sentiment:</b> VADER, a published rule-based method (negation, “very”, “but”, “!!”). Weak scores are marked Unsure instead of guessed. The meaning check adds a vote from a small model that runs in this tab, comparing each comment with example sentences, and labels a comment only when both agree. Sarcasm fools both, so check the Unsure and surprising ones, and change any label before you export.</p>
+          <p className="note mt0"><b>Sentiment:</b> VADER, a published rule-based method (negation, “very”, “but”, “!!”). Weak scores are marked Unsure instead of guessed. Common complaint phrases (“never replied”, “did not fix”, “still waiting”, “overcharged”) count as negative even when the words sound friendly. The meaning check adds a small model that runs in this tab, trained on 100 hand-labelled reviews, and labels a comment only when it and VADER agree. Sarcasm fools both, so check the Unsure and surprising ones, and change any label before you export.</p>
           <p className="note mt0"><b>Themes:</b> words that several comments share. With the meaning check on, each comment joins the theme closest in meaning.{file.startsWith('Sample') ? ` ${file}.` : ''}</p>
           <Msg m={msg} />
         </div>

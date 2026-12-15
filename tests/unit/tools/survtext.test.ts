@@ -5,9 +5,10 @@ import { buildStaticModel } from '@/engines/static-embed';
 import { vader } from '@/engines/vader';
 import { parseTable, SURVEY_SAMPLE } from '@/lib/table';
 import {
-  analyse, applyFixes, combine, counts, forRag, meaningThemes, survtext, themeTable, themeWords, toCsv, vaderLabel, voteLabel, words, wordThemes,
+  analyse, applyFixes, combine, counts, forRag, HEAD, HEAD_CUT, meaningThemes, ruleLabel, survtext, themeTable, themeWords, toCsv, vaderLabel, words, wordThemes,
 } from '@/tools/survtext/tool';
 import { NEGATIVE, POSITIVE } from '@/tools/survtext/anchors';
+import { negCue } from '@/tools/survtext/cues';
 import { fakeCtx, inFile, nodeCtx } from '../../helpers-tools';
 
 const DIR = 'public/models/v1/blink-8M';
@@ -29,22 +30,54 @@ describe('vader engine', () => {
 });
 
 describe('labels', () => {
-  it('uses ±0.3 for VADER and ±0.02 for the meaning vote', () => {
-    expect([0.3, 0.29, -0.3, -0.29].map(vaderLabel)).toEqual(['Positive', 'Unsure', 'Negative', 'Unsure']);
-    expect([0.02, 0.019, -0.02].map(voteLabel)).toEqual(['Positive', 'Unsure', 'Negative']);
+  it('uses ±0.3 for VADER alone and the cross-validated cut-off with the meaning check', () => {
+    expect([0.3, 0.29, -0.3, -0.29].map(c => vaderLabel(c))).toEqual(['Positive', 'Unsure', 'Negative', 'Unsure']);
+    expect(HEAD_CUT).toBeGreaterThan(0); expect(HEAD_CUT).toBeLessThanOrEqual(0.3);
   });
-  it('labels a side only when both methods agree', () => {
-    expect(combine(0.6, null)).toBe('Positive'); // meaning check off: VADER alone
-    expect(combine(0.6, 0.1)).toBe('Positive');
-    expect(combine(0.6, -0.1)).toBe('Unsure');
-    expect(combine(0.6, 0.01)).toBe('Unsure');
-    expect(combine(-0.6, -0.1)).toBe('Negative');
-    expect(combine(0.1, 0.1)).toBe('Unsure');
+  it('a complaint phrase makes VADER\'s side Negative whatever the words score', () => {
+    expect(ruleLabel(0.6, 'never replied')).toBe('Negative');
+    expect(ruleLabel(0.6, null)).toBe('Positive');
+    expect(ruleLabel(0.1, null)).toBe('Unsure');
+  });
+  it('labels a side only when the head and VADER agree; Unsure when they disagree', () => {
+    expect(combine(0.6, null, null)).toBe('Positive'); // meaning check off: cues, then VADER
+    expect(combine(0.6, 'never replied', null)).toBe('Negative');
+    expect(combine(0.6, null, 'Positive')).toBe('Positive');
+    expect(combine(0.6, null, 'Negative')).toBe('Unsure');
+    expect(combine(0.6, null, 'Unsure')).toBe('Unsure');
+    expect(combine(-0.6, null, 'Negative')).toBe('Negative');
+    expect(combine(0.6, 'did not fix', 'Negative')).toBe('Negative');
+    expect(combine(0, null, 'Positive')).toBe('Unsure');
+  });
+  it('ships a review head for blink-8M with three classes', () => {
+    expect(HEAD.classes).toEqual(['Positive', 'Negative', 'Unsure']);
+    expect(HEAD.dim).toBe(model.dim);
+    expect(HEAD.w.length).toBe(3 * model.dim);
   });
   it('has 20–50 hand-written anchors on each side, none repeated', () => {
     for (const A of [POSITIVE, NEGATIVE]) { expect(A.length).toBeGreaterThanOrEqual(20); expect(A.length).toBeLessThanOrEqual(50); }
     expect(new Set([...POSITIVE, ...NEGATIVE]).size).toBe(POSITIVE.length + NEGATIVE.length);
   });
+});
+
+describe('complaint phrases', () => {
+  it.each([
+    ['Support never replied to my ticket.', 'never replied'],
+    ['The mechanic did not fix the problem.', 'did not fix'],
+    ["They didn’t even call me back.", "didn't even call me back"],
+    ['Customer service was not helpful.', 'not helpful'],
+    ['Still waiting for my order.', 'still waiting'],
+    ['No refund, no apology.', 'no refund'],
+    ['We were overcharged.', 'overcharged'],
+    ['They cancelled on me at the last minute.', 'cancelled on me'],
+    ['Nobody answers the phone.', 'nobody answers'],
+    ['It stopped working after a week.', 'stopped working after'],
+    ["I wouldn't recommend them.", "wouldn't recommend"],
+  ])('finds the complaint in "%s"', (t, cue) => expect(negCue(t)).toBe(cue));
+  it.each([
+    'Not bad at all.', 'Never disappoints.', 'Support fixed it the same day.', 'Nothing to complain about.',
+    'I would recommend them to anyone.', 'They did not charge me for the extra night.', 'The refund came quickly.',
+  ])('finds none in "%s"', t => expect(negCue(t)).toBeNull());
 });
 
 describe('themes', () => {
@@ -67,22 +100,24 @@ describe('analyse', () => {
   it('reads the sample with VADER alone, as the demo does', async () => {
     const a = await analyse(nodeCtx, sample(), OPTS);
     expect(a.meaning).toBe(false);
-    expect(counts(a.comments)).toEqual({ n: 25, p: 12, ng: 6, u: 7 });
+    expect(counts(a.comments)).toEqual({ n: 25, p: 11, ng: 8, u: 6 }); // was 12/6/7 before the complaint phrases: "Support never answers" and "nobody called" are now Negative
     const t = themeTable(a.comments);
     expect(t[0]).toEqual({ t: 'app', n: 5, p: 2, ng: 1, u: 2 });
     expect(t.at(-1)!.t).toBe('Other');
-    expect(a.comments.find(x => x.t.startsWith('Support never'))!.label).toBe('Positive'); // VADER's known miss
+    expect(a.comments.find(x => x.t.startsWith('Support never'))!.label).toBe('Negative'); // VADER alone said Positive; the complaint phrase fixes it
+    expect(a.comments.find(x => x.t.startsWith('Support never'))!.cue).toBe('never answers');
   });
   it('with the meaning check, labels only what both methods agree on', async () => {
     const a = await analyse(embedCtx(), sample(), { ...OPTS, meaning: true });
     expect(a.meaning).toBe(true);
-    expect(counts(a.comments)).toEqual({ n: 25, p: 8, ng: 5, u: 12 });
+    expect(counts(a.comments)).toEqual({ n: 25, p: 9, ng: 10, u: 6 }); // was 8/5/12 with the anchor vote
     const by = (s: string) => a.comments.find(x => x.t.startsWith(s))!;
-    expect(by('Support never').label).toBe('Unsure');                 // VADER alone called this positive
+    expect(by('Support never').label).not.toBe('Positive');           // VADER alone called this positive
     expect(by('Helpful support but').label).toBe('Unsure');
     expect(by('Items were damaged').label).toBe('Negative');
     expect(by('Quick delivery').label).toBe('Positive');
     expect(by('Items were damaged').m).toBeLessThan(-0.1);
+    expect(by('Items were damaged').h).toBe('Negative');
   });
   it('skips blank comments, keeps row numbers and splits by segment', async () => {
     const t = parseTable('who,comment\nA,Love it\nB,\nC,Hate it\n');
@@ -93,14 +128,15 @@ describe('analyse', () => {
   });
   it('lets the user fix labels; the fix shows in the export', async () => {
     const a = await analyse(nodeCtx, sample(), OPTS);
-    const i = a.comments.find(x => x.t.startsWith('Support never'))!.i;
+    const i = a.comments.find(x => x.t.startsWith('Helpful support but'))!.i;
     const cs = applyFixes(a.comments, { [String(i)]: 'Negative' });
     const x = cs.find(y => y.i === i)!;
     expect([x.label, x.auto, x.fixed]).toEqual(['Negative', 'Positive', true]);
     expect(applyFixes(cs, {}).find(y => y.i === i)!.fixed).toBe(false);
     const csv = toCsv(cs);
-    expect(csv.startsWith('﻿row,segment,theme,sentiment,changed by hand,vader score,meaning score,comment\n')).toBe(true);
-    expect(csv).toContain(`${i + 2},Dubai,support,Negative,yes,0.4019,,Support never answers the phone\n`);
+    expect(csv.startsWith('﻿row,segment,theme,sentiment,changed by hand,vader score,complaint phrase,meaning score,comment\n')).toBe(true);
+    expect(csv).toContain(`${i + 2},Abu Dhabi,support,Negative,yes,0.4118,,,Helpful support but the wait was too long\n`);
+    expect(csv).toContain(',Dubai,support,Negative,,0.4019,never answers,,Support never answers the phone\n');
   });
   it('guards spreadsheet formulas in the export and the handoff', async () => {
     const t = parseTable('comment\n"=HYPERLINK(""http://x"",""great"")"\n+1 love it\n');
@@ -118,7 +154,7 @@ describe('pipeline', () => {
     const f = inFile('survey.csv', new TextEncoder().encode(SURVEY_SAMPLE), 'text/csv');
     const r = await survtext.pipeline(nodeCtx, [f], { ...OPTS, fixes: { '0': 'Negative' } });
     expect(r.files[0]!.name).toBe('comments-analysed.csv');
-    expect(r.message).toBe('25 comments: 11 positive, 7 negative, 7 unsure.');
+    expect(r.message).toBe('25 comments: 10 positive, 9 negative, 6 unsure.'); // was 11/7/7 before the complaint phrases
     expect(strFromU8(r.files[0]!.bytes)).toContain('2,Abu Dhabi,support,Negative,yes,');
     expect(() => survtext.optionsSchema.parse({ ...OPTS, fixes: { x: 'Negative' } })).toThrow();
     expect(() => survtext.optionsSchema.parse({ ...OPTS, fixes: { '1': 'Great' } })).toThrow();

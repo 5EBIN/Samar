@@ -32,7 +32,7 @@ export default function TokenCounter({ name }: { name: string }) {
           </div>
           <h3 className="mt16">How to read this</h3>
           <div className="note mt8">
-            <p className="m0 mb8"><b>Generic estimate.</b> Most closed models do not publish their tokenizers. Published measurements (2026) show common closed models counting the same text anywhere from about 1× to 1.6× (prose) or 1.7× (code) of each other, so this number sits in the middle: most will land within about 21% below to 26% above it. Your provider&apos;s usage page has the exact count.</p>
+            <p className="m0 mb8"><b>Generic estimate.</b> Most closed models do not publish their tokenizers. Published measurements (2026) show common closed models counting the same text anywhere from about 1× to 1.6× (prose) or 1.7× (code) of each other, so this number sits in the middle: most will land within about 21% below to 26% above it. Your provider&apos;s usage page has the exact count. May count high for long runs of repeated characters.</p>
             <p className="m0"><b>Exact counts</b> for open models (Qwen, Mistral, DeepSeek) will use each model&apos;s own public tokenizer once those files are added to the site.</p>
           </div>
         </div>

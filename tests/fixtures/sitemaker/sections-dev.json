@@ -1,5 +1,5 @@
 {
- "written": "2026-12-15, for tuning the anchors",
+ "written": "2026-12-15, for tuning the anchors; 2026-12-15 later: more items added for the softmax heads (item 1), after the v3 first run",
  "items": [
   {
    "text": "Fill in the form, we call you back, then we agree a date.",
@@ -344,6 +344,190 @@
   {
    "text": "The lift is to the right of the main door.",
    "type": "visit"
+  },
+  {
+   "text": "Send us a photo of the damage, we quote within a day, and fix it on site.",
+   "type": "steps"
+  },
+  {
+   "text": "Register at the desk, warm up with the group, then train with your coach.",
+   "type": "steps"
+  },
+  {
+   "text": "Choose your frames, we test your eyes, and your glasses are ready in a week.",
+   "type": "steps"
+  },
+  {
+   "text": "Fill in the short form, we match you with a tutor, and lessons start next week.",
+   "type": "steps"
+  },
+  {
+   "text": "Bring the car in before nine and we text you when it is ready.",
+   "type": "steps"
+  },
+  {
+   "text": "Our dentists explain every step before they start.",
+   "type": "reasons"
+  },
+  {
+   "text": "Bread baked overnight with no shortcuts and no additives.",
+   "type": "reasons"
+  },
+  {
+   "text": "We stay open late so you can come after work.",
+   "type": "reasons"
+  },
+  {
+   "text": "Friendly faces, spotless rooms and appointments that run on time.",
+   "type": "reasons"
+  },
+  {
+   "text": "Every repair comes with a twelve-month guarantee.",
+   "type": "reasons"
+  },
+  {
+   "text": "Teachers who are patient with beginners and push the advanced.",
+   "type": "reasons"
+  },
+  {
+   "text": "Mostly regulars from the offices nearby, plus a few tourists.",
+   "type": "audience"
+  },
+  {
+   "text": "We work with new parents, expecting mums and young families.",
+   "type": "audience"
+  },
+  {
+   "text": "Built for freelancers who need a quiet desk for the day.",
+   "type": "audience"
+  },
+  {
+   "text": "Popular with hikers, cyclists and anyone heading to the hills.",
+   "type": "audience"
+  },
+  {
+   "text": "Kids from age four up to teenagers, grouped by level.",
+   "type": "audience"
+  },
+  {
+   "text": "We opened our first salon above a shoe shop in 2003.",
+   "type": "story"
+  },
+  {
+   "text": "My grandfather fixed watches in this same street for forty years.",
+   "type": "story"
+  },
+  {
+   "text": "The gym grew out of a running club that met in the park.",
+   "type": "story"
+  },
+  {
+   "text": "We moved from a market stall to a real kitchen in 2019.",
+   "type": "story"
+  },
+  {
+   "text": "Back in 1995 this was the only bookshop for miles.",
+   "type": "story"
+  },
+  {
+   "text": "Our instructors hold national coaching certificates.",
+   "type": "team"
+  },
+  {
+   "text": "Sam does the cutting and Priya looks after colour.",
+   "type": "team"
+  },
+  {
+   "text": "The front desk is run by Hana, who knows every patient by name.",
+   "type": "team"
+  },
+  {
+   "text": "Two mechanics with over thirty years between them.",
+   "type": "team"
+  },
+  {
+   "text": "Chef Marco trained in Naples before moving here.",
+   "type": "team"
+  },
+  {
+   "text": "Take exit 4 from the motorway and follow signs for the retail park.",
+   "type": "visit"
+  },
+  {
+   "text": "There is a ramp at the back door for prams and wheelchairs.",
+   "type": "visit"
+  },
+  {
+   "text": "We share a car park with the gym next door.",
+   "type": "visit"
+  },
+  {
+   "text": "Third floor of the Marina Tower, lift B.",
+   "type": "visit"
+  },
+  {
+   "text": "Opposite the main gate of the university.",
+   "type": "visit"
+  },
+  {
+   "text": "Please give us 48 hours' notice to move a booking.",
+   "type": "policy"
+  },
+  {
+   "text": "Deposits are not returned for no-shows.",
+   "type": "policy"
+  },
+  {
+   "text": "All children under twelve must be with an adult.",
+   "type": "policy"
+  },
+  {
+   "text": "Payment by card only; we no longer take cash.",
+   "type": "policy"
+  },
+  {
+   "text": "Gift cards cannot be exchanged for money.",
+   "type": "policy"
+  },
+  {
+   "text": "Monday to Thursday, lunch set menu with a free drink.",
+   "type": "offer"
+  },
+  {
+   "text": "First month of membership at half price.",
+   "type": "offer"
+  },
+  {
+   "text": "Refer a friend and you both get ten percent off.",
+   "type": "offer"
+  },
+  {
+   "text": "Free eye test when you buy any pair of glasses.",
+   "type": "offer"
+  },
+  {
+   "text": "Late breakfast deal: coffee and croissant for five.",
+   "type": "offer"
+  },
+  {
+   "text": "Do you open on public holidays? Yes, from ten.",
+   "type": "faq"
+  },
+  {
+   "text": "Can I bring my own cake? Yes, there is no charge.",
+   "type": "faq"
+  },
+  {
+   "text": "Is there a minimum age for classes? Eight years.",
+   "type": "faq"
+  },
+  {
+   "text": "Do you fix phones from all brands? Most of them, yes.",
+   "type": "faq"
+  },
+  {
+   "text": "Can I pay monthly? Yes, by direct debit.",
+   "type": "faq"
   }
  ]
 }

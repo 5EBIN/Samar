@@ -1,0 +1,305 @@
+{
+ "written": "2026-12-15, held-out v4 for the classifier gate (Sebin, item 1): written after the v3 first run and all tuning, committed before its first run. Never used for training or tuning.",
+ "items": [
+  {
+   "text": "Spiced lattes and hot apple cider for the winter months.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Bagels with smoked salmon, cream cheese or hummus.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "A rotating pastry of the week from our baker.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Bottled kombucha and sparkling lemonade in the fridge.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Kids' hot chocolate in a smaller cup.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Quiche, soup of the day and a green salad at lunch.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Gluten-free muffins and almond cake.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Cold brew concentrate in litre bottles to take home.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "We were a bookshop before we were a café, and the books stayed.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "All our pastries are baked by the owner's brother across the road.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "We donate unsold bread to the shelter every evening.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "The roaster in the window was restored by our founder.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Our team is small: four baristas and one very busy baker.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "We opened during a heatwave in 2019 with three tables.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "We are at the end of the pier, past the fishing boats.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Our side door opens straight onto the cycle path.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Parking is free in the church car park on weekdays.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Stop 14 on the number 6 bus, right by our door.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Phone us if you want to book the back room for a meeting.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Find us in the arcade between the bakery and the barber.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Step-free from the street, with a wide door for prams.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Neighbours call it their second living room.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "Slow mornings, good coffee and a seat by the window.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "Friendly, unfussy and always busy on Saturdays.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "Our customers say the cardamom bun is worth the trip.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "ECG and heart checks with a cardiologist.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Paediatric clinic every weekday morning.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Stitches, dressings and minor wound care.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Flu shots each autumn for adults and children.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Nutrition plans and weight checks with our dietitian.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Pre-employment medicals and fitness certificates.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Laboratory tests including vitamin levels and thyroid.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Can I book for my elderly parent?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Do you accept walk-in patients on Fridays?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "How much does a consultation cost without insurance?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Can I get a copy of my medical records?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "What languages do the doctors speak?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Is there a fee for missed appointments?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Do I need to fast before my blood test?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Will I see a nurse or a doctor first?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "The clinic entrance faces the playground.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Underground parking with two hours free for patients.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "There is a ramp and an automatic door at the front.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Three stops from the main square on the green line.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Call us on the number below to book a same-day slot.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "We are on the second floor, above the bank.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Next door to the fire station on Hill Road.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Patients say they are listened to, not hurried.",
+   "set": "clinic",
+   "page": "home"
+  },
+  {
+   "text": "Trusted by local families for over a decade.",
+   "set": "clinic",
+   "page": "home"
+  },
+  {
+   "text": "Calm rooms, kind staff and clear answers.",
+   "set": "clinic",
+   "page": "home"
+  },
+  {
+   "text": "Iced tea brewed fresh every morning.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Asthma reviews and inhaler checks.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Our cups are compostable and our milk comes in glass bottles.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Can I pay with a credit card?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "A two-minute walk from the ferry terminal.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Look for the white building with the red cross on the corner.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Breakfast burritos on weekends only.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Blood pressure checks with no appointment needed.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "A cosy corner for coffee lovers.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "Do you treat children under two?",
+   "set": "clinic",
+   "page": "faq"
+  }
+ ]
+}
