@@ -281,7 +281,7 @@ export function arrange(fp: Fingerprint, c: Content, seed: number, set: readonly
 }
 
 /** Builds one page for a fingerprint. `hue` is the accent hue; `chroma` the user's own colour's, if given. */
-export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, chroma: number | null, pre?: ReturnType<typeof arrange>, site?: SiteNav, extra: Own[] = []): { cand: Candidate; page: Page; a: Assembled } | null {
+export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, chroma: number | null, pre?: ReturnType<typeof arrange>, site?: SiteNav, extra: Own[] = [], slots = false): { cand: Candidate; page: Page; a: Assembled } | null {
   // `pre`: the arrangement for this fingerprint, brief and seed, when the caller has already made it.
   const ar = pre !== undefined ? pre : arrange(fp, c, seed);
   if (!ar) return null;
@@ -291,7 +291,7 @@ export function compose(fp: Fingerprint, c: Content, seed: number, hue: number, 
   const c2 = rest(c, fp.hero);
   const kinds: Kind[] = ['nav', 'hero', ...ar.plan, 'cta', 'foot'];
   const tk = fp.hero === 'card' ? [...kinds, 'visit' as Kind] : kinds;
-  const x: Ctx = { kinds: tk, ...targets(c, tk), nb: true, ...siteCtx(site, c, tk) };
+  const x: Ctx = { kinds: tk, ...targets(c, tk), nb: true, ...(slots ? { slots: true } : {}), ...siteCtx(site, c, tk) };
   const get = (k: Kind, v: string) => (L[k][v] ?? EXTRA[k]![v])!;
   const list: Mid[] = ar.picks.map(([k, v]) => ({ k, v, n: get(k, v).h(c2, x) }));
   for (const o of extra) list.splice(Math.min(o.at, list.length), 0, { k: 'x', v: 'own', n: o.n, f: o.f, t: o.t });
@@ -403,7 +403,8 @@ export type Pick = { fp: Fingerprint; cand: Candidate; page: Page; a: Assembled;
 /** Up to `n` pages whose fingerprints share at most three of six values pairwise, none of them in `avoid` (the
  * fingerprints this session has already shown). Scores are rules: the recipe's shapes and families first, then a
  * seeded nudge so that More options brings up others. */
-type ChooseOpts = { family: FamilyKey | null; families: FamilyKey[]; wild?: FamilyKey | null; macro: MacroId | null; dark: boolean; seed: number; avoid?: ReadonlySet<string>; hue: (i: number) => number; chroma: number | null; n?: number };
+type ChooseOpts = { family: FamilyKey | null; families: FamilyKey[]; wild?: FamilyKey | null; macro: MacroId | null; dark: boolean; seed: number; avoid?: ReadonlySet<string>; hue: (i: number) => number; chroma: number | null; n?: number;
+  /** Preview only (part 4, Sebin 12-15): mark picture boxes as drop targets. Marks never change the design and exports strip them. */ slots?: boolean };
 /** Whether two section orders are the same list turned round (Sebin, 12-14, group 10): ABCD and CDAB read as one
  * order. The same order counts too. */
 export const isRotation = (x: readonly string[], y: readonly string[]) => x.length === y.length && x.length > 0
@@ -503,7 +504,7 @@ export function choose(c: Content, o: ChooseOpts): Pick[] {
     // Seven axes: the section order counts too, so two pages share at most three of seven.
     if (!ar || out.some(p0 => shared(p0.fp, best!.fp, p0.order, ord) > MAX_SHARED)) { bad.add(fpKey(best.fp)); continue; }
     if (!relax && (!orderFits(out.map(p0 => p0.order), ord) || !apartFromShown(best.fp, ord))) { skip.add(fpKey(best.fp)); continue; }
-    const hue = o.hue(out.length), built = compose(best.fp, c, o.seed, hue, o.chroma, ar);
+    const hue = o.hue(out.length), built = compose(best.fp, c, o.seed, hue, o.chroma, ar, undefined, [], o.slots);
     if (!built) { bad.add(fpKey(best.fp)); continue; }
     out.push({ fp: best.fp, ...built, order: orderOf(built), hue });
     relax = false;
@@ -535,7 +536,7 @@ export function choose(c: Content, o: ChooseOpts): Pick[] {
     if (!ars.every(Boolean) || ars.length < pick.length) continue;
     if (pick.some((f, i) => pick.some((g, j) => i < j && shared(f, g, orders[i], orders[j]) > MAX_SHARED))) continue;
     if (strict && orders.some((ord, i) => !orderFits(orders.slice(0, i), ord))) continue;
-    const built = pick.map((f, i) => compose(f, c, o.seed, o.hue(i), o.chroma, ars[i]));
+    const built = pick.map((f, i) => compose(f, c, o.seed, o.hue(i), o.chroma, ars[i], undefined, [], o.slots));
     if (!built.every(Boolean)) continue;
     return pick.map((fp, i) => ({ fp, ...built[i]!, order: orders[i]!, hue: o.hue(i) }));
   }

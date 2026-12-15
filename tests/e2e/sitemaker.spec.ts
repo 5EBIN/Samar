@@ -2,11 +2,22 @@
 // against a test build made with NEXT_PUBLIC_LK_PREVIEW_FLAGS=sitemaker and skip otherwise.
 import fs from 'node:fs';
 import { unzipSync } from 'fflate';
+import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
+import { contrastFaults, geometryFaults } from './helpers/page-checks';
 
 const ON = (process.env.NEXT_PUBLIC_LK_PREVIEW_FLAGS ?? '').split(',').includes('sitemaker');
 test.skip(!ON, 'Website maker is behind its flag; build with NEXT_PUBLIC_LK_PREVIEW_FLAGS=sitemaker to test it');
 const URL0 = '/design/website-maker';
+const axeSrc = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const axeBad = async (page: Page) => {
+  await page.addScriptTag({ content: axeSrc });
+  return page.evaluate(async () => {
+    const r = await (window as unknown as { axe: { run: (c: Document, o: object) => Promise<{ violations: { id: string; impact: string; nodes: { target: string[] }[] }[] }> } })
+      .axe.run(document, { resultTypes: ['violations'] });
+    return r.violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => `${v.id}: ${v.nodes[0]?.target.join(' ')}`);
+  });
+};
 
 const names = (page: Page) => page.locator('.smrow input[id^="smn-"]').evaluateAll(els => els.map(e => (e as HTMLInputElement).value));
 const offHost = (page: Page, base: string) => { const off: string[] = []; page.on('request', r => { const u = new URL(r.url()); if (u.origin !== new URL(base).origin && !['blob:', 'data:'].includes(u.protocol)) off.push(r.url()); }); return off; };
@@ -124,9 +135,14 @@ const png = (page: Page, w: number, h: number) => page.evaluate(async ([w, h]) =
   let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s);
 }, [w, h]);
 
-test('drop-to-replace: mouse drop and keyboard pick change the main picture in one design only, and can be undone', async ({ page, baseURL }) => {
+test.describe('drop-to-replace', () => {
+test.use({ bypassCSP: true }); // for the axe injection only
+for (const w of [1280, 390]) test(`drop-to-replace, ${w} px: mouse drop and keyboard pick change the main picture in one design only, and can be undone`, async ({ page, baseURL }) => {
   test.setTimeout(90_000);
   const off = offHost(page, baseURL!);
+  // Reduced motion as in the axe gate: mid-fade text would read as low contrast.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: w, height: 900 });
   await page.goto(URL0);
   await expect(page.locator('html[data-tool-ready]')).toBeAttached({ timeout: 30_000 });
   const tiles = page.locator('.ugt');
@@ -137,7 +153,7 @@ test('drop-to-replace: mouse drop and keyboard pick change the main picture in o
   expect(at, 'a design with a picture hero').toBeGreaterThanOrEqual(0);
   const art = (await heroSrc(page))!;
   const label = await pv(page).evaluate(el => el.shadowRoot!.querySelector('[data-slot="hero"]')!.getAttribute('aria-label'));
-  expect(label).toMatch(/^Replace the main picture: drop a photo here, or press Enter to choose one\. Saved at 1600 × \d+ px\.$/);
+  expect(label).toMatch(/^Replace the main picture: drop a photo, or click or press Enter to choose one\. Saved at 1600 × \d+ px\.$/);
 
   // Mouse: a file dropped on the box.
   const b64 = await png(page, 900, 300);
@@ -194,5 +210,17 @@ test('drop-to-replace: mouse drop and keyboard pick change the main picture in o
   const index = new TextDecoder().decode(z['index.html']!);
   expect(index).not.toContain('data-slot');
   expect(index).toMatch(/<img[^>]+class="im[ "]/);
+  // Layout checker and axe after the replacement (round 12 part 4), on the exported home page and the tool page.
+  expect(await axeBad(page)).toEqual([]);
+  const view = await page.context().newPage();
+  await view.emulateMedia({ reducedMotion: 'reduce' });
+  await view.setViewportSize({ width: w, height: 900 });
+  await view.setContent(index);
+  await view.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
+  expect(await view.evaluate(geometryFaults)).toEqual([]);
+  expect((await view.evaluate(contrastFaults)).faults).toEqual([]);
+  expect(await axeBad(view)).toEqual([]);
+  await view.close();
   expect(off).toEqual([]);
+});
 });

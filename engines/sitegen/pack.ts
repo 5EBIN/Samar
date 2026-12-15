@@ -7,6 +7,7 @@
 // entry dates, fixed order, fixed compression), so two exports of one brief can be compared byte for byte.
 // Exports never carry the preview's drop targets (data-slot).
 import { zipSync, type Zippable } from 'fflate';
+import { mapTree, OPTION_SLOT, stripSlots, swapPictures, type SlotPic } from './slots';
 import { csvCell, tokens, type Page } from './gen';
 import { parseCsv } from '@/lib/csv';
 import { MAX_ITEMS, ProductIn, siteDoc, siteFiles, type Built, type BuiltPage } from './site';
@@ -34,35 +35,11 @@ export function decodePic(src: string): { bytes: Uint8Array; ext: string } | nul
   return m && ext ? { bytes: b64(m[2]!), ext } : null;
 }
 
-/** Copies a tree, changing each element through f (children first). */
-export function mapTree(n: Child, f: (v: VNode) => VNode): Child {
-  if (Array.isArray(n)) return n.map(x => mapTree(x, f));
-  if (n == null || n === false || typeof n !== 'object') return n;
-  return f({ ...n, attrs: { ...n.attrs }, children: n.children.map(x => mapTree(x, f)) });
-}
-/** The page without preview-only marks: drop targets never reach an export (part 6E). */
-export const stripSlots = (n: Child): Child => mapTree(n, v => ('data-slot' in v.attrs ? { ...v, attrs: { ...v.attrs, 'data-slot': null } } : v));
-
-/** A picture the user dropped onto a box in the preview (part 6E). */
-export type SlotPic = { src: string; w: number; h: number; alt?: string };
-/** Slots whose own picture can be replaced in one option: the hero and the gallery photos. A product's picture is the
- *  product's own (its row), so a drop there changes the row, in every option. */
-export const OPTION_SLOT = /^(?:hero|gallery-\d{1,2})$/;
-/** The site with the user's dropped pictures in place of the artwork or photo in those boxes. The hero becomes a plain
- *  picture (as when a photo is given) in the same box; a gallery photo keeps its place, class and text. */
+export { mapTree, OPTION_SLOT, stripSlots, type SlotPic } from './slots';
+/** The site with the user's dropped pictures in place of the artwork or photo in those boxes (slots.ts swapPictures). */
 export function withPictures(b: Built, over: Readonly<Record<string, SlotPic>>): Built {
-  const keys = Object.keys(over).filter(k => OPTION_SLOT.test(k));
-  if (!keys.length) return b;
-  const swap = (v: VNode): VNode => {
-    const s = v.attrs['data-slot'], pic = typeof s === 'string' ? over[s] : undefined;
-    if (!pic || typeof s !== 'string' || !OPTION_SLOT.test(s)) return v;
-    if (s === 'hero') {
-      const cls = v.tag === 'img' ? v.attrs.class : 'im';
-      return { tag: 'img', attrs: { class: cls, src: pic.src, alt: pic.alt || b.content.name, width: pic.w, height: pic.h, 'data-slot': s }, children: [] };
-    }
-    return { ...v, attrs: { ...v.attrs, src: pic.src, width: pic.w, height: pic.h } };
-  };
-  return { ...b, pages: b.pages.map(pg => ({ ...pg, page: { ...pg.page, tree: mapTree(pg.page.tree, swap) as VNode } })) };
+  if (!Object.keys(over).some(k => OPTION_SLOT.test(k))) return b;
+  return { ...b, pages: b.pages.map(pg => ({ ...pg, page: { ...pg.page, tree: swapPictures(pg.page.tree, over, b.content.name) } })) };
 }
 
 /** Every picture in the site, in page order then document order, named by its slot when it has one. */

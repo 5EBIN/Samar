@@ -86,15 +86,15 @@ export const shiftHue = (base: number, i: number) => {
  * two pages share at most three of the six. `avoid` holds the fingerprints this session has shown, so More options
  * never brings one back. Same brief, seed and avoid set, same pages. */
 /** `hints` are blink-8M's icon picks for features no keyword fits (icons.ts iconHints), when the page has them. */
-export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Img | null, avoid?: ReadonlySet<string>, hints?: Record<string, string | null>): Generated {
+export function generate(opts: OptionsIn, extra?: CsvContent, media?: Media | Img | null, avoid?: ReadonlySet<string>, hints?: Record<string, string | null>, slots = false): Generated {
   const o = Options.parse(opts);
   const md: Media = media && 'src' in media ? { photos: [media], logo: null } : media ?? { photos: [], logo: null };
   const c = content({ ...o, photos: md.photos, logo: md.logo, extra, iconHints: hints });
-  return { content: c, ...designsFor(c, o, avoid) };
+  return { content: c, ...designsFor(c, o, avoid, slots) };
 }
 /** The six designs for content already built (group 11, part 6A): the landing page generator's, and the Website
  * maker's home page. Same rules either way: no model scores or compares designs (standing rule). */
-export function designsFor(c: Content, o: Options, avoid?: ReadonlySet<string>): Omit<Generated, 'content'> & { chroma: number | null } {
+export function designsFor(c: Content, o: Options, avoid?: ReadonlySet<string>, slots = false): Omit<Generated, 'content'> & { chroma: number | null } {
   const txt = `${o.name} ${o.sub} ${o.tag} ${o.audience}`;
   const [hue, m] = mood(txt);
   const fk = familyFor(o.style, o.tone, o.type);
@@ -102,7 +102,7 @@ export function designsFor(c: Content, o: Options, avoid?: ReadonlySet<string>):
   const base = lc ? Math.round(lc.H) : m === 'neutral' ? TYPE_HUE[o.type] : safeHue(hue);
   const fixed = o.style !== 'auto', shape = o.shape === 'auto' ? null : o.shape;
   const picks = choose(c, { family: fixed ? fk : null, families: [fk, ...RECIPES[o.type].fams], wild: wildFor(o.type, fk, avoid), macro: shape, dark: o.dark, seed: o.seed, avoid,
-    hue: i => (lc ? base : shiftHue(base, i)), chroma: lc ? lc.C : null });
+    hue: i => (lc ? base : shiftHue(base, i)), chroma: lc ? lc.C : null, slots });
   const results = picks.map(p => ({ cand: p.cand, page: p.page, fp: p.fp, order: p.order, hue: p.hue, a: p.a }));
   const used = [...new Set(results.map(r => FAMILIES[r.fp.family].name))];
   const n = results.length;
