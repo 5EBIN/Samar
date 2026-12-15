@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { exportDoc } from '../../tools/uigen/gen';
+import { exportDoc } from '../../engines/sitegen/gen';
 import { generate } from '../../tools/uigen/tool';
 import { CAFE, CLINIC } from '../fixtures/uigen-full-briefs';
 

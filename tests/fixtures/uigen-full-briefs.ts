@@ -1,5 +1,5 @@
 // Two full briefs, made up for the variety tests and the contact sheets (group 7 and 8). No real business.
-import type { CsvContent } from '@/tools/uigen/gen';
+import type { CsvContent } from '@/engines/sitegen/gen';
 import { DEFAULTS, type Options } from '@/tools/uigen/tool';
 
 export const CLINIC: { opts: Options; extra: CsvContent } = {

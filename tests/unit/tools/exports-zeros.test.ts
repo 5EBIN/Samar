@@ -13,7 +13,7 @@ import { excel } from '@/tools/excel/tool';
 import { jsoncsv } from '@/tools/jsoncsv/tool';
 import { nps } from '@/tools/nps/tool';
 import { forRag, toCsv as survCsv, type Comment } from '@/tools/survtext/tool';
-import { content, toCsv as pageCsv } from '@/tools/uigen/gen';
+import { content, toCsv as pageCsv } from '@/engines/sitegen/gen';
 import { fakeCtx, inFile, nodeCtx } from '../../helpers-tools';
 
 const enc = (s: string) => new TextEncoder().encode(s);

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { csvCell as libCell, rowsToCsv } from '@/lib/csv';
-import { csvCell } from '@/tools/uigen/gen';
+import { csvCell } from '@/engines/sitegen/gen';
 import { ROOT } from '../helpers';
 
 const toCSV = (rows: unknown[][]) => rowsToCsv(rows).replace(/\n$/, '');

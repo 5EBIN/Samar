@@ -1,21 +1,21 @@
 // Group 7 (Sebin, 2026-12-13): pages differ in shape and character, not only colour.
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
-import { art, ART_KINDS } from '@/tools/uigen/art';
-import { choose, compose, fpKey, gates, heroFits, isRotation, macroPlans, MAX_ABOUT_FIRST, MAX_SHARED, MIN_WORDS, orderFits, RUN, sharesRun, sameOrder, SHAPE, shared, type Assembled } from '@/tools/uigen/compose';
-import { ICON_NODES } from '@/tools/uigen/icon-data';
-import { BLINK_MIN, iconAnchors, iconHints, ICONS, pickIcons } from '@/tools/uigen/icons';
-import { content, exportDoc, features, featSteps, L, stepsLike, type Content } from '@/tools/uigen/gen';
+import { art, ART_KINDS } from '@/engines/sitegen/art';
+import { choose, compose, fpKey, gates, heroFits, isRotation, macroPlans, MAX_ABOUT_FIRST, MAX_SHARED, MIN_WORDS, orderFits, RUN, sharesRun, sameOrder, SHAPE, shared, type Assembled } from '@/engines/sitegen/compose';
+import { ICON_NODES } from '@/engines/sitegen/icon-data';
+import { BLINK_MIN, iconAnchors, iconHints, ICONS, pickIcons } from '@/engines/sitegen/icons';
+import { content, exportDoc, features, featSteps, L, stepsLike, type Content } from '@/engines/sitegen/gen';
 import {
   aaAccL, DARK_SCHEMES, oklchLum,
   FAMILY_SPECS, familyFont, GRID_IDS, HERO_IDS, isViolet, lookCss, MACROS, PAIR_IDS, PAIRS, SCHEME_IDS, secColour, VIOLET, type Fingerprint,
-} from '@/tools/uigen/look';
-import { motionCss, REVEALS } from '@/tools/uigen/motion';
-import { FAMILY_IDS, fieldSecs, keepsOrder, MACRO_IDS, RECIPES } from '@/tools/uigen/recipes';
+} from '@/engines/sitegen/look';
+import { motionCss, REVEALS } from '@/engines/sitegen/motion';
+import { FAMILY_IDS, fieldSecs, keepsOrder, MACRO_IDS, RECIPES } from '@/engines/sitegen/recipes';
 import { DEFAULTS, EMPTY, generate, nextSeed, sampleFields, seenWith, type Generated, type Options } from '@/tools/uigen/tool';
-import { TYPE_IDS } from '@/tools/uigen/types';
+import { TYPE_IDS } from '@/engines/sitegen/types';
 import { BRIEFS as RW_BRIEFS } from '../../fixtures/uigen-briefs';
-import { h, toDom, toHtml } from '@/tools/uigen/vdom';
+import { h, toDom, toHtml } from '@/engines/sitegen/vdom';
 import { CAFE, CLINIC } from '../../fixtures/uigen-full-briefs';
 
 const maxShared = (g: Generated) => {

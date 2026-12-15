@@ -10,7 +10,7 @@ import type { Browser, Page } from '@playwright/test';
 import { parseCsv } from '../../../lib/csv';
 import { expect, hydrated, OUT, slug, test, type Recorder } from './helpers';
 import { BRIEFS, foreignTo, GOAL_BUTTONS, type Brief } from '../../fixtures/uigen-briefs';
-import { SAMPLES, TYPE_IDS, TYPE_NAMES } from '../../../tools/uigen/types';
+import { SAMPLES, TYPE_IDS, TYPE_NAMES } from '../../../engines/sitegen/types';
 
 const STYLES = [['minimal', 'Minimal'], ['editorial', 'Editorial'], ['bold', 'Bold']] as const;
 const BRAND = '#e11d48';

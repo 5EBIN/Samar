@@ -1,9 +1,9 @@
 // The motion layer (Sebin, 2026-12-13, group 6): CSS only, on load, off under prefers-reduced-motion, one hero
 // motion per family, exported pages script-free.
 import { describe, expect, it } from 'vitest';
-import { build, content, exportDoc, page } from '@/tools/uigen/gen';
-import { ENTRANCE_MS, HERO, motionCss, STILL, type MotionKey } from '@/tools/uigen/motion';
-import { FAMILY_IDS } from '@/tools/uigen/recipes';
+import { build, content, exportDoc, page } from '@/engines/sitegen/gen';
+import { ENTRANCE_MS, HERO, motionCss, STILL, type MotionKey } from '@/engines/sitegen/motion';
+import { FAMILY_IDS } from '@/engines/sitegen/recipes';
 import { DEFAULTS, generate } from '@/tools/uigen/tool';
 
 const KEYS: MotionKey[] = ['clean', ...FAMILY_IDS];

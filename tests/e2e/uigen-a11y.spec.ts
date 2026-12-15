@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { exportDoc } from '../../tools/uigen/gen';
-import { FAMILY_IDS } from '../../tools/uigen/recipes';
+import { exportDoc } from '../../engines/sitegen/gen';
+import { FAMILY_IDS } from '../../engines/sitegen/recipes';
 import { DEFAULTS, generate, sampleFields } from '../../tools/uigen/tool';
-import { TYPE_IDS } from '../../tools/uigen/types';
+import { TYPE_IDS } from '../../engines/sitegen/types';
 
 // Group 8 (Sebin, 2026-12-13): every generated page meets WCAG AA text contrast and has no sideways overflow at
 // 390, 720 and 1280 px. Measured in the browser on exported pages, with the colours the browser actually paints.

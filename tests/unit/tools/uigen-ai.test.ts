@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { aiPrompt, applyAi, MAX_ANSWER, readAiAnswer } from '@/tools/uigen/ai';
-import { toCsv } from '@/tools/uigen/gen';
+import { toCsv } from '@/engines/sitegen/gen';
 import { DEFAULTS, EMPTY, generate, Options, type OptionsIn } from '@/tools/uigen/tool';
 
 const brief = (o: Partial<OptionsIn> = {}) => Options.parse({ ...EMPTY, type: 'cafe', name: 'Sea Salt', tag: 'Coffee by the beach', features: 'Beans: roasted weekly\nSeats: twenty', goal: 'visit',

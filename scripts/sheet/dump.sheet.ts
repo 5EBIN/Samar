@@ -4,8 +4,8 @@
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { it } from 'vitest';
-import { fpText } from '@/tools/uigen/compose';
-import { exportDoc } from '@/tools/uigen/gen';
+import { fpText } from '@/engines/sitegen/compose';
+import { exportDoc } from '@/engines/sitegen/gen';
 import { generate, nextSeed, seenWith } from '@/tools/uigen/tool';
 import { CAFE, CLINIC } from '../../tests/fixtures/uigen-full-briefs';
 

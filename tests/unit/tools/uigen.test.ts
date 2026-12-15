@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import crypto from 'node:crypto';
 import { JSDOM } from 'jsdom';
-import { motionCss } from '@/tools/uigen/motion';
+import { motionCss } from '@/engines/sitegen/motion';
 import { parseCsv } from '@/lib/csv';
-import { faceCss, familiesOf, toBase64, woff2Url } from '@/tools/uigen/fonts';
+import { faceCss, familiesOf, toBase64, woff2Url } from '@/engines/sitegen/fonts';
 import {
   available, bentoCards, bentoClass, BENTO_BIG, build, cardWords, BUTTONS, cols, content, css, csvCell, fillCss, briefCss, cssVars, exportDoc, FAM, famFor, fromCsv, hex2lch, L, missing, mood, page, plans,
   sectionCount, slotCss, theme, tokens, toCsv, type Brief as GenBrief, type Content, type CsvContent, type FamilyId, type Goal,
-} from '@/tools/uigen/gen';
+} from '@/engines/sitegen/gen';
 import { applyCsv, DEFAULTS, EMPTY, generate, isSample, nextSeed, Options, sampleFields, uigen } from '@/tools/uigen/tool';
-import { SAMPLES, TYPE_IDS } from '@/tools/uigen/types';
-import { h, textOf, toDom, toHtml } from '@/tools/uigen/vdom';
+import { SAMPLES, TYPE_IDS } from '@/engines/sitegen/types';
+import { h, textOf, toDom, toHtml } from '@/engines/sitegen/vdom';
 import { DOM_ENGINES } from '@/engines/dom';
 import { BRIEFS, foreignTo, GOAL_BUTTONS, SAMPLE_TEXT, type Brief } from '../../fixtures/uigen-briefs';
 import { readJson } from '../../helpers';

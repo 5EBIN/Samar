@@ -1,7 +1,7 @@
 // Part 5 (group 10/11): colour maths against colorjs.io (devDependency, MIT) and WCAG reference values.
 import Color from 'colorjs.io';
 import { describe, expect, it } from 'vitest';
-import { aaAccL, oklchLum } from '@/tools/uigen/look';
+import { aaAccL, oklchLum } from '@/engines/sitegen/look';
 import { recorder } from './record';
 
 const rec = recorder('colour');

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { exportDoc } from '../../tools/uigen/gen';
-import { ENTRANCE_MS } from '../../tools/uigen/motion';
-import { FAMILY_IDS } from '../../tools/uigen/recipes';
+import { exportDoc } from '../../engines/sitegen/gen';
+import { ENTRANCE_MS } from '../../engines/sitegen/motion';
+import { FAMILY_IDS } from '../../engines/sitegen/recipes';
 import { DEFAULTS, generate } from '../../tools/uigen/tool';
 
 // The motion layer (Sebin, 2026-12-13, group 6), run for real in the browser on exported pages: no overflow while

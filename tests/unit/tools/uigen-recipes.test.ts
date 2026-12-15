@@ -2,11 +2,11 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildStaticModel } from '@/engines/static-embed';
-import { available, build, content, missing, page, toHtml, type CsvContent, type Img } from '@/tools/uigen/gen';
-import { anchorTexts, clauses, FAMILY_ANCHORS, matchBrief, rank, SURE, TYPE_ANCHORS } from '@/tools/uigen/match';
-import { FAMILIES, FAMILY_IDS, keepsOrder, MACRO_IDS, RECIPES } from '@/tools/uigen/recipes';
+import { available, build, content, missing, page, toHtml, type CsvContent, type Img } from '@/engines/sitegen/gen';
+import { anchorTexts, clauses, FAMILY_ANCHORS, matchBrief, rank, SURE, TYPE_ANCHORS } from '@/engines/sitegen/match';
+import { FAMILIES, FAMILY_IDS, keepsOrder, MACRO_IDS, RECIPES } from '@/engines/sitegen/recipes';
 import { DEFAULTS, familyFor, generate, TONE_FAMILY, uigen } from '@/tools/uigen/tool';
-import { SAMPLES, TYPE_IDS, type TypeId } from '@/tools/uigen/types';
+import { SAMPLES, TYPE_IDS, type TypeId } from '@/engines/sitegen/types';
 
 const DIR = 'public/models/v1/blink-8M';
 const w = fs.readFileSync(`${DIR}/model.safetensors`);
@@ -138,9 +138,9 @@ describe('blink-8M matching (type and family only)', () => {
     const r = await uigen.pipeline(ctx, [], { ...DEFAULTS, pick: 0 });
     expect(r.files).toHaveLength(1);
     expect(asked).toEqual([]);
-    // gen.ts and recipes.ts (which build and score pages) never touch the embedder or the matcher;
-    // tool.ts only declares the engine so the form's "Suggest type and style" button can load it.
-    for (const f of ['gen.ts', 'recipes.ts']) expect(fs.readFileSync(`tools/uigen/${f}`, 'utf8')).not.toMatch(/static-embed|embed\(|\.\/match|matchBrief/);
+    // The files that build, compose and score pages (engines/sitegen since group 11 part 6A) never touch the embedder
+    // or the matcher; tool.ts only declares the engine so the form's "Suggest type and style" button can load it.
+    for (const f of ['gen.ts', 'recipes.ts', 'compose.ts', 'look.ts', 'landing.ts']) expect(fs.readFileSync(`engines/sitegen/${f}`, 'utf8'), f).not.toMatch(/static-embed|embed\(|\.\/match|matchBrief/);
     expect(fs.readFileSync('tools/uigen/tool.ts', 'utf8')).not.toMatch(/\.\/match|matchBrief|embed\(/);
   });
 });

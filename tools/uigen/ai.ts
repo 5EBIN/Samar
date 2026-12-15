@@ -4,10 +4,10 @@
 // description, button, features, questions, audience and notes on the user's own services. Contact details, hours,
 // prices, links, customer quotes, numbers and client names are never taken from it, because a chatbot makes them up.
 import { FORMULA_START, parseCsv } from '@/lib/csv';
-import { andList, parseHours, parseItems, parseLangs } from './brief';
-import { featuresText, fromCsv, type CsvContent } from './gen';
-import { RECIPES } from './recipes';
-import { TYPE_NAMES } from './types';
+import { andList, parseHours, parseItems, parseLangs } from '@/engines/sitegen/brief';
+import { featuresText, fromCsv, type CsvContent } from '@/engines/sitegen/gen';
+import { RECIPES } from '@/engines/sitegen/recipes';
+import { TYPE_NAMES } from '@/engines/sitegen/types';
 import type { Options } from './tool';
 
 /** Most text the reader takes from a pasted answer, and most rows it reads. */

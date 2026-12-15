@@ -3,11 +3,11 @@
 import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 import { parseCsv } from '@/lib/csv';
-import { andList, parseEmail, parseHours, parseItems, parseLangs, parsePhone, parseSocial } from '@/tools/uigen/brief';
-import { available, build, L, content, exportDoc, famFor, fromCsv, page, targets, toCsv, toHtml, type Content, type Img } from '@/tools/uigen/gen';
+import { andList, parseEmail, parseHours, parseItems, parseLangs, parsePhone, parseSocial } from '@/engines/sitegen/brief';
+import { available, build, L, content, exportDoc, famFor, fromCsv, page, targets, toCsv, toHtml, type Content, type Img } from '@/engines/sitegen/gen';
 import { applyCsv, DEFAULTS, EMPTY, generate, isSample, sampleFields } from '@/tools/uigen/tool';
-import { SAMPLES, TYPE_IDS } from '@/tools/uigen/types';
-import { h, HREF } from '@/tools/uigen/vdom';
+import { SAMPLES, TYPE_IDS } from '@/engines/sitegen/types';
+import { h, HREF } from '@/engines/sitegen/vdom';
 
 const px: Img = { src: 'data:image/png;base64,iVBORw0KGgo=', w: 800, h: 600, alt: '' };
 const BASE = { name: 'Corner Bean', tag: 'Coffee and bakes', sub: 'A small café.', features: 'Coffee: From small roasters.\nBakery: Baked each morning.', goal: 'visit' as const };

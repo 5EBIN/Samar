@@ -1,5 +1,5 @@
-// Copies the Lucide icons the landing-page generator uses (tools/uigen/icons.ts names them) from the pinned
-// lucide-static devDependency into tools/uigen/icon-data.ts, with Lucide's ISC notice. Run after changing the list:
+// Copies the Lucide icons the landing-page generator uses (engines/sitegen/icons.ts names them) from the pinned
+// lucide-static devDependency into engines/sitegen/icon-data.ts, with Lucide's ISC notice. Run after changing the list:
 //   node scripts/icons/build-icons.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +7,7 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '../..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'node_modules/lucide-static/package.json'), 'utf8'));
 const nodes = JSON.parse(fs.readFileSync(path.join(root, 'node_modules/lucide-static/icon-nodes.json'), 'utf8'));
-const src = fs.readFileSync(path.join(root, 'tools/uigen/icons.ts'), 'utf8');
+const src = fs.readFileSync(path.join(root, 'engines/sitegen/icons.ts'), 'utf8');
 const names = [...new Set([...src.matchAll(/^\s+'([a-z0-9-]+)': \[/gm)].map(m => m[1]))].sort();
 const missing = names.filter(n => !nodes[n]);
 if (missing.length) throw new Error(`lucide-static ${pkg.version} has no icon named ${missing.join(', ')}`);
@@ -35,5 +35,5 @@ export const ICON_NODES: Record<string, [string, Record<string, string>][]> = {
 ${names.map(n => `  '${n}': ${JSON.stringify(fit(nodes[n]))},`).join('\n')}
 };
 `;
-fs.writeFileSync(path.join(root, 'tools/uigen/icon-data.ts'), out);
+fs.writeFileSync(path.join(root, 'engines/sitegen/icon-data.ts'), out);
 console.log(`icon-data.ts: ${names.length} icons from lucide-static ${pkg.version}`);

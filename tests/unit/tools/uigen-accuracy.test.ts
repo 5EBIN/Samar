@@ -4,8 +4,8 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildStaticModel } from '@/engines/static-embed';
-import { familyGuess, matchBrief, TYPE_WORDS, typeWords, withDecade, WORD_SCORE, type Match } from '@/tools/uigen/match';
-import { TYPE_IDS } from '@/tools/uigen/types';
+import { familyGuess, matchBrief, TYPE_WORDS, typeWords, withDecade, WORD_SCORE, type Match } from '@/engines/sitegen/match';
+import { TYPE_IDS } from '@/engines/sitegen/types';
 
 type B = { text: string; type: string; family: string; kind: string; cue: boolean };
 const DIR = 'public/models/v1/blink-8M';

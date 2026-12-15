@@ -1,9 +1,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { exportDoc, type CsvContent } from '../../tools/uigen/gen';
+import { exportDoc, type CsvContent } from '../../engines/sitegen/gen';
 import { DEFAULTS, generate, nextSeed, sampleFields, seenWith, type Options } from '../../tools/uigen/tool';
-import { fieldSecs } from '../../tools/uigen/recipes';
-import { TYPE_IDS, type TypeId } from '../../tools/uigen/types';
+import { fieldSecs } from '../../engines/sitegen/recipes';
+import { TYPE_IDS, type TypeId } from '../../engines/sitegen/types';
 import { CAFE, CLINIC } from '../fixtures/uigen-full-briefs';
 import { contrastFaults, geometryFaults, paletteFaults } from './helpers/page-checks';
 
