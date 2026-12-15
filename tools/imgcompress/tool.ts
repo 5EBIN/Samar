@@ -11,6 +11,10 @@ export const Options = z.object({
   /** Target quality (group 10 part 3.2): search for the lowest quality whose result still looks the same as the original
    *  (SSIM at least TARGET_SSIM, our own SSIM in lib/ssim.ts) and keep the smallest such file; quality is then ignored. */
   target: z.boolean().optional(),
+  /** PNG only: at most 256 colours (our own median cut, lib/quantise.ts; no libimagequant, which is GPL-3.0). Not lossless
+   *  unless the image already has 256 colours or fewer. dither spreads the rounding error so gradients do not band. */
+  palette: z.boolean().optional(),
+  dither: z.boolean().optional(),
 }).strict();
 export type Options = z.infer<typeof Options>;
 export const TARGET_SSIM = 0.98;
@@ -52,7 +56,18 @@ export const imgcompress: ToolDef<Options> = {
     const size = await ctx.run('canvas', { op: 'size', image: f.bytes });
     const W = size.width, H = size.height;
     let bytes: Uint8Array, quality = o.quality, extra = '', score: number | undefined, moz = false;
-    if (o.format === 'image/png') {
+    if (o.format === 'image/png' && o.palette) {
+      const rgba = await rgbaOf(ctx, f.bytes, W, H);
+      const q = await ctx.run('fflate', { op: 'palettePng', rgba, width: W, height: H, colours: 256, dither: !!o.dither });
+      const r = await smallPng(ctx, q.bytes!, W, H);
+      bytes = r.bytes;
+      if (q.exact) extra = ` · ${q.colours} colour${q.colours === 1 ? '' : 's'}, every pixel kept`;
+      else {
+        const [a, b] = await Promise.all([ctx.run('canvas', { op: 'luma', image: f.bytes }), ctx.run('canvas', { op: 'luma', image: bytes.slice().buffer })]);
+        score = ssimPlane(a.luma!, b.luma!, a.width, a.height);
+        extra = ` · 256 colours${o.dither ? ', dithered' : ''} (SSIM ${score.toFixed(3)})`;
+      }
+    } else if (o.format === 'image/png') {
       // Lossless: the browser's PNG, then OxiPNG when the image is small enough to be quick. Same pixels either way.
       const png = (await ctx.run('canvas', { op: 'encode', image: f.bytes, type: 'image/png' })).bytes!;
       const r = await smallPng(ctx, png, W, H);

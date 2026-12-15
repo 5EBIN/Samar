@@ -15,27 +15,32 @@ export default function ImageCompressor({ name }: { name: string }) {
   const [quality, setQuality] = useState(72);
   const [format, setFormat] = useState<Options['format']>('image/webp');
   const [target, setTarget] = useState(false);
+  const [palette, setPalette] = useState(false);
+  const [dither, setDither] = useState(false); // off by default: on photos it makes files larger and SSIM lower (DECISIONS)
   // The result keeps the image and settings it was made from: Save is offered only for a result that matches what is
   // on screen, not for the one before a change that is still being worked out.
-  const [out, setOut] = useState<{ file: OutFile; saved: number; quality: number; from: [LoadedImage, number, Options['format'], boolean] } | null>(null);
+  const [out, setOut] = useState<{ file: OutFile; saved: number; quality: number; from: [LoadedImage, number, Options['format'], boolean, string] } | null>(null);
   const [msg, setMsg] = useState<MsgState>(null);
   const seq = useRef(0);
 
   // Re-encodes on every change, like the demo ("see the saving instantly"); only the latest result is shown.
-  const run = useCallback(async (i: LoadedImage, q: number, f: Options['format'], t: boolean) => {
+  const run = useCallback(async (i: LoadedImage, q: number, f: Options['format'], t: boolean, pal: string) => {
     const n = ++seq.current;
     const slow = f === 'image/avif' || f === 'image/png';
-    if (t || slow) setMsg({ kind: 'ok', text: t && f !== 'image/png' ? 'Finding the smallest file that still looks the same…' : f === 'image/png' ? 'Optimising the PNG…' : 'Encoding AVIF, which takes a few seconds on a large photo…' });
+    if (t || slow) setMsg({ kind: 'ok', text: t && f !== 'image/png' ? 'Finding the smallest file that still looks the same…' : f === 'image/png' ? (pal ? 'Reducing to 256 colours…' : 'Optimising the PNG…') : 'Encoding AVIF, which takes a few seconds on a large photo…' });
     try {
-      const r = await runTool(imgcompress, [i.file], { quality: q, format: f, target: t });
-      if (n === seq.current) { setOut({ file: r.files[0]!, saved: r.stats!.saved!, quality: r.stats!.quality!, from: [i, q, f, t] }); setMsg(t || slow ? { kind: 'ok', text: r.message } : null); }
+      const png = f === 'image/png' && !!pal;
+      const r = await runTool(imgcompress, [i.file], { quality: q, format: f, target: t, ...(png ? { palette: true, dither: pal === 'dither' } : {}) });
+      if (n === seq.current) { setOut({ file: r.files[0]!, saved: r.stats!.saved!, quality: r.stats!.quality!, from: [i, q, f, t, pal] }); setMsg(t || slow ? { kind: 'ok', text: r.message } : null); }
     } catch (e) { if (n === seq.current) { setOut(null); setMsg({ kind: 'err', text: errorText(e) }); } }
   }, []);
   // In target mode the slider is not used, so its value does not start a new search.
   const lossless = format === 'image/png';
   const q = target || lossless ? 72 : quality;
-  useEffect(() => { if (img) void run(img, q, format, target); }, [img, q, format, target, run]);
-  const ready = !!out && out.from[0] === img && (target || lossless || out.from[1] === quality) && out.from[2] === format && out.from[3] === target;
+  // '' = every colour (lossless); 'plain' or 'dither' = 256 colours.
+  const pal = lossless && palette ? (dither ? 'dither' : 'plain') : '';
+  useEffect(() => { if (img) void run(img, q, format, target, pal); }, [img, q, format, target, pal, run]);
+  const ready = !!out && out.from[0] === img && (target || lossless || out.from[1] === quality) && out.from[2] === format && out.from[3] === target && out.from[4] === pal;
 
   return (
     <div className="page">
@@ -43,7 +48,16 @@ export default function ImageCompressor({ name }: { name: string }) {
       <div className="work">
         <ImageInput onImage={setImg} />
         <div className="card stack">
-          {lossless ? <p className="hint">PNG is lossless: every pixel stays the same, and the file is repacked as tightly as it can be.</p> : <>
+          {lossless ? <>
+          <div><label htmlFor="qc">Colours</label>
+            <select id="qc" className="field" value={palette ? '256' : 'all'} onChange={e => setPalette(e.target.value === '256')}>
+              <option value="all">All colours (lossless)</option><option value="256">256 colours (much smaller)</option>
+            </select></div>
+          {palette
+            ? <label className="ck"><input type="checkbox" checked={dither} onChange={e => setDither(e.target.checked)} /> Smooth gradients (dithering)</label>
+            : null}
+          <p className="hint">{palette ? 'Good for logos, screenshots and drawings. Photos may show colour steps; an image that already has 256 colours or fewer keeps every pixel.' : 'PNG is lossless: every pixel stays the same, and the file is repacked as tightly as it can be.'}</p>
+          </> : <>
           <div><label htmlFor="qm">Quality</label>
             <select id="qm" className="field" value={target ? 'target' : 'pick'} onChange={e => setTarget(e.target.value === 'target')}>
               <option value="pick">I&apos;ll pick</option><option value="target">Smallest that looks the same</option>
