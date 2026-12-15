@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto';
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { content } from '@/engines/sitegen/gen';
-import { INLINE_MAX, packSite, productsCsv, readProductsCsv, siteEntries, sitePictures, tailwindTheme } from '@/engines/sitegen/pack';
+import { generate } from '@/engines/sitegen/landing';
+import { INLINE_MAX, packSite, productsCsv, readProductsCsv, siteEntries, sitePictures, tailwindTheme, withPictures } from '@/engines/sitegen/pack';
 import { renderSite, siteDesigns, type ProductIn, type SiteIn } from '@/engines/sitegen/site';
 import { CAFE, CLINIC } from '../../fixtures/uigen-full-briefs';
 
@@ -112,5 +113,48 @@ describe('design tokens as a Tailwind theme (6F)', () => {
     for (const k of ['bg', 'alt', 'ink', 'mute', 'acc', 'on', 'deep', 'line', 'soft']) expect(t).toContain(`--color-${k}: `);
     expect(t).toContain('--text-step-4: ');
     expect(t.match(/[{}]/g)).toEqual(['{', '}']);
+  });
+});
+
+describe('drop-to-replace (6E)', () => {
+  const slots = (b: ReturnType<typeof built>) => b.pages.flatMap(p => JSON.stringify(p.page.tree).match(/"data-slot":"[a-z0-9-]+"/g) ?? []);
+  const gal = [pic(500, 1), pic(500, 2), pic(500, 3)];
+  const withGallery = (b: typeof CLINIC, pick: number) => renderSite(siteDesigns({ brief: b.opts }, { ...base(b), gallery: gal }), pick);
+  it('marks only picture heroes, gallery photos and product pictures, and the landing generator gets none', () => {
+    const seen = new Set<string>();
+    for (const b of [CLINIC, CAFE]) for (let k = 0; k < 6; k++) for (const s of slots(withGallery(b, k))) seen.add(s.split(':')[1]!.replaceAll('"', ''));
+    expect([...seen].every(s => /^(?:hero|gallery-[1-9]|item-\d+)$/.test(s))).toBe(true);
+    expect(seen.has('hero')).toBe(true);
+    expect(seen.has('gallery-1')).toBe(true);
+    // The landing generator (no site) never marks anything, with photos or without.
+    for (const b of [CLINIC, CAFE]) for (const media of [null, { photos: gal, logo: null }]) {
+      const g = generate(b.opts, b.extra, media as never);
+      expect(g.results.some(r => JSON.stringify(r.page.tree).includes('"data-slot"'))).toBe(false);
+    }
+    // A design whose hero has no picture box has no hero target.
+    for (const b of [CLINIC, CAFE]) for (let k = 0; k < 6; k++) {
+      const s = withGallery(b, k), hero = JSON.stringify(s.pages[0]!.page.tree).includes('"data-slot":"hero"');
+      expect(hero).toBe(['split', 'art'].includes(s.home.fp.hero));
+    }
+  });
+  it('a dropped picture replaces the hero artwork and one gallery photo in that option only; exports drop the marks', () => {
+    let k = 0, s = withGallery(CAFE, 0);
+    while (!JSON.stringify(s.pages[0]!.page.tree).includes('"data-slot":"hero"') && k < 5) s = withGallery(CAFE, ++k);
+    const mine = pic(700, 9), photo2 = pic(600, 8);
+    const out = withPictures(s, { hero: mine, 'gallery-2': photo2, 'item-1': pic(10, 1) });
+    const home = JSON.stringify(out.pages[0]!.page.tree);
+    expect(home).toContain(mine.src);
+    expect(home).not.toMatch(/"class":"art/);
+    const all = out.pages.map(p => JSON.stringify(p.page.tree)).join('');
+    if (all.includes('"data-slot":"gallery-2"')) { expect(all).toContain(photo2.src); expect(all).not.toContain(gal[1]!.src); expect(all).toContain(gal[0]!.src); }
+    // The original is untouched (another option, or "Use artwork again", is the plain build).
+    expect(JSON.stringify(s.pages[0]!.page.tree)).not.toContain(mine.src);
+    // item-N is not an option slot: a product's picture is changed on its row.
+    expect(withPictures(s, { 'item-1': pic(10, 1) })).toBe(s);
+    const z = unzipSync(packSite(out, 'cafe').bytes);
+    const html = Object.entries(z).filter(([n]) => n.endsWith('.html')).map(([, u]) => new TextDecoder().decode(u)).join('');
+    expect(html).not.toContain('data-slot');
+    const files = Object.keys(z);
+    expect(files.some(f => f.startsWith('images/hero.')) || html.includes(mine.src)).toBe(true);
   });
 });

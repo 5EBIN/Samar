@@ -12,7 +12,7 @@ import { saveFile, toast } from '@/core/save';
 import { embeddedFonts, familiesOf } from '@/engines/sitegen/fonts';
 import { content, cssVars, fileBase, toCsv, tokens, type Img, type Page } from '@/engines/sitegen/gen';
 import { DEFAULTS, EMPTY, isSample, nextSeed, sampleFields, seenWith, type Generated, type Options } from '@/engines/sitegen/landing';
-import { packSite, productsCsv, readProductsCsv, tailwindTheme } from '@/engines/sitegen/pack';
+import { OPTION_SLOT, packSite, productsCsv, readProductsCsv, tailwindTheme, withPictures, type SlotPic } from '@/engines/sitegen/pack';
 import { pageChoices, placeBlocks, type Heads, type Placed } from '@/engines/sitegen/place';
 import { PAGE_SETS, pageName, TEXT_TYPES, type PageKind, type TextType } from '@/engines/sitegen/route';
 import { MAX_ITEMS, type ProductIn, type SiteIn } from '@/engines/sitegen/site';
@@ -22,7 +22,7 @@ import { TYPE_IDS, TYPE_NAMES, type TypeId } from '@/engines/sitegen/types';
 import { STILL } from '@/engines/sitegen/motion';
 import { PAGE_HREF, toDom } from '@/engines/sitegen/vdom';
 import { build, designs } from './tool';
-import { IMG_TYPES, readPicture } from './images';
+import { IMG_TYPES, readPicture, SLOT_SIDE, slotSize } from './images';
 
 const DESK = 1280;
 const MODEL_MB = 31;
@@ -38,13 +38,48 @@ type Row = ProductIn & { key: number };
 /** The sample's menu or services as product rows, so a new visitor sees the editor filled. */
 const rowsFrom = (o: Options, next: () => number): Row[] => content({ ...o, photos: [], logo: null }).items
   .map(x => ({ key: next(), name: x.name, price: x.price, note: x.note, img: null, tag: '', order: '' }));
+const NO_PICS: Readonly<Record<string, SlotPic>> = Object.freeze({});
 const blank = (key: number): Row => ({ key, name: '', price: '', note: '', img: null, tag: '', order: '' });
 
 const sheets = new WeakMap<Page, CSSStyleSheet>();
 const sheetOf = (p: Page) => { let s = sheets.get(p); if (!s) { s = new CSSStyleSheet(); s.replaceSync(p.css); sheets.set(p, s); } return s; };
 /** Draws a page into a shadow root. Links to the site's own pages switch the preview; other links and forms do nothing
  * here, so the preview never leaves this page. */
-function Shadow({ p, width, className, still = false, go }: { p: Page; width: number | null; className: string; still?: boolean; go?: (href: string) => void }) {
+/** What the preview does with a picture box (part 6E): a file dropped on it, or a click / Enter / Space to choose one. */
+type SlotHooks = { drop(slot: string, f: File, ratio: number): void; pick(slot: string, ratio: number): void };
+const SLOT_NAME = (s: string) => (s === 'hero' ? 'the main picture' : s.startsWith('gallery-') ? `photo ${s.slice(8)}` : `the picture of product ${s.slice(5)}`);
+const SLOT_CSS = '[data-slot]{cursor:pointer}[data-slot]:hover,[data-slot]:focus-visible,[data-slot].over{outline:3px dashed var(--acc);outline-offset:-3px}';
+const ratioOf = (el: Element) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? r.width / r.height : 4 / 3; };
+/** Makes each picture box in the preview a drop and click target, keyboard included, that says the size it saves. */
+function armSlots(sh: ShadowRoot, hooks: SlotHooks): () => void {
+  const els = [...sh.querySelectorAll<HTMLElement>('[data-slot]')];
+  const label = (el: HTMLElement) => {
+    const s = el.dataset.slot!, { w, h } = slotSize(s, ratioOf(el));
+    const t = `Replace ${SLOT_NAME(s)}: drop a photo here, or press Enter to choose one. Saved at ${w} × ${h} px.`;
+    el.setAttribute('aria-label', t); el.title = t;
+  };
+  for (const el of els) { el.tabIndex = 0; el.setAttribute('role', 'button'); el.removeAttribute('aria-hidden'); label(el); }
+  const target = (e: Event) => (e.target as Element | null)?.closest?.<HTMLElement>('[data-slot]') ?? null;
+  const over = (e: globalThis.DragEvent) => { const el = target(e); if (!el) return; e.preventDefault(); el.classList.add('over'); };
+  const leave = (e: globalThis.DragEvent) => target(e)?.classList.remove('over');
+  const drop = (e: globalThis.DragEvent) => {
+    const el = target(e); if (!el) return;
+    e.preventDefault(); e.stopPropagation(); el.classList.remove('over');
+    const f = e.dataTransfer?.files?.[0];
+    if (f) hooks.drop(el.dataset.slot!, f, ratioOf(el));
+  };
+  const click = (e: Event) => { const el = target(e); if (!el) return; e.preventDefault(); e.stopPropagation(); hooks.pick(el.dataset.slot!, ratioOf(el)); };
+  const key = (e: KeyboardEvent) => { if (e.key !== 'Enter' && e.key !== ' ') return; const el = target(e); if (!el) return; e.preventDefault(); hooks.pick(el.dataset.slot!, ratioOf(el)); };
+  const focus = (e: Event) => { const el = target(e); if (el) label(el); };
+  sh.addEventListener('dragover', over as EventListener); sh.addEventListener('dragleave', leave as EventListener); sh.addEventListener('drop', drop as EventListener);
+  sh.addEventListener('click', click, true); sh.addEventListener('keydown', key as EventListener); sh.addEventListener('focusin', focus);
+  return () => {
+    sh.removeEventListener('dragover', over as EventListener); sh.removeEventListener('dragleave', leave as EventListener); sh.removeEventListener('drop', drop as EventListener);
+    sh.removeEventListener('click', click, true); sh.removeEventListener('keydown', key as EventListener); sh.removeEventListener('focusin', focus);
+  };
+}
+
+function Shadow({ p, width, className, still = false, go, slots }: { p: Page; width: number | null; className: string; still?: boolean; go?: (href: string) => void; slots?: SlotHooks }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -52,7 +87,7 @@ function Shadow({ p, width, className, still = false, go }: { p: Page; width: nu
     const sh = el.shadowRoot ?? el.attachShadow({ mode: 'open' });
     const fit = () => {
       const s = new CSSStyleSheet(), z = width ? Math.max(0.1, (el.clientWidth || 200) / width) : 1;
-      s.replaceSync(':host{display:block}' + (width ? `.pg{width:${width}px;zoom:${z.toFixed(4)}}` : '') + (still ? STILL : ''));
+      s.replaceSync(':host{display:block}' + (width ? `.pg{width:${width}px;zoom:${z.toFixed(4)}}` : '') + (still ? STILL : '') + (slots ? SLOT_CSS : ''));
       sh.adoptedStyleSheets = [sheetOf(p), s];
     };
     fit();
@@ -66,10 +101,11 @@ function Shadow({ p, width, className, still = false, go }: { p: Page; width: nu
     };
     const submit = (e: Event) => e.preventDefault();
     sh.addEventListener('click', click); sh.addEventListener('submit', submit);
+    const disarm = slots ? armSlots(sh, slots) : null;
     const ro = width ? new ResizeObserver(fit) : null;
     ro?.observe(el);
-    return () => { ro?.disconnect(); sh.removeEventListener('click', click); sh.removeEventListener('submit', submit); };
-  }, [p, width, still, go]);
+    return () => { ro?.disconnect(); disarm?.(); sh.removeEventListener('click', click); sh.removeEventListener('submit', submit); };
+  }, [p, width, still, go, slots]);
   return still ? <div ref={ref} className={className} inert aria-hidden="true" /> : <div ref={ref} className={className} />;
 }
 
@@ -94,6 +130,8 @@ export default function WebsiteMaker({ name }: { name: string }) {
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<MsgState>(null);
   const [drag, setDrag] = useState<number | null>(null);
+  const [over, setOver] = useState<Record<string, Record<string, SlotPic>>>({});
+  const slotFor = useRef<{ slot: string; ratio: number } | null>(null), slotImg = useRef<HTMLInputElement>(null);
   const hydrated = useHydrated();
   const heads = useRef<Heads | null>(null);
   const imgRef = useRef<HTMLInputElement>(null), logoRef = useRef<HTMLInputElement>(null), csvRef = useRef<HTMLInputElement>(null), rowImg = useRef<HTMLInputElement>(null);
@@ -117,10 +155,13 @@ export default function WebsiteMaker({ name }: { name: string }) {
       return { d, err: '', ms: Math.round(performance.now() - t0) };
     } catch (e) { return { d: null, err: errorText(e), ms: 0 }; }
   }, [site, photos, logo, seen]);
+  // Pictures dropped on the preview's boxes (part 6E), per design: they change that design only.
+  const optKey = gen.d?.results.length ? fpText(gen.d.results[Math.min(sel, gen.d.results.length - 1)]!.fp) : '';
+  const mine = over[optKey] ?? NO_PICS;
   const built = useMemo(() => {
     if (!gen.d || !gen.d.results.length) return null;
-    try { return build(gen.d, sel); } catch { return null; }
-  }, [gen.d, sel]);
+    try { return withPictures(build(gen.d, sel), mine); } catch { return null; }
+  }, [gen.d, sel, mine]);
   const cur = built?.pages.find(p => p.slug === pageAt) ?? built?.pages[0];
 
   const regenerate = (o: Partial<Options> = {}, more = false) => {
@@ -215,6 +256,31 @@ export default function WebsiteMaker({ name }: { name: string }) {
     finally { setBusy(''); }
   };
   const go = useMemo(() => (href: string) => setPageAt(href.replace(/\.html.*$/, '')), []);
+  // ---- Drop-to-replace (part 6E). A product's box changes that product's own picture (its row, every design); the
+  // hero and gallery boxes change this design only, cropped to the box's shape.
+  const putSlot = async (slot: string, f: File, ratio: number) => {
+    try {
+      if (slot.startsWith('item-')) {
+        const r = rows.filter(x => x.name.trim()).slice(0, MAX_ITEMS)[Number(slot.slice(5)) - 1];
+        if (!r) return;
+        patchRow(r.key, { img: await readPicture(f) });
+        toast(`Picture of ${r.name} changed`);
+        return;
+      }
+      if (!OPTION_SLOT.test(slot) || !optKey) return;
+      const img = await readPicture(f, ratio, SLOT_SIDE(slot));
+      setOver(o => ({ ...o, [optKey]: { ...(o[optKey] ?? {}), [slot]: { src: img.src, w: img.w, h: img.h } } }));
+      toast(slot === 'hero' ? 'Main picture changed in this design' : `Photo ${slot.slice(8)} changed in this design`);
+    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
+  };
+  const putRef = useRef(putSlot);
+  putRef.current = putSlot;
+  const slotHooks = useMemo<SlotHooks>(() => ({
+    drop: (slot, f, ratio) => void putRef.current(slot, f, ratio),
+    pick: (slot, ratio) => { slotFor.current = { slot, ratio }; slotImg.current?.click(); },
+  }), []);
+  const unSlot = (slot: string) => setOver(o => { const m = { ...(o[optKey] ?? {}) }; delete m[slot]; return { ...o, [optKey]: m }; });
+  const slotUndo = (slot: string) => (slot === 'hero' ? (photos.length ? 'Use your first photo again' : 'Use artwork again') : `Use photo ${slot.slice(8)} again`);
   const enc = (s: string) => new TextEncoder().encode(s);
 
   return (
@@ -353,7 +419,10 @@ export default function WebsiteMaker({ name }: { name: string }) {
             <button className="btn sm" disabled={!built} onClick={() => built && saveFile(base + '-content.csv', enc('﻿' + toCsv(built.content)), 'text/csv')}>Content CSV</button>
           </div>
           <p className="note">{built ? `${built.pages.length} ${built.pages.length === 1 ? 'page' : 'pages'} · ${built.content.items.length} products · ${placed.length} of ${extras.length} text blocks placed${hydrated ? ` · ${gen.ms} ms` : ''}` : ''}</p>
-          {cur ? <Shadow p={cur.page} width={view === 'desk' ? DESK : null} className={view === 'desk' ? 'ugpv' : 'ugpv phone'} go={go} /> : null}
+          <p className="note m0">Drop your own photo on the main picture, a gallery photo or a product picture, or Tab to it and press Enter. The main picture and gallery photos change in this design only.</p>
+          {Object.keys(mine).length ? <div className="row">{Object.keys(mine).sort().map(k => <button key={k} className="btn sm" onClick={() => unSlot(k)}>{slotUndo(k)}</button>)}</div> : null}
+          {cur ? <Shadow p={cur.page} width={view === 'desk' ? DESK : null} className={view === 'desk' ? 'ugpv' : 'ugpv phone'} go={go} slots={slotHooks} /> : null}
+          <input ref={slotImg} type="file" accept={IMG_TYPES.join(',')} hidden onChange={e => { const f = e.target.files?.[0], t = slotFor.current; e.target.value = ''; if (f && t) void putSlot(t.slot, f, t.ratio); }} />
           <p className="note">Pages you make are yours, free of any copyright from us. No credit needed. You need the rights to the text, photos and logos you add.</p>
         </div>
       </div>

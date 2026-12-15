@@ -43,6 +43,28 @@ export function mapTree(n: Child, f: (v: VNode) => VNode): Child {
 /** The page without preview-only marks: drop targets never reach an export (part 6E). */
 export const stripSlots = (n: Child): Child => mapTree(n, v => ('data-slot' in v.attrs ? { ...v, attrs: { ...v.attrs, 'data-slot': null } } : v));
 
+/** A picture the user dropped onto a box in the preview (part 6E). */
+export type SlotPic = { src: string; w: number; h: number; alt?: string };
+/** Slots whose own picture can be replaced in one option: the hero and the gallery photos. A product's picture is the
+ *  product's own (its row), so a drop there changes the row, in every option. */
+export const OPTION_SLOT = /^(?:hero|gallery-\d{1,2})$/;
+/** The site with the user's dropped pictures in place of the artwork or photo in those boxes. The hero becomes a plain
+ *  picture (as when a photo is given) in the same box; a gallery photo keeps its place, class and text. */
+export function withPictures(b: Built, over: Readonly<Record<string, SlotPic>>): Built {
+  const keys = Object.keys(over).filter(k => OPTION_SLOT.test(k));
+  if (!keys.length) return b;
+  const swap = (v: VNode): VNode => {
+    const s = v.attrs['data-slot'], pic = typeof s === 'string' ? over[s] : undefined;
+    if (!pic || typeof s !== 'string' || !OPTION_SLOT.test(s)) return v;
+    if (s === 'hero') {
+      const cls = v.tag === 'img' ? v.attrs.class : 'im';
+      return { tag: 'img', attrs: { class: cls, src: pic.src, alt: pic.alt || b.content.name, width: pic.w, height: pic.h, 'data-slot': s }, children: [] };
+    }
+    return { ...v, attrs: { ...v.attrs, src: pic.src, width: pic.w, height: pic.h } };
+  };
+  return { ...b, pages: b.pages.map(pg => ({ ...pg, page: { ...pg.page, tree: mapTree(pg.page.tree, swap) as VNode } })) };
+}
+
 /** Every picture in the site, in page order then document order, named by its slot when it has one. */
 export function sitePictures(b: Built): Pic[] {
   const seen = new Map<string, Pic>(), names = new Set<string>();

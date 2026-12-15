@@ -154,14 +154,11 @@ export function pageRatio(items: Item[]): 'r11' | 'r43' | 'r34' {
 }
 export function productsNode(c: Content, s: Extract<Section, { kind: 'products' }>): VNode {
   const items = c.items, ratio = pageRatio(items);
-  const block = (xs: Item[], off: number) => (s.pictures ? h('div', { class: 'pgr' }, xs.map((x, i) => prodCard(x, off + i, ratio))) : h('ul', { class: 'mnl' }, xs.map((x, i) => prodRow(x, off + i))));
-  if (!s.grouped) return sec('mn prod', h('h2', null, s.head), block(items, 0));
+  // item-N is the product's place in the list (its row in the editor), also when the list is grouped by tag.
+  const block = (xs: Item[]) => (s.pictures ? h('div', { class: 'pgr' }, xs.map(x => prodCard(x, items.indexOf(x), ratio))) : h('ul', { class: 'mnl' }, xs.map(x => prodRow(x, items.indexOf(x)))));
+  if (!s.grouped) return sec('mn prod', h('h2', null, s.head), block(items));
   const tags = [...new Set(items.map(x => x.tag || 'Other'))];
-  let off = 0;
-  return sec('mn prod', h('h2', null, s.head), tags.map(t => {
-    const xs = items.filter(x => (x.tag || 'Other') === t), b = block(xs, off); off += xs.length;
-    return h('div', { class: 'tg' }, h('h3', null, t), b);
-  }));
+  return sec('mn prod', h('h2', null, s.head), tags.map(t => h('div', { class: 'tg' }, h('h3', null, t), block(items.filter(x => (x.tag || 'Other') === t)))));
 }
 const NUM_LINE = /^(?:\d+[.):]\s*|step\s*\d+[.:)]?\s*|first,?\s|then,?\s|next,?\s|finally,?\s)/i;
 export function textNode(s: Extract<Section, { kind: 'text' }>): VNode {

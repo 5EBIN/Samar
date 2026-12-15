@@ -129,8 +129,14 @@ const TAKES: Partial<Record<HeroId, Part>> = { stat: 'stats', quote: 'quote', of
 
 function heroNode(fp: Fingerprint, c: Content, x: Ctx, seed: string): VNode {
   const kinds = FAMILY_SPECS[fp.family].art, kind = kinds[rng(seed)() < 0.5 ? 0 : 1]!;
-  const media = (cls: string) => (c.img ? h('img', { class: 'im', src: c.img.src, alt: c.img.alt || c.name, width: c.img.w, height: c.img.h }) : art(kind, seed, cls));
-  const band = c.img ? h('img', { class: 'im band', src: c.img.src, alt: c.img.alt || c.name, width: c.img.w, height: c.img.h }) : null;
+  // Only heroes that take a picture (split, art, and the photo band of type and stamp) are drop targets (part 6E).
+  const slot = x.slots ? 'hero' : null;
+  const media = (cls: string) => {
+    if (c.img) return h('img', { class: 'im', src: c.img.src, alt: c.img.alt || c.name, width: c.img.w, height: c.img.h, ...(slot ? { 'data-slot': slot } : {}) });
+    const n = art(kind, seed, cls);
+    return slot ? { ...n, attrs: { ...n.attrs, 'data-slot': slot } } : n;
+  };
+  const band = c.img ? h('img', { class: 'im band', src: c.img.src, alt: c.img.alt || c.name, width: c.img.w, height: c.img.h, ...(slot ? { 'data-slot': slot } : {}) }) : null;
   const text = () => [...hasHero(c), acts(B1(c, x), b2(c, x))];
   switch (fp.hero) {
     case 'type': return sec('hero type', c.area ? h('p', { class: 'k' }, c.area) : null, h('h1', null, c.tag), h('div', { class: 'tcol' }, p('lead', c.sub) ?? h('span', null), acts(B1(c, x), b2(c, x))), band);
@@ -346,7 +352,7 @@ function siteCtx(site: SiteNav | undefined, c: Content, kinds: Kind[]): Partial<
   if (!site) return {};
   const t = targets(c, [...kinds, ...(['visit', 'price'] as Kind[]).filter(k => site.at[SEC_ID[k]!])]);
   const fix = (u: string | null) => (u?.startsWith('#') && !kinds.includes(u === '#visit' ? 'visit' : 'price') ? (site.at[u.slice(1)] ? `${site.at[u.slice(1)]}${u}` : null) : u);
-  return { nav: site.nav, here: site.here, legal: site.legal, h1: fix(t.h1), h2: fix(t.h2) };
+  return { nav: site.nav, here: site.here, legal: site.legal, h1: fix(t.h1), h2: fix(t.h2), slots: true };
 }
 /** Variants for an inner page's sections: the home page's where it used that kind, else the composer's preferences
  * for the shape and family, with the gates' neighbour rules (no two same shapes or dark bands in a row, one card grid). */
