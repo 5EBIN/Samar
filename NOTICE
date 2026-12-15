@@ -1092,7 +1092,7 @@ Apache License
    limitations under the License.
 
 == lucide-static 1.91.0 (ISC)
-Used for: Icons in pages made by the landing-page generator (a subset copied into tools/uigen/icon-data.ts at build time)
+Used for: Icons in pages made by the landing-page generator (a subset copied into engines/sitegen/icon-data.ts at build time)
 
 ISC License
 

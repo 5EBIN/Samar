@@ -92,6 +92,10 @@ export function scan(files, read) {
       const hits = text.match(THIRD_PARTY) ?? [];
       if (hits.length && hits.length !== (THIRD_PARTY_ALLOW[r] ?? 0)) hits.forEach(h => hosts.add(h.replace(/^https?:\/\//, '').toLowerCase()));
     }
+    // Vercel's Toolbar is injected at build time when it is on in the project's settings (Sebin, 2026-12-15): the same
+    // failure as any other host, with a message that says what to switch off.
+    const live = [...hosts].filter(x => x === 'vercel.live' || x.endsWith('.vercel.live'));
+    if (live.length) { problems.push(`${r}: Vercel Toolbar injected — disable it in project settings (URL to ${live.join(', ')})`); live.forEach(x => hosts.delete(x)); }
     if (hosts.size) problems.push(`${r}: URL to another host ${[...hosts].join(', ')}`);
   }
   return problems;

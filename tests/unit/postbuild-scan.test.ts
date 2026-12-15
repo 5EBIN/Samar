@@ -38,4 +38,12 @@ describe('build-output scan', () => {
     expect(problems.some((p: string) => p.includes('inline script'))).toBe(true);
     expect(problems.some((p: string) => p.includes('dynamic code'))).toBe(true);
   });
+  it('names Vercel\'s Toolbar when the build has it injected, and still fails', () => {
+    const files = ['/out/a.html'];
+    const text: Record<string, string> = { '/out/a.html': '<script src="https://vercel.live/_next-live/feedback/feedback.js" data-explicit-opt-in="true"></script><img src="https://evil.example/x">' };
+    const problems: string[] = scan(files, (f: string) => text[f]!);
+    expect(problems.some(p => p.includes('Vercel Toolbar injected — disable it in project settings') && p.includes('vercel.live'))).toBe(true);
+    expect(problems.some(p => p.includes('URL to another host evil.example'))).toBe(true);
+    expect(problems.filter(p => p.includes('URL to another host')).some(p => p.includes('vercel.live'))).toBe(false);
+  });
 });

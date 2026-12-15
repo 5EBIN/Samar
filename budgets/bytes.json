@@ -428,6 +428,12 @@
    "fonts": 321966,
    "images": 0
   },
+  "/guides/remove-photo-background": {
+   "js": 762692,
+   "css": 53805,
+   "fonts": 321966,
+   "images": 0
+  },
   "/guides/remove-photo-location": {
    "js": 762129,
    "css": 53158,
@@ -515,6 +521,12 @@
   "/guides/zip-files-in-browser": {
    "js": 761942,
    "css": 53158,
+   "fonts": 321966,
+   "images": 0
+  },
+  "/image/background-remover": {
+   "js": 1655156,
+   "css": 53805,
    "fonts": 321966,
    "images": 0
   },
