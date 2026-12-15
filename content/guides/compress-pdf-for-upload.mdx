@@ -5,25 +5,25 @@ description: "Get a PDF under 1 MB or 200 KB for portals and email, with the fil
 type: "How-to"
 pillar: "PDF"
 tool: "pdfcompress"
-updated: "2026-12-08"
+updated: "2026-12-15"
 mins: 5
 related: ["photo-under-50kb","local-vs-upload-tools"]
 ---
-<div class="answer"><b>Quick answer</b><p>Open the PDF compressor, try <b>Lossless</b> first, and if the file is still too big switch to <b>Strong</b> and lower the resolution until it fits. Strong works best on scans and photos; on our scanned sample it cut a 502 KB file to 99 KB.</p></div>
+<div class="answer"><b>Quick answer</b><p>Open the PDF compressor and keep the default, <b>Balanced</b>. If the file is still too big, switch to <b>Strong</b>. Both shrink the photos and scans inside the PDF and leave the text alone, so it stays selectable. On our four scanned test PDFs, Strong cut 9.4 MB to 1.7 MB.</p></div>
 
 ## Which mode should you use?
 
-<p>A PDF is big for one of two reasons: it holds large images (scans, photos, slides) or it carries overhead (unused objects, metadata, duplicate fonts). <b>Lossless</b> removes overhead and keeps text selectable. <b>Strong</b> re-draws each page as a compressed image, which shrinks scans dramatically but makes text unselectable.</p><div class="scroll"><table><thead><tr><th>Your PDF</th><th>Start with</th><th>Expect</th></tr></thead><tbody><tr><td>Scanned pages, phone photos</td><td>Strong, 110 dpi</td><td>Large saving</td></tr><tr><td>Exported from Word or Docs</td><td>Lossless</td><td>Small saving; often already compact</td></tr><tr><td>Slides with photos</td><td>Strong, 144 dpi</td><td>Large saving</td></tr><tr><td>Form you must still fill in</td><td>Lossless only</td><td>Keeps form fields</td></tr></tbody></table></div>
+<p>A PDF is big for one of two reasons: it holds large images (scans, photos, slides) or it carries overhead (unused objects, metadata). <b>Lossless</b> only repacks the file. <b>Balanced</b> scales each image down to 150 dpi at the size it is printed on the page and saves it as JPEG; <b>Strong</b> does the same at 100 dpi. Text, fonts and drawings are not touched in any mode, and logos or charts with few colours are left as they are.</p><div class="scroll"><table><thead><tr><th>Your PDF</th><th>Start with</th><th>What we saw on our test files</th></tr></thead><tbody><tr><td>Scanned pages, phone photos</td><td>Balanced, then Strong</td><td>71% smaller (Balanced), 82% (Strong)</td></tr><tr><td>Exported from Word or Docs</td><td>Balanced</td><td>5% (Lossless) to 13% (Strong)</td></tr><tr><td>Slides or brochures with photos</td><td>Balanced</td><td>78% (Balanced), 83% (Strong)</td></tr><tr><td>Form you must still fill in</td><td>Any mode</td><td>4%; form fields kept</td></tr></tbody></table></div>
 
 
 ## Steps
 
-<ol class="steps"><li><b>Open the compressor.</b> Drop the PDF in. Nothing is uploaded; the page reads it in your browser.</li><li><b>Run Lossless.</b> If the size is under the limit, save it and stop.</li><li><b>Switch to Strong.</b> Start at Readable (110 dpi) and 60% quality.</li><li><b>Check readability.</b> Zoom into the smallest text. If it is blurry, raise the resolution and lower the quality instead.</li><li><b>Save.</b> Keep the original: Strong mode cannot be undone.</li></ol>
+<ol class="steps"><li><b>Open the compressor.</b> Drop the PDF in. Nothing is uploaded; the page reads it in your browser.</li><li><b>Keep Balanced.</b> If the size is under the limit, save it and stop.</li><li><b>Switch to Strong.</b> It scales images to 100 dpi instead of 150.</li><li><b>Lower the quality.</b> If it is still too big, move the quality slider down from 70.</li><li><b>Check the pictures.</b> Zoom into a scanned page. If it is hard to read, go back to Balanced or a higher quality.</li><li><b>Save.</b> Keep the original too: the smaller images cannot be turned back into the full-size ones.</li></ol>
 
 
 ## Why it might not get smaller
 
-<p>If a PDF is mostly text and vector drawings, there is little to remove; Lossless may save only a few percent and Strong can even make it larger, because text becomes a picture. In that case, split the PDF and send the pages the portal actually asks for.</p>
+<p>If a PDF is mostly text and vector drawings, there is little to remove: our text-only files got 5% to 13% smaller. If the result would be larger than your file, you get your original back. In that case, split the PDF and send the pages the portal actually asks for.</p>
 
 
 ## Is it safe for private documents?
@@ -33,7 +33,7 @@ related: ["photo-under-50kb","local-vs-upload-tools"]
 
 ### Will the text still be searchable?
 
-After Lossless, yes. After Strong, no: pages become images. Run OCR afterwards if you need searchable text.
+Yes, in every mode. Only the images inside the PDF change; the text is not turned into a picture.
 
 
 ### Is there a file size limit?
