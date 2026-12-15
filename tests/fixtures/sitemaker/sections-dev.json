@@ -80,6 +80,270 @@
   {
    "text": "Built for clinics with one to five doctors.",
    "type": "audience"
+  },
+  {
+   "text": "Order online, we cook it, and the driver brings it to your door.",
+   "type": "steps"
+  },
+  {
+   "text": "You call us, we visit the site, and we send a written quote.",
+   "type": "steps"
+  },
+  {
+   "text": "Register, attend the first lesson free, then pay monthly.",
+   "type": "steps"
+  },
+  {
+   "text": "Come in for a test, choose your frames and collect your glasses a week later.",
+   "type": "steps"
+  },
+  {
+   "text": "Our coffee is roasted locally and every cup is made by hand.",
+   "type": "reasons"
+  },
+  {
+   "text": "Patients like our modern equipment and calm waiting room.",
+   "type": "reasons"
+  },
+  {
+   "text": "Small classes, patient teachers and clear progress reports.",
+   "type": "reasons"
+  },
+  {
+   "text": "We are open late, the portions are big and the staff are kind.",
+   "type": "reasons"
+  },
+  {
+   "text": "Perfect for couples looking for a quiet dinner.",
+   "type": "audience"
+  },
+  {
+   "text": "We help first-time home buyers and young families.",
+   "type": "audience"
+  },
+  {
+   "text": "Teenagers preparing for their final exams.",
+   "type": "audience"
+  },
+  {
+   "text": "For runners, cyclists and anyone training for a race.",
+   "type": "audience"
+  },
+  {
+   "text": "Our bakery opened in 1995 in a tiny shop on Main Street.",
+   "type": "story"
+  },
+  {
+   "text": "After ten years in hotels, Chef Ana opened her own restaurant.",
+   "type": "story"
+  },
+  {
+   "text": "It started with one sewing machine in our living room.",
+   "type": "story"
+  },
+  {
+   "text": "We moved to our new building in 2020 and doubled in size.",
+   "type": "story"
+  },
+  {
+   "text": "Our three dentists have more than forty years of experience together.",
+   "type": "team"
+  },
+  {
+   "text": "Meet Priya, our head teacher, and her assistants.",
+   "type": "team"
+  },
+  {
+   "text": "The kitchen is run by chef Karim and his team of five cooks.",
+   "type": "team"
+  },
+  {
+   "text": "Our receptionists speak English, Arabic and Hindi.",
+   "type": "team"
+  },
+  {
+   "text": "The nearest metro stop is Union, exit 2.",
+   "type": "visit"
+  },
+  {
+   "text": "There is a ramp at the front door and a disabled toilet.",
+   "type": "visit"
+  },
+  {
+   "text": "Look for the green sign above the pharmacy.",
+   "type": "visit"
+  },
+  {
+   "text": "Paid parking is available in the tower next door.",
+   "type": "visit"
+  },
+  {
+   "text": "Late cancellations are charged half the fee.",
+   "type": "policy"
+  },
+  {
+   "text": "All prices include VAT; we take card and cash.",
+   "type": "policy"
+  },
+  {
+   "text": "Exchanges only with the original receipt.",
+   "type": "policy"
+  },
+  {
+   "text": "Under-16s need a parent's signature to join.",
+   "type": "policy"
+  },
+  {
+   "text": "Happy hour from 5 to 7 with two-for-one drinks.",
+   "type": "offer"
+  },
+  {
+   "text": "Free coffee with any breakfast before 9.",
+   "type": "offer"
+  },
+  {
+   "text": "Book three sessions and get the fourth free.",
+   "type": "offer"
+  },
+  {
+   "text": "Free shipping on your first order.",
+   "type": "offer"
+  },
+  {
+   "text": "Can I pay by card? Yes, all major cards.",
+   "type": "faq"
+  },
+  {
+   "text": "Do you do gift cards? Yes, in any amount.",
+   "type": "faq"
+  },
+  {
+   "text": "Are you open on Fridays? From 2 pm.",
+   "type": "faq"
+  },
+  {
+   "text": "Is there a minimum age? Sixteen and over.",
+   "type": "faq"
+  },
+  {
+   "text": "Kind nurses, clean rooms and doctors who explain things clearly.",
+   "type": "reasons"
+  },
+  {
+   "text": "Teachers who care, small groups and homework help after class.",
+   "type": "reasons"
+  },
+  {
+   "text": "We reply fast, keep our promises and our prices are clear.",
+   "type": "reasons"
+  },
+  {
+   "text": "Quick service, no waiting and staff who know their stuff.",
+   "type": "reasons"
+  },
+  {
+   "text": "Call the front desk, the doctor sees you, and the pharmacy has your medicine ready.",
+   "type": "steps"
+  },
+  {
+   "text": "Walk in, take a number, and the barber calls you when it's your turn.",
+   "type": "steps"
+  },
+  {
+   "text": "We collect your clothes, wash them and bring them back the next day.",
+   "type": "steps"
+  },
+  {
+   "text": "You send the brief, we design two options, you pick one and we finish it.",
+   "type": "steps"
+  },
+  {
+   "text": "We look after children, adults and older people alike.",
+   "type": "audience"
+  },
+  {
+   "text": "Our patients include office workers, students and retired people.",
+   "type": "audience"
+  },
+  {
+   "text": "Anyone who wants to get fit without a crowded gym.",
+   "type": "audience"
+  },
+  {
+   "text": "Brides, grooms and their families.",
+   "type": "audience"
+  },
+  {
+   "text": "Do you take cash? We only accept cards.",
+   "type": "faq"
+  },
+  {
+   "text": "Can I change my booking? Yes, up to a day before.",
+   "type": "faq"
+  },
+  {
+   "text": "Do I need an appointment? No, walk-ins are welcome.",
+   "type": "faq"
+  },
+  {
+   "text": "Does the course include a certificate? Yes, at the end.",
+   "type": "faq"
+  },
+  {
+   "text": "Appointments missed without notice are charged.",
+   "type": "policy"
+  },
+  {
+   "text": "Payment is required in full when you book.",
+   "type": "policy"
+  },
+  {
+   "text": "No outside food or drink, please.",
+   "type": "policy"
+  },
+  {
+   "text": "Pets must stay on a lead inside the shop.",
+   "type": "policy"
+  },
+  {
+   "text": "Our two nurses and three doctors work in shifts.",
+   "type": "team"
+  },
+  {
+   "text": "The shop is run by Sara, who trained as a goldsmith.",
+   "type": "team"
+  },
+  {
+   "text": "Three generations of our family have run this pharmacy.",
+   "type": "story"
+  },
+  {
+   "text": "We were the first gym in the area when we opened in 2001.",
+   "type": "story"
+  },
+  {
+   "text": "Enter through the car park at the back.",
+   "type": "visit"
+  },
+  {
+   "text": "Ten minutes from the airport by taxi.",
+   "type": "visit"
+  },
+  {
+   "text": "Every Wednesday, a free dessert with any main course.",
+   "type": "offer"
+  },
+  {
+   "text": "Kids' haircuts half price on weekdays.",
+   "type": "offer"
+  },
+  {
+   "text": "Join before March and pay no joining fee.",
+   "type": "offer"
+  },
+  {
+   "text": "The lift is to the right of the main door.",
+   "type": "visit"
   }
  ]
 }

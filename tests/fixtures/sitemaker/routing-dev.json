@@ -40,6 +40,186 @@
    "text": "Late arrivals may have to rebook.",
    "set": "clinic",
    "page": "faq"
+  },
+  {
+   "text": "Our cakes change every week with the season.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Specialty teas from Sri Lanka and Japan.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "We train every barista for two weeks before their first shift.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Our cups are compostable and our milk comes from a local farm.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Get off at the Old Town bus stop and turn left.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Call us to reserve a table for six or more.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "A calm place to read, work or meet a friend.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "We opened our doors in 2014.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Vegan and dairy-free options marked on the menu.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Skin checks and mole mapping by our dermatologist.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Prenatal care and baby check-ups.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Is my information kept private? Yes, always.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "How do I get my test results?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Payments are due at the time of the visit.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Underground parking, entrance from Second Street.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Send us a message and we reply within a day.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Caring doctors and short waits.",
+   "set": "clinic",
+   "page": "home"
+  },
+  {
+   "text": "Sports injury treatment and rehab.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "New: iced matcha with oat milk.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Our sandwiches use bread baked this morning.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "We buy our flour from a mill in the mountains.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Our team is small: four baristas and one baker.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "There is a bike rack outside the door.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Ring the bell if the door is closed.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Our regulars say the buns are the best in town.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "Kids' hot chocolate with marshmallows.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Physiotherapy for sports injuries.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Eye tests and glasses fitting.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Flu jabs every autumn.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Do you send reminders before appointments?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Are medical certificates available? Yes, on request.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "We need 24 hours notice for cancellations.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "The clinic entrance faces the park.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Ask at reception for a wheelchair.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Patients say our doctors really listen.",
+   "set": "clinic",
+   "page": "home"
+  },
+  {
+   "text": "Can family members come into the room? One adult may join you.",
+   "set": "clinic",
+   "page": "faq"
   }
  ]
 }

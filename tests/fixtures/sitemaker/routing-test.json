@@ -1,205 +1,205 @@
 {
- "written": "2026-12-15, before the anchors were run; never tuned on",
+ "written": "2026-12-15 (v2), written after the anchors were tuned on the dev sets and before this set was first run",
  "items": [
   {
-   "text": "Our beans come from a small farm in Ethiopia that we visit every year.",
-   "set": "cafe",
-   "page": "about"
-  },
-  {
-   "text": "Seasonal special: pumpkin spice latte and cinnamon buns until December.",
+   "text": "Try our new pistachio croissant.",
    "set": "cafe",
    "page": "offer"
   },
   {
-   "text": "Parking is free in the lot behind the bakery.",
-   "set": "cafe",
-   "page": "visit"
-  },
-  {
-   "text": "We started as a coffee cart at the Friday market.",
-   "set": "cafe",
-   "page": "about"
-  },
-  {
-   "text": "Gluten-free cakes are available every day; ask at the counter.",
+   "text": "Cold brew on tap all summer.",
    "set": "cafe",
    "page": "offer"
   },
   {
-   "text": "We are a short walk from the Marina tram stop.",
-   "set": "cafe",
-   "page": "visit"
-  },
-  {
-   "text": "Meet our bakers, who start work at 4 every morning.",
-   "set": "cafe",
-   "page": "about"
-  },
-  {
-   "text": "Oat, almond and soy milk at no extra charge.",
+   "text": "Kids get a smaller cup at a smaller price.",
    "set": "cafe",
    "page": "offer"
   },
   {
-   "text": "Message us to book the back room for birthday parties.",
-   "set": "cafe",
-   "page": "visit"
-  },
-  {
-   "text": "Our café is a member of the local zero-waste network and composts all coffee grounds.",
-   "set": "cafe",
-   "page": "about"
-  },
-  {
-   "text": "Breakfast is served until noon, with eggs, toast and fresh juice.",
+   "text": "All cakes are baked in our kitchen each morning.",
    "set": "cafe",
    "page": "offer"
   },
   {
-   "text": "The entrance is step-free and we have a baby changing table.",
+   "text": "We started roasting after a trip to Colombia in 2017.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Every barista here has been with us for at least two years.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "We pay our farmers above the fair-trade price.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Our tables were made by a carpenter down the street.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Free parking for two hours in the building behind us.",
    "set": "cafe",
    "page": "visit"
   },
   {
-   "text": "Regulars say it's the best flat white in the city.",
+   "text": "We are across the road from the beach entrance.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Order ahead by phone and skip the queue.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "The café is wheelchair accessible through the side door.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Our opening hours are longer during Ramadan.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Locals call it their second living room.",
    "set": "cafe",
    "page": "home"
   },
   {
-   "text": "Loyalty card: the tenth drink is on us.",
+   "text": "Decaf and half-caf available on request.",
    "set": "cafe",
    "page": "offer"
   },
   {
-   "text": "Our founder trained as a pastry chef in Lyon.",
-   "set": "cafe",
-   "page": "about"
-  },
-  {
-   "text": "Call ahead for large takeaway orders.",
-   "set": "cafe",
-   "page": "visit"
-  },
-  {
-   "text": "We roast in small batches twice a week.",
+   "text": "Our grounds go to a community garden.",
    "set": "cafe",
    "page": "about"
   },
   {
-   "text": "Sandwiches are made to order with bread from our own oven.",
-   "set": "cafe",
-   "page": "offer"
-  },
-  {
-   "text": "Find us opposite the library, next to the flower shop.",
+   "text": "Bike parking is right next to the door.",
    "set": "cafe",
    "page": "visit"
   },
   {
-   "text": "Dogs welcome on the terrace, with water bowls ready.",
+   "text": "Granola bowls with fresh fruit and yoghurt.",
    "set": "cafe",
-   "page": "visit"
+   "page": "offer"
   },
   {
-   "text": "We offer blood tests with results in 24 hours.",
+   "text": "A quiet corner for a long breakfast.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "We are a family business run by a mother and her two sons.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Allergy testing for adults and children.",
    "set": "clinic",
    "page": "offer"
   },
   {
-   "text": "Please bring your insurance card and ID to every appointment.",
-   "set": "clinic",
-   "page": "faq"
-  },
-  {
-   "text": "Free parking for patients in the basement.",
-   "set": "clinic",
-   "page": "visit"
-  },
-  {
-   "text": "Can I book a same-day appointment? Yes, call before 10 am.",
-   "set": "clinic",
-   "page": "faq"
-  },
-  {
-   "text": "Vaccinations for children and adults, including travel vaccines.",
+   "text": "Women's health check-ups with a female doctor.",
    "set": "clinic",
    "page": "offer"
   },
   {
-   "text": "Cancellations less than 24 hours ahead are charged in full.",
-   "set": "clinic",
-   "page": "faq"
-  },
-  {
-   "text": "The clinic is on the second floor of the Al Noor building, above the pharmacy.",
-   "set": "clinic",
-   "page": "visit"
-  },
-  {
-   "text": "Home visits for elderly patients across the city.",
+   "text": "Ultrasound scans with same-day reports.",
    "set": "clinic",
    "page": "offer"
   },
   {
-   "text": "We accept Daman, Thiqa and most other insurers.",
-   "set": "clinic",
-   "page": "faq"
-  },
-  {
-   "text": "Book online or call us on our main number.",
-   "set": "clinic",
-   "page": "visit"
-  },
-  {
-   "text": "Dental cleaning and whitening, from AED 300.",
+   "text": "Diabetes care and regular follow-ups.",
    "set": "clinic",
    "page": "offer"
   },
   {
-   "text": "Do children need an adult with them? Yes, under 18.",
-   "set": "clinic",
-   "page": "faq"
-  },
-  {
-   "text": "There is a lift and a ramp at the main entrance.",
-   "set": "clinic",
-   "page": "visit"
-  },
-  {
-   "text": "Physiotherapy sessions of 45 minutes for back and knee pain.",
+   "text": "Travel vaccines and malaria advice.",
    "set": "clinic",
    "page": "offer"
   },
   {
-   "text": "What should I bring to my first visit?",
+   "text": "Can I get a sick note? Yes, after a consultation.",
    "set": "clinic",
    "page": "faq"
   },
   {
-   "text": "Our patients tell us they never wait more than ten minutes.",
+   "text": "How early should I arrive for my appointment?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "We charge a fee for missed appointments.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Do you treat walk-in patients on Fridays?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Your records stay private and are never shared without your consent.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Is there an extra charge for evening visits?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Use the side gate on Jasmine Street for the car park.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "We are on the ground floor of the Marina Plaza tower.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Wheelchairs are available at the front desk.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Call or message us on WhatsApp to book.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "The bus stops right in front of the clinic.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Families trust us for friendly, unhurried care.",
    "set": "clinic",
    "page": "home"
   },
   {
-   "text": "Health check packages for companies and their staff.",
+   "text": "Stitches, dressings and minor injuries treated on site.",
    "set": "clinic",
    "page": "offer"
   },
   {
-   "text": "Taxis can drop off right at the clinic door.",
-   "set": "clinic",
-   "page": "visit"
-  },
-  {
-   "text": "Test results are shared through our secure patient app.",
+   "text": "Do you accept international insurance?",
    "set": "clinic",
    "page": "faq"
   },
   {
-   "text": "Prescriptions can be renewed by phone for regular patients.",
+   "text": "Hearing tests for all ages.",
    "set": "clinic",
-   "page": "faq"
+   "page": "offer"
   }
  ]
 }

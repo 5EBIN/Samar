@@ -1,165 +1,165 @@
 {
- "written": "2026-12-15, before the anchors were run; never tuned on",
+ "written": "2026-12-15 (v2), written after the anchors were tuned on the dev sets and before this set was first run",
  "items": [
   {
-   "text": "Send us your photos, we sketch a design, you approve it and we print.",
+   "text": "Pick your size, add your toppings and we bake it in eight minutes.",
    "type": "steps"
   },
   {
-   "text": "Book a slot online, arrive ten minutes early, and the nurse will call your name.",
+   "text": "Measure your window, send us the numbers, and we cut the blinds to fit.",
    "type": "steps"
   },
   {
-   "text": "1. Choose your beans\n2. Pick a grind\n3. We post it the same day",
+   "text": "Arrive, change, warm up with the group and then train with your coach.",
    "type": "steps"
   },
   {
-   "text": "Sign up, get a welcome session with a coach, then join any class.",
+   "text": "Leave your car with us in the morning and collect it washed by lunchtime.",
    "type": "steps"
   },
   {
-   "text": "Drop off your laptop, we diagnose it within a day and call you with a quote before any repair.",
-   "type": "steps"
-  },
-  {
-   "text": "Everything is baked fresh each morning and our prices have not changed in three years.",
+   "text": "Our tailors fix things properly the first time, and the price you hear is the price you pay.",
    "type": "reasons"
   },
   {
-   "text": "Short waiting times, doctors who listen and results sent to your phone.",
+   "text": "Clean machines, open 24 hours and never too busy.",
    "type": "reasons"
   },
   {
-   "text": "Friendly stylists, quiet music and products that are kind to your hair.",
+   "text": "Gentle dentists, modern equipment and appointments that run on time.",
    "type": "reasons"
   },
   {
-   "text": "We answer every email within a day and never charge hidden fees.",
+   "text": "Local ingredients, a short menu and cooks who taste everything.",
    "type": "reasons"
   },
   {
-   "text": "Ideal for remote workers who need a quiet table and good wifi.",
+   "text": "Suited to retired people who want to stay strong and steady on their feet.",
    "type": "audience"
   },
   {
-   "text": "We see patients of all ages, from newborns to grandparents.",
+   "text": "Our tours are for travellers who prefer small groups to big buses.",
    "type": "audience"
   },
   {
-   "text": "Made for small teams of two to twenty people.",
+   "text": "Startups and small shops that need a website but have no designer.",
    "type": "audience"
   },
   {
-   "text": "Great for kids aged six to twelve who want to learn to code.",
+   "text": "Kids from three to five who are getting ready for school.",
    "type": "audience"
   },
   {
-   "text": "Maria opened the café in 2009 after twenty years of baking at home.",
+   "text": "My father repaired watches in this street for forty years before I took over.",
    "type": "story"
   },
   {
-   "text": "The clinic was founded by two sisters who trained in Edinburgh and came home to open their own practice.",
+   "text": "We opened as a two-chair barber shop in 2016 and now have eight chairs.",
    "type": "story"
   },
   {
-   "text": "What began as a market stall is now a shop with three branches.",
+   "text": "The restaurant began as Sunday dinners for friends in our flat.",
    "type": "story"
   },
   {
-   "text": "We have been roasting coffee in the same building since 1987.",
+   "text": "Back in 2010 we sold our first plant from a balcony.",
    "type": "story"
   },
   {
-   "text": "Our head barista, Omar, has won two latte art competitions.",
+   "text": "Coach Danielle has trained athletes for the national team.",
    "type": "team"
   },
   {
-   "text": "Dr Leila Haddad and Dr James Park are both family medicine specialists.",
+   "text": "Our vet, Dr Aziz, specialises in cats and small animals.",
    "type": "team"
   },
   {
-   "text": "A team of six designers, two developers and one very patient project manager.",
+   "text": "Four hairdressers, two colourists and a nail technician.",
    "type": "team"
   },
   {
-   "text": "All our trainers hold national coaching certificates.",
+   "text": "Every tutor has a teaching degree and a background check.",
    "type": "team"
   },
   {
-   "text": "There is a car park opposite with two hours free on weekends.",
+   "text": "Use the north entrance of the mall, next to the cinema.",
    "type": "visit"
   },
   {
-   "text": "Take exit 3 from the metro and walk past the bank; we are on the first floor.",
+   "text": "Street parking is free on Sundays.",
    "type": "visit"
   },
   {
-   "text": "Wheelchair users can enter from the side door on Palm Street.",
+   "text": "We are a five minute walk from the tram stop at Harbour Square.",
    "type": "visit"
   },
   {
-   "text": "Bus 12 stops right outside the door.",
+   "text": "The studio is on the top floor; there is a lift.",
    "type": "visit"
   },
   {
-   "text": "If you are more than fifteen minutes late we may need to rebook you.",
+   "text": "Tickets cannot be refunded, but you can transfer them to a friend.",
    "type": "policy"
   },
   {
-   "text": "Deposits are taken when you book and refunded if you cancel two days ahead.",
+   "text": "Please arrive on time; late arrivals may lose part of their session.",
    "type": "policy"
   },
   {
-   "text": "Sale items cannot be exchanged or refunded.",
+   "text": "We keep a deposit of 50 dirhams for each booking.",
    "type": "policy"
   },
   {
-   "text": "We only take card payments; no cash.",
+   "text": "Orders can be returned unopened within 30 days.",
    "type": "policy"
   },
   {
-   "text": "Children under 12 must be with an adult at all times.",
-   "type": "policy"
-  },
-  {
-   "text": "Every Monday, kids eat free with an adult meal.",
+   "text": "Lunch special: soup, main and a drink for 45 dirhams.",
    "type": "offer"
   },
   {
-   "text": "New patients get 20% off their first visit this month.",
+   "text": "First lesson free for new students.",
    "type": "offer"
   },
   {
-   "text": "Free delivery on orders over 100 dirhams.",
+   "text": "Teachers and nurses get 10% off every day.",
    "type": "offer"
   },
   {
-   "text": "Bring a friend and you both get a free class.",
+   "text": "Buy two bags of beans and get a third at half price.",
    "type": "offer"
   },
   {
-   "text": "Do you have vegan options?\nYes, most cakes and all our milks.",
+   "text": "Is parking included? Yes, two hours free with your ticket.",
    "type": "faq"
   },
   {
-   "text": "Can I park nearby?\nYes, there is free parking behind us.",
+   "text": "Do you work on weekends? Saturdays until 4.",
    "type": "faq"
   },
   {
-   "text": "Is the clinic open on public holidays? Only in the morning.",
+   "text": "Can I bring my own music? Of course.",
    "type": "faq"
   },
   {
-   "text": "Do you accept insurance? We accept most major insurers.",
+   "text": "Are the classes mixed? Yes, men and women train together.",
    "type": "faq"
   },
   {
-   "text": "How long does a haircut take? About forty minutes.",
+   "text": "Do you fix iPhones?\nYes, most models in under an hour.",
    "type": "faq"
   },
   {
-   "text": "Will my order arrive in time for Eid? Order before the 20th.",
-   "type": "faq"
+   "text": "1. Book online\n2. Get a reminder\n3. See the doctor",
+   "type": "steps"
+  },
+  {
+   "text": "For people with dogs who need a walker during the working day.",
+   "type": "audience"
+  },
+  {
+   "text": "Take the second right after the petrol station; we are the white villa.",
+   "type": "visit"
   }
  ]
 }

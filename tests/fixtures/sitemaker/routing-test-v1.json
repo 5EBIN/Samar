@@ -1,0 +1,205 @@
+{
+ "written": "2026-12-15, before the anchors were run; never tuned on",
+ "items": [
+  {
+   "text": "Our beans come from a small farm in Ethiopia that we visit every year.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Seasonal special: pumpkin spice latte and cinnamon buns until December.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Parking is free in the lot behind the bakery.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "We started as a coffee cart at the Friday market.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Gluten-free cakes are available every day; ask at the counter.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "We are a short walk from the Marina tram stop.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Meet our bakers, who start work at 4 every morning.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Oat, almond and soy milk at no extra charge.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Message us to book the back room for birthday parties.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Our café is a member of the local zero-waste network and composts all coffee grounds.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Breakfast is served until noon, with eggs, toast and fresh juice.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "The entrance is step-free and we have a baby changing table.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Regulars say it's the best flat white in the city.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "Loyalty card: the tenth drink is on us.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Our founder trained as a pastry chef in Lyon.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Call ahead for large takeaway orders.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "We roast in small batches twice a week.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Sandwiches are made to order with bread from our own oven.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Find us opposite the library, next to the flower shop.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Dogs welcome on the terrace, with water bowls ready.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "We offer blood tests with results in 24 hours.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Please bring your insurance card and ID to every appointment.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Free parking for patients in the basement.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Can I book a same-day appointment? Yes, call before 10 am.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Vaccinations for children and adults, including travel vaccines.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Cancellations less than 24 hours ahead are charged in full.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "The clinic is on the second floor of the Al Noor building, above the pharmacy.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Home visits for elderly patients across the city.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "We accept Daman, Thiqa and most other insurers.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Book online or call us on our main number.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Dental cleaning and whitening, from AED 300.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Do children need an adult with them? Yes, under 18.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "There is a lift and a ramp at the main entrance.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Physiotherapy sessions of 45 minutes for back and knee pain.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "What should I bring to my first visit?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Our patients tell us they never wait more than ten minutes.",
+   "set": "clinic",
+   "page": "home"
+  },
+  {
+   "text": "Health check packages for companies and their staff.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Taxis can drop off right at the clinic door.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Test results are shared through our secure patient app.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Prescriptions can be renewed by phone for regular patients.",
+   "set": "clinic",
+   "page": "faq"
+  }
+ ]
+}
