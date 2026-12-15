@@ -1,6 +1,9 @@
 // Website maker text placement (Sebin, item 1, 2026-12-15): cue-word rules, then a softmax head over blink-8M, else
-// "Choose". Gate: precision ≥ 95% on the blocks placed automatically, on the held-out v3 sets (committed in 1fc04d8 and
-// 2338412, before the heads were trained or run on them). Coverage is reported, with no minimum.
+// "Choose". Gate: precision ≥ 95% on the blocks placed automatically, on a held-out set committed before its first run.
+// Coverage is reported, with no minimum. History, kept honest:
+// - v3 (1fc04d8, 2338412) first run (14d1f0e): sections 92.7% (51/55, coverage 87.3%), routing 93.0% (53/57, coverage
+//   95%). Failed. Then: 87 more dev items, threshold raised to 98% CV precision, two cue fixes. v3 is printed only now.
+// - v4 (committed after all of that, before its first run) is the gate.
 // This replaces the two 90% tests in route-accuracy.test.ts (Sebin's ruling: the gate measures what is placed unseen,
 // and anything not sure is shown as "Choose" instead of placed). v1, v2 and the dev sets are printed only.
 import fs from 'node:fs';
@@ -42,24 +45,25 @@ function routing(xs: R[]) {
 const show = (name: string, s: Score) => console.log(`${name}: precision ${s.precision}% (${s.right}/${s.placed} placed), coverage ${s.coverage}% of ${s.n}; rules ${s.rule}, model ${s.model}${s.miss.length ? '\n  ' + s.miss.join('\n  ') : ''}`);
 
 describe('Website maker text placement (rules, then a blink-8M head, else Choose)', () => {
-  it('v3 sets: sizes and no overlap with any earlier set', () => {
-    const s = load<S>('sections-test-v3.json'), r = load<R>('routing-test-v3.json');
+  it('v4 sets: sizes and no overlap with any earlier set', () => {
+    const s = load<S>('sections-test-v4.json'), r = load<R>('routing-test-v4.json');
     expect(s.length).toBe(63); expect(r.length).toBe(60);
     const seen = new Set([...s, ...r].map(x => x.text.toLowerCase()));
-    for (const f of ['sections-dev.json', 'routing-dev.json', 'sections-test-v1.json', 'routing-test-v1.json', 'sections-test.json', 'routing-test.json'])
+    for (const f of ['sections-dev.json', 'routing-dev.json', 'sections-test-v1.json', 'routing-test-v1.json', 'sections-test.json', 'routing-test.json', 'sections-test-v3.json', 'routing-test-v3.json'])
       for (const x of load<{ text: string }>(f)) expect(seen.has(x.text.toLowerCase()), x.text).toBe(false);
   });
-  it('dev, v1 and v2 sets (printed only)', () => {
+  it('dev, v1, v2 and v3 sets (printed only)', () => {
+    show('SECTIONS v3', sections(load('sections-test-v3.json'))); show('ROUTING v3', routing(load('routing-test-v3.json')));
     show('SECTIONS dev', sections(load('sections-dev.json'))); show('ROUTING dev', routing(load('routing-dev.json')));
     show('SECTIONS v1', sections(load('sections-test-v1.json'))); show('ROUTING v1', routing(load('routing-test-v1.json')));
     show('SECTIONS v2', sections(load('sections-test.json'))); show('ROUTING v2', routing(load('routing-test.json')));
   });
-  it('v3 sections: precision ≥ 95% on auto-placed blocks', () => {
-    const s = sections(load('sections-test-v3.json')); show('SECTIONS v3', s);
+  it('v4 sections: precision ≥ 95% on auto-placed blocks', () => {
+    const s = sections(load('sections-test-v4.json')); show('SECTIONS v4', s);
     expect(s.precision).toBeGreaterThanOrEqual(95);
   });
-  it('v3 routing: precision ≥ 95% on auto-placed blocks', () => {
-    const s = routing(load('routing-test-v3.json')); show('ROUTING v3', s);
+  it('v4 routing: precision ≥ 95% on auto-placed blocks', () => {
+    const s = routing(load('routing-test-v4.json')); show('ROUTING v4', s);
     expect(s.precision).toBeGreaterThanOrEqual(95);
   });
 });
