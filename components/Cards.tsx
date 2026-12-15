@@ -6,7 +6,7 @@ export function ToolCard({ t }: { t: Tool }) {
   return <Link className="tc" href={t.route}><b>{t.name}{t.preview ? <span className="pill warn">Preview</span> : null}</b><span>{t.description}</span></Link>;
 }
 export function FeatureCard({ t }: { t: Tool }) {
-  return <Link className="feat" href={t.route}><span className="gtype">{t.id === 'rag' ? 'Search and AI' : 'Design'}</span><b>{t.name}</b><span>{t.description}</span></Link>;
+  return <Link className="feat" href={t.route}><span className="gtype">{t.category !== 'Featured' ? t.category : t.id === 'rag' ? 'Search and AI' : 'Design'}</span><b>{t.name}</b><span>{t.description}</span></Link>;
 }
 export function GuideCard({ g, href }: { g: Guide | Post; href: string }) {
   return (

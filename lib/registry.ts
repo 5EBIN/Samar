@@ -27,6 +27,8 @@ export const promptCount: number = contentJson.prompts;
 export const toolById = (id: string) => tools.find(t => t.id === id);
 export const toolByRoute = (c: string, s: string) => tools.find(t => t.categorySlug === c && t.slug === s);
 export const toolsIn = (category: string) => tools.filter(t => t.category === category);
+/** The home page's Featured row: the Featured tools, then tools marked featured, which also stay in their own category. */
+export const featuredTools: Tool[] = [...toolsIn('Featured'), ...tools.filter(t => t.featured && t.category !== 'Featured')];
 export const guideBySlug = (s: string) => guides.find(g => g.slug === s);
 export const postBySlug = (s: string) => posts.find(p => p.slug === s);
 export const legalBySlug = (s: string) => legal.find(l => l.slug === s);

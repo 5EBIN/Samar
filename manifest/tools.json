@@ -380,6 +380,7 @@
       "guides": [
         "scan-to-text-ocr"
       ],
+      "featured": true,
       "status": "live"
     },
     {
