@@ -1,0 +1,257 @@
+{
+ "written": "2026-12-15, held-out v3 for the classifier gate (Sebin, item 1): written and committed before the head was trained or run on it. Never used for training or tuning.",
+ "items": [
+  {
+   "text": "Call or message us, tell us what you need, and we send a time that works.",
+   "type": "steps"
+  },
+  {
+   "text": "Pick your cake size, choose a flavour, and collect it on the day.",
+   "type": "steps"
+  },
+  {
+   "text": "Arrive, check in at the front desk, see the nurse, then the doctor.",
+   "type": "steps"
+  },
+  {
+   "text": "We measure your room, show you samples, then fit the blinds within a week.",
+   "type": "steps"
+  },
+  {
+   "text": "Drop your bike off in the morning and pick it up fixed by five.",
+   "type": "steps"
+  },
+  {
+   "text": "Upload your photos, approve the proof, and we print and post the album.",
+   "type": "steps"
+  },
+  {
+   "text": "Book online, get a reminder the day before, and come in for your scan.",
+   "type": "steps"
+  },
+  {
+   "text": "Every bean is roasted on site, so your coffee is always fresh.",
+   "type": "reasons"
+  },
+  {
+   "text": "We answer the phone ourselves and never leave you on hold.",
+   "type": "reasons"
+  },
+  {
+   "text": "Small class sizes mean the teacher knows every student by name.",
+   "type": "reasons"
+  },
+  {
+   "text": "Same-day results and doctors who explain everything clearly.",
+   "type": "reasons"
+  },
+  {
+   "text": "Generous portions, quick service and prices that have not gone up in years.",
+   "type": "reasons"
+  },
+  {
+   "text": "Clean equipment, flexible hours and coaches who actually watch your form.",
+   "type": "reasons"
+  },
+  {
+   "text": "No hidden fees, no pressure to buy, just honest advice.",
+   "type": "reasons"
+  },
+  {
+   "text": "Busy parents who need a quick and healthy lunch for the kids.",
+   "type": "audience"
+  },
+  {
+   "text": "We mainly see athletes, weekend runners and people with desk jobs.",
+   "type": "audience"
+  },
+  {
+   "text": "Great for groups, birthday parties and work lunches.",
+   "type": "audience"
+  },
+  {
+   "text": "Our customers are mostly local builders and DIY fans.",
+   "type": "audience"
+  },
+  {
+   "text": "For older adults who want to stay strong and steady on their feet.",
+   "type": "audience"
+  },
+  {
+   "text": "Couples planning a wedding and families celebrating big days.",
+   "type": "audience"
+  },
+  {
+   "text": "Students preparing for exams and adults learning a new language.",
+   "type": "audience"
+  },
+  {
+   "text": "My father opened this bakery in 1978 with one oven and a lot of hope.",
+   "type": "story"
+  },
+  {
+   "text": "We began selling coffee from a cart outside the station before we found this shop.",
+   "type": "story"
+  },
+  {
+   "text": "The clinic was set up in 2009 by two doctors who trained together.",
+   "type": "story"
+  },
+  {
+   "text": "What started as a weekend hobby became a full-time studio in 2018.",
+   "type": "story"
+  },
+  {
+   "text": "Our family moved here from Beirut and brought the recipes with us.",
+   "type": "story"
+  },
+  {
+   "text": "We took over the old post office building and restored it ourselves.",
+   "type": "story"
+  },
+  {
+   "text": "Twenty-five years on, some of our first customers still come every week.",
+   "type": "story"
+  },
+  {
+   "text": "Dr Amal leads the clinic and has worked in family medicine for fifteen years.",
+   "type": "team"
+  },
+  {
+   "text": "Our three bakers start at four every morning so the bread is ready by seven.",
+   "type": "team"
+  },
+  {
+   "text": "Joseph handles repairs and Mira runs the front of the shop.",
+   "type": "team"
+  },
+  {
+   "text": "All our physiotherapists are registered and trained in sports injuries.",
+   "type": "team"
+  },
+  {
+   "text": "The kitchen team is led by chef Ravi, who cooked in Mumbai and Dubai.",
+   "type": "team"
+  },
+  {
+   "text": "Our receptionists speak English, Arabic and Hindi.",
+   "type": "team"
+  },
+  {
+   "text": "Meet Lina, our pastry chef, and Omar, who roasts the coffee.",
+   "type": "team"
+  },
+  {
+   "text": "Park in the basement and take the lift to the second floor.",
+   "type": "visit"
+  },
+  {
+   "text": "We are across the road from the big supermarket, next to the pharmacy.",
+   "type": "visit"
+  },
+  {
+   "text": "The closest metro stop is Union, exit 3, then a five minute walk.",
+   "type": "visit"
+  },
+  {
+   "text": "Step-free entrance on the side street, with a ramp and wide doors.",
+   "type": "visit"
+  },
+  {
+   "text": "Look for the green awning between the bank and the bookshop.",
+   "type": "visit"
+  },
+  {
+   "text": "Street parking is free after six in the evening and all day Friday.",
+   "type": "visit"
+  },
+  {
+   "text": "Coming by bus? Lines 8 and 27 stop at the corner.",
+   "type": "visit"
+  },
+  {
+   "text": "Please arrive ten minutes early; late arrivals may need to rebook.",
+   "type": "policy"
+  },
+  {
+   "text": "Orders over fifty must be paid in advance.",
+   "type": "policy"
+  },
+  {
+   "text": "We do not offer refunds on custom cakes once baking has started.",
+   "type": "policy"
+  },
+  {
+   "text": "Under-16s need a parent or guardian with them at every visit.",
+   "type": "policy"
+  },
+  {
+   "text": "Bring your insurance card and a photo ID to every appointment.",
+   "type": "policy"
+  },
+  {
+   "text": "Cancellations with less than a day's notice are charged half the fee.",
+   "type": "policy"
+  },
+  {
+   "text": "Dogs are welcome outside but not inside the dining area.",
+   "type": "policy"
+  },
+  {
+   "text": "Buy any two pastries before ten and get a free filter coffee.",
+   "type": "offer"
+  },
+  {
+   "text": "New patients get their first check-up at half price this month.",
+   "type": "offer"
+  },
+  {
+   "text": "Students save fifteen percent every Tuesday with their card.",
+   "type": "offer"
+  },
+  {
+   "text": "Free delivery within five kilometres on orders over thirty.",
+   "type": "offer"
+  },
+  {
+   "text": "Book three sessions and the fourth one is on us.",
+   "type": "offer"
+  },
+  {
+   "text": "Kids under six eat for free on Sundays.",
+   "type": "offer"
+  },
+  {
+   "text": "Bring a friend this week and you both get a free class.",
+   "type": "offer"
+  },
+  {
+   "text": "Do you have gluten-free options? Yes, ask at the counter.",
+   "type": "faq"
+  },
+  {
+   "text": "Can I see the same doctor each time? Usually, if you book ahead.",
+   "type": "faq"
+  },
+  {
+   "text": "Is there wifi? Yes, the password is on your receipt.",
+   "type": "faq"
+  },
+  {
+   "text": "How long does a first visit take? About forty-five minutes.",
+   "type": "faq"
+  },
+  {
+   "text": "Do you sell gift cards? Yes, in any amount.",
+   "type": "faq"
+  },
+  {
+   "text": "Do I need a referral? No, you can book directly.",
+   "type": "faq"
+  },
+  {
+   "text": "Are you open during Ramadan? Yes, with shorter hours.",
+   "type": "faq"
+  }
+ ]
+}

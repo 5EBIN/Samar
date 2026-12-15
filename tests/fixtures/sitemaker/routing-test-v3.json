@@ -1,0 +1,305 @@
+{
+ "written": "2026-12-15, held-out v3 for the classifier gate (Sebin, item 1): written and committed before the head was trained or run on it. Never used for training or tuning.",
+ "items": [
+  {
+   "text": "Iced latte, cold brew and fresh orange juice all summer.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Our breakfast plates come with eggs, toast and a small salad.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Cakes change daily: carrot, lemon drizzle and chocolate fudge.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Oat, almond and soy milk at no extra cost.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Toasted sandwiches, soups and a daily special from noon.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Whole beans to take home in 250 g bags.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Vegan brownies and banana bread every weekend.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Afternoon tea for two with scones, sandwiches and a pot of tea.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "We roast our coffee in small batches in the back room.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "The café was opened by two sisters in 2016.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Our milk comes from a dairy farm an hour from the city.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Everyone on our team is trained as a barista before their first shift.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "We compost our coffee grounds and use paper straws only.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "It started as a pop-up at the weekend market.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Find us on the corner of Palm Street and 2nd Avenue.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "There is a bike rack right outside the front window.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Paid parking in the mall car park, level B1.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Two minutes on foot from the tram stop.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Message us on WhatsApp to reserve a table for six or more.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "The terrace entrance is on the garden side of the building.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Call ahead for large takeaway orders.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Locals say it is the best flat white in the neighbourhood.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "A quiet spot to read, work or catch up with friends.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "Fresh, friendly and always good value.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "People keep coming back for the warm welcome.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "Blood tests with results in twenty-four hours.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Physiotherapy for back pain, knees and shoulders.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Child vaccinations following the national schedule.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Skin checks and mole mapping by our dermatologist.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Annual health check: blood pressure, cholesterol and sugar.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Travel vaccines and advice before your trip.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Home visits for patients who cannot travel.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Which insurance plans do you accept?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Can I get a sick note on the same day?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "What should I bring to my first appointment?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "How do I get my test results?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Do you see children without an appointment?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Payment is due at the end of each visit.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Is my medical information kept private?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "What if I need to cancel my appointment?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "The clinic is on the first floor, above the pharmacy.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Free parking for patients behind the building.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Wheelchair users can use the lift by the main entrance.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "We are five minutes from the central bus station.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Ring the buzzer marked Clinic if the door is locked.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Book by phone or send us a message through the form.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Opposite the city park, next to the post office.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Patients tell us they never feel rushed.",
+   "set": "clinic",
+   "page": "home"
+  },
+  {
+   "text": "Caring doctors and short waiting times.",
+   "set": "clinic",
+   "page": "home"
+  },
+  {
+   "text": "A calm, friendly clinic for the whole family.",
+   "set": "clinic",
+   "page": "home"
+  },
+  {
+   "text": "Matcha, chai and hot chocolate with marshmallows.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Weight and nutrition advice from our dietitian.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Our cups and plates are made by a local potter.",
+   "set": "cafe",
+   "page": "about"
+  },
+  {
+   "text": "Can someone come in with me to the appointment?",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "We are inside the library building, ground floor.",
+   "set": "cafe",
+   "page": "visit"
+  },
+  {
+   "text": "Nearest metro is Al Rigga, exit 2.",
+   "set": "clinic",
+   "page": "visit"
+  },
+  {
+   "text": "Freshly baked croissants every morning from seven.",
+   "set": "cafe",
+   "page": "offer"
+  },
+  {
+   "text": "Ultrasound scans and X-rays on site.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "The friendliest café on the street.",
+   "set": "cafe",
+   "page": "home"
+  },
+  {
+   "text": "Do you offer online consultations?",
+   "set": "clinic",
+   "page": "faq"
+  }
+ ]
+}
