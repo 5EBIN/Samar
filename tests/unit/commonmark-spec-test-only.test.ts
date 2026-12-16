@@ -25,6 +25,6 @@ describe('CommonMark spec stays out of the app', () => {
   it('is not in the license check as an allowed licence, only as a listed exception', async () => {
     const { ALLOWED, EXCEPTIONS } = await import('../../scripts/license-check.mjs');
     expect(ALLOWED.has('CC-BY-SA-4.0')).toBe(false);
-    expect(EXCEPTIONS.some(([re]: [RegExp]) => re.test('commonmark-spec'))).toBe(true);
+    expect(EXCEPTIONS.some((e: unknown[]) => (e[0] as RegExp).test('commonmark-spec'))).toBe(true);
   });
 });
