@@ -1053,3 +1053,9 @@ No new runtime dependency: the clean-up is our own code in the worker (`engines/
 4. Copyright and model audit done (Part 8: ScanCode, model provenance).
 5. Analytics verified on the deployed site: script size measured and recorded in `budgets/bytes.json`, no cookies, only `/_vercel/insights/*` requests.
 6. Vercel deployment protection removed, last.
+
+## 2026-12-16: Bookmarks kept by merge, extract and organize; Part 4 tables (round 12, part 7)
+- **Found by the Part 4 table**: merging freeculture.pdf (58 bookmarks) gave a file with none; organize and extract lost them too. pdf-lib copies pages, not the outline. Links were not lost: all 172 in that file are web links and were kept (the table's "links" column already showed 172 → 172).
+- **Fix** (`engines/pdf-lib/outline.ts`, written for this project): read the source outline as a tree (explicit, named, name-tree and GoTo destinations; web and mail links kept as links; other actions such as JavaScript keep no action, so a bookmark that only ran one is dropped), move each bookmark to where its page lands, and write it again. Merge: each file's bookmarks in file order. Extract and organize: a bookmark to a page that was left out is dropped, or kept as a heading with no destination when some of its children are kept; a page used twice points to its first copy; with 2 or 4 pages per sheet, to the sheet. Open/closed state is kept; loops and outlines over 20,000 items are cut off.
+- **Part 4 rerun** (pdfops, same 14 items, unthrottled): outline 58 → 58 for merge and organize, 58 → 7 for extract of 3 pages; pages, poppler, text, order and rotation unchanged; 0 page errors, 0 off-host requests. `docs/quality/part4.md` regenerated; its "after" PDF-ops rows are this run.
+- **New test** `tests/unit/engines/pdf-outline.test.ts` (6): sources built by hand as dictionaries, outputs read back with pdf.js. No existing test changed.

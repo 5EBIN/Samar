@@ -2,7 +2,7 @@
  "tag": "after",
  "part": "img",
  "url": "http://127.0.0.1:4174",
- "at": "2026-12-15T11:56:53.406Z",
+ "at": "2026-12-15T13:19:00.911Z",
  "cpu": "unthrottled",
  "items": [
   {
@@ -16,8 +16,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1332,
-   "peakMB": 495,
+   "ms": 1110,
+   "peakMB": 494,
    "message": null,
    "out": "compress-webp-2569067123_aca715a2ee_o.webp",
    "after": 247712,
@@ -37,8 +37,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 16931,
-   "peakMB": 1461,
+   "ms": 7207,
+   "peakMB": 947,
    "message": "307.6 KB · 62% smaller · quality 63 (MozJPEG), looks the same (SSIM 0.980)",
    "out": "compress-jpeg-target-2569067123_aca715a2ee_o.jpg",
    "after": 315033,
@@ -84,8 +84,8 @@
      "missing": true
     }
    },
-   "ms": 2257,
-   "peakMB": 834,
+   "ms": 1455,
+   "peakMB": 848,
    "message": null
   },
   {
@@ -99,8 +99,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1980,
-   "peakMB": 580,
+   "ms": 1039,
+   "peakMB": 813,
    "after": 322014,
    "saved": 61.2,
    "size": "1363x1113",
@@ -132,8 +132,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 350,
-   "peakMB": 590,
+   "ms": 251,
+   "peakMB": 827,
    "message": null,
    "out": "compress-webp-Landscape_6.webp",
    "after": 62438,
@@ -153,8 +153,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 2781,
-   "peakMB": 628,
+   "ms": 2838,
+   "peakMB": 676,
    "message": "102.9 KB · 23% smaller · quality 87, looks the same (SSIM 0.982)",
    "out": "compress-jpeg-target-Landscape_6.jpg",
    "after": 105387,
@@ -204,8 +204,8 @@
      "metaLeft": null
     }
    },
-   "ms": 2061,
-   "peakMB": 604,
+   "ms": 1999,
+   "peakMB": 683,
    "message": null
   },
   {
@@ -219,8 +219,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 602,
-   "peakMB": 512,
+   "ms": 509,
+   "peakMB": 513,
    "after": 33204,
    "saved": 75.9,
    "size": "300x225",
@@ -252,8 +252,8 @@
     "xmp": true
    },
    "alphaIn": false,
-   "ms": 273,
-   "peakMB": 522,
+   "ms": 253,
+   "peakMB": 541,
    "message": null,
    "out": "compress-webp-Channel_digital_image_CMYK_color.webp",
    "after": 38412,
@@ -273,8 +273,8 @@
     "xmp": true
    },
    "alphaIn": false,
-   "ms": 1551,
-   "peakMB": 579,
+   "ms": 1545,
+   "peakMB": 618,
    "message": "55.1 KB · 92% smaller · quality 83, looks the same (SSIM 0.981)",
    "out": "compress-jpeg-target-Channel_digital_image_CMYK_color.jpg",
    "after": 56406,
@@ -324,8 +324,8 @@
      "metaLeft": null
     }
    },
-   "ms": 1492,
-   "peakMB": 676,
+   "ms": 2102,
+   "peakMB": 644,
    "message": null
   },
   {
@@ -339,8 +339,8 @@
     "xmp": true
    },
    "alphaIn": false,
-   "ms": 490,
-   "peakMB": 526,
+   "ms": 567,
+   "peakMB": 535,
    "after": 21534,
    "saved": 97.1,
    "size": "250x167",
@@ -372,8 +372,8 @@
     "xmp": true
    },
    "alphaIn": false,
-   "ms": 368,
-   "peakMB": 561,
+   "ms": 412,
+   "peakMB": 548,
    "message": null,
    "out": "compress-webp-flowers.webp",
    "after": 11064,
@@ -393,8 +393,8 @@
     "xmp": true
    },
    "alphaIn": false,
-   "ms": 10897,
-   "peakMB": 993,
+   "ms": 9019,
+   "peakMB": 1264,
    "message": "8.0 KB · 90% smaller · quality 20 (MozJPEG), looks the same (SSIM 0.987)",
    "out": "compress-jpeg-target-flowers.jpg",
    "after": 8188,
@@ -444,8 +444,8 @@
      "metaLeft": null
     }
    },
-   "ms": 8362,
-   "peakMB": 934,
+   "ms": 7591,
+   "peakMB": 960,
    "message": null
   },
   {
@@ -459,8 +459,8 @@
     "xmp": true
    },
    "alphaIn": false,
-   "ms": 744,
-   "peakMB": 545,
+   "ms": 584,
+   "peakMB": 549,
    "after": 19671,
    "saved": 76.9,
    "size": "960x540",
@@ -492,8 +492,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1011,
-   "peakMB": 618,
+   "ms": 982,
+   "peakMB": 629,
    "message": null,
    "out": "compress-webp-50020484-00001.webp",
    "after": 268844,
@@ -513,9 +513,9 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 14340,
-   "peakMB": 1399,
-   "message": "125.4 KB · 0% smaller · quality 20 (MozJPEG), looks the same (SSIM 0.994)",
+   "ms": 8155,
+   "peakMB": 1199,
+   "message": "125.4 KB · 49% larger than your original, which is already small for this format · quality 20 (MozJPEG), looks the same (SSIM 0.994)",
    "out": "compress-jpeg-target-50020484-00001.jpg",
    "after": 128377,
    "saved": -48.9,
@@ -534,12 +534,12 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 451,
-   "peakMB": 750,
-   "message": "364.5 KB · 0% smaller · lossless; extra PNG optimising skipped above 4 megapixels",
+   "ms": 486,
+   "peakMB": 982,
+   "message": "84.2 KB · your original is already smaller than anything this setting makes, so it is unchanged (its metadata too: use Remove EXIF and location to clear that)",
    "out": "compress-png-50020484-00001.png",
-   "after": 373277,
-   "saved": -333,
+   "after": 86211,
+   "saved": 0,
    "size": "2809x2074",
    "ssim": 1,
    "metaLeft": null
@@ -581,8 +581,8 @@
      "missing": true
     }
    },
-   "ms": 1131,
-   "peakMB": 819,
+   "ms": 1595,
+   "peakMB": 1034,
    "message": null
   },
   {
@@ -596,8 +596,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1563,
-   "peakMB": 604,
+   "ms": 1572,
+   "peakMB": 639,
    "after": 65464,
    "saved": 24.1,
    "size": "1405x1037",
@@ -632,8 +632,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 382,
-   "peakMB": 628,
+   "ms": 371,
+   "peakMB": 656,
    "message": null,
    "out": "compress-webp-alpha-premultiply-1024x768-paper.webp",
    "after": 114386,
@@ -654,8 +654,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 5495,
-   "peakMB": 868,
+   "ms": 4275,
+   "peakMB": 882,
    "message": "33.5 KB · 87% smaller · quality 50 (MozJPEG), looks the same (SSIM 0.982)",
    "out": "compress-jpeg-target-alpha-premultiply-1024x768-paper.jpg",
    "after": 34253,
@@ -675,8 +675,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 2525,
-   "peakMB": 654,
+   "ms": 2001,
+   "peakMB": 750,
    "message": "197.4 KB · 23% smaller · lossless, same pixels",
    "out": "compress-png-alpha-premultiply-1024x768-paper.png",
    "after": 202132,
@@ -730,8 +730,8 @@
      "alphaKept": true
     }
    },
-   "ms": 3081,
-   "peakMB": 696,
+   "ms": 2977,
+   "peakMB": 781,
    "message": null
   },
   {
@@ -745,8 +745,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 2123,
-   "peakMB": 546,
+   "ms": 1670,
+   "peakMB": 557,
    "after": 66802,
    "saved": 74.4,
    "size": "512x384",
@@ -782,8 +782,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 286,
-   "peakMB": 566,
+   "ms": 281,
+   "peakMB": 562,
    "message": null,
    "out": "compress-webp-5_webp_a.webp",
    "after": 52032,
@@ -804,8 +804,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 1544,
-   "peakMB": 599,
+   "ms": 990,
+   "peakMB": 590,
    "message": "23.5 KB · 66% smaller · quality 88, looks the same (SSIM 0.981)",
    "out": "compress-jpeg-target-5_webp_a.jpg",
    "after": 24097,
@@ -858,8 +858,8 @@
      "alphaKept": true
     }
    },
-   "ms": 1511,
-   "peakMB": 643,
+   "ms": 1505,
+   "peakMB": 651,
    "message": null
   },
   {
@@ -873,8 +873,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 553,
-   "peakMB": 552,
+   "ms": 554,
+   "peakMB": 549,
    "after": 8879,
    "saved": 87.3,
    "size": "150x150",
@@ -906,14 +906,14 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 337,
-   "peakMB": 571,
+   "ms": 336,
+   "peakMB": 561,
    "message": null,
    "out": "compress-webp-4.webp",
-   "after": 178346,
-   "saved": -0.8,
+   "after": 176972,
+   "saved": 0,
    "size": "1024x772",
-   "ssim": 0.993,
+   "ssim": 1,
    "metaLeft": null
   },
   {
@@ -927,9 +927,9 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 6306,
-   "peakMB": 822,
-   "message": "248.5 KB · 0% smaller · quality 82, looks the same (SSIM 0.981)",
+   "ms": 4851,
+   "peakMB": 812,
+   "message": "248.5 KB · 44% larger than your original, which is already small for this format · quality 82, looks the same (SSIM 0.981)",
    "out": "compress-jpeg-target-4.jpg",
    "after": 254449,
    "saved": -43.8,
@@ -978,8 +978,8 @@
      "metaLeft": null
     }
    },
-   "ms": 5188,
-   "peakMB": 839,
+   "ms": 4560,
+   "peakMB": 789,
    "message": null
   },
   {
@@ -993,8 +993,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1061,
-   "peakMB": 551,
+   "ms": 591,
+   "peakMB": 558,
    "after": 88074,
    "saved": 50.2,
    "size": "512x386",
@@ -1026,8 +1026,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 385,
-   "peakMB": 579,
+   "ms": 324,
+   "peakMB": 574,
    "message": null,
    "out": "compress-webp-gradients-rgb8.webp",
    "after": 4100,
@@ -1047,8 +1047,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 5991,
-   "peakMB": 867,
+   "ms": 4806,
+   "peakMB": 860,
    "message": "4.1 KB · 99% smaller · quality 20 (MozJPEG), looks the same (SSIM 0.983)",
    "out": "compress-jpeg-target-gradients-rgb8.jpg",
    "after": 4186,
@@ -1068,8 +1068,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 3141,
-   "peakMB": 699,
+   "ms": 2513,
+   "peakMB": 704,
    "message": "666.8 KB · 14% smaller · lossless, same pixels",
    "out": "compress-png-gradients-rgb8.png",
    "after": 682778,
@@ -1119,8 +1119,8 @@
      "metaLeft": null
     }
    },
-   "ms": 4063,
-   "peakMB": 767,
+   "ms": 3520,
+   "peakMB": 773,
    "message": null
   },
   {
@@ -1134,8 +1134,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1685,
-   "peakMB": 573,
+   "ms": 1525,
+   "peakMB": 575,
    "after": 114364,
    "saved": 85.6,
    "size": "500x500",
@@ -1170,8 +1170,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 194,
-   "peakMB": 572,
+   "ms": 178,
+   "peakMB": 582,
    "message": null,
    "out": "compress-webp-tbgn2c16.webp",
    "after": 1090,
@@ -1192,8 +1192,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 1154,
-   "peakMB": 574,
+   "ms": 485,
+   "peakMB": 589,
    "message": "859 B · 58% smaller · quality 81 (MozJPEG), looks the same (SSIM 0.980)",
    "out": "compress-jpeg-target-tbgn2c16.jpg",
    "after": 859,
@@ -1213,8 +1213,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 650,
-   "peakMB": 581,
+   "ms": 364,
+   "peakMB": 605,
    "message": "1.6 KB · 22% smaller · lossless, same pixels",
    "out": "compress-png-tbgn2c16.png",
    "after": 1589,
@@ -1268,8 +1268,8 @@
      "alphaKept": true
     }
    },
-   "ms": 1008,
-   "peakMB": 637,
+   "ms": 995,
+   "peakMB": 626,
    "message": null
   },
   {
@@ -1283,8 +1283,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 1045,
-   "peakMB": 558,
+   "ms": 987,
+   "peakMB": 571,
    "after": 646,
    "saved": 68.3,
    "size": "16x16",
@@ -1320,8 +1320,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 194,
-   "peakMB": 567,
+   "ms": 157,
+   "peakMB": 575,
    "message": null,
    "out": "compress-webp-swiss.webp",
    "after": 1110,
@@ -1341,8 +1341,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1102,
-   "peakMB": 585,
+   "ms": 932,
+   "peakMB": 597,
    "message": "1.4 KB · 46% smaller · quality 83 (MozJPEG), looks the same (SSIM 0.980)",
    "out": "compress-jpeg-target-swiss.jpg",
    "after": 1422,
@@ -1362,8 +1362,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 636,
-   "peakMB": 598,
+   "ms": 366,
+   "peakMB": 599,
    "message": "2.6 KB · 1% smaller · lossless, same pixels",
    "out": "compress-png-swiss.png",
    "after": 2613,
@@ -1413,8 +1413,8 @@
      "metaLeft": null
     }
    },
-   "ms": 1048,
-   "peakMB": 638,
+   "ms": 955,
+   "peakMB": 651,
    "message": null
   },
   {
@@ -1428,8 +1428,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1085,
-   "peakMB": 570,
+   "ms": 960,
+   "peakMB": 571,
    "after": 1080,
    "saved": 59,
    "size": "34x34",
@@ -1464,8 +1464,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 322,
-   "peakMB": 583,
+   "ms": 146,
+   "peakMB": 588,
    "message": null,
    "out": "compress-webp-dot-and-lines.webp",
    "after": 896,
@@ -1485,9 +1485,9 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1004,
-   "peakMB": 592,
-   "message": "987 B · 0% smaller · quality 75 (MozJPEG), looks the same (SSIM 0.980)",
+   "ms": 1043,
+   "peakMB": 601,
+   "message": "987 B · 113% larger than your original, which is already small for this format · quality 75 (MozJPEG), looks the same (SSIM 0.980)",
    "out": "compress-jpeg-target-dot-and-lines.jpg",
    "after": 987,
    "saved": -113.2,
@@ -1506,8 +1506,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 663,
-   "peakMB": 598,
+   "ms": 518,
+   "peakMB": 599,
    "message": "183 B · 60% smaller · lossless, same pixels",
    "out": "compress-png-dot-and-lines.png",
    "after": 183,
@@ -1557,8 +1557,8 @@
      "metaLeft": null
     }
    },
-   "ms": 1646,
-   "peakMB": 636,
+   "ms": 949,
+   "peakMB": 646,
    "message": null
   },
   {
@@ -1572,8 +1572,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1242,
-   "peakMB": 568,
+   "ms": 1071,
+   "peakMB": 585,
    "after": 184,
    "saved": 60.3,
    "size": "50x50",
@@ -1608,8 +1608,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 2427,
-   "peakMB": 654,
+   "ms": 1646,
+   "peakMB": 718,
    "message": null,
    "out": "compress-webp-photo-13mp.webp",
    "after": 401812,
@@ -1629,8 +1629,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 31712,
-   "peakMB": 2902,
+   "ms": 9984,
+   "peakMB": 1571,
    "message": "486.6 KB · 74% smaller · quality 58 (MozJPEG), looks the same (SSIM 0.980)",
    "out": "compress-jpeg-target-photo-13mp.jpg",
    "after": 498254,
@@ -1676,8 +1676,8 @@
      "missing": true
     }
    },
-   "ms": 3706,
-   "peakMB": 1253,
+   "ms": 3185,
+   "peakMB": 1576,
    "message": null
   },
   {
@@ -1691,8 +1691,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1785,
-   "peakMB": 630,
+   "ms": 1128,
+   "peakMB": 605,
    "after": 609338,
    "saved": 67.7,
    "size": "2048x1672",
@@ -1724,8 +1724,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 3561,
-   "peakMB": 1027,
+   "ms": 3190,
+   "peakMB": 1047,
    "message": null,
    "out": "compress-webp-photo-24mp.webp",
    "after": 681176,
@@ -1745,14 +1745,14 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 49540,
-   "peakMB": 4485,
-   "message": "530.5 KB · 83% smaller · quality 35 (MozJPEG), looks the same (SSIM 0.981)",
+   "ms": 19655,
+   "peakMB": 4076,
+   "message": "544.7 KB · 83% smaller · quality 36 (MozJPEG), looks the same (SSIM 0.981)",
    "out": "compress-jpeg-target-photo-24mp.jpg",
-   "after": 543255,
-   "saved": 83,
+   "after": 557804,
+   "saved": 82.5,
    "size": "6000x4898",
-   "ssim": 0.9806,
+   "ssim": 0.9815,
    "metaLeft": null
   },
   {
@@ -1792,8 +1792,8 @@
      "missing": true
     }
    },
-   "ms": 6888,
-   "peakMB": 3264,
+   "ms": 6352,
+   "peakMB": 3369,
    "message": null
   },
   {
@@ -1807,8 +1807,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1298,
-   "peakMB": 1006,
+   "ms": 2598,
+   "peakMB": 1173,
    "after": 1097276,
    "saved": 65.7,
    "size": "3000x2449",
@@ -1840,8 +1840,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 2446,
-   "peakMB": 1173,
+   "ms": 2311,
+   "peakMB": 1188,
    "message": null,
    "out": "compress-webp-photo-13mp.webp",
    "after": 399018,
@@ -1861,14 +1861,14 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 36151,
-   "peakMB": 3052,
-   "message": "462.5 KB · 98% smaller · quality 57 (MozJPEG), looks the same (SSIM 0.980)",
+   "ms": 13426,
+   "peakMB": 2399,
+   "message": "483.0 KB · 98% smaller · quality 58 (MozJPEG), looks the same (SSIM 0.981)",
    "out": "compress-jpeg-target-photo-13mp.jpg",
-   "after": 473587,
-   "saved": 97.8,
+   "after": 494633,
+   "saved": 97.7,
    "size": "4096x3344",
-   "ssim": 0.9801,
+   "ssim": 0.9814,
    "metaLeft": null
   },
   {
@@ -1882,8 +1882,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1867,
-   "peakMB": 1592,
+   "ms": 1868,
+   "peakMB": 1651,
    "message": "15.93 MB · 24% smaller · lossless; extra PNG optimising skipped above 4 megapixels",
    "out": "compress-png-photo-13mp.png",
    "after": 16706709,
@@ -1929,8 +1929,8 @@
      "missing": true
     }
    },
-   "ms": 4387,
-   "peakMB": 1700,
+   "ms": 4412,
+   "peakMB": 1814,
    "message": null
   },
   {
@@ -1944,8 +1944,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 8667,
-   "peakMB": 1017,
+   "ms": 8264,
+   "peakMB": 1093,
    "after": 3451968,
    "saved": 84.2,
    "size": "2048x1672",
@@ -1980,8 +1980,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1021,
-   "peakMB": 982,
+   "ms": 1047,
+   "peakMB": 1026,
    "message": null,
    "out": "compress-webp-gps.webp",
    "after": 247264,
@@ -2001,8 +2001,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 16267,
-   "peakMB": 1600,
+   "ms": 7948,
+   "peakMB": 1077,
    "message": "307.5 KB · 62% smaller · quality 63 (MozJPEG), looks the same (SSIM 0.980)",
    "out": "compress-jpeg-target-gps.jpg",
    "after": 314883,
@@ -2048,8 +2048,8 @@
      "missing": true
     }
    },
-   "ms": 2341,
-   "peakMB": 1160,
+   "ms": 2020,
+   "peakMB": 1184,
    "message": null
   },
   {
@@ -2063,8 +2063,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1128,
-   "peakMB": 643,
+   "ms": 1075,
+   "peakMB": 684,
    "after": 321915,
    "saved": 61.2,
    "size": "1363x1113",
@@ -2096,8 +2096,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 422,
-   "peakMB": 632,
+   "ms": 263,
+   "peakMB": 699,
    "message": null,
    "out": "compress-webp-document-photo.webp",
    "after": 120572,
@@ -2117,8 +2117,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 5088,
-   "peakMB": 918,
+   "ms": 5078,
+   "peakMB": 854,
    "message": "131.6 KB · 12% smaller · quality 74 (MozJPEG), looks the same (SSIM 0.981)",
    "out": "compress-jpeg-target-document-photo.jpg",
    "after": 134762,
@@ -2168,8 +2168,8 @@
      "metaLeft": null
     }
    },
-   "ms": 3591,
-   "peakMB": 902,
+   "ms": 3488,
+   "peakMB": 845,
    "message": null
   },
   {
@@ -2183,8 +2183,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 692,
-   "peakMB": 597,
+   "ms": 528,
+   "peakMB": 599,
    "after": 75478,
    "saved": 50.6,
    "size": "600x443",
@@ -2216,8 +2216,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 446,
-   "peakMB": 620,
+   "ms": 501,
+   "peakMB": 633,
    "message": null,
    "out": "compress-webp-screenshot.webp",
    "after": 43382,
@@ -2237,8 +2237,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 7981,
-   "peakMB": 1258,
+   "ms": 9895,
+   "peakMB": 1280,
    "message": "149.6 KB · 86% smaller · quality 82 (MozJPEG), looks the same (SSIM 0.984)",
    "out": "compress-jpeg-target-screenshot.jpg",
    "after": 153219,
@@ -2258,8 +2258,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 2697,
-   "peakMB": 938,
+   "ms": 2036,
+   "peakMB": 943,
    "message": "672.3 KB · 35% smaller · lossless, same pixels",
    "out": "compress-png-screenshot.png",
    "after": 688414,
@@ -2309,8 +2309,8 @@
      "metaLeft": null
     }
    },
-   "ms": 5443,
-   "peakMB": 945,
+   "ms": 4089,
+   "peakMB": 987,
    "message": null
   },
   {
@@ -2324,8 +2324,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 1709,
-   "peakMB": 620,
+   "ms": 1564,
+   "peakMB": 649,
    "after": 168870,
    "saved": 84.1,
    "size": "794x566",
@@ -2360,8 +2360,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 609,
-   "peakMB": 645,
+   "ms": 388,
+   "peakMB": 665,
    "message": null,
    "out": "compress-webp-document.webp",
    "after": 63378,
@@ -2381,8 +2381,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 6749,
-   "peakMB": 1058,
+   "ms": 8095,
+   "peakMB": 1020,
    "message": "100.1 KB · 26% smaller · quality 80 (MozJPEG), looks the same (SSIM 0.981)",
    "out": "compress-jpeg-target-document.jpg",
    "after": 102493,
@@ -2432,8 +2432,8 @@
      "metaLeft": null
     }
    },
-   "ms": 3599,
-   "peakMB": 857,
+   "ms": 4168,
+   "peakMB": 899,
    "message": null
   },
   {
@@ -2447,8 +2447,8 @@
     "xmp": false
    },
    "alphaIn": false,
-   "ms": 576,
-   "peakMB": 600,
+   "ms": 635,
+   "peakMB": 617,
    "after": 71812,
    "saved": 48.4,
    "size": "794x402",
@@ -2480,8 +2480,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 557,
-   "peakMB": 648,
+   "ms": 535,
+   "peakMB": 671,
    "message": null,
    "out": "compress-webp-photo-alpha.webp",
    "after": 79058,
@@ -2502,8 +2502,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 14834,
-   "peakMB": 1108,
+   "ms": 11877,
+   "peakMB": 1128,
    "message": "150.1 KB · 94% smaller · quality 74, looks the same (SSIM 0.981)",
    "out": "compress-jpeg-target-photo-alpha.jpg",
    "after": 153708,
@@ -2523,8 +2523,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 4351,
-   "peakMB": 873,
+   "ms": 4165,
+   "peakMB": 862,
    "message": "1.53 MB · 39% smaller · lossless, same pixels",
    "out": "compress-png-photo-alpha.png",
    "after": 1609069,
@@ -2578,8 +2578,8 @@
      "alphaKept": true
     }
    },
-   "ms": 8661,
-   "peakMB": 882,
+   "ms": 7849,
+   "peakMB": 832,
    "message": null
   },
   {
@@ -2593,8 +2593,8 @@
     "xmp": false
    },
    "alphaIn": true,
-   "ms": 2689,
-   "peakMB": 655,
+   "ms": 2333,
+   "peakMB": 657,
    "after": 482709,
    "saved": 81.8,
    "size": "800x653",

@@ -1,0 +1,2330 @@
+{
+ "tag": "before",
+ "part": "img",
+ "url": "http://127.0.0.1:4175",
+ "at": "2026-12-15T17:51:31.997Z",
+ "cpu": "4x CPU slowdown",
+ "items": [
+  {
+   "tool": "compress",
+   "file": "img/2569067123_aca715a2ee_o.jpg",
+   "setting": "WebP q72 (default)",
+   "before": 829183,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 1420,
+   "peakMB": 504,
+   "message": null,
+   "out": "compress-webp-2569067123_aca715a2ee_o.webp",
+   "after": 247712,
+   "saved": 70.1,
+   "size": "2725x2225",
+   "ssim": 0.974,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/2569067123_aca715a2ee_o.jpg",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 829183,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "convert",
+   "file": "img/2569067123_aca715a2ee_o.jpg",
+   "setting": "default quality 85",
+   "before": 829183,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 441406,
+     "saved": 46.8,
+     "size": "2725x2225",
+     "ssim": 0.9863,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 739285,
+     "saved": 10.8,
+     "size": "2725x2225",
+     "ssim": 0.9981,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 8408352,
+     "saved": -914.1,
+     "size": "2725x2225",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 5595,
+   "peakMB": 597,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/2569067123_aca715a2ee_o.jpg",
+   "setting": "50%",
+   "before": 829183,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 2605,
+   "peakMB": 589,
+   "after": 322014,
+   "saved": 61.2,
+   "size": "1363x1113",
+   "ssim": 0.978,
+   "metaLeft": null,
+   "expect": "1363x1113"
+  },
+  {
+   "tool": "reference",
+   "file": "img/2569067123_aca715a2ee_o.jpg",
+   "before": 829183,
+   "mozjpeg75": {
+    "after": 436089,
+    "ssim": 0.9887
+   },
+   "webp75": {
+    "after": 259552,
+    "ssim": 0.9753
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/Landscape_6.jpg",
+   "setting": "WebP q72 (default)",
+   "before": 137628,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 627,
+   "peakMB": 571,
+   "message": null,
+   "out": "compress-webp-Landscape_6.webp",
+   "after": 62438,
+   "saved": 54.6,
+   "size": "600x450",
+   "ssim": 0.9535,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/Landscape_6.jpg",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 137628,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "convert",
+   "file": "img/Landscape_6.jpg",
+   "setting": "default quality 85",
+   "before": 137628,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 91494,
+     "saved": 33.5,
+     "size": "600x450",
+     "ssim": 0.9822,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 98500,
+     "saved": 28.4,
+     "size": "600x450",
+     "ssim": 0.9746,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 727963,
+     "saved": -428.9,
+     "size": "600x450",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 1983,
+   "peakMB": 488,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/Landscape_6.jpg",
+   "setting": "50%",
+   "before": 137628,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 1099,
+   "peakMB": 484,
+   "after": 33204,
+   "saved": 75.9,
+   "size": "300x225",
+   "ssim": 0.957,
+   "metaLeft": null,
+   "expect": "300x225"
+  },
+  {
+   "tool": "reference",
+   "file": "img/Landscape_6.jpg",
+   "before": 137628,
+   "mozjpeg75": {
+    "after": 57322,
+    "ssim": 0.9175
+   },
+   "webp75": {
+    "after": 65074,
+    "ssim": 0.9583
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/Channel_digital_image_CMYK_color.jpg",
+   "setting": "WebP q72 (default)",
+   "before": 731616,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "ms": 656,
+   "peakMB": 501,
+   "message": null,
+   "out": "compress-webp-Channel_digital_image_CMYK_color.webp",
+   "after": 38412,
+   "saved": 94.7,
+   "size": "500x333",
+   "ssim": 0.9249,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/Channel_digital_image_CMYK_color.jpg",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 731616,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "convert",
+   "file": "img/Channel_digital_image_CMYK_color.jpg",
+   "setting": "default quality 85",
+   "before": 731616,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 56256,
+     "saved": 92.3,
+     "size": "500x333",
+     "ssim": 0.944,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 59340,
+     "saved": 91.9,
+     "size": "500x333",
+     "ssim": 0.9449,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 457219,
+     "saved": 37.5,
+     "size": "500x333",
+     "ssim": 0.9569,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 1391,
+   "peakMB": 503,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/Channel_digital_image_CMYK_color.jpg",
+   "setting": "50%",
+   "before": 731616,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "ms": 1883,
+   "peakMB": 497,
+   "after": 21534,
+   "saved": 97.1,
+   "size": "250x167",
+   "ssim": 0.9264,
+   "metaLeft": null,
+   "expect": "250x167"
+  },
+  {
+   "tool": "reference",
+   "file": "img/Channel_digital_image_CMYK_color.jpg",
+   "before": 731616,
+   "mozjpeg75": {
+    "after": 39444,
+    "ssim": 0.9542
+   },
+   "webp75": {
+    "after": 44336,
+    "ssim": 0.9781
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/flowers.jpeg",
+   "setting": "WebP q72 (default)",
+   "before": 85267,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "ms": 972,
+   "peakMB": 518,
+   "message": null,
+   "out": "compress-webp-flowers.webp",
+   "after": 11064,
+   "saved": 87,
+   "size": "1920x1080",
+   "ssim": 0.9961,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/flowers.jpeg",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 85267,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "convert",
+   "file": "img/flowers.jpeg",
+   "setting": "default quality 85",
+   "before": 85267,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 15910,
+     "saved": 81.3,
+     "size": "1920x1080",
+     "ssim": 0.9968,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 39302,
+     "saved": 53.9,
+     "size": "1920x1080",
+     "ssim": 0.9983,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 411712,
+     "saved": -382.9,
+     "size": "1920x1080",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 2034,
+   "peakMB": 528,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/flowers.jpeg",
+   "setting": "50%",
+   "before": 85267,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": true
+   },
+   "alphaIn": false,
+   "ms": 2074,
+   "peakMB": 520,
+   "after": 19671,
+   "saved": 76.9,
+   "size": "960x540",
+   "ssim": 0.9974,
+   "metaLeft": null,
+   "expect": "960x540"
+  },
+  {
+   "tool": "reference",
+   "file": "img/flowers.jpeg",
+   "before": 85267,
+   "mozjpeg75": {
+    "after": 15457,
+    "ssim": 0.9962
+   },
+   "webp75": {
+    "after": 10682,
+    "ssim": 0.9962
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/50020484-00001.png",
+   "setting": "WebP q72 (default)",
+   "before": 86211,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 865,
+   "peakMB": 607,
+   "message": null,
+   "out": "compress-webp-50020484-00001.webp",
+   "after": 268844,
+   "saved": -211.8,
+   "size": "2809x2074",
+   "ssim": 0.9999,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/50020484-00001.png",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 86211,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "compress",
+   "file": "img/50020484-00001.png",
+   "setting": "PNG lossless",
+   "before": 86211,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "skipped": "no PNG option in this build"
+  },
+  {
+   "tool": "convert",
+   "file": "img/50020484-00001.png",
+   "setting": "default quality 85",
+   "before": 86211,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 310500,
+     "saved": -260.2,
+     "size": "2809x2074",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 622641,
+     "saved": -622.2,
+     "size": "2809x2074",
+     "ssim": 0.9997,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 373277,
+     "saved": -333,
+     "size": "2809x2074",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 2054,
+   "peakMB": 645,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/50020484-00001.png",
+   "setting": "50%",
+   "before": 86211,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 2031,
+   "peakMB": 593,
+   "after": 236255,
+   "saved": -174,
+   "size": "1405x1037",
+   "ssim": 0.996,
+   "metaLeft": null,
+   "expect": "1405x1037"
+  },
+  {
+   "tool": "reference",
+   "file": "img/50020484-00001.png",
+   "before": 86211,
+   "mozjpeg75": {
+    "after": 336412,
+    "ssim": 0.9989
+   },
+   "webp75": {
+    "after": 269584,
+    "ssim": 0.9999
+   },
+   "png9": {
+    "after": 88223
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/alpha-premultiply-1024x768-paper.png",
+   "setting": "WebP q72 (default)",
+   "before": 260947,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "ms": 666,
+   "peakMB": 576,
+   "message": null,
+   "out": "compress-webp-alpha-premultiply-1024x768-paper.webp",
+   "after": 114386,
+   "saved": 56.2,
+   "size": "1024x768",
+   "ssim": 0.9997,
+   "metaLeft": null,
+   "alphaKept": true
+  },
+  {
+   "tool": "compress",
+   "file": "img/alpha-premultiply-1024x768-paper.png",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 260947,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "compress",
+   "file": "img/alpha-premultiply-1024x768-paper.png",
+   "setting": "PNG lossless",
+   "before": 260947,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "skipped": "no PNG option in this build"
+  },
+  {
+   "tool": "convert",
+   "file": "img/alpha-premultiply-1024x768-paper.png",
+   "setting": "default quality 85",
+   "before": 260947,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "formats": {
+    "WebP": {
+     "after": 121632,
+     "saved": 53.4,
+     "size": "1024x768",
+     "ssim": 0.9998,
+     "metaLeft": null,
+     "alphaKept": true
+    },
+    "JPEG": {
+     "after": 80651,
+     "saved": 69.1,
+     "size": "1024x768",
+     "ssim": 0.9922,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 310742,
+     "saved": -19.1,
+     "size": "1024x768",
+     "ssim": 1,
+     "metaLeft": null,
+     "alphaKept": true
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 1751,
+   "peakMB": 534,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/alpha-premultiply-1024x768-paper.png",
+   "setting": "50%",
+   "before": 260947,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "ms": 2069,
+   "peakMB": 516,
+   "after": 107503,
+   "saved": 58.8,
+   "size": "512x384",
+   "ssim": 0.9976,
+   "metaLeft": null,
+   "alphaKept": true,
+   "expect": "512x384"
+  },
+  {
+   "tool": "reference",
+   "file": "img/alpha-premultiply-1024x768-paper.png",
+   "before": 260947,
+   "mozjpeg75": {
+    "after": 49806,
+    "ssim": 0.9883
+   },
+   "webp75": {
+    "after": 115124,
+    "ssim": 0.9997
+   },
+   "png9": {
+    "after": 88511
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/5_webp_a.webp",
+   "setting": "WebP q72 (default)",
+   "before": 69906,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "ms": 657,
+   "peakMB": 529,
+   "message": null,
+   "out": "compress-webp-5_webp_a.webp",
+   "after": 52032,
+   "saved": 25.6,
+   "size": "300x300",
+   "ssim": 0.9949,
+   "metaLeft": null,
+   "alphaKept": true
+  },
+  {
+   "tool": "compress",
+   "file": "img/5_webp_a.webp",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 69906,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "convert",
+   "file": "img/5_webp_a.webp",
+   "setting": "default quality 85",
+   "before": 69906,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "formats": {
+    "WebP": {
+     "after": 59440,
+     "saved": 15,
+     "size": "300x300",
+     "ssim": 0.9975,
+     "metaLeft": null,
+     "alphaKept": true
+    },
+    "JPEG": {
+     "after": 21385,
+     "saved": 69.4,
+     "size": "300x300",
+     "ssim": 0.9754,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 179982,
+     "saved": -157.5,
+     "size": "300x300",
+     "ssim": 0.9998,
+     "metaLeft": null,
+     "alphaKept": true
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 1603,
+   "peakMB": 500,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/5_webp_a.webp",
+   "setting": "50%",
+   "before": 69906,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "ms": 2337,
+   "peakMB": 499,
+   "after": 8879,
+   "saved": 87.3,
+   "size": "150x150",
+   "ssim": 0.9621,
+   "metaLeft": null,
+   "expect": "150x150"
+  },
+  {
+   "tool": "reference",
+   "file": "img/5_webp_a.webp",
+   "before": 69906,
+   "mozjpeg75": {
+    "after": 13530,
+    "ssim": 0.95
+   },
+   "webp75": {
+    "after": 47746,
+    "ssim": 0.9955
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/4.webp",
+   "setting": "WebP q72 (default)",
+   "before": 176972,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 807,
+   "peakMB": 512,
+   "message": null,
+   "out": "compress-webp-4.webp",
+   "after": 178346,
+   "saved": -0.8,
+   "size": "1024x772",
+   "ssim": 0.993,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/4.webp",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 176972,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "convert",
+   "file": "img/4.webp",
+   "setting": "default quality 85",
+   "before": 176972,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 210202,
+     "saved": -18.8,
+     "size": "1024x772",
+     "ssim": 0.9963,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 274953,
+     "saved": -55.4,
+     "size": "1024x772",
+     "ssim": 0.9848,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 1569771,
+     "saved": -787,
+     "size": "1024x772",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 1961,
+   "peakMB": 530,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/4.webp",
+   "setting": "50%",
+   "before": 176972,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 2007,
+   "peakMB": 514,
+   "after": 88074,
+   "saved": 50.2,
+   "size": "512x386",
+   "ssim": 0.9666,
+   "metaLeft": null,
+   "expect": "512x386"
+  },
+  {
+   "tool": "reference",
+   "file": "img/4.webp",
+   "before": 176972,
+   "mozjpeg75": {
+    "after": 172331,
+    "ssim": 0.9534
+   },
+   "webp75": {
+    "after": 180944,
+    "ssim": 0.9928
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/gradients-rgb8.png",
+   "setting": "WebP q72 (default)",
+   "before": 795193,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 611,
+   "peakMB": 525,
+   "message": null,
+   "out": "compress-webp-gradients-rgb8.webp",
+   "after": 4100,
+   "saved": 99.5,
+   "size": "1000x1000",
+   "ssim": 0.945,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/gradients-rgb8.png",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 795193,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "compress",
+   "file": "img/gradients-rgb8.png",
+   "setting": "PNG lossless",
+   "before": 795193,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "skipped": "no PNG option in this build"
+  },
+  {
+   "tool": "convert",
+   "file": "img/gradients-rgb8.png",
+   "setting": "default quality 85",
+   "before": 795193,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 6132,
+     "saved": 99.2,
+     "size": "1000x1000",
+     "ssim": 0.9467,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 16353,
+     "saved": 97.9,
+     "size": "1000x1000",
+     "ssim": 0.9474,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 1366598,
+     "saved": -71.9,
+     "size": "1000x1000",
+     "ssim": 0.9508,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 2511,
+   "peakMB": 541,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/gradients-rgb8.png",
+   "setting": "50%",
+   "before": 795193,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 2152,
+   "peakMB": 521,
+   "after": 264148,
+   "saved": 66.8,
+   "size": "500x500",
+   "ssim": 0.9509,
+   "metaLeft": null,
+   "expect": "500x500"
+  },
+  {
+   "tool": "reference",
+   "file": "img/gradients-rgb8.png",
+   "before": 795193,
+   "mozjpeg75": {
+    "after": 7024,
+    "ssim": 0.9959
+   },
+   "webp75": {
+    "after": 3410,
+    "ssim": 0.9955
+   },
+   "png9": {
+    "after": 244529
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/tbgn2c16.png",
+   "setting": "WebP q72 (default)",
+   "before": 2041,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "ms": 1367,
+   "peakMB": 533,
+   "message": null,
+   "out": "compress-webp-tbgn2c16.webp",
+   "after": 1090,
+   "saved": 46.6,
+   "size": "32x32",
+   "ssim": 0.7874,
+   "metaLeft": null,
+   "alphaKept": true
+  },
+  {
+   "tool": "compress",
+   "file": "img/tbgn2c16.png",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 2041,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "compress",
+   "file": "img/tbgn2c16.png",
+   "setting": "PNG lossless",
+   "before": 2041,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "skipped": "no PNG option in this build"
+  },
+  {
+   "tool": "convert",
+   "file": "img/tbgn2c16.png",
+   "setting": "default quality 85",
+   "before": 2041,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "formats": {
+    "WebP": {
+     "after": 1226,
+     "saved": 39.9,
+     "size": "32x32",
+     "ssim": 0.7911,
+     "metaLeft": null,
+     "alphaKept": true
+    },
+    "JPEG": {
+     "after": 1307,
+     "saved": 36,
+     "size": "32x32",
+     "ssim": 0.7848,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 1961,
+     "saved": 3.9,
+     "size": "32x32",
+     "ssim": 0.793,
+     "metaLeft": null,
+     "alphaKept": true
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 3427,
+   "peakMB": 521,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/tbgn2c16.png",
+   "setting": "50%",
+   "before": 2041,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "ms": 3195,
+   "peakMB": 508,
+   "after": 758,
+   "saved": 62.9,
+   "size": "16x16",
+   "ssim": 0.8514,
+   "metaLeft": null,
+   "alphaKept": true,
+   "expect": "16x16"
+  },
+  {
+   "tool": "reference",
+   "file": "img/tbgn2c16.png",
+   "before": 2041,
+   "mozjpeg75": {
+    "after": 681,
+    "ssim": 0.9648
+   },
+   "webp75": {
+    "after": 610,
+    "ssim": 0.9889
+   },
+   "png9": {
+    "after": 1500
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/swiss.png",
+   "setting": "WebP q72 (default)",
+   "before": 2632,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 1070,
+   "peakMB": 521,
+   "message": null,
+   "out": "compress-webp-swiss.webp",
+   "after": 1110,
+   "saved": 57.8,
+   "size": "68x68",
+   "ssim": 0.9909,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/swiss.png",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 2632,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "compress",
+   "file": "img/swiss.png",
+   "setting": "PNG lossless",
+   "before": 2632,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "skipped": "no PNG option in this build"
+  },
+  {
+   "tool": "convert",
+   "file": "img/swiss.png",
+   "setting": "default quality 85",
+   "before": 2632,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 1308,
+     "saved": 50.3,
+     "size": "68x68",
+     "ssim": 0.9932,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 1864,
+     "saved": 29.2,
+     "size": "68x68",
+     "ssim": 0.9869,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 5055,
+     "saved": -92.1,
+     "size": "68x68",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 1977,
+   "peakMB": 532,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/swiss.png",
+   "setting": "50%",
+   "before": 2632,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 2409,
+   "peakMB": 513,
+   "after": 1535,
+   "saved": 41.7,
+   "size": "34x34",
+   "ssim": 0.9979,
+   "metaLeft": null,
+   "expect": "34x34"
+  },
+  {
+   "tool": "reference",
+   "file": "img/swiss.png",
+   "before": 2632,
+   "mozjpeg75": {
+    "after": 1088,
+    "ssim": 0.9735
+   },
+   "webp75": {
+    "after": 640,
+    "ssim": 0.991
+   },
+   "png9": {
+    "after": 2589
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/dot-and-lines.png",
+   "setting": "WebP q72 (default)",
+   "before": 463,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 746,
+   "peakMB": 528,
+   "message": null,
+   "out": "compress-webp-dot-and-lines.webp",
+   "after": 896,
+   "saved": -93.5,
+   "size": "100x100",
+   "ssim": 0.9901,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/dot-and-lines.png",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 463,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "compress",
+   "file": "img/dot-and-lines.png",
+   "setting": "PNG lossless",
+   "before": 463,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "skipped": "no PNG option in this build"
+  },
+  {
+   "tool": "convert",
+   "file": "img/dot-and-lines.png",
+   "setting": "default quality 85",
+   "before": 463,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 962,
+     "saved": -107.8,
+     "size": "100x100",
+     "ssim": 0.9992,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 1795,
+     "saved": -287.7,
+     "size": "100x100",
+     "ssim": 0.9917,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 880,
+     "saved": -90.1,
+     "size": "100x100",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 2223,
+   "peakMB": 532,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/dot-and-lines.png",
+   "setting": "50%",
+   "before": 463,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 1850,
+   "peakMB": 522,
+   "after": 487,
+   "saved": -5.2,
+   "size": "50x50",
+   "ssim": 0.9975,
+   "metaLeft": null,
+   "expect": "50x50"
+  },
+  {
+   "tool": "reference",
+   "file": "img/dot-and-lines.png",
+   "before": 463,
+   "mozjpeg75": {
+    "after": 977,
+    "ssim": 0.9805
+   },
+   "webp75": {
+    "after": 426,
+    "ssim": 0.9932
+   },
+   "png9": {
+    "after": 212
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/photo-13mp.jpg",
+   "setting": "WebP q72 (default)",
+   "before": 1885596,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 3112,
+   "peakMB": 604,
+   "message": null,
+   "out": "compress-webp-photo-13mp.webp",
+   "after": 401812,
+   "saved": 78.7,
+   "size": "4096x3344",
+   "ssim": 0.9776,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/photo-13mp.jpg",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 1885596,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "convert",
+   "file": "img/photo-13mp.jpg",
+   "setting": "default quality 85",
+   "before": 1885596,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 696180,
+     "saved": 63.1,
+     "size": "4096x3344",
+     "ssim": 0.9889,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 1546843,
+     "saved": 18,
+     "size": "4096x3344",
+     "ssim": 0.9966,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 16019995,
+     "saved": -749.6,
+     "size": "4096x3344",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 10140,
+   "peakMB": 671,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/photo-13mp.jpg",
+   "setting": "50%",
+   "before": 1885596,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 3735,
+   "peakMB": 623,
+   "after": 609338,
+   "saved": 67.7,
+   "size": "2048x1672",
+   "ssim": 0.985,
+   "metaLeft": null,
+   "expect": "2048x1672"
+  },
+  {
+   "tool": "reference",
+   "file": "img/photo-13mp.jpg",
+   "before": 1885596,
+   "mozjpeg75": {
+    "after": 723167,
+    "ssim": 0.9893
+   },
+   "webp75": {
+    "after": 426310,
+    "ssim": 0.979
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/photo-24mp.jpg",
+   "setting": "WebP q72 (default)",
+   "before": 3195418,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 6057,
+   "peakMB": 956,
+   "message": null,
+   "out": "compress-webp-photo-24mp.webp",
+   "after": 681176,
+   "saved": 78.7,
+   "size": "6000x4898",
+   "ssim": 0.9876,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/photo-24mp.jpg",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 3195418,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "convert",
+   "file": "img/photo-24mp.jpg",
+   "setting": "default quality 85",
+   "before": 3195418,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 1088248,
+     "saved": 65.9,
+     "size": "6000x4898",
+     "ssim": 0.9936,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 2583091,
+     "saved": 19.2,
+     "size": "6000x4898",
+     "ssim": 0.9986,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 27769908,
+     "saved": -769.1,
+     "size": "6000x4898",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 15151,
+   "peakMB": 1078,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/photo-24mp.jpg",
+   "setting": "50%",
+   "before": 3195418,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 4825,
+   "peakMB": 937,
+   "after": 1097276,
+   "saved": 65.7,
+   "size": "3000x2449",
+   "ssim": 0.9972,
+   "metaLeft": null,
+   "expect": "3000x2449"
+  },
+  {
+   "tool": "reference",
+   "file": "img/photo-24mp.jpg",
+   "before": 3195418,
+   "mozjpeg75": {
+    "after": 1228904,
+    "ssim": 0.9954
+   },
+   "webp75": {
+    "after": 702366,
+    "ssim": 0.9882
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/photo-13mp.png",
+   "setting": "WebP q72 (default)",
+   "before": 21874125,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 3670,
+   "peakMB": 931,
+   "message": null,
+   "out": "compress-webp-photo-13mp.webp",
+   "after": 399018,
+   "saved": 98.2,
+   "size": "4096x3344",
+   "ssim": 0.9784,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/photo-13mp.png",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 21874125,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "compress",
+   "file": "img/photo-13mp.png",
+   "setting": "PNG lossless",
+   "before": 21874125,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "skipped": "no PNG option in this build"
+  },
+  {
+   "tool": "convert",
+   "file": "img/photo-13mp.png",
+   "setting": "default quality 85",
+   "before": 21874125,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 684126,
+     "saved": 96.9,
+     "size": "4096x3344",
+     "ssim": 0.9889,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 1341836,
+     "saved": 93.9,
+     "size": "4096x3344",
+     "ssim": 0.9967,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 16706709,
+     "saved": 23.6,
+     "size": "4096x3344",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 11939,
+   "peakMB": 850,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/photo-13mp.png",
+   "setting": "50%",
+   "before": 21874125,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 6080,
+   "peakMB": 858,
+   "after": 5857760,
+   "saved": 73.2,
+   "size": "2048x1672",
+   "ssim": 0.9976,
+   "metaLeft": null,
+   "expect": "2048x1672"
+  },
+  {
+   "tool": "reference",
+   "file": "img/photo-13mp.png",
+   "before": 21874125,
+   "mozjpeg75": {
+    "after": 714956,
+    "ssim": 0.99
+   },
+   "webp75": {
+    "after": 413538,
+    "ssim": 0.9794
+   },
+   "png9": {
+    "after": 4819934
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/gps.jpg",
+   "setting": "WebP q72 (default)",
+   "before": 829387,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 2311,
+   "peakMB": 849,
+   "message": null,
+   "out": "compress-webp-gps.webp",
+   "after": 247264,
+   "saved": 70.2,
+   "size": "2725x2225",
+   "ssim": 0.9738,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/gps.jpg",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 829387,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "convert",
+   "file": "img/gps.jpg",
+   "setting": "default quality 85",
+   "before": 829387,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 440034,
+     "saved": 46.9,
+     "size": "2725x2225",
+     "ssim": 0.986,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 739384,
+     "saved": 10.9,
+     "size": "2725x2225",
+     "ssim": 0.9981,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 8408220,
+     "saved": -913.8,
+     "size": "2725x2225",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 6694,
+   "peakMB": 681,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/gps.jpg",
+   "setting": "50%",
+   "before": 829387,
+   "inMeta": {
+    "exif": true,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 2501,
+   "peakMB": 601,
+   "after": 321915,
+   "saved": 61.2,
+   "size": "1363x1113",
+   "ssim": 0.978,
+   "metaLeft": null,
+   "expect": "1363x1113"
+  },
+  {
+   "tool": "reference",
+   "file": "img/gps.jpg",
+   "before": 829387,
+   "mozjpeg75": {
+    "after": 436004,
+    "ssim": 0.9887
+   },
+   "webp75": {
+    "after": 262500,
+    "ssim": 0.9756
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/document-photo.jpg",
+   "setting": "WebP q72 (default)",
+   "before": 152805,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 1345,
+   "peakMB": 585,
+   "message": null,
+   "out": "compress-webp-document-photo.webp",
+   "after": 120572,
+   "saved": 21.1,
+   "size": "1200x886",
+   "ssim": 0.9214,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/document-photo.jpg",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 152805,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "convert",
+   "file": "img/document-photo.jpg",
+   "setting": "default quality 85",
+   "before": 152805,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 196204,
+     "saved": -28.4,
+     "size": "1200x886",
+     "ssim": 0.9704,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 181989,
+     "saved": -19.1,
+     "size": "1200x886",
+     "ssim": 0.9984,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 1410110,
+     "saved": -822.8,
+     "size": "1200x886",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 2409,
+   "peakMB": 560,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/document-photo.jpg",
+   "setting": "50%",
+   "before": 152805,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 2066,
+   "peakMB": 535,
+   "after": 75478,
+   "saved": 50.6,
+   "size": "600x443",
+   "ssim": 0.9307,
+   "metaLeft": null,
+   "expect": "600x443"
+  },
+  {
+   "tool": "reference",
+   "file": "img/document-photo.jpg",
+   "before": 152805,
+   "mozjpeg75": {
+    "after": 135272,
+    "ssim": 0.9821
+   },
+   "webp75": {
+    "after": 126216,
+    "ssim": 0.9277
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/screenshot.png",
+   "setting": "WebP q72 (default)",
+   "before": 1063928,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 967,
+   "peakMB": 558,
+   "message": null,
+   "out": "compress-webp-screenshot.webp",
+   "after": 43382,
+   "saved": 95.9,
+   "size": "1588x1132",
+   "ssim": 0.9645,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/screenshot.png",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 1063928,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "compress",
+   "file": "img/screenshot.png",
+   "setting": "PNG lossless",
+   "before": 1063928,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "skipped": "no PNG option in this build"
+  },
+  {
+   "tool": "convert",
+   "file": "img/screenshot.png",
+   "setting": "default quality 85",
+   "before": 1063928,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 76024,
+     "saved": 92.9,
+     "size": "1588x1132",
+     "ssim": 0.9686,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 212177,
+     "saved": 80.1,
+     "size": "1588x1132",
+     "ssim": 0.9997,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 1744460,
+     "saved": -64,
+     "size": "1588x1132",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 3128,
+   "peakMB": 576,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/screenshot.png",
+   "setting": "50%",
+   "before": 1063928,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 2585,
+   "peakMB": 567,
+   "after": 467225,
+   "saved": 56.1,
+   "size": "794x566",
+   "ssim": 0.9938,
+   "metaLeft": null,
+   "expect": "794x566"
+  },
+  {
+   "tool": "reference",
+   "file": "img/screenshot.png",
+   "before": 1063928,
+   "mozjpeg75": {
+    "after": 90745,
+    "ssim": 0.9653
+   },
+   "webp75": {
+    "after": 44536,
+    "ssim": 0.9646
+   },
+   "png9": {
+    "after": 731630
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/document.webp",
+   "setting": "WebP q72 (default)",
+   "before": 139254,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 1229,
+   "peakMB": 572,
+   "message": null,
+   "out": "compress-webp-document.webp",
+   "after": 63378,
+   "saved": 54.5,
+   "size": "1588x804",
+   "ssim": 0.9798,
+   "metaLeft": null
+  },
+  {
+   "tool": "compress",
+   "file": "img/document.webp",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 139254,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "convert",
+   "file": "img/document.webp",
+   "setting": "default quality 85",
+   "before": 139254,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "formats": {
+    "WebP": {
+     "after": 106628,
+     "saved": 23.4,
+     "size": "1588x804",
+     "ssim": 0.9888,
+     "metaLeft": null
+    },
+    "JPEG": {
+     "after": 172197,
+     "saved": -23.7,
+     "size": "1588x804",
+     "ssim": 0.9903,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 1110294,
+     "saved": -697.3,
+     "size": "1588x804",
+     "ssim": 1,
+     "metaLeft": null
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 2532,
+   "peakMB": 556,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/document.webp",
+   "setting": "50%",
+   "before": 139254,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": false,
+   "ms": 2285,
+   "peakMB": 550,
+   "after": 71812,
+   "saved": 48.4,
+   "size": "794x402",
+   "ssim": 0.9853,
+   "metaLeft": null,
+   "expect": "794x402"
+  },
+  {
+   "tool": "reference",
+   "file": "img/document.webp",
+   "before": 139254,
+   "mozjpeg75": {
+    "after": 84981,
+    "ssim": 0.9775
+   },
+   "webp75": {
+    "after": 63940,
+    "ssim": 0.9799
+   }
+  },
+  {
+   "tool": "compress",
+   "file": "img/photo-alpha.png",
+   "setting": "WebP q72 (default)",
+   "before": 2659043,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "ms": 1763,
+   "peakMB": 622,
+   "message": null,
+   "out": "compress-webp-photo-alpha.webp",
+   "after": 79058,
+   "saved": 97,
+   "size": "1600x1306",
+   "ssim": 0.969,
+   "metaLeft": null,
+   "alphaKept": true
+  },
+  {
+   "tool": "compress",
+   "file": "img/photo-alpha.png",
+   "setting": "JPEG, smallest that looks the same",
+   "before": 2659043,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "error": "TimeoutError: locator.selectOption: Timeout 30000ms exceeded."
+  },
+  {
+   "tool": "compress",
+   "file": "img/photo-alpha.png",
+   "setting": "PNG lossless",
+   "before": 2659043,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "skipped": "no PNG option in this build"
+  },
+  {
+   "tool": "convert",
+   "file": "img/photo-alpha.png",
+   "setting": "default quality 85",
+   "before": 2659043,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "formats": {
+    "WebP": {
+     "after": 127212,
+     "saved": 95.2,
+     "size": "1600x1306",
+     "ssim": 0.9805,
+     "metaLeft": null,
+     "alphaKept": true
+    },
+    "JPEG": {
+     "after": 210423,
+     "saved": 92.1,
+     "size": "1600x1306",
+     "ssim": 0.9869,
+     "metaLeft": null
+    },
+    "PNG": {
+     "after": 2302307,
+     "saved": 13.4,
+     "size": "1600x1306",
+     "ssim": 1,
+     "metaLeft": null,
+     "alphaKept": true
+    },
+    "AVIF": {
+     "missing": true
+    }
+   },
+   "ms": 3154,
+   "peakMB": 605,
+   "message": null
+  },
+  {
+   "tool": "resize",
+   "file": "img/photo-alpha.png",
+   "setting": "50%",
+   "before": 2659043,
+   "inMeta": {
+    "exif": false,
+    "gps": false,
+    "xmp": false
+   },
+   "alphaIn": true,
+   "ms": 2921,
+   "peakMB": 571,
+   "after": 652570,
+   "saved": 75.5,
+   "size": "800x653",
+   "ssim": 0.9972,
+   "metaLeft": null,
+   "alphaKept": true,
+   "expect": "800x653"
+  },
+  {
+   "tool": "reference",
+   "file": "img/photo-alpha.png",
+   "before": 2659043,
+   "mozjpeg75": {
+    "after": 115741,
+    "ssim": 0.9758
+   },
+   "webp75": {
+    "after": 80858,
+    "ssim": 0.9695
+   },
+   "png9": {
+    "after": 513497
+   }
+  }
+ ],
+ "errors": [],
+ "offHost": []
+}

@@ -2,6 +2,7 @@
 import { PDFDocument, PDFName, StandardFonts, degrees, rgb, type PDFFont } from 'pdf-lib';
 import { checkAbort, EngineError, type Engine } from '../types';
 import { listImages, replaceImage, type ImageItem } from './images';
+import { readOutline, remapOutline, writeOutline, type Mark } from './outline';
 
 export type PdfLibInput =
   | { op: 'count'; pdf: ArrayBuffer }
@@ -32,6 +33,13 @@ export type PdfLibOutput = { bytes?: Uint8Array; pageCount: number; images?: Ima
 
 const MAX_PAGES = 5000;
 
+/** For a list of source pages (0-based) in output order: where each source page first appears, or null if it doesn't. */
+function firstAt(order: number[]): (n: number) => number | null {
+  const m = new Map<number, number>();
+  order.forEach((n, i) => { if (!m.has(n)) m.set(n, i); });
+  return n => m.get(n) ?? null;
+}
+
 /** The 14 standard PDF fonts only cover Windows-1252, so keep the characters they can draw and count the rest. */
 export function drawable(font: PDFFont, text: string): { text: string; dropped: number } {
   let out = '', dropped = 0;
@@ -56,14 +64,16 @@ export const pdfLib: Engine<PdfLibInput, PdfLibOutput> = {
       case 'count': return { pageCount: (await open(input.pdf)).getPageCount() };
       case 'info': { const d = await open(input.pdf); return { pageCount: d.getPageCount(), sizes: d.getPages().map(p => { const s = p.getSize(); return [s.width, s.height] as [number, number]; }) }; }
       case 'merge': {
-        const out = await PDFDocument.create();
+        const out = await PDFDocument.create(), marks: Mark[] = [];
         for (let i = 0; i < input.pdfs.length; i++) {
           checkAbort(signal);
-          const d = await open(input.pdfs[i]!);
+          const d = await open(input.pdfs[i]!), at = out.getPageCount();
           (await out.copyPages(d, d.getPageIndices())).forEach(p => out.addPage(p));
           if (out.getPageCount() > MAX_PAGES) throw new EngineError(`More than ${MAX_PAGES} pages.`);
+          marks.push(...remapOutline(readOutline(d), n => at + n)); // each file's bookmarks, in file order
           progress?.((i + 1) / input.pdfs.length);
         }
+        writeOutline(out, marks);
         return { bytes: await out.save(), pageCount: out.getPageCount() };
       }
       case 'extract': {
@@ -72,6 +82,7 @@ export const pdfLib: Engine<PdfLibInput, PdfLibOutput> = {
         if (!input.pages.length || input.pages.some(p => !Number.isInteger(p) || p < 0 || p >= n)) throw new EngineError('Choose pages that are in the file.');
         const out = await PDFDocument.create();
         (await out.copyPages(src, input.pages)).forEach(p => out.addPage(p));
+        writeOutline(out, remapOutline(readOutline(src), firstAt(input.pages)));
         return { bytes: await out.save(), pageCount: out.getPageCount() };
       }
       case 'sample': {
@@ -148,6 +159,9 @@ export const pdfLib: Engine<PdfLibInput, PdfLibOutput> = {
             }
           }
         }
+        // Bookmarks point to the first place each page appears (its sheet when several pages share one).
+        const at = firstAt(input.pages.map(p => p.n - 1));
+        writeOutline(out, remapOutline(readOutline(src), n => { const k = at(n); return k === null ? null : Math.floor(k / input.perSheet); }));
         return { bytes: await out.save(), pageCount: out.getPageCount() };
       }
       case 'stamp': {
