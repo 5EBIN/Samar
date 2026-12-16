@@ -11,7 +11,7 @@
 // User text is never part of the code: it is data (content.json / content.js), and React and Vue print it as text.
 // Pure: no DOM, no Node. The zip is the same bytes for the same input.
 import { hostingReadme } from './hosting';
-import { decodePic, zipFiles } from './pack';
+import { decodePic, noticeText, zipFiles } from './pack';
 import { mapTree, stripSlots } from './slots';
 import { escAttr, escText, type Child, type VNode } from './vdom';
 
@@ -269,7 +269,7 @@ function commonFiles(x: EmitInput, pics: [string, Uint8Array][], at: string): Fi
   for (const ft of x.fonts) f[at + 'fonts/' + ft.file] = ft.bytes;
   f['LICENSE.txt'] = x.licence;
   f['content.csv'] = x.csv;
-  f['NOTICE.txt'] = 'Third-party material in this project\n\n' + x.notices.join('\n\n' + '-'.repeat(60) + '\n\n') + '\n';
+  f['NOTICE.txt'] = noticeText(x.notices);
   return f;
 }
 

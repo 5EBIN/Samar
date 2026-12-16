@@ -8,8 +8,10 @@
 // Exports never carry the preview's drop targets (data-slot).
 import { zipSync, type Zippable } from 'fflate';
 import { mapTree, OPTION_SLOT, stripSlots, swapPictures, type SlotPic } from './slots';
-import { csvCell, tokens, type Page } from './gen';
-import { parseCsv } from '@/lib/csv';
+import { csvCell, toCsv, tokens, type Page } from './gen';
+import { htmlReadme } from './hosting';
+import { applyCsv, type Options } from './landing';
+import { FORMULA_START, parseCsv } from '@/lib/csv';
 import { MAX_ITEMS, ProductIn, siteDoc, siteFiles, type Built, type BuiltPage } from './site';
 import { IMG_SRC, type Child, type VNode } from './vdom';
 
@@ -64,7 +66,9 @@ export function sitePictures(b: Built): Pic[] {
   return [...seen.values()];
 }
 
-export type PackOpts = { fontFaces?: string; inlineMax?: number };
+export type PackOpts = { fontFaces?: string; inlineMax?: number; /** Licence notices for NOTICE.txt (zip only). */ notices?: string[] };
+/** NOTICE.txt: the third-party licences of what an export carries (fonts, icons; React or Vue in theirs). */
+export const noticeText = (notices: readonly string[]) => 'Third-party material in this project\n\n' + notices.join('\n\n' + '-'.repeat(60) + '\n\n') + '\n';
 export type Packed = { kind: 'html' | 'zip'; name: string; bytes: Uint8Array; files: string[]; picturesBytes: number; inline: boolean };
 
 /** One page as HTML, with pictures inline or pointing at images/. */
@@ -114,7 +118,10 @@ export function packSite(b: Built, base: string, o: PackOpts = {}): Packed {
     const [, bytes] = files[0]!;
     return { kind: 'html', name: `${base}.html`, bytes, files: [`${base}.html`], picturesBytes, inline };
   }
-  return { kind: 'zip', name: `${base}-site.zip`, bytes: zipFiles(files), files: files.map(f => f[0]).sort(), picturesBytes, inline };
+  // Part 3: every zip says how to put the site online and carries the words as content.csv, to load back in later.
+  const all: typeof files = [...files, ['README.md', new TextEncoder().encode(htmlReadme(b.content.name, b.pages.map(p => ({ slug: p.slug, title: p.meta.title })), !!o.notices?.length))], ['content.csv', new TextEncoder().encode('\uFEFF' + toCsv(b.content))],
+    ...(o.notices?.length ? [['NOTICE.txt', new TextEncoder().encode(noticeText(o.notices))] as [string, Uint8Array]] : [])];
+  return { kind: 'zip', name: `${base}-site.zip`, bytes: zipFiles(all), files: all.map(f => f[0]).sort(), picturesBytes, inline };
 }
 
 /** What the user made is theirs (part 6I): the generated output is CC0 1.0. */
@@ -147,6 +154,36 @@ export function readProductsCsv(text: string, current: readonly ProductIn[]): { 
     if (ok.success && products.length < MAX_ITEMS) products.push(ok.data); else skipped++;
   }
   return { products, skipped };
+}
+
+/** The content CSV back into the Website maker (round 12 part 3: edit content.csv, load it, export, replace the files).
+ * The brief's fields are read as the landing page generator reads them (applyCsv); its "item N" rows become the products,
+ * and a product keeps its picture, tag and order link when its name matches one already there. Rows for stats, quotes,
+ * plans, questions and logos are landing-page rows the Website maker has no place for: they are counted, not read. */
+export function readContentCsv(text: string, o: Options, current: readonly ProductIn[]): { opts: Options; products: ProductIn[] | null; ignored: number; skipped: number } {
+  const { opts, extra } = applyCsv(o, text);
+  if (!extra.name && !extra.tag && !extra.sub && !extra.feats.length && !extra.brief) throw new Error('This is not a content CSV: it has no brand, hero or feature rows (export the content CSV to see the layout).');
+  opts.items = o.items; // the Website maker's products come from the rows below, not from the brief's text box
+  const un = (t: string) => (t.startsWith("'") && FORMULA_START.test(t.slice(1)) ? t.slice(1) : t);
+  const items: Record<string, string>[] = [];
+  for (const r of parseCsv(text.replace(/^\uFEFF/, ''))) {
+    const m = (r[0] ?? '').trim().toLowerCase().match(/^item (\d+)$/);
+    if (!m || r.length < 3) continue;
+    const i = +m[1]! - 1;
+    if (i >= 0 && i < 50) (items[i] ??= {})[r[1]!.trim().toLowerCase()] = un((r[2] ?? '').trim());
+  }
+  const old = new Map(current.map(x => [x.name.trim().toLowerCase(), x]));
+  let products: ProductIn[] | null = null, skipped = 0;
+  if (items.some(Boolean)) {
+    products = [];
+    for (const x of items.filter(Boolean)) {
+      const name = (x.name ?? '').slice(0, 80), was = old.get(name.trim().toLowerCase());
+      const ok = ProductIn.safeParse({ name, price: (x.price ?? '').slice(0, 40), note: (x.note ?? '').slice(0, 300), tag: was?.tag ?? '', order: was?.order ?? '', img: was?.img ?? null });
+      if (ok.success && products.length < MAX_ITEMS) products.push(ok.data); else skipped++;
+    }
+  }
+  const ignored = extra.stats.length + extra.quotes.length + extra.plans.length + extra.faqs.length + extra.logos.length;
+  return { opts, products, ignored, skipped };
 }
 
 /** The design as a Tailwind CSS theme (part 6F tokens): colours, fonts, radius and type sizes from the same tokens as
