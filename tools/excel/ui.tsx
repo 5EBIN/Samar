@@ -22,6 +22,9 @@ function ExcelToCsv() {
   const [sheet, setSheet] = useState('');
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<MsgState>(null);
+  // Until the first workbook (the sample, or a file handed over) is in, the preview keeps the table's height, so the
+  // page does not jump on phones when it arrives (the preview sits above the controls there).
+  const [opening, setOpening] = useState(true);
   const rows = useMemo(() => (wb && sheet ? wb.rows(sheet) : []), [wb, sheet]);
   // Only the newest file counts: a workbook dropped while the sample is still being made must not be replaced by it.
   const latest = useRef(latestOnly()).current;
@@ -48,13 +51,13 @@ function ExcelToCsv() {
       await load(new File([b as BlobPart], 'customers-sample.xlsx', { type: XLSX_TYPE }), ticket);
     } catch (e) { if (latest.isLatest(ticket)) { setMsg({ kind: 'err', text: errorText(e) }); setBusy(''); } }
   };
-  useEffect(() => { const f = takeHandFile(['.xlsx', '.xlsm']); void (f ? load(f) : sample()); }, []);
+  useEffect(() => { const f = takeHandFile(['.xlsx', '.xlsm']); void (f ? load(f) : sample()).finally(() => setOpening(false)); }, []);
 
   return (
     <div className="work">
       <div className="card">
         <div className="spread"><h3 className="m0">{sheet || 'Preview'}</h3>{wb && <span className="tag">{dataRows(rows).toLocaleString('en')} rows</span>}</div>
-        <div className="mt10" aria-live="polite">{busy === 'Reading…' ? <p className="sub">Reading…</p> : wb ? <TablePreview rows={rows} label={`Sheet ${sheet}`} /> : <p className="sub">Drop an .xlsx file to see its sheets.</p>}</div>
+        <div className={opening && !wb ? 'mt10 tpwait' : 'mt10'} aria-live="polite">{busy === 'Reading…' ? <p className="sub">Reading…</p> : wb ? <TablePreview rows={rows} label={`Sheet ${sheet}`} /> : <p className="sub">Drop an .xlsx file to see its sheets.</p>}</div>
       </div>
       <div className="card stack">
         <Dropzone accept=".xlsx,.xlsm" title="Drop an .xlsx file" hint="or tap to choose" onFiles={fs => void load(fs[0]!)} />
