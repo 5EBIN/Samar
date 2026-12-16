@@ -13,13 +13,14 @@ import ToolHead from '@/components/ui/ToolHead';
 import { kb } from '@/core/format';
 import { browserCtx, errorText, readFiles } from '@/core/run';
 import { saveFile } from '@/core/save';
-import { DOWNLOAD_BYTES, MODEL, RUNTIME } from '@/engines/bgmask';
+import { DOWNLOAD_BYTES, MODEL, PERSON_DOWNLOAD_BYTES, PERSON_MODEL, RUNTIME } from '@/engines/bgmask';
 import { finalMask, keptShare, SOFT_DEFAULT, SOFT_MAX, type Stroke } from '@/engines/bgmask/prep';
 import { BUSY, cut, finish, MAX_STROKES, Options, unclear, type Cut } from './tool';
 
+const SUBJECTS = [['object', 'Product or object'], ['person', 'Person']] as const;
 const OUTPUTS = [['png', 'Transparent PNG'], ['jpeg-white', 'JPEG on white']] as const;
 const BRUSHES = [['keep', 'Keep'], ['erase', 'Erase']] as const;
-const MB = Math.round(DOWNLOAD_BYTES / 1048576);
+const MB = { object: Math.round(DOWNLOAD_BYTES / 1048576), person: Math.round(PERSON_DOWNLOAD_BYTES / 1048576) };
 const PREVIEW = 900;
 
 /** Nearest-pixel copy of the photo and its mask at preview size. */
@@ -39,13 +40,14 @@ function shrink(c: Cut) {
 
 export default function BackgroundRemover({ name }: { name: string }) {
   const [img, setImg] = useState<LoadedImage | null>(null);
+  const [subject, setSubject] = useState<Options['subject']>('object');
   const [output, setOutput] = useState<Options['output']>('png');
   const [soft, setSoft] = useState(SOFT_DEFAULT);
   const [brush, setBrush] = useState<'keep' | 'erase'>('erase');
   const [size, setSize] = useState(30);
   const [strokes, setStrokes] = useState<Stroke[][]>([]);
   const [pct, setPct] = useState<number | null>(null);
-  const [cutOf, setCut] = useState<{ c: Cut; img: LoadedImage } | null>(null);
+  const [cutOf, setCut] = useState<{ c: Cut; img: LoadedImage; subject: Options['subject'] } | null>(null);
   const [msg, setMsg] = useState<MsgState>(null);
   const [saved, setSaved] = useState<number | null>(null);
   const seq = useRef(0);
@@ -79,16 +81,16 @@ export default function BackgroundRemover({ name }: { name: string }) {
     setPct(0); setMsg(null); setStrokes([]); setSaved(null);
     try {
       const [f] = await readFiles([img.file]);
-      const c = await cut(browserCtx, f!, p => { if (n === seq.current) setPct(p * 100); });
+      const c = await cut(browserCtx, f!, p => { if (n === seq.current) setPct(p * 100); }, subject);
       if (n !== seq.current) return;
-      setCut({ c, img });
+      setCut({ c, img, subject });
     } catch (e) { if (n === seq.current) setMsg({ kind: 'err', text: errorText(e) }); }
     finally { if (n === seq.current) setPct(null); }
   };
   const save = async () => {
     if (!cutOf) return;
     try {
-      const o = Options.parse({ output, soft, strokes: flat });
+      const o = Options.parse({ subject: cutOf.subject, output, soft, strokes: flat });
       const r = await finish(browserCtx, cutOf.c, cutOf.img.file.name, o);
       const f = r.files[0]!;
       saveFile(f.name, f.bytes, f.type);
@@ -123,7 +125,7 @@ export default function BackgroundRemover({ name }: { name: string }) {
   };
   const up = () => { drawing.current = null; setStrokes(s => s.filter(x => x.length)); };
 
-  const ready = !!cutOf && cutOf.img === img;
+  const ready = !!cutOf && cutOf.img === img && cutOf.subject === subject;
   const busy = kept != null && unclear(kept);
 
   return (
@@ -133,6 +135,7 @@ export default function BackgroundRemover({ name }: { name: string }) {
         <ImageInput onImage={setImg} />
         <div className="card stack">
           <p className="note m0">Works best on products and people on a simple background. Busy scenes (trees, landscapes) may need touch-ups.</p>
+          <Seg label="Subject" value={subject} options={SUBJECTS} onChange={v => { setSubject(v as Options['subject']); setSaved(null); }} />
           <Seg label="Save as" value={output} options={OUTPUTS} onChange={v => { setOutput(v as Options['output']); setSaved(null); }} />
           <div className="row">
             <button className="btn p" disabled={!img || pct !== null} onClick={() => void go()}>Remove background</button>
@@ -162,9 +165,9 @@ export default function BackgroundRemover({ name }: { name: string }) {
             </>
           )}
           <Msg m={msg} />
-          <p className="note m0">The first cut-out downloads the cutting engine and model (about {MB} MB) and keeps them for next time. Fine hair, glass and see-through edges can come out soft or missed.</p>
-          <MakeOffline files={[{ ...RUNTIME }, { ...MODEL }]} what="The background remover" />
-          <p className="note m0">Model: U²-Net (u2netp), Apache-2.0, as converted to ONNX by rembg (MIT). Notices are on the Licences page.</p>
+          <p className="note m0">The first cut-out in each mode downloads the cutting engine and its model (about {MB[subject]} MB) and keeps them for next time. Fine hair, glass and see-through edges can come out soft or missed.{subject === 'person' ? ' Person mode finds people only, and works best when one person fills much of the photo.' : ''}</p>
+          <MakeOffline files={[{ ...RUNTIME }, { ...MODEL }, { ...PERSON_MODEL }]} what="The background remover" />
+          <p className="note m0">Models: U²-Net (u2netp), Apache-2.0, as converted to ONNX by rembg (MIT), for products and objects; Google's MediaPipe Selfie Segmentation, Apache-2.0, converted to ONNX by Localkit, for people. Notices are on the Licences page.</p>
         </div>
       </div>
     </div>

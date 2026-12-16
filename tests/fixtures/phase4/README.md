@@ -6,6 +6,11 @@ Used only by the pre-launch gate (`tests/gate/models.spec.ts`), never shipped.
   script** (`python3 -I tests/fixtures/phase4/make.py`), so each true mask is exact. A mug on a flat background, the
   same mug on a gradient with a shadow and noise, and a vase on a cluttered background. The background remover's cut-out
   is scored by mask overlap (IoU). Sebin's real photo goes in `tests/fixtures/images/person.jpg`.
+- `person-drawn-a.png`, `person-drawn-b.png` (round 13, Person mode): drawn head-and-shoulders pictures, 256 × 256,
+  made by `make_person.py` (no photo of a real person). Their `.mediapipe.png` files are the person masks from
+  MediaPipe's own runtime (@mediapipe/tasks-vision 1.4.0, CPU, run once outside the repo by
+  `scripts/models/selfie-reference.mjs`), rounded to 8 bits. Used by `tests/unit/tools/bgremove.test.ts` to check that
+  Localkit's ONNX conversion gives the same masks as Google's own model.
 - `speech-en.txt`: the exact text Sebin reads for the speech clip.
 - `speech-en.wav` (not here yet): Sebin's own recording of that text, about 10 seconds, 16 kHz mono. Speech to text
   is scored by word error rate. No clip is downloaded from the web.

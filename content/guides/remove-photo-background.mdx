@@ -5,7 +5,7 @@ description: "Cut a product or portrait out of its background in your browser an
 type: "How-to"
 pillar: "Images"
 tool: "bgremove"
-updated: "2026-12-15"
+updated: "2026-12-16"
 mins: 3
 related: ["shrink-image-file-size","webp-to-jpg-or-png"]
 ---
@@ -13,7 +13,7 @@ related: ["shrink-image-file-size","webp-to-jpg-or-png"]
 
 ## Steps
 
-<ol class="steps"><li><b>Drop the photo</b> into the Background remover.</li><li><b>Press Remove background.</b> The first time, your browser downloads the cutting engine and model, about 19 MB, and keeps them for next time.</li><li><b>Check the edges</b> on the checkered preview, where transparent areas show as squares.</li><li><b>Save</b> as PNG to keep the transparency, or as JPEG on white.</li></ol>
+<ol class="steps"><li><b>Drop the photo</b> into the Background remover.</li><li><b>Pick the subject</b>: Product or object, or Person for a portrait or selfie.</li><li><b>Press Remove background.</b> The first time, your browser downloads the cutting engine and model, about 19 MB, and keeps them for next time.</li><li><b>Check the edges</b> on the checkered preview, where transparent areas show as squares.</li><li><b>Save</b> as PNG to keep the transparency, or as JPEG on white.</li></ol>
 
 
 ## What works well
@@ -28,4 +28,6 @@ related: ["shrink-image-file-size","webp-to-jpg-or-png"]
 
 ### Which model does it use?
 
-U²-Net, in its small u2netp form (Apache-2.0), as converted by rembg (MIT). The notices are on the Licences page.
+For products and objects, U²-Net in its small u2netp form (Apache-2.0), as converted by rembg (MIT). For people,
+Google's MediaPipe Selfie Segmentation (Apache-2.0), converted to ONNX by Localkit; it adds about 0.4 MB the first time
+you use Person mode. The notices are on the Licences page.

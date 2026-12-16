@@ -44,6 +44,22 @@
       "models/u2netp.NOTICE.md"
     ]
   },
+  "selfie": {
+    "use": "Background remover, Person mode (Sebin, round 13 answer 2, 2026-12-16)",
+    "source": "selfie_segmenter.tflite from Google's MediaPipe model storage (fetched 2026-12-15, 249,537 bytes, sha256 191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b; built as selfiesegmentation 256x256 2021-01-19), converted to ONNX here by scripts/models/selfie-tflite-to-onnx.py (tflite 2.18.0, onnx 1.23.2, in a throwaway venv outside the repo)",
+    "weights": "MediaPipe Selfie Segmentation (general, 256x256) by Tingbo Hou, Siargey Pisarchyk and Karthik Raveendran, Google. Model card dated 2021-05-06 states Apache License, Version 2.0 (card PDF sha256 ef2e8d350891ba71699ac1e079658e697fc8d48c0f9253922990e907ecdade60)",
+    "license": "apache-2.0",
+    "path": "/models/v1/selfie/",
+    "files": {
+      "selfie_segmenter.onnx": "71dff79dcb68e5510189eba8147f098d5a65981cb625d209e62cc64a2181d671"
+    },
+    "tflite": {
+      "selfie_segmenter.tflite": "191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b"
+    },
+    "notices": [
+      "models/selfie.NOTICE.md"
+    ]
+  },
   "phase4": {
     "isnet": {
       "repo": "onnx-community/ISNet-ONNX",

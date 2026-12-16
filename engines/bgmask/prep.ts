@@ -55,10 +55,21 @@ export function toTensor(rgba: Uint8Array | Uint8ClampedArray, w: number, h: num
   return out;
 }
 
-/** The model's S×S output stretched to 0..1 and enlarged (bilinear) to w×h as 0..255 alpha. */
-export function toAlpha(pred: Float32Array, S: number, w: number, h: number): Uint8Array {
+/** Person mode (MediaPipe Selfie Segmentation): [1, S, S, 3] floats, RGB in 0..1, pixels interleaved, as its model card
+ *  says ("Channels order: RGB with values in [0.0, 1.0]"). The photo is squashed to S×S, as for u2netp. */
+export function toTensorPerson(rgba: Uint8Array | Uint8ClampedArray, w: number, h: number, S: number): Float32Array {
+  const rgb = resizeRgb(rgba, w, h, S, S);
+  for (let i = 0; i < rgb.length; i++) rgb[i] = rgb[i]! / 255;
+  return rgb;
+}
+
+/** The model's S×S output enlarged (bilinear) to w×h as 0..255 alpha. u2netp's output is stretched to 0..1 first
+ *  (rembg's recipe); the person model's is already a probability, so `stretch` is false there and a photo with no
+ *  person stays empty instead of having its noise stretched into a mask. */
+export function toAlpha(pred: Float32Array, S: number, w: number, h: number, stretch = true): Uint8Array {
   let mi = Infinity, ma = -Infinity;
   for (let i = 0; i < S * S; i++) { const v = pred[i]!; if (v < mi) mi = v; if (v > ma) ma = v; }
+  if (!stretch) { mi = 0; ma = 1; }
   const span = ma - mi > 1e-9 ? ma - mi : 1;
   const out = new Uint8Array(w * h), s = S / w, t = S / h;
   for (let y = 0; y < h; y++) {

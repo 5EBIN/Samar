@@ -3,8 +3,8 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { bgmask, configureBgmask, FACTORY_PATH, GLUE_PATH, MODEL, RUNTIME, SIDE } from '@/engines/bgmask';
-import { cutOut, finalMask, iou, keptShare, paint, resizeRgb, soften, toAlpha, toTensor, MEAN, STD } from '@/engines/bgmask/prep';
+import { bgmask, configureBgmask, FACTORY_PATH, GLUE_PATH, MODEL, PERSON_MODEL, PERSON_SIDE, RUNTIME, SIDE } from '@/engines/bgmask';
+import { cutOut, finalMask, iou, keptShare, paint, resizeRgb, soften, toAlpha, toTensor, toTensorPerson, MEAN, STD } from '@/engines/bgmask/prep';
 import { IntegrityError } from '@/engines/types';
 import lock from '@/models.lock.json';
 import ort from '@/lib/ort-assets.json';
@@ -12,7 +12,7 @@ import { bgremove, BUSY, MAX_STROKES, unclear } from '@/tools/bgremove/tool';
 
 const sha = (b: Uint8Array) => crypto.createHash('sha256').update(b).digest('hex');
 const pkgWasm = () => new Uint8Array(fs.readFileSync('node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm'));
-const fromDisk = async (f: { url: string }) => f.url === MODEL.url ? new Uint8Array(fs.readFileSync('public' + f.url)) : pkgWasm();
+const fromDisk = async (f: { url: string }) => f.url === MODEL.url || f.url === PERSON_MODEL.url ? new Uint8Array(fs.readFileSync('public' + f.url)) : pkgWasm();
 
 /** Decodes a fixture PNG with sharp (a devDependency, tests only). */
 async function png(file: string, gray = false) {
@@ -35,6 +35,22 @@ describe('model and runtime files', () => {
     expect(notice).toContain('MIT License');
     expect(fs.readFileSync('licenses/third-party/u2net-ac7e1c8-LICENSE.txt', 'utf8')).toContain('Apache License');
     expect(fs.readFileSync('licenses/third-party/rembg-525eb54-LICENSE.txt', 'utf8')).toMatch(/^MIT License/);
+  });
+  it('serves the Person-mode model converted here, pinned with its Apache-2.0 notice and the TFLite it came from', () => {
+    const b = new Uint8Array(fs.readFileSync('public/models/v1/selfie/selfie_segmenter.onnx'));
+    expect(b.length).toBe(440_321);
+    expect(lock.selfie.files['selfie_segmenter.onnx']).toBe(sha(b));
+    expect(PERSON_MODEL).toEqual({ url: '/models/v1/selfie/selfie_segmenter.onnx', sha256: sha(b), size: b.length });
+    expect(lock.selfie.license).toBe('apache-2.0');
+    expect(lock.selfie.tflite['selfie_segmenter.tflite']).toBe('191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b');
+    const notice = fs.readFileSync('models/selfie.NOTICE.md', 'utf8');
+    expect(notice).toContain('Apache License, Version 2.0');
+    expect(notice).toContain(sha(b));
+    expect(notice).toContain('scripts/models/selfie-tflite-to-onnx.py');
+    expect(fs.existsSync('scripts/models/selfie-tflite-to-onnx.py')).toBe(true);
+    expect(fs.readFileSync('licenses/third-party/mediapipe-f8ef212-LICENSE.txt', 'utf8')).toMatch(/^\s*Apache License\s+Version 2\.0/);
+    // No Python packages in the repo (Sebin, round 13): the converter runs in a throwaway venv.
+    for (const f of ['requirements.txt', 'pyproject.toml', 'Pipfile', 'setup.py']) expect(fs.existsSync(f), f).toBe(false);
   });
   it('silueta is recorded for the comparison only and never served', () => {
     expect((lock as Record<string, unknown>)['silueta']).toBeUndefined();
@@ -67,6 +83,14 @@ describe('pre- and post-processing', () => {
     const px = new Uint8Array(2 * 2 * 4).fill(255);
     const t = toTensor(px, 2, 2, 2);
     for (let c = 0; c < 3; c++) for (let i = 0; i < 4; i++) expect(t[c * 4 + i]).toBeCloseTo((1 - MEAN[c]!) / STD[c]!, 5);
+  });
+  it('person mode: RGB 0..1, pixels interleaved; its mask is a probability and is not stretched', () => {
+    const px = new Uint8Array([255, 0, 51, 255, 0, 255, 102, 255]);
+    expect([...toTensorPerson(px, 2, 1, 1)].map(v => Math.round(v * 1000) / 1000)).toEqual([0.5, 0.5, 0.3]);
+    const sq = new Uint8Array([...px, ...px]);
+    expect([...toTensorPerson(sq, 2, 2, 2)].map(v => Math.round(v * 1000) / 1000)).toEqual([1, 0, 0.2, 0, 1, 0.4, 1, 0, 0.2, 0, 1, 0.4]);
+    expect([...toAlpha(new Float32Array([0.01, 0.02, 0.01, 0.02]), 2, 2, 2, false)]).toEqual([3, 5, 3, 5]);
+    expect([...toAlpha(new Float32Array([0.01, 0.02, 0.01, 0.02]), 2, 2, 2)]).toEqual([0, 255, 0, 255]);
   });
   it('stretches the mask to 0..255 and enlarges it, and never makes a transparent pixel opaque', () => {
     const pred = new Float32Array([0.2, 0.2, 0.9, 0.9]);
@@ -101,6 +125,48 @@ describe('cut-outs (u2netp in Node)', () => {
   });
 });
 
+describe('Person mode (MediaPipe Selfie Segmentation, converted here, in Node)', () => {
+  beforeAll(() => configureBgmask({ fetchFile: fromDisk, factory: null }));
+  // The masks MediaPipe's own runtime made for the same pixels (tests/fixtures/phase4/README.md). The conversion must
+  // give the same mask: within 2 of 255 in every pixel, and the same pixels over half.
+  it.each(['a', 'b'])('drawn person %s: same mask as MediaPipe\'s own model', async n => {
+    const { px, w, h } = await png(`tests/fixtures/phase4/person-drawn-${n}.png`);
+    const ref = (await png(`tests/fixtures/phase4/person-drawn-${n}.mediapipe.png`, true)).px;
+    expect([w, h]).toEqual([PERSON_SIDE, PERSON_SIDE]);
+    const r = await bgmask.run({ rgba: px, width: w, height: h, mode: 'person' }, {});
+    let worst = 0;
+    for (let i = 0; i < ref.length; i++) worst = Math.max(worst, Math.abs(r.alpha[i]! - ref[i]!));
+    expect(worst).toBeLessThanOrEqual(2);
+    expect(iou(r.alpha, ref)).toBeGreaterThanOrEqual(0.999);
+    expect(keptShare(ref)).toBeGreaterThan(0.15);
+  }, 60_000);
+  it('keeps nothing in a picture with no person (no stretching of noise), and the object mode is unchanged by it', async () => {
+    let s = 7;
+    const px = new Uint8Array(PERSON_SIDE * PERSON_SIDE * 4).map((_, i) => (i % 4 === 3 ? 255 : ((s = (s * 1103515245 + 12345) >>> 0) >>> 24)));
+    const r = await bgmask.run({ rgba: px, width: PERSON_SIDE, height: PERSON_SIDE, mode: 'person' }, {});
+    expect(r.kept).toBe(0);
+    const { px: mug, w, h } = await png('tests/fixtures/phase4/bg-plain.png');
+    const truth = (await png('tests/fixtures/phase4/bg-plain.mask.png', true)).px;
+    expect(iou((await bgmask.run({ rgba: mug, width: w, height: h, mode: 'object' }, {})).alpha, truth)).toBeGreaterThanOrEqual(0.97);
+  }, 60_000);
+  it('each mode fetches only its own model; load() fetches the runtime alone', async () => {
+    const got: string[] = [];
+    configureBgmask({ fetchFile: async f => { got.push(f.url); return fromDisk(f); }, factory: null });
+    await bgmask.load();
+    expect(got).toEqual([RUNTIME.url]);
+    await bgmask.run({ rgba: new Uint8Array(16).fill(200), width: 2, height: 2, mode: 'person' }, {});
+    expect(got).toEqual([RUNTIME.url, PERSON_MODEL.url]);
+    await bgmask.run({ rgba: new Uint8Array(16).fill(200), width: 2, height: 2 }, {});
+    expect(got).toEqual([RUNTIME.url, PERSON_MODEL.url, MODEL.url]);
+    configureBgmask({ fetchFile: fromDisk, factory: null });
+  }, 60_000);
+  it('refuses a person model that fails its sha256 check', async () => {
+    configureBgmask({ fetchFile: async f => { const b = await fromDisk(f); if (f.url === PERSON_MODEL.url) b[100] = (b[100] ?? 0) ^ 1; return b; }, factory: null });
+    await expect(bgmask.run({ rgba: new Uint8Array(16), width: 2, height: 2, mode: 'person' }, {})).rejects.toBeInstanceOf(IntegrityError);
+    configureBgmask({ fetchFile: fromDisk, factory: null });
+  });
+});
+
 describe('the tool', () => {
   it('cuts out through canvas, bgmask, canvas and names the file; output is PNG or JPEG on white only', async () => {
     const calls: string[] = [];
@@ -122,6 +188,23 @@ describe('the tool', () => {
     expect(j.files[0]).toMatchObject({ name: 'cat-cutout.jpg', type: 'image/jpeg' });
     expect(() => bgremove.optionsSchema.parse({ output: 'webp' })).toThrow();
     expect(bgremove.engines).toEqual(['canvas', 'bgmask']);
+    expect(bgremove.optionsSchema.parse({}).subject).toBe('object');
+    expect(() => bgremove.optionsSchema.parse({ subject: 'pet' })).toThrow();
+  });
+  it('passes the subject to the engine as its mode', async () => {
+    const modes: unknown[] = [];
+    const ctx = {
+      async run(id: string, input: Record<string, unknown>) {
+        if (id === 'canvas' && input.op === 'size') return { width: 2, height: 1 };
+        if (id === 'canvas' && input.op === 'resample') return { bytes: new Uint8Array(8).fill(255), width: 2, height: 1 };
+        if (id === 'bgmask') { modes.push(input.mode); return { rgba: new Uint8Array(8), alpha: new Uint8Array([255, 0]), kept: 0.5 }; }
+        return { bytes: new Uint8Array([1]) };
+      },
+    };
+    const f = { name: 'me.jpg', type: 'image/jpeg', size: 3, bytes: new ArrayBuffer(3) };
+    await bgremove.pipeline(ctx as never, [f], { subject: 'person' } as never);
+    await bgremove.pipeline(ctx as never, [f], {} as never);
+    expect(modes).toEqual(['person', 'object']);
   });
   it('warns when under 5% or over 90% is kept (Sebin, item 2; was under 1% or over 97%)', () => {
     expect(unclear(0.005)).toBe(true); expect(unclear(0.99)).toBe(true); expect(unclear(0.4)).toBe(false);

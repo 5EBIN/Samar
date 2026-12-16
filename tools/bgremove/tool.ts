@@ -18,6 +18,9 @@ const StrokeIn = z.object({
   r: z.number().finite().min(0.5).max(2000), keep: z.boolean(),
 }).strict();
 export const Options = z.object({
+  /** Which model finds the subject (Sebin, round 13 answer 2): u2netp for products and objects, MediaPipe's Selfie
+   *  Segmentation for people. */
+  subject: z.enum(['object', 'person']).default('object'),
   output: z.enum(['png', 'jpeg-white']).default('png'),
   /** Edge softness (Sebin, item 2): 0 crisp, 1 as the model made it, up to 10 softer. */
   soft: z.number().int().min(0).max(SOFT_MAX).default(SOFT_DEFAULT),
@@ -33,10 +36,10 @@ export const BUSY = 'This photo may be too busy.';
 
 export type Cut = { rgba: Uint8Array; alpha: Uint8Array; width: number; height: number };
 /** Decodes the photo and finds the subject: the model's mask before any touch-ups. */
-export async function cut(ctx: Ctx, f: InFile, onProgress?: (p: number) => void): Promise<Cut> {
+export async function cut(ctx: Ctx, f: InFile, onProgress?: (p: number) => void, mode: Options['subject'] = 'object'): Promise<Cut> {
   const { width, height } = await ctx.run('canvas', { op: 'size', image: f.bytes });
   const px = await ctx.run('canvas', { op: 'resample', image: f.bytes, width, height, srgb: true });
-  const r = await ctx.run('bgmask', { rgba: px.bytes!, width, height }, onProgress);
+  const r = await ctx.run('bgmask', { rgba: px.bytes!, width, height, mode }, onProgress);
   return { rgba: px.bytes!, alpha: r.alpha, width, height };
 }
 
@@ -71,6 +74,6 @@ export const bgremove: ToolDef<Options> = {
     if (!p.success) throw new ToolError(p.error.issues[0]?.message ?? 'Those settings are not valid.');
     const f = files[0];
     if (!f) throw new ToolError('Add a photo.');
-    return finish(ctx, await cut(ctx, f, onProgress), f.name, p.data);
+    return finish(ctx, await cut(ctx, f, onProgress, p.data.subject), f.name, p.data);
   },
 };

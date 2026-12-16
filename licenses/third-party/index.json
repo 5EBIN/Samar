@@ -134,6 +134,17 @@
    "source": "https://github.com/danielgatis/rembg/blob/525eb5431c6a893f951e9b22c2642ca5dd579e47/LICENSE.txt"
   },
   {
+   "name": "MediaPipe Selfie Segmentation model",
+   "version": "2021-05-06 model card; licence text from google-ai-edge/mediapipe v0.10.35 (commit f8ef212d5c962c0e853db7e59d217056b187084b)",
+   "license": "Apache-2.0",
+   "bundledIn": "/models/v1/selfie/selfie_segmenter.onnx",
+   "use": "The background remover's Person mode: Google's Selfie Segmentation weights, converted from TFLite to ONNX by Localkit. No MediaPipe code is used",
+   "files": [
+    "mediapipe-f8ef212-LICENSE.txt"
+   ],
+   "source": "https://github.com/google-ai-edge/mediapipe/blob/f8ef212d5c962c0e853db7e59d217056b187084b/LICENSE"
+  },
+  {
    "name": "onnxruntime third-party notices",
    "version": "1.31.1",
    "license": "various (see text)",
@@ -243,6 +254,7 @@
   "jsquash-libwebp-COPYING.txt": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
   "jsquash-libwebp-PATENTS.txt": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
   "u2net-ac7e1c8-LICENSE.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-  "rembg-525eb54-LICENSE.txt": "90a3215072968fd304669c5389f04f1274a587abdd0507d99dead0f5511f8999"
+  "rembg-525eb54-LICENSE.txt": "90a3215072968fd304669c5389f04f1274a587abdd0507d99dead0f5511f8999",
+  "mediapipe-f8ef212-LICENSE.txt": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8"
  }
 }
