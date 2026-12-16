@@ -24,7 +24,8 @@ export function normalise(g: Gray): Gray {
   if (hi - lo < 16) return g;
   const lut = new Uint8Array(256);
   for (let v = 0; v < 256; v++) lut[v] = Math.max(0, Math.min(255, Math.round(((v - lo) * 255) / (hi - lo))));
-  return { w: g.w, h: g.h, d: g.d.map(v => lut[v]!) };
+  const d = new Uint8Array(n); for (let i = 0; i < n; i++) d[i] = lut[g.d[i]!]!;
+  return { w: g.w, h: g.h, d };
 }
 const pct = (hist: Uint32Array, k: number) => { let s = 0; for (let v = 0; v < 256; v++) { s += hist[v]!; if (s >= k) return v; } return 255; };
 
@@ -111,15 +112,33 @@ export function lineLetters(boxes: Box[], h: number): { h: number; boxes: Box[];
 export function resize(g: Gray, W: number, H: number): Gray {
   const { w, h, d } = g, out = new Uint8Array(W * H), sx = w / W, sy = h / H;
   const k = (t: number) => { t = Math.abs(t); return t <= 1 ? 1.5 * t ** 3 - 2.5 * t ** 2 + 1 : t < 2 ? -0.5 * t ** 3 + 2.5 * t ** 2 - 4 * t + 2 : 0; };
-  const at = (x: number, y: number) => d[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))]!;
-  const wx = new Float64Array(4 * W), ix = new Int32Array(W);
-  for (let X = 0; X < W; X++) { const fx = (X + 0.5) * sx - 0.5, x0 = Math.floor(fx); ix[X] = x0; for (let i = 0; i < 4; i++) wx[X * 4 + i] = k(fx - (x0 - 1 + i)); }
+  const wx = new Float64Array(4 * W), cx = new Int32Array(4 * W);
+  for (let X = 0; X < W; X++) {
+    const fx = (X + 0.5) * sx - 0.5, x0 = Math.floor(fx);
+    for (let i = 0; i < 4; i++) { wx[X * 4 + i] = k(fx - (x0 - 1 + i)); cx[X * 4 + i] = Math.min(w - 1, Math.max(0, x0 - 1 + i)); }
+  }
+  // Separable: each source row is resampled along x once (the same sums, in the same order, as per output pixel), then
+  // the output rows mix four of those rows. Rows are made as the output needs them and kept while they are near.
+  const rows = new Map<number, Float64Array>();
+  const rowAt = (yy: number) => {
+    const y = Math.min(h - 1, Math.max(0, yy));
+    let r = rows.get(y);
+    if (!r) {
+      r = new Float64Array(W);
+      const o = y * w;
+      for (let X = 0; X < W; X++) { const q = X * 4; r[X] = wx[q]! * d[o + cx[q]!]! + wx[q + 1]! * d[o + cx[q + 1]!]! + wx[q + 2]! * d[o + cx[q + 2]!]! + wx[q + 3]! * d[o + cx[q + 3]!]!; }
+      rows.set(y, r);
+    }
+    return r;
+  };
   for (let Y = 0; Y < H; Y++) {
-    const fy = (Y + 0.5) * sy - 0.5, y0 = Math.floor(fy), wy = [0, 1, 2, 3].map(i => k(fy - (y0 - 1 + i)));
+    const fy = (Y + 0.5) * sy - 0.5, y0 = Math.floor(fy);
+    for (const key of rows.keys()) if (key < y0 - 1) rows.delete(key);
+    const wy0 = k(fy - (y0 - 1)), wy1 = k(fy - y0), wy2 = k(fy - (y0 + 1)), wy3 = k(fy - (y0 + 2));
+    const r0 = rowAt(y0 - 1), r1 = rowAt(y0), r2 = rowAt(y0 + 1), r3 = rowAt(y0 + 2), o = Y * W;
     for (let X = 0; X < W; X++) {
-      let s = 0; const x0 = ix[X]!;
-      for (let j = 0; j < 4; j++) { const yy = y0 - 1 + j; let r = 0; for (let i = 0; i < 4; i++) r += wx[X * 4 + i]! * at(x0 - 1 + i, yy); s += wy[j]! * r; }
-      out[Y * W + X] = s < 0 ? 0 : s > 255 ? 255 : Math.round(s);
+      let s = 0; s += wy0 * r0[X]!; s += wy1 * r1[X]!; s += wy2 * r2[X]!; s += wy3 * r3[X]!;
+      out[o + X] = s < 0 ? 0 : s > 255 ? 255 : Math.round(s);
     }
   }
   return { w: W, h: H, d: out };
@@ -185,16 +204,18 @@ export function rotate(g: Gray, deg: number): Gray {
  * a phone photo out before thresholding; letters 30 px tall keep their shape. */
 export function boxBlur(g: Gray, r: number): Gray {
   if (r < 1) return g;
-  const { w, h } = g, tmp = new Uint8Array(w * h), out = new Uint8Array(w * h), n = 2 * r + 1;
+  const { w, h } = g, tmp = new Uint8Array(w * h), out = new Uint8Array(w * h), n = 2 * r + 1, d = g.d;
+  // Window sums are whole numbers, so running them row by row (cache-friendly) gives exactly the same values.
   for (let y = 0; y < h; y++) {
     let s = 0; const row = y * w;
-    for (let x = -r; x <= r; x++) s += g.d[row + Math.min(w - 1, Math.max(0, x))]!;
-    for (let x = 0; x < w; x++) { tmp[row + x] = Math.round(s / n); s += g.d[row + Math.min(w - 1, x + r + 1)]! - g.d[row + Math.max(0, x - r)]!; }
+    for (let x = -r; x <= r; x++) s += d[row + Math.min(w - 1, Math.max(0, x))]!;
+    for (let x = 0; x < w; x++) { tmp[row + x] = Math.round(s / n); s += d[row + Math.min(w - 1, x + r + 1)]! - d[row + Math.max(0, x - r)]!; }
   }
-  for (let x = 0; x < w; x++) {
-    let s = 0;
-    for (let y = -r; y <= r; y++) s += tmp[Math.min(h - 1, Math.max(0, y)) * w + x]!;
-    for (let y = 0; y < h; y++) { out[y * w + x] = Math.round(s / n); s += tmp[Math.min(h - 1, y + r + 1) * w + x]! - tmp[Math.max(0, y - r) * w + x]!; }
+  const col = new Float64Array(w);
+  for (let y = -r; y <= r; y++) { const o = Math.min(h - 1, Math.max(0, y)) * w; for (let x = 0; x < w; x++) col[x]! += tmp[o + x]!; }
+  for (let y = 0; y < h; y++) {
+    const o = y * w, add = Math.min(h - 1, y + r + 1) * w, sub = Math.max(0, y - r) * w;
+    for (let x = 0; x < w; x++) { out[o + x] = Math.round(col[x]! / n); col[x]! += tmp[add + x]! - tmp[sub + x]!; }
   }
   return { w, h, d: out };
 }
@@ -499,7 +520,8 @@ export function prepare(g0: Gray, o: PrepOptions = {}): { image: Gray; info: Pre
     for (const q of vk) for (let x = q.top ?? q.at; x <= q.at; x++) for (let y = q.from; y <= q.to; y++) if (rb.d[y * g.w + x]) mask[y * g.w + x] = 1;
     const d = bin.d.slice(); for (let i = 0; i < d.length; i++) if (mask[i]) d[i] = 0; bin = { ...bin, d }; rulesRemoved = true;
   }
-  const { bin: clean } = cleanAndCrop(bin, Math.max(2, Math.round((L * L) / (o.speckDiv ?? 120))), 0, crop);
+  // Specks only matter for the binarised output; the grey output (the page plan) skips this pass.
+  const clean = o.binarise === false ? bin : cleanAndCrop(bin, Math.max(2, Math.round((L * L) / (o.speckDiv ?? 120))), 0, crop).bin;
   let grey = g;
   if (table && o.binarise === false) {
     // The grey page loses its rules too (one pixel round them), or Tesseract takes the ruled area for a picture.
@@ -527,16 +549,19 @@ export function flatten(g: Gray, s: number): Gray {
   const { w, h, d } = g, gw = Math.ceil(w / s), gh = Math.ceil(h / s), m = new Float32Array(gw * gh);
   // The brightest pixel after a small blur, so a single bright noise pixel is not taken for the paper.
   const b = boxBlur(boxBlur(g, 2), 2).d;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((y / s) | 0) * gw + ((x / s) | 0); if (b[y * w + x]! > m[i]!) m[i] = b[y * w + x]!; }
+  const XI = new Int32Array(w); for (let x = 0; x < w; x++) XI[x] = (x / s) | 0;
+  for (let y = 0; y < h; y++) { const o = ((y / s) | 0) * gw, row = y * w; for (let x = 0; x < w; x++) { const i = o + XI[x]!, v = b[row + x]!; if (v > m[i]!) m[i] = v; } }
   // A block that is all ink (a heavy title) takes the brightest of its neighbours, then the grid is softened.
   const mx = new Float32Array(gw * gh), sm = new Float32Array(gw * gh);
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let v = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy, xx = x + dx; if (yy >= 0 && yy < gh && xx >= 0 && xx < gw) v = Math.max(v, m[yy * gw + xx]!); } mx[y * gw + x] = v; }
   for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { let v = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy, xx = x + dx; if (yy >= 0 && yy < gh && xx >= 0 && xx < gw) { v += mx[yy * gw + xx]!; n++; } } sm[y * gw + x] = v / n; }
   const out = new Uint8Array(w * h);
+  const X0 = new Int32Array(w), X1 = new Int32Array(w), TX = new Float64Array(w);
+  for (let x = 0; x < w; x++) { const fx = Math.min(gw - 1, Math.max(0, (x + 0.5) / s - 0.5)), x0 = Math.floor(fx); X0[x] = x0; X1[x] = Math.min(gw - 1, x0 + 1); TX[x] = fx - x0; }
   for (let y = 0; y < h; y++) {
     const fy = Math.min(gh - 1, Math.max(0, (y + 0.5) / s - 0.5)), y0 = Math.floor(fy), y1 = Math.min(gh - 1, y0 + 1), ty = fy - y0;
     for (let x = 0; x < w; x++) {
-      const fx = Math.min(gw - 1, Math.max(0, (x + 0.5) / s - 0.5)), x0 = Math.floor(fx), x1 = Math.min(gw - 1, x0 + 1), tx = fx - x0;
+      const x0 = X0[x]!, x1 = X1[x]!, tx = TX[x]!;
       const bg = (sm[y0 * gw + x0]! * (1 - tx) + sm[y0 * gw + x1]! * tx) * (1 - ty) + (sm[y1 * gw + x0]! * (1 - tx) + sm[y1 * gw + x1]! * tx) * ty;
       out[y * w + x] = bg > 0 ? Math.min(255, Math.round((d[y * w + x]! * 255) / bg)) : 255;
     }

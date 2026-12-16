@@ -120,7 +120,7 @@ export function cutCard(units: Unit[], ids: number[], o: { L: number; charW: num
       const med = (v: number[]) => [...v].sort((a, b) => a - b)[v.length >> 1]!;
       const big = split('x', gx).map(p => {
         const g = yg(p), all = g.map(([a, b]) => b - a), para = all.length ? all.filter(v => v >= 1.5 * med(all)) : [];
-        const need = para.length ? 1.8 * med(para) : 3 * o.L;
+        const need = para.length ? 1.8 * med(para) : Math.max(3 * o.L, all.length ? 1.8 * med(all) : 0);
         return g.filter(([a, b]) => b - a >= Math.max(need, 2 * o.L));
       });
       let band: number[] = [];
@@ -143,15 +143,16 @@ export function cutCard(units: Unit[], ids: number[], o: { L: number; charW: num
 }
 
 /** Cards: the page split along ruled lines across nearly all of it (a card's top and bottom border) and white bands
- *  at least three letters high, as long as one is left. Each card is a list of unit indices, top to bottom. */
-export function cards(units: Unit[], rules: Rule[], L: number): number[][] {
+ *  at least three letters high and twice the usual gap between lines, as long as one is left. Each card is a list of
+ *  unit indices, top to bottom. */
+export function cards(units: Unit[], rules: Rule[], L: number, lineGap = 0): number[][] {
   const out: number[][] = [];
   const go = (ids: number[]) => {
     if (ids.length <= 1) { if (ids.length) out.push(ids); return; }
     const R = bound(ids.map(i => units[i]!.b)), cy = (i: number) => (units[i]!.b.y0 + units[i]!.b.y1) / 2;
     const at = [
       ...rules.filter(r => r.dir === 'h' && (r.y0 + r.y1) / 2 > R.y0 && (r.y0 + r.y1) / 2 < R.y1 && xOver(r, R) >= 0.9 * (R.x1 - R.x0)).map(r => (r.y0 + r.y1) / 2),
-      ...gaps(ids.map(i => [units[i]!.b.y0, units[i]!.b.y1])).filter(([a, b]) => b - a >= 3 * L).map(([a, b]) => (a + b) / 2),
+      ...gaps(ids.map(i => [units[i]!.b.y0, units[i]!.b.y1])).filter(([a, b]) => b - a >= Math.max(3 * L, 2 * lineGap)).map(([a, b]) => (a + b) / 2),
     ].sort((a, b) => a - b);
     for (const y of at) {
       const a = ids.filter(i => cy(i) < y), z = ids.filter(i => cy(i) >= y);
@@ -222,6 +223,14 @@ export function planPage(g: Gray, L0: number, extra: Rule[] = [], photo = false)
     rules.push({ dir: 'h', x0: b.x0, x1: b.x1 + 1, y0: b.y0, y1: b.y0 + 1 }, { dir: 'h', x0: b.x0, x1: b.x1 + 1, y0: b.y1, y1: b.y1 + 1 },
       { dir: 'v', x0: b.x0, x1: b.x0 + 1, y0: b.y0, y1: b.y1 + 1 }, { dir: 'v', x0: b.x1, x1: b.x1 + 1, y0: b.y0, y1: b.y1 + 1 });
   }
+  // Grey areas with a line of letters in them are shaded paper (a photo of a page), not pictures.
+  // Letters: letter-sized pieces that are not solid squares (a code's modules are). A grey area or a large blot with a
+  // line of four or more letters in it is shaded paper or a smudge on a photographed page, not a picture.
+  const letters = ids.filter(i => { const b = all[i]!, bh = b.y1 - b.y0 + 1, bw = b.x1 - b.x0 + 1; return bh >= 0.5 * L && bh <= 1.5 * L && bw <= 1.5 * L && b.n < 0.75 * bw * bh; });
+  const wordy = (a: Box) => {
+    const inside = letters.filter(i => { const b = all[i]!, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; return cx >= a.x0 && cx < a.x1 && cy >= a.y0 && cy < a.y1; }).map(i => box(all[i]!));
+    return toLines(inside).some(l => l.length >= 4);
+  };
   const regions: Box[] = [...large.filter(i => !frame(all[i]!)).map(i => box(all[i]!)), ...greyAreas(g, L)];
   let text = ids.filter(i => !large.includes(i));
   for (let changed = true; changed;) {
@@ -241,6 +250,14 @@ export function planPage(g: Gray, L0: number, extra: Rule[] = [], photo = false)
     for (let a = 0; a < regions.length && !changed; a++) for (let b = a + 1; b < regions.length && !changed; b++) {
       if (xOver(regions[a]!, regions[b]!) > 0 && yOver(regions[a]!, regions[b]!) > 0) { regions[a] = bound([regions[a]!, regions[b]!]); regions.splice(b, 1); changed = true; }
     }
+  }
+  // Checked after the regions took in what touched them, so a blot that swallowed a line of letters gives it back.
+  for (let k = regions.length - 1; k >= 0; k--) {
+    const a = regions[k]!;
+    if (!wordy(a)) continue;
+    regions.splice(k, 1);
+    const back = ids.filter(i => !large.includes(i) && !text.includes(i) && (() => { const b = all[i]!, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; return cx >= a.x0 && cx < a.x1 && cy >= a.y0 && cy < a.y1; })());
+    text = [...text, ...back].sort((x, y) => x - y);
   }
   // A rounded corner left where two rules end.
   const ends = rules.flatMap(q => q.dir === 'h' ? [[q.x0, (q.y0 + q.y1) / 2], [q.x1, (q.y0 + q.y1) / 2]] : [[(q.x0 + q.x1) / 2, q.y0], [(q.x0 + q.x1) / 2, q.y1]]);
@@ -273,7 +290,7 @@ export function planPage(g: Gray, L0: number, extra: Rule[] = [], photo = false)
   const pageInk = textInk.slice();
   for (let p = 0; p < d.length; p++) if (bin.d[p] && !d[p]) pageInk[p] = 1;
   const labOf = new Map(tb.map((b, k) => [b, text[k]! + 1]));
-  const cs = cards(units, rules, L), blocks: PlanBlock[] = [], cardBoxes: Box[] = [];
+  const cs = cards(units, rules, L, lineGap), blocks: PlanBlock[] = [], cardBoxes: Box[] = [];
   cs.forEach((card, ci) => {
     cardBoxes.push(bound(card.map(i => units[i]!.b)));
     for (const leaf of cutCard(units, card, { L, charW, lineGap, rules })) {

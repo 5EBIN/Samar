@@ -2,7 +2,7 @@
 // normalise, noise and border removal, crop to the text, and table ruling-line detection. Runs in the worker.
 // See engines/ocrprep/prep.ts for each step and docs/DECISIONS.md (2026-12-14, group 10 part 2) for the measurements.
 import { checkAbort, EngineError, type Engine } from '../types';
-import { prepare, toGray, toPgm, type PrepInfo } from './prep';
+import { boxBlur, prepare, toGray, toPgm, type Bin, type Gray, type PrepInfo } from './prep';
 import { blockRects, tableRules, type Rect } from './segment';
 import { cropOrigin, cropText, planPage, type PlanBlock, type Script } from './plan';
 import { scoreText, wordList, type WordScore } from './words';
@@ -23,7 +23,7 @@ export type OcrprepOutput = { pgm: Uint8Array; info: PrepInfo; blocks?: Rect[] }
 /** A crop: the image (PGM) and where its top-left pixel is on the planned page. */
 export type Crop = { pgm: Uint8Array; origin: [number, number] };
 export type PlannedBlock = Omit<PlanBlock, 'lines'> & { lines: number; crop?: Crop; runs?: { box: Box; script: Script | null; crop: Crop }[] };
-/** page: the planned page's text ink plus its ruled lines (what the whole-page read reads). small: the text is too small to read well. */
+/** page: the planned page's grey, kept only around its text ink and ruled lines (what the whole-page read reads). small: the text is too small to read well. */
 export type PlanOutput = { page: Uint8Array; size: [number, number]; info: PrepInfo; letter: number; blocks: PlannedBlock[]; cards: Box[]; small: boolean };
 export type WordsOutput = { scores: WordScore[]; dictionary: boolean };
 
@@ -65,7 +65,10 @@ export const ocrprep: Engine<OcrprepInput, OcrprepOutput | PlanOutput | WordsOut
         ...(b.kind === 'text' ? { crop: crop(b.box) } : {}),
         ...(b.script === 'mixed' ? { runs: b.lines.flatMap(l => l.runs.map(rn => ({ box: rn.box, script: rn.script, crop: crop(rn.box) }))) } : {}),
       }));
-      const page = toPgm({ w: p.page.w, h: p.page.h, d: p.page.d.map(v => (v ? 0 : 255)) });
+      // The whole-page read gets the straightened grey page where the plan found text or ruled lines (white elsewhere):
+      // Tesseract's own single page threshold read receipts' digits better than ours (220.00 not 220.006). Crops for
+      // the column path still come from the one binarised page.
+      const page = toPgm(maskedGrey(r.image, p.page, Math.max(1, Math.round(r.info.letter / 8))));
       return { page, size: [p.text.w, p.text.h], info: r.info, letter: p.letter, blocks, cards: p.cards, small: TOO_SMALL_TEXT(r.info.inkHeight, r.info.scale) };
     }
     const r = prepare(toGray(rgba, w, h), { denoise: !!input.photo, maxArea: MAX_AREA, binarise: false });
@@ -76,3 +79,9 @@ export const ocrprep: Engine<OcrprepInput, OcrprepOutput | PlanOutput | WordsOut
   },
 };
 
+
+/** The grey page where the planned ink (grown by r pixels) is, white elsewhere. */
+function maskedGrey(g: Gray, ink: Bin, r: number): Gray {
+  const m = boxBlur({ w: ink.w, h: ink.h, d: ink.d.map(v => (v ? 255 : 0)) }, r);
+  return { w: g.w, h: g.h, d: g.d.map((v, i) => (m.d[i]! > 0 ? v : 255)) };
+}

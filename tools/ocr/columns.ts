@@ -1,11 +1,13 @@
 // The column path (OCR column layout fix, Sebin 12-16): the page plan's blocks (engines/ocrprep/plan.ts) are read one
 // by one in reading order, each from its own crop of the one binarised page.
-// - A block is read as one block (page segmentation mode 6). With more than one language chosen, it is read with each
-//   language's model on its own (never two at once) and the read with the better mean confidence times share of
-//   letters in that language's script is kept.
+// - A block is read as one block (page segmentation mode 6), one language's model at a time (never two at once). With
+//   more than one language chosen, it is read first in the language of the script the plan saw; when that read is
+//   unsure (SURE_AT) or the plan saw no script, it is read with each language and the read with the better mean
+//   confidence times share of letters in that language's script is kept.
 // - A block whose lines mix scripts (a bilingual label: "नाम / Name:") is read run by run instead, each run of one
 //   script on its own line (mode 7) with that script's language.
-// - A line whose words' mean confidence is under 40 is shown as [unreadable]; codes as [QR], pictures as [photo].
+// - A line whose words' mean confidence is under 40 is shown as [unreadable]; codes as [QR], pictures as [photo]. On a
+//   page too small to read reliably, so is a line in a one-script block with letters of the other script (offScript).
 // Reads are grouped by language, so Tesseract changes language at most once per language per page.
 import type { Lang, OcrLine } from '@/engines/tesseract';
 import type { PlanOutput, PlannedBlock } from '@/engines/ocrprep';
@@ -17,6 +19,9 @@ import { joinBlocks, tableRow } from './segmented';
 /** A line whose words' mean confidence is under this is not shown (Sebin 12-16). */
 export const UNREADABLE_BELOW = 40;
 export const UNREADABLE = '[unreadable]', QR = '[QR]', PHOTO = '[photo]';
+/** A block whose script the plan saw is read first with that script's language; the other languages are tried too
+ *  only when that read's mean confidence is under this or under nine tenths of its letters are in its script. */
+export const SURE_AT = 85;
 export type ReadFn = (image: Uint8Array, lang: Lang, psm: 6 | 7) => Promise<{ text: string; conf: number; lines: OcrLine[] }>;
 /** What was read where, for the debug picture and the tests: box on the planned page, how it was read. */
 export type BlockRead = { box: Box; kind: PlannedBlock['kind']; lang: Lang | null; psm: 6 | 7 | null; script: PlannedBlock['script']; text: string; conf: number };
@@ -27,6 +32,14 @@ const LETTER = /[\p{L}]/gu;
 export function scriptShare(text: string, lang: Lang): number {
   const all = (text.match(LETTER) ?? []).length;
   return all ? (text.match(SCRIPT[lang]) ?? []).length / all : 1;
+}
+/** On a page whose text is too small to read reliably, a line in a block the plan saw in one script that has letters
+ *  of the other script is a misread (English read as Devanagari junk, Sebin 12-16): it is shown as [unreadable]. */
+export function offScript(line: string, script: PlannedBlock['script']): boolean {
+  return script === 'latin' ? /[\u0900-\u097f]/u.test(line) : script === 'deva' ? /[A-Za-z]{2}/.test(line) : false;
+}
+export function keepScript(text: string, script: PlannedBlock['script']): string {
+  return text.split('\n').map(l => (offScript(l, script) ? UNREADABLE : l)).join('\n');
 }
 const langOf = (s: Script | null, langs: Lang[]): Lang | null => s === 'deva' && langs.includes('hin') ? 'hin' : s === 'latin' && langs.includes('eng') ? 'eng' : null;
 
@@ -49,7 +62,7 @@ type Job = { image: Uint8Array; lang: Lang; psm: 6 | 7; done?: { text: string; c
 /** Reads the planned blocks; returns the page text, its mean word confidence and what was read where. */
 /** table: a ruled table on the page (tools/ocr/tool realTable): blocks in one of its rows are joined by tabs, its rows by
  *  line breaks, as the whole-page read does since group 10. */
-export async function readColumns(plan: PlanOutput, langs: Lang[], read: ReadFn, onProgress?: (p: number) => void, table: Table | null = null): Promise<{ text: string; confidence: number; reads: BlockRead[]; table: boolean }> {
+export async function readColumns(plan: PlanOutput, langs: Lang[], read: ReadFn, onProgress?: (p: number) => void, table: Table | null = null, strict = false): Promise<{ text: string; confidence: number; reads: BlockRead[]; table: boolean }> {
   const jobs: Job[] = [];
   const perBlock = plan.blocks.map(b => {
     if (b.kind !== 'text' || !b.crop) return { b, kind: 'region' as const };
@@ -60,15 +73,27 @@ export async function readColumns(plan: PlanOutput, langs: Lang[], read: ReadFn,
         return { r, js };
       }) };
     }
-    const js = langs.map(lang => { const j: Job = { image: b.crop!.pgm, lang, psm: 6 }; jobs.push(j); return j; });
-    return { b, kind: 'block' as const, js };
+    // The plan's script first; the other languages only when that read is unsure (see SURE_AT).
+    const first = langOf(b.script === 'mixed' ? null : b.script, langs);
+    const js = (first ? [first] : langs).map(lang => { const j: Job = { image: b.crop!.pgm, lang, psm: 6 }; jobs.push(j); return j; });
+    return { b, kind: 'block' as const, js, rest: first ? langs.filter(l => l !== first) : [] };
   });
   let n = 0;
-  for (const lang of langs) for (const j of jobs) if (j.lang === lang) {
-    const r = await read(j.image, lang, j.psm);
-    j.done = linesText(r.lines);
-    onProgress?.(++n / jobs.length);
+  const run = async (js: Job[]) => {
+    for (const lang of langs) for (const j of js) if (j.lang === lang && !j.done) {
+      const r = await read(j.image, lang, j.psm);
+      j.done = linesText(r.lines);
+      onProgress?.(Math.min(1, ++n / jobs.length));
+    }
+  };
+  await run(jobs);
+  // Second pass: blocks whose own-script read was unsure are read with the other languages too.
+  const more: Job[] = [];
+  for (const p of perBlock) if (p.kind === 'block' && p.rest.length) {
+    const d = p.js[0]!.done!, c = mean(d.confs);
+    if (c < SURE_AT || scriptShare(d.text, p.js[0]!.lang) < 0.9) for (const lang of p.rest) { const j: Job = { image: p.b.crop!.pgm, lang, psm: 6 }; p.js.push(j); more.push(j); jobs.push(j); }
   }
+  await run(more);
   const best = (js: Job[]) => js.reduce((a, j) => {
     const score = (x: Job) => { const c = x.done!.confs; return c.length ? (c.reduce((s, v) => s + v, 0) / c.length) * scriptShare(x.done!.text, x.lang) : 0; };
     return score(j) > score(a) ? j : a;
@@ -82,10 +107,10 @@ export async function readColumns(plan: PlanOutput, langs: Lang[], read: ReadFn,
       continue;
     }
     if (p.kind === 'block') {
-      const j = best(p.js);
-      if (!j.done!.text) continue;
-      parts.push({ text: j.done!.text, row: rowOf(p.b.box) }); confs.push(...j.done!.confs);
-      reads.push({ box: p.b.box, kind: 'text', lang: j.lang, psm: 6, script: p.b.script, text: j.done!.text, conf: mean(j.done!.confs) });
+      const j = best(p.js), text = strict ? keepScript(j.done!.text, p.b.script) : j.done!.text;
+      if (!text) continue;
+      parts.push({ text, row: rowOf(p.b.box) }); confs.push(...j.done!.confs);
+      reads.push({ box: p.b.box, kind: 'text', lang: j.lang, psm: 6, script: p.b.script, text, conf: mean(j.done!.confs) });
       continue;
     }
     // Runs: each line's runs side by side, lines one below the other.

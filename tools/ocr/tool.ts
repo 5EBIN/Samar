@@ -12,11 +12,11 @@
 import { z } from 'zod';
 import { baseName } from '@/core/format';
 import { LANGS, type OcrLine } from '@/engines/tesseract';
-import type { PlanOutput, WordsOutput } from '@/engines/ocrprep';
+import type { PlannedBlock, PlanOutput, WordsOutput } from '@/engines/ocrprep';
 import type { PrepInfo, Table } from '@/engines/ocrprep/prep';
 import { wordRatio } from '@/engines/ocrprep/words';
 import { pageText, wordHeight } from './layout';
-import { PHOTO, QR, readColumns, UNREADABLE, UNREADABLE_BELOW } from './columns';
+import { offScript, PHOTO, QR, readColumns, scriptShare, UNREADABLE, UNREADABLE_BELOW } from './columns';
 import { checkInput, ToolError, type ToolDef } from '../types';
 
 export const LANG_NAMES: Record<(typeof LANGS)[number], string> = { eng: 'English', ara: 'Arabic', hin: 'Hindi' };
@@ -144,7 +144,7 @@ export function realTable(t: Table | null, letter: number): Table | null {
  *  order), so a line Tesseract read across two columns is split at the gutter. Lines become one per block and line;
  *  words in no block keep Tesseract's place after the planned ones; a code or picture becomes one marker. Pure, so it
  *  is tested directly. */
-export function inPlanOrder(lines: OcrLine[], blocks: { kind?: 'text' | 'qr' | 'photo'; box: { x0: number; y0: number; x1: number; y1: number } }[]): OcrLine[] {
+export function inPlanOrder(lines: OcrLine[], blocks: { kind?: 'text' | 'qr' | 'photo'; script?: PlannedBlock['script']; box: { x0: number; y0: number; x1: number; y1: number } }[], strict = false): OcrLine[] {
   const at = (w: OcrLine['words'][number]) => {
     const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2;
     const k = blocks.findIndex(b => cx >= b.box.x0 && cx < b.box.x1 && cy >= b.box.y0 && cy < b.box.y1);
@@ -167,6 +167,10 @@ export function inPlanOrder(lines: OcrLine[], blocks: { kind?: 'text' | 'qr' | '
   const rtl = (l: OcrLine) => l.words.some(w => /[\u0590-\u08ff]/.test(w.text));
   const top = (l: OcrLine) => Math.min(...l.words.map(w => w.y0)), bot = (l: OcrLine) => Math.max(...l.words.map(w => w.y1));
   const row = (a: OcrLine, b: OcrLine) => Math.min(bot(a), bot(b)) - Math.max(top(a), top(b)) > 0.5 * Math.min(bot(a) - top(a), bot(b) - top(b));
+  // Too small to read reliably: a line in a one-script block with letters of the other script is a misread.
+  if (strict) for (const o of out) if (o.i >= 0 && o.k < blocks.length && offScript(o.line.words.map(w => w.text).join(' '), blocks[o.k]!.script ?? null)) {
+    const ws = o.line.words; o.line = { ...o.line, words: [{ ...ws[0]!, x1: Math.max(...ws.map(w => w.x1)), text: UNREADABLE, conf: -1 }] };
+  }
   return out.sort((a, b) => a.k - b.k || (a.k >= blocks.length ? a.i - b.i : 0) || (a.i < 0 || b.i < 0 ? a.i - b.i
     : row(a.line, b.line) ? (rtl(a.line) ? -1 : 1) * (a.line.words[0]!.x0 - b.line.words[0]!.x0) : top(a.line) - top(b.line))).map(o => o.line);
 }
@@ -174,13 +178,14 @@ export function inPlanOrder(lines: OcrLine[], blocks: { kind?: 'text' | 'qr' | '
 /** The whole-page path: Tesseract reads the planned page (mode 3, the languages chosen); its blocks go in XY-cut order,
  *  a real table as tab-separated rows, and lines under UNREADABLE_BELOW are marked. */
 async function wholeRead(ctx: Ctx, plan: PlanOutput, langs: Options['langs'], onProgress?: (p: number) => void) {
+  const strict = plan.small;
   const r = await ctx.run('tesseract', { op: 'recognize', image: plan.page, langs, psm: 3, rotate: false, layout: true }, onProgress);
   const lines = (r.lines ?? []).map(l => {
     const ws = l.words.filter(w => w.text.trim()), m = ws.length ? ws.reduce((s, w) => s + w.conf, 0) / ws.length : 0;
     return m < UNREADABLE_BELOW && ws.length ? { ...l, words: [{ ...ws[0]!, x1: Math.max(...ws.map(w => w.x1)), text: UNREADABLE, conf: -1 }] } : l;
   });
   const table = realTable(plan.info.table, plan.letter);
-  const ordered = inPlanOrder(lines, plan.blocks);
+  const ordered = inPlanOrder(lines, plan.blocks, strict);
   const t = pageText(ordered, table, plan.letter, 'tesseract', true);
   const confs = ordered.flatMap(l => l.words.filter(w => w.conf >= 0 && w.text.trim()).map(w => w.conf));
   return { text: t.text, confidence: confs.length ? Math.round(confs.reduce((a, b) => a + b, 0) / confs.length) : 0, table: t.table, lines };
@@ -200,6 +205,9 @@ export const TURN_MARGIN = 10;
 /** The column path wins only when its words are at least this much more confident than the whole-page read's, and no
  *  fewer of them real words (Sebin 12-16). */
 export const COLUMN_MARGIN = 3;
+/** The column path is only run when the whole-page read's mean confidence is under this: above it the column path never
+ *  won on the eval set (12-16) and doubled the time. */
+export const COLUMN_TRY = 90;
 /** Share of words that are dictionary words backwards at or above which an upright read counts as upside down. */
 export const REVERSED_SHARE = 0.2;
 
@@ -209,7 +217,10 @@ export const REVERSED_SHARE = 0.2;
  *  - orientation once for the whole page: when the upright whole-page read is poor or reads backwards, the page is
  *    tried a quarter, three quarters and half way round, and a turn is kept only when clearly better (TURN_MARGIN);
  *  - then the column path reads the blocks (tools/ocr/columns.ts) and wins over the whole-page read only by
- *    COLUMN_MARGIN with no fewer real words; which path won is kept in the page's stats (on the device only). */
+ *    COLUMN_MARGIN with no fewer real words; which path won is kept in the page's stats (on the device only). A page
+ *    planned as text blocks stacked in one column, in one script, skips the column path unless the whole-page read
+ *    mixed in another script, and so does a page whose whole-page read is already confident (COLUMN_TRY) or whose text
+ *    is too small to read reliably (best effort only). */
 export async function readPage(ctx: Ctx, png: Uint8Array, langs: Options['langs'], onProgress?: (p: number) => void, how: ReadHow = { clean: false, photo: false }): Promise<PageRead> {
   if (!how.clean) {
     let best: PageRead = { ...(await readOnce(ctx, png, langs, p => onProgress?.(p * 0.97))), turn: 0 };
@@ -237,11 +248,19 @@ export async function readPage(ctx: Ctx, png: Uint8Array, langs: Options['langs'
     }
   }
   const table = realTable(cur.plan.info.table, cur.plan.letter);
-  const col = await readColumns(cur.plan, langs, async (image, lang, psm) => {
+  // Text blocks stacked one under another and nothing else (no QR or photo), all in one script: the column path
+  // would read the same blocks in the same order, so it is only run when the whole-page read mixed in letters of
+  // another script, or the plan found something else.
+  const bs = cur.plan.blocks, scr = new Set(bs.map(b => b.script));
+  const stacked = bs.length > 0 && bs.every(b => b.kind === 'text') && bs.every((b, i) => bs.every((c, k) => k <= i || b.box.y1 <= c.box.y0 || c.box.y1 <= b.box.y0));
+  const oneLang = scr.size === 1 ? (scr.has('latin') ? 'eng' : scr.has('deva') ? 'hin' : null) : null;
+  const same = (stacked && (langs.length === 1 || (!!oneLang && langs.includes(oneLang) && scriptShare(cur.whole.text, oneLang) >= 0.98)))
+    || cur.whole.confidence >= COLUMN_TRY || small;
+  const col = same ? { text: '', confidence: 0, reads: [], table: false } : await readColumns(cur.plan, langs, async (image, lang, psm) => {
     const x = await ctx.run('tesseract', { op: 'recognize', image, langs: [lang], psm, rotate: false, layout: true });
     return { text: x.text, conf: x.confidence, lines: x.lines ?? [] };
-  }, p => onProgress?.(0.3 + 0.67 * p), table);
-  const [cs] = await scores(ctx, [col.text]);
+  }, p => onProgress?.(0.3 + 0.67 * p), table, cur.plan.small);
+  const [cs] = same ? [sc] : await scores(ctx, [col.text]);
   const useCols = !!col.text && col.confidence >= cur.whole.confidence + COLUMN_MARGIN && cs!.ratio >= sc!.ratio;
   const out = useCols
     ? { text: col.text, confidence: col.confidence, table: col.table }
