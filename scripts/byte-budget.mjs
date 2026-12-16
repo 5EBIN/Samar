@@ -15,6 +15,8 @@ const write = process.argv.includes('--write'), addNew = process.argv.includes('
 const file = path.resolve(import.meta.dirname, '../budgets/bytes.json');
 const KINDS = ['js', 'css', 'fonts', 'images'];
 
+// "onUse": JavaScript a tool loads only when a feature is used (the Website maker's React/Vue export, round 12 part 2),
+// measured and checked by that tool's browser test; kept as is here.
 // Files the host serves on our origin that are not in out/ (Vercel's analytics script, 2026-12-15). Each has a recorded
 // size in budgets/bytes.json "external", counted in every route that loads it; anything else missing from out/ fails.
 const budgetFile = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
@@ -69,7 +71,7 @@ const names = Object.keys(routes).sort();
 if (write) {
   const limits = Object.fromEntries(names.map(r => [r, Object.fromEntries(KINDS.map(k => [k, Math.ceil(routes[r][k] * 1.1)]))]));
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify({ note: 'Per-route byte limits: size at the time of writing + 10%. Written by scripts/byte-budget.mjs --write; see docs/DECISIONS.md.', written: new Date().toISOString().slice(0, 10), ...(budgetFile.external ? { external: budgetFile.external } : {}), limits }, null, 1) + '\n');
+  fs.writeFileSync(file, JSON.stringify({ note: 'Per-route byte limits: size at the time of writing + 10%. Written by scripts/byte-budget.mjs --write; see docs/DECISIONS.md.', written: new Date().toISOString().slice(0, 10), ...(budgetFile.external ? { external: budgetFile.external } : {}), limits, ...(budgetFile.onUse ? { onUse: budgetFile.onUse } : {}) }, null, 1) + '\n');
   const tot = k => names.reduce((a, r) => a + routes[r][k], 0);
   console.log(`byte-budget: wrote limits for ${names.length} routes (avg JS ${Math.round(tot('js') / names.length / 1024)} KB, CSS ${Math.round(tot('css') / names.length / 1024)} KB, fonts ${Math.round(tot('fonts') / names.length / 1024)} KB, images ${Math.round(tot('images') / names.length / 1024)} KB)`);
   process.exit(0);

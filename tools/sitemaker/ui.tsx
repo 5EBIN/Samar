@@ -222,6 +222,19 @@ export default function WebsiteMaker({ name }: { name: string }) {
     } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
     finally { setBusy(''); }
   };
+  // React and Vue (round 12, part 2): the code that makes them, and Prettier, load only when one of these is asked for.
+  const exportFramework = async (fw: 'react' | 'vue', kind: 'source' | 'ready') => {
+    if (!built) return;
+    const F = fw === 'react' ? 'React' : 'Vue';
+    setBusy(`Making the ${F} ${kind === 'source' ? 'source project' : 'site'}…`);
+    try {
+      const { frameworkZip } = await import('./frameworks');
+      const out = await frameworkZip(fw, kind, built, base);
+      saveFile(out.name, out.bytes, 'application/zip');
+      setMsg({ kind: 'ok', text: `${out.name}: ${F}, ${kind === 'source' ? 'a Vite project (see README.md to run and build it)' : 'ready to upload as it is'}, ${out.files} files.` });
+    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
+    finally { setBusy(''); }
+  };
   const go = useMemo(() => (href: string) => setPageAt(href.replace(/\.html.*$/, '')), []);
   // ---- Drop-to-replace (part 6E). A product's box changes that product's own picture (its row, every design); the
   // hero and gallery boxes change this design only, cropped to the box's shape.
@@ -401,6 +414,15 @@ export default function WebsiteMaker({ name }: { name: string }) {
             <button className="btn sm" disabled={!cur} onClick={() => cur && saveFile(base + '-tailwind-theme.css', enc(tailwindTheme(cur.page)), 'text/css')}>Tailwind theme</button>
             <span className="note m0 ml10">Content</span>
             <button className="btn sm" disabled={!built} onClick={() => built && saveFile(base + '-content.csv', enc('﻿' + toCsv(built.content)), 'text/csv')}>Content CSV</button>
+          </div>
+          <div className="row ugbar2" role="group" aria-label="Export as code">
+            <span className="note m0">React</span>
+            <button className="btn sm" disabled={!built || !!busy} onClick={() => void exportFramework('react', 'source')}>Source project</button>
+            <button className="btn sm" disabled={!built || !!busy} onClick={() => void exportFramework('react', 'ready')}>Ready to deploy</button>
+            <span className="note m0 ml10">Vue</span>
+            <button className="btn sm" disabled={!built || !!busy} onClick={() => void exportFramework('vue', 'source')}>Source project</button>
+            <button className="btn sm" disabled={!built || !!busy} onClick={() => void exportFramework('vue', 'ready')}>Ready to deploy</button>
+            {busy.startsWith('Making') ? <span className="note m0" role="status">{busy}</span> : null}
           </div>
           <p className="note">{built ? `${built.pages.length} ${built.pages.length === 1 ? 'page' : 'pages'} · ${built.content.items.length} products · ${placed.length} of ${extras.length} text blocks placed${hydrated ? ` · ${gen.ms} ms` : ''}` : ''}</p>
           <p className="note m0">Drop a photo on the main picture, a gallery photo or a product picture, or click it (Tab and Enter work too). PNG, JPEG, WebP or GIF up to 4 MB, cropped to the box on this device. The main picture and gallery photos change in this design only; drag your photo or use the arrow keys to choose the part shown.</p>

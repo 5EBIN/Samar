@@ -485,12 +485,15 @@ export function cssVars(p: Page) {
   return `:root{\n${Object.entries(k.color).map(([n, v]) => `  --color-${n}: ${v};`).join('\n')}\n  --font-heading: ${k.font.heading};\n  --font-body: ${k.font.body};\n  --radius: ${k.radius.basePx}px;\n${k.type.sizesPx.map((s, i) => `  --text-${i}: ${s}px;`).join('\n')}\n}\n`;
 }
 
+/** The icons are Lucide's (ISC): a page whose HTML shows them carries the notice, as a comment (also the React and Vue
+ * exports' pages, part 2). */
+export const iconNotice = (body: string) => (body.includes('<span class="ic"') ? `<!--\nIcons: Lucide ${LUCIDE_VERSION} (lucide.dev), ISC licence:\n${escText(LUCIDE_NOTICE).replace(/--/g, '- -')}\n-->` : '');
 /** The exported HTML file. fontFaces is CSS with the self-hosted fonts embedded as data: URLs (empty in tests). */
 /** `head`: the Website maker's per-page title, description and extra head markup (already escaped); without it the
  * landing page's name and subheading, as before. */
 export function exportDoc(c: Content, p: Page, fontFaces = '', head?: { title: string; description: string; extra: string }): string {
   // The icons are Lucide's (ISC): a page that shows them carries the notice, as a comment.
-  const body = toHtml(p.tree), notice = body.includes('<span class="ic"') ? `<!--\nIcons: Lucide ${LUCIDE_VERSION} (lucide.dev), ISC licence:\n${escText(LUCIDE_NOTICE).replace(/--/g, '- -')}\n-->` : '';
+  const body = toHtml(p.tree), notice = iconNotice(body);
   return `<!doctype html>${notice}<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escText(head?.title ?? c.name)}</title><meta name="description" content="${escAttr(head?.description ?? c.sub)}">${head?.extra ?? ''}<style>body{margin:0}${fontFaces}${p.css}</style></head><body>${body}</body></html>`;
 }
 

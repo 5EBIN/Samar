@@ -56,13 +56,15 @@ const USES = {
   'pdf-lib': 'Editing PDFs', 'pdfjs-dist': 'Reading and rendering PDFs', 'qrcode-generator': 'QR codes', 'marked': 'Markdown',
   'dompurify': 'Cleaning HTML and SVG', 'fflate': 'ZIP files', 'html-to-image': 'Exporting previews as images',
   'tesseract.js': 'OCR: reading text from images and scans (loaded only when the OCR tool runs)',
+  'prettier': 'Formatting the code in the Website maker\'s React and Vue "Source project" downloads (loaded only when one is asked for)',
+  'vue': 'Vue runtime copied into the Website maker\'s Vue "Ready to deploy" downloads (read into the zip, never run by this site)',
   'lucide-static': 'Icons in pages made by the landing-page generator (a subset copied into engines/sitegen/icon-data.ts at build time)',
   '@fontsource/dm-sans': 'Font', '@fontsource/dm-serif-display': 'Font', '@fontsource/ibm-plex-mono': 'Font', '@fontsource/space-grotesk': 'Font',
 };
 const pkgJson = json('package.json');
 // Packages that ship inside another package's vendored build (pdf-lib's bundle carries these).
-const BUNDLED = { 'tesseract.js-core': 'tesseract.js', 'pako': 'pdf-lib', '@pdf-lib/standard-fonts': 'pdf-lib', '@pdf-lib/upng': 'pdf-lib', 'tslib': 'pdf-lib' };
-const BUNDLED_USES = { 'tesseract.js-core': 'The Tesseract OCR engine compiled to WebAssembly, served beside tesseract.js', 'pako': 'Compression inside pdf-lib', '@pdf-lib/standard-fonts': 'Standard PDF font metrics inside pdf-lib', '@pdf-lib/upng': 'PNG decoding inside pdf-lib', 'tslib': 'TypeScript helpers inside pdf-lib' };
+const BUNDLED = { 'tesseract.js-core': 'tesseract.js', 'pako': 'pdf-lib', '@pdf-lib/standard-fonts': 'pdf-lib', '@pdf-lib/upng': 'pdf-lib', 'tslib': 'pdf-lib', 'scheduler': 'react-dom' };
+const BUNDLED_USES = { 'tesseract.js-core': 'The Tesseract OCR engine compiled to WebAssembly, served beside tesseract.js', 'pako': 'Compression inside pdf-lib', '@pdf-lib/standard-fonts': 'Standard PDF font metrics inside pdf-lib', '@pdf-lib/upng': 'PNG decoding inside pdf-lib', 'tslib': 'TypeScript helpers inside pdf-lib', 'scheduler': 'Task scheduling inside React DOM (also in the React runtime copied into React "Ready to deploy" downloads)' };
 const HEADER_NOTICE = { 'qrcode-generator': 'dist/qrcode.js' };
 const pkgDir = name => path.join(root, 'node_modules', name);
 const licenceText = name => {
