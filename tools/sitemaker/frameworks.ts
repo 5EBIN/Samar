@@ -3,13 +3,12 @@
 // "Ready to deploy" carries the pinned React or Vue runtime, read from this site's own /vendor files.
 import runtimes from '@/lib/export-runtimes.json';
 import { readyToDeploy, sourceProject, zipProject, type EmitInput, type Framework } from '@/engines/sitegen/emit';
-import { FONT_LICENCES } from '@/engines/sitegen/font-licences';
 import { familiesOf, fontFiles } from '@/engines/sitegen/fonts';
 import { iconNotice, toCsv } from '@/engines/sitegen/gen';
-import { LUCIDE_NOTICE, LUCIDE_VERSION } from '@/engines/sitegen/icon-data';
 import { OUTPUT_LICENCE } from '@/engines/sitegen/pack';
 import { siteHead, type Built } from '@/engines/sitegen/site';
 import { toHtml } from '@/engines/sitegen/vdom';
+import { siteNotices } from './notices';
 
 export const VERSIONS = { react: runtimes.react.version, vue: runtimes.vue.version, vite: '8.4.4', pluginReact: '6.3.1', pluginVue: '6.1.1' } as const;
 
@@ -33,9 +32,7 @@ export async function emitInput(b: Built): Promise<EmitInput> {
   const fonts = await fontFiles(document, families);
   const pages = b.pages.map(pg => ({ slug: pg.slug, title: pg.meta.title, description: pg.meta.description, css: pg.page.css, tree: pg.page.tree,
     head: siteHead(b, pg), notice: iconNotice(toHtml(pg.page.tree)) }));
-  const icons = pages.some(p => p.notice);
-  const notices = [...new Set(fonts.map(f => f.family))].sort().map(f => `Font: ${f} (fonts/ folder)\n\n${FONT_LICENCES[f] ?? 'SIL Open Font License 1.1'}`);
-  if (icons) notices.push(`Icons: Lucide ${LUCIDE_VERSION} (https://lucide.dev)\n\n${LUCIDE_NOTICE}`);
+  const notices = siteNotices(b, fonts.map(f => f.family), 'fonts/ folder');
   return { name: b.content.name || 'My site', pages, fonts, versions: VERSIONS, notices, licence: OUTPUT_LICENCE, csv: '﻿' + toCsv(b.content) };
 }
 

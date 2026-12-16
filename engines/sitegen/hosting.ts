@@ -43,8 +43,30 @@ the DNS records to add at your registrar. HTTPS is set up for you by all four.
 ### Update the site later
 
 1. Change the words in \`content.csv\` (in a spreadsheet or text editor).
-2. In Localkit's Website maker, use **Import CSV** to load it, check the preview and export again.
+2. In Localkit's Website maker, use **Import content CSV** to load it, check the preview and export again.
 3. Replace the old files at your host with the new ones (drag the new folder onto Netlify Drop for the same site,
    upload a new version on Cloudflare Pages, replace the files in the GitHub repository, or run \`vercel --prod\` again).
+`;
+}
+
+/** README.md for the HTML export's zip: what is in the folder, how to change it, and the hosting section. */
+export function htmlReadme(name: string, pages: { slug: string; title: string }[], notice: boolean): string {
+  const list = pages.map(p => `- \`${p.slug}.html\`: ${p.title.replace(/[\r\n`]/g, ' ')}`).join('\n');
+  return `# ${name.replace(/[\r\n]/g, ' ')}: website
+
+Made with Localkit's Website maker. This folder is the finished site: plain HTML and CSS, no install and no build step.
+Open \`index.html\` in a browser to see it.
+
+Pages:
+
+${list}
+
+Pictures are in \`images/\` (small ones are inside the pages). The words are also in \`content.csv\`, which you can load
+back into the Website maker to change them (see "Update the site later").
+
+${hostingReadme('this folder (the one with `index.html`)', null)}
+## Licence
+
+The pages and styles Localkit generated are CC0 1.0 (see \`LICENSE.txt\`). Fonts and icons keep their own licences${notice ? '\n(see \`NOTICE.txt\`)' : ''}. Your own words and pictures stay yours.
 `;
 }

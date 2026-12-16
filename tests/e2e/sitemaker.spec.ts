@@ -282,3 +282,39 @@ test('React and Vue: four downloads; nothing loads for them until asked; their b
   for (const z of [rr.z, vr.z]) for (const n of Object.keys(z)) expect(new TextDecoder().decode(z[n]!).includes('data-slot'), n).toBe(false);
   expect(off).toEqual([]);
 });
+
+// Round 12 part 3: the HTML zip says how to put the site online, and content.csv goes back in to change it later
+// (edit content.csv, Import content CSV, export again, replace the files).
+test('update later: the zip has README, content.csv and NOTICE; an edited content.csv loads back and changes the site', async ({ page, baseURL }) => {
+  test.setTimeout(90_000);
+  const off = offHost(page, baseURL!);
+  await page.goto(URL0);
+  await expect(page.locator('html[data-tool-ready]')).toBeAttached({ timeout: 30_000 });
+  await expect(page.locator('.ugt')).toHaveCount(6);
+  const zipOf = async () => {
+    const dl = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export site' }).click();
+    return unzipSync(fs.readFileSync((await (await dl).path())!));
+  };
+  const txt = (u: Uint8Array | undefined) => new TextDecoder('utf-8', { ignoreBOM: true }).decode(u!);
+  const z = await zipOf();
+  expect(Object.keys(z)).toEqual(expect.arrayContaining(['README.md', 'content.csv', 'NOTICE.txt', 'LICENSE.txt']));
+  const readme = txt(z['README.md']);
+  for (const s of ['index.html', 'https://app.netlify.com/drop', 'Cloudflare Pages', 'GitHub Pages', 'Vercel', 'Use your own domain', 'Import content CSV', 'Localkit does not host your site'])
+    expect(readme).toContain(s);
+  expect(txt(z['NOTICE.txt'])).toMatch(/Font: .+\n\nCopyright .+\n[\s\S]*SIL OPEN FONT LICENSE/);
+  const csv = txt(z['content.csv']);
+  expect(csv.startsWith('﻿section,field,text\n')).toBe(true);
+  // Edit the headline and the first product's price, as someone would in a spreadsheet, and load it back.
+  const edited = csv.replace(/^hero,headline,.*$/m, 'hero,headline,Fresh bread every morning').replace(/^(item 1,price,).*$/m, '$1AED 99');
+  expect(edited).not.toBe(csv);
+  const fc = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Import content CSV' }).click();
+  await (await fc).setFiles({ name: 'content.csv', mimeType: 'text/csv', buffer: Buffer.from(edited) });
+  await expect(page.getByText(/Content read from content\.csv/)).toBeVisible();
+  await expect.poll(() => page.locator('.ugpv').evaluate(el => el.shadowRoot!.textContent ?? '')).toContain('Fresh bread every morning');
+  const z2 = await zipOf();
+  expect(txt(z2['index.html'])).toContain('Fresh bread every morning');
+  expect(txt(z2['content.csv'])).toMatch(/^item 1,price,AED 99$/m);
+  expect(off).toEqual([]);
+});
