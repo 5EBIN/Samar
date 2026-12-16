@@ -61,3 +61,22 @@ export async function embeddedFonts(doc: Document, families: string[]): Promise<
   }
   return css.join('');
 }
+
+/** The font files themselves, for exports that keep fonts as files beside the pages (React and Vue, round 12 part 2).
+ * Named by family, weight, style and subset; a font that cannot be read is left out. */
+export async function fontFiles(doc: Document, families: string[]): Promise<{ family: string; style: string; weight: string; range: string; file: string; bytes: Uint8Array }[]> {
+  const out: { family: string; style: string; weight: string; range: string; file: string; bytes: Uint8Array }[] = [];
+  const used = new Set<string>();
+  for (const f of findFaces(doc, families)) {
+    try {
+      const r = await fetch(f.url, { credentials: 'same-origin' });
+      if (!r.ok) continue;
+      const stem = `${f.family}-${f.weight}-${f.style}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      let file = `${stem}.woff2`, n = 1;
+      while (used.has(file)) file = `${stem}-${++n}.woff2`;
+      used.add(file);
+      out.push({ family: f.family, style: f.style, weight: f.weight, range: f.range, file, bytes: new Uint8Array(await r.arrayBuffer()) });
+    } catch { /* skip this face */ }
+  }
+  return out;
+}

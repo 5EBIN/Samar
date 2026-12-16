@@ -220,6 +220,8 @@
     "/vendor/pdfjs-dist/6.5.438/wasm/LICENSE_QCMS": "36d847ae882f6574ebc72f56a4f354e4f104fde4a584373496482e97d52d31bc",
     "/vendor/pdfjs-dist/6.5.438/wasm/openjpeg.wasm": "7ea4b2b04613370ad4e9c1162da750cc88b4b176eac0d0c164b3caff23fc0a46",
     "/vendor/pdfjs-dist/6.5.438/wasm/qcms_bg.wasm": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e",
+    "/vendor/react/19.3.1/LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+    "/vendor/react/19.3.1/react-runtime.min.js": "2a20657462498320976ae56c972ccdb8cad06b9042c22b3549854a1bea5c435b",
     "/vendor/tesseract.js-core/7.0.0/LICENSE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
     "/vendor/tesseract.js-core/7.0.0/tesseract-core-lstm.wasm.js": "eef5f8b2f8e20e150680b20adaec4a60babafee3adbe8a94583c81fee46e8680",
     "/vendor/tesseract.js-core/7.0.0/tesseract-core-relaxedsimd-lstm.wasm.js": "861a536cf9ef8e63cb644d57bab39c388f37f7d6b6f60024b741c5f6b39a59b3",
@@ -228,7 +230,9 @@
     "/vendor/tesseract.js/7.0.0/localkit-worker.js": "4cc8781bfafd49c349ef05f78e23334a34c902356ce4e82b72bacde4b46c8033",
     "/vendor/tesseract.js/7.0.0/tesseract.esm.min.js": "6389fcff68602b8b676795d364f8e208a9d9531f8ff2964005d1843772770de3",
     "/vendor/tesseract.js/7.0.0/worker.min.js": "2ee59db4bab3a6d70256313e59278f22e09500f808f8f9206393fced8e18a01a",
-    "/vendor/tesseract.js/7.0.0/worker.min.js.LICENSE.txt": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac"
+    "/vendor/tesseract.js/7.0.0/worker.min.js.LICENSE.txt": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac",
+    "/vendor/vue/3.5.47/LICENSE": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+    "/vendor/vue/3.5.47/vue.runtime.global.prod.js": "073ca6e06d839cab07c6bfe33951f01490219427534c6b259a4a1b6860d245c0"
   },
   "gateOnly": {
     "/vendor/onnxruntime-web/1.31.1/ort-wasm-simd-threaded.asyncify.mjs": "59cf781530e1a16df2a291d78798e3ec1152467edaec402d6f9599d85047c302",
