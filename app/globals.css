@@ -117,3 +117,4 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .smrows{list-style:none;margin:0;padding:0;display:grid;gap:10px}.smrow{border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--raised)}.smrow.drag{opacity:.5}.smgrip{cursor:grab;user-select:none;font-size:1.2rem;line-height:1;padding:6px 4px;color:var(--dim)}
 .smrg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.smwide{grid-column:1/-1}.smra{margin-top:8px;gap:6px}.smx{border-top:1px solid var(--bd);padding-top:10px}
 @media(max-width:600px){.smrg{grid-template-columns:minmax(0,1fr)}}
+.updbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);padding:10px 12px 10px 16px;border:1px solid var(--bd);border-radius:12px;background:var(--raised);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:14px}.updbar .btn{flex:none}

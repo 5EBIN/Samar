@@ -5,6 +5,7 @@ import './base.css';
 import './globals.css';
 import Shell, { type NavTool } from '@/components/Shell';
 import SwRegister from '@/components/SwRegister';
+import UpdateBanner from '@/components/UpdateBanner';
 import { categories, guides, posts, tools } from '@/lib/registry';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import assets from '@/lib/vendor-assets.json';
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextIntlClientProvider locale="en" messages={messages}>
           <Shell tools={navTools} categories={categories.map(c => c.name)} guideCount={guides.length} postCount={posts.length}>{children}</Shell>
           <SwRegister />
+          <UpdateBanner />
         </NextIntlClientProvider>
       </body>
     </html>

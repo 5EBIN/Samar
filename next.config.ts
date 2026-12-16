@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { readBuildId } from './scripts/build-id.mjs';
 
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
@@ -12,5 +13,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   typedRoutes: false,
+  // The build id (scripts/build-id.mjs), so a tab can tell that a newer Localkit was deployed (core/update.ts).
+  env: { NEXT_PUBLIC_LK_BUILD: readBuildId() },
 };
 export default withNextIntl(config);
