@@ -1,0 +1,117 @@
+[
+ {
+  "text": "Sample Identity Authority / नमूना पहचान प्राधिकरण",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "",
+  "kind": "photo",
+  "script": "eng"
+ },
+ {
+  "text": "नाम / Name: आशा वर्मा / Asha Verma",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "जन्म तिथि / DOB: 10/02/1972",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "महिला / Female",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "6801 7277 2002",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Address / पता",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "14 Lotus Lane",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Near the post office",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Pune 411001",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "",
+  "kind": "qr",
+  "script": "eng"
+ },
+ {
+  "text": "6801 7277 2002",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "INFORMATION",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "This card is a sample made for testing.",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Keep it safe and do not share the number.",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Check the details online before you use it.",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "VID: 5795 3692 0127 0192",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "सूचना",
+  "kind": "text",
+  "script": "hin"
+ },
+ {
+  "text": "यह कार्ड केवल परीक्षण के लिए बनाया गया एक नमूना है।",
+  "kind": "text",
+  "script": "hin"
+ },
+ {
+  "text": "अपना नंबर किसी के साथ साझा न करें और कार्ड को सुरक्षित रखें।",
+  "kind": "text",
+  "script": "hin"
+ },
+ {
+  "text": "नाम / Name: इमरान शेख / Imran Sheikh",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "",
+  "kind": "qr",
+  "script": "eng"
+ },
+ {
+  "text": "4135 2238 6225",
+  "kind": "text",
+  "script": "eng"
+ }
+]

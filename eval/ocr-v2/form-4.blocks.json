@@ -1,0 +1,52 @@
+[
+ {
+  "text": "सदस्यता फ़ॉर्म / Membership form",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "नाम / Name: इमरान शेख / Imran Sheikh",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "जन्म तिथि / DOB: 27/09/1984",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "मोबाइल / Mobile: 9224934651",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "पता / Address: 9 River Bank Road",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "शहर / City: Indore 452001",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "सदस्य संख्या / Member no: 38517",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "योजना / Plan: Yearly",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "शुल्क / Fee: Rs 600",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "Parking behind the building is free for the first thirty minutes; after that the machine charges by the hour.",
+  "kind": "text",
+  "script": "eng"
+ }
+]

@@ -1,0 +1,315 @@
+{
+ "set": "ocr-v2",
+ "pages": [
+  {
+   "id": "single-1",
+   "page": "single-1",
+   "type": "single",
+   "langs": [
+    "eng"
+   ],
+   "image": "single-1.jpg",
+   "blocks": "single-1.blocks.json"
+  },
+  {
+   "id": "single-2",
+   "page": "single-2",
+   "type": "single",
+   "langs": [
+    "eng"
+   ],
+   "image": "single-2.jpg",
+   "blocks": "single-2.blocks.json"
+  },
+  {
+   "id": "single-3",
+   "page": "single-3",
+   "type": "single",
+   "langs": [
+    "eng"
+   ],
+   "image": "single-3.jpg",
+   "blocks": "single-3.blocks.json"
+  },
+  {
+   "id": "single-4",
+   "page": "single-4",
+   "type": "single",
+   "langs": [
+    "eng"
+   ],
+   "image": "single-4.jpg",
+   "blocks": "single-4.blocks.json"
+  },
+  {
+   "id": "twocol-1",
+   "page": "twocol-1",
+   "type": "twocol",
+   "langs": [
+    "eng"
+   ],
+   "image": "twocol-1.jpg",
+   "blocks": "twocol-1.blocks.json"
+  },
+  {
+   "id": "twocol-2",
+   "page": "twocol-2",
+   "type": "twocol",
+   "langs": [
+    "eng"
+   ],
+   "image": "twocol-2.jpg",
+   "blocks": "twocol-2.blocks.json"
+  },
+  {
+   "id": "twocol-3",
+   "page": "twocol-3",
+   "type": "twocol",
+   "langs": [
+    "eng"
+   ],
+   "image": "twocol-3.jpg",
+   "blocks": "twocol-3.blocks.json"
+  },
+  {
+   "id": "twocol-4",
+   "page": "twocol-4",
+   "type": "twocol",
+   "langs": [
+    "eng"
+   ],
+   "image": "twocol-4.jpg",
+   "blocks": "twocol-4.blocks.json"
+  },
+  {
+   "id": "form-1",
+   "page": "form-1",
+   "type": "form",
+   "langs": [
+    "eng"
+   ],
+   "image": "form-1.jpg",
+   "blocks": "form-1.blocks.json"
+  },
+  {
+   "id": "form-2",
+   "page": "form-2",
+   "type": "form",
+   "langs": [
+    "eng"
+   ],
+   "image": "form-2.jpg",
+   "blocks": "form-2.blocks.json"
+  },
+  {
+   "id": "form-3",
+   "page": "form-3",
+   "type": "form",
+   "langs": [
+    "eng",
+    "hin"
+   ],
+   "image": "form-3.jpg",
+   "blocks": "form-3.blocks.json"
+  },
+  {
+   "id": "form-4",
+   "page": "form-4",
+   "type": "form",
+   "langs": [
+    "eng",
+    "hin"
+   ],
+   "image": "form-4.jpg",
+   "blocks": "form-4.blocks.json"
+  },
+  {
+   "id": "receipt-1",
+   "page": "receipt-1",
+   "type": "receipt",
+   "langs": [
+    "eng"
+   ],
+   "image": "receipt-1.jpg",
+   "blocks": "receipt-1.blocks.json"
+  },
+  {
+   "id": "receipt-2",
+   "page": "receipt-2",
+   "type": "receipt",
+   "langs": [
+    "eng"
+   ],
+   "image": "receipt-2.jpg",
+   "blocks": "receipt-2.blocks.json"
+  },
+  {
+   "id": "receipt-3",
+   "page": "receipt-3",
+   "type": "receipt",
+   "langs": [
+    "eng"
+   ],
+   "image": "receipt-3.jpg",
+   "blocks": "receipt-3.blocks.json"
+  },
+  {
+   "id": "receipt-4",
+   "page": "receipt-4",
+   "type": "receipt",
+   "langs": [
+    "eng"
+   ],
+   "image": "receipt-4.jpg",
+   "blocks": "receipt-4.blocks.json"
+  },
+  {
+   "id": "photo-1",
+   "page": "photo-1",
+   "type": "photo",
+   "langs": [
+    "eng"
+   ],
+   "image": "photo-1.jpg",
+   "blocks": "photo-1.blocks.json"
+  },
+  {
+   "id": "photo-2",
+   "page": "photo-2",
+   "type": "photo",
+   "langs": [
+    "eng"
+   ],
+   "image": "photo-2.jpg",
+   "blocks": "photo-2.blocks.json"
+  },
+  {
+   "id": "photo-3",
+   "page": "photo-3",
+   "type": "photo",
+   "langs": [
+    "eng"
+   ],
+   "image": "photo-3.jpg",
+   "blocks": "photo-3.blocks.json"
+  },
+  {
+   "id": "photo-4",
+   "page": "photo-4",
+   "type": "photo",
+   "langs": [
+    "eng"
+   ],
+   "image": "photo-4.jpg",
+   "blocks": "photo-4.blocks.json"
+  },
+  {
+   "id": "idsheet-1-320",
+   "page": "idsheet-1",
+   "type": "idsheet",
+   "width": 320,
+   "langs": [
+    "eng",
+    "hin"
+   ],
+   "image": "idsheet-1-320.jpg",
+   "blocks": "idsheet-1.blocks.json"
+  },
+  {
+   "id": "idsheet-1-800",
+   "page": "idsheet-1",
+   "type": "idsheet",
+   "width": 800,
+   "langs": [
+    "eng",
+    "hin"
+   ],
+   "image": "idsheet-1-800.jpg",
+   "blocks": "idsheet-1.blocks.json"
+  },
+  {
+   "id": "idsheet-1-1600",
+   "page": "idsheet-1",
+   "type": "idsheet",
+   "width": 1600,
+   "langs": [
+    "eng",
+    "hin"
+   ],
+   "image": "idsheet-1-1600.jpg",
+   "blocks": "idsheet-1.blocks.json"
+  },
+  {
+   "id": "idsheet-2-320",
+   "page": "idsheet-2",
+   "type": "idsheet",
+   "width": 320,
+   "langs": [
+    "eng",
+    "hin"
+   ],
+   "image": "idsheet-2-320.jpg",
+   "blocks": "idsheet-2.blocks.json"
+  },
+  {
+   "id": "idsheet-2-800",
+   "page": "idsheet-2",
+   "type": "idsheet",
+   "width": 800,
+   "langs": [
+    "eng",
+    "hin"
+   ],
+   "image": "idsheet-2-800.jpg",
+   "blocks": "idsheet-2.blocks.json"
+  },
+  {
+   "id": "idsheet-2-1600",
+   "page": "idsheet-2",
+   "type": "idsheet",
+   "width": 1600,
+   "langs": [
+    "eng",
+    "hin"
+   ],
+   "image": "idsheet-2-1600.jpg",
+   "blocks": "idsheet-2.blocks.json"
+  },
+  {
+   "id": "idsheet-3-320",
+   "page": "idsheet-3",
+   "type": "idsheet",
+   "width": 320,
+   "langs": [
+    "eng",
+    "hin"
+   ],
+   "image": "idsheet-3-320.jpg",
+   "blocks": "idsheet-3.blocks.json"
+  },
+  {
+   "id": "idsheet-3-800",
+   "page": "idsheet-3",
+   "type": "idsheet",
+   "width": 800,
+   "langs": [
+    "eng",
+    "hin"
+   ],
+   "image": "idsheet-3-800.jpg",
+   "blocks": "idsheet-3.blocks.json"
+  },
+  {
+   "id": "idsheet-3-1600",
+   "page": "idsheet-3",
+   "type": "idsheet",
+   "width": 1600,
+   "langs": [
+    "eng",
+    "hin"
+   ],
+   "image": "idsheet-3-1600.jpg",
+   "blocks": "idsheet-3.blocks.json"
+  }
+ ]
+}

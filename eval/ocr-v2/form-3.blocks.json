@@ -1,0 +1,52 @@
+[
+ {
+  "text": "सदस्यता फ़ॉर्म / Membership form",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "नाम / Name काव्या अय्यर / Kavya Iyer",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "जन्म तिथि / DOB 08/06/2003",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "मोबाइल / Mobile 9777889728",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "पता / Address 51 Garden Colony",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "शहर / City Lucknow 226001",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "सदस्य संख्या / Member no 37599",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "योजना / Plan Monthly",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "शुल्क / Fee Rs 700",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "The kitchen closes thirty minutes before the cafe, so late orders are drinks and cakes only.",
+  "kind": "text",
+  "script": "eng"
+ }
+]

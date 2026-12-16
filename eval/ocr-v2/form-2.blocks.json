@@ -1,0 +1,52 @@
+[
+ {
+  "text": "Club registration form",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Full name: Rohan Mehta",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Date of birth: 26/05/1965",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Phone: 9547006316",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Street: 3 Temple Square",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "City: Kochi 682001",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Member no: 90902",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Plan: Yearly",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Fee: Rs 900",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Repairs are done in the order they arrive; urgent jobs can be booked for a small extra charge.",
+  "kind": "text",
+  "script": "eng"
+ }
+]

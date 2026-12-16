@@ -1,0 +1,32 @@
+[
+ {
+  "text": "Before your visit",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "The office is open from Monday to Friday and closes early on the last working day of each month.",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Please bring the printed letter and one proof of address when you come for your appointment.",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Printed copies of this notice are available at the entrance and in the waiting area.",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "The lift is out of service on weekday mornings while the upper floors are cleaned.",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Orders placed after four in the afternoon are packed the next morning and sent the same day.",
+  "kind": "text",
+  "script": "eng"
+ }
+]

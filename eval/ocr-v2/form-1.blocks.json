@@ -1,0 +1,52 @@
+[
+ {
+  "text": "Club registration form",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Full name Asha Verma",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Date of birth 18/04/1998",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Phone 9927944038",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Street 22 Lake View Street",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "City Jaipur 302001",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Member no 77681",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Plan Monthly",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Fee Rs 500",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "The office is open from Monday to Friday and closes early on the last working day of each month.",
+  "kind": "text",
+  "script": "eng"
+ }
+]

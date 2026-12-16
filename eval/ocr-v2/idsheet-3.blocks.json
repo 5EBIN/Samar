@@ -1,0 +1,117 @@
+[
+ {
+  "text": "Sample Identity Authority / नमूना पहचान प्राधिकरण",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "",
+  "kind": "photo",
+  "script": "eng"
+ },
+ {
+  "text": "नाम / Name: काव्या अय्यर / Kavya Iyer",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "जन्म तिथि / DOB: 18/04/1992",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "पुरुष / Male",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "6481 6568 5656",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Address / पता",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "22 Lake View Street",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Near the post office",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Kochi 682001",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "",
+  "kind": "qr",
+  "script": "eng"
+ },
+ {
+  "text": "6481 6568 5656",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "INFORMATION",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "This card is a sample made for testing.",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Keep it safe and do not share the number.",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "Check the details online before you use it.",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "VID: 8044 3373 7044 5927",
+  "kind": "text",
+  "script": "eng"
+ },
+ {
+  "text": "सूचना",
+  "kind": "text",
+  "script": "hin"
+ },
+ {
+  "text": "यह कार्ड केवल परीक्षण के लिए बनाया गया एक नमूना है।",
+  "kind": "text",
+  "script": "hin"
+ },
+ {
+  "text": "अपना नंबर किसी के साथ साझा न करें और कार्ड को सुरक्षित रखें।",
+  "kind": "text",
+  "script": "hin"
+ },
+ {
+  "text": "नाम / Name: अर्जुन राव / Arjun Rao",
+  "kind": "text",
+  "script": "mixed"
+ },
+ {
+  "text": "",
+  "kind": "qr",
+  "script": "eng"
+ },
+ {
+  "text": "6969 9570 5005",
+  "kind": "text",
+  "script": "eng"
+ }
+]
