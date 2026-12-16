@@ -1,8 +1,8 @@
 // Feedback and review analyser: sentiment and themes for survey comments or exported reviews (HANDOFF §6, tool 51).
 // Sentiment (Sebin, item 3, 2026-12-15): customer-review cue phrases first (cues.ts: a complaint written with friendly
 // words reads as negative), then VADER (published rules and lexicon). When the meaning check is on, a small softmax head
-// over blink-8M embeddings, trained on 100 hand-labelled reviews (scripts/survtext/head.train.ts, head.json), also
-// reads the comment; the comment gets a side only when the head and VADER agree, and is Unsure when they disagree.
+// over blink-8M embeddings, trained on 250 hand-labelled reviews (scripts/survtext/head.train.ts, head.json), also
+// reads the comment; the comment is Unsure only when the head and VADER pick opposite sides or both are weak.
 // Themes: shared words; with the meaning check on, comments are grouped by the meaning of those themes (meaningThemes).
 import { z } from 'zod';
 import { rowsToCsv } from '@/lib/csv';
@@ -12,6 +12,7 @@ import { checkInput, ToolError, type Ctx, type ToolDef } from '../types';
 import { loadHead, predict } from '@/engines/static-embed/head';
 import { negCue } from './cues';
 import HEAD_JSON from './head.json';
+import { pick } from './combine';
 
 export type Label = 'Positive' | 'Negative' | 'Unsure';
 export const LABELS: Label[] = ['Positive', 'Negative', 'Unsure'];
@@ -43,11 +44,11 @@ export function headLabel(v: Float32Array): { h: Label; m: number } {
   const p = predict(HEAD, v);
   return { h: (p.p >= HEAD.sure ? p.label : 'Unsure') as Label, m: p.probs.Positive! - p.probs.Negative! };
 }
-/** The hybrid rule: with the meaning check off, cues then VADER; with it on, a side only when the head agrees. */
+/** The hybrid rule: with the meaning check off, cues then VADER; with it on, Unsure only when VADER and the head pick
+ * opposite sides or both are weak (Sebin, round 13); when only one picks a side, that side. */
 export const combine = (c: number, cue: string | null, h: Label | null): Label => {
   if (h == null) return ruleLabel(c, cue);
-  const v = ruleLabel(c, cue, HEAD_CUT);
-  return v === h ? v : 'Unsure';
+  return LABELS[pick(LABELS.indexOf(ruleLabel(c, cue, HEAD_CUT)), LABELS.indexOf(h))]!;
 };
 
 const STOP = new Set([...BASE_STOP, ...'was were very not but just really too also get got even still again one two time this that it im ive dont cant will would could all any been has had nobody never every thing things'.split(' ')]);

@@ -32,22 +32,27 @@ describe('vader engine', () => {
 describe('labels', () => {
   it('uses ±0.3 for VADER alone and the cross-validated cut-off with the meaning check', () => {
     expect([0.3, 0.29, -0.3, -0.29].map(c => vaderLabel(c))).toEqual(['Positive', 'Unsure', 'Negative', 'Unsure']);
-    expect(HEAD_CUT).toBeGreaterThan(0); expect(HEAD_CUT).toBeLessThanOrEqual(0.3);
+    // The combined mode's cut-off is chosen by cross-validation from the trainer's grid (0.05 to 0.6).
+    expect([0.05, 0.15, 0.3, 0.45, 0.6]).toContain(HEAD_CUT);
   });
   it('a complaint phrase makes VADER\'s side Negative whatever the words score', () => {
     expect(ruleLabel(0.6, 'never replied')).toBe('Negative');
     expect(ruleLabel(0.6, null)).toBe('Positive');
     expect(ruleLabel(0.1, null)).toBe('Unsure');
   });
-  it('labels a side only when the head and VADER agree; Unsure when they disagree', () => {
+  it('is Unsure only when the head and VADER pick opposite sides or both are weak (round 13)', () => {
+    const strong = HEAD_CUT + 0.1, weak = HEAD_CUT / 2;
     expect(combine(0.6, null, null)).toBe('Positive'); // meaning check off: cues, then VADER
     expect(combine(0.6, 'never replied', null)).toBe('Negative');
-    expect(combine(0.6, null, 'Positive')).toBe('Positive');
-    expect(combine(0.6, null, 'Negative')).toBe('Unsure');
-    expect(combine(0.6, null, 'Unsure')).toBe('Unsure');
-    expect(combine(-0.6, null, 'Negative')).toBe('Negative');
-    expect(combine(0.6, 'did not fix', 'Negative')).toBe('Negative');
-    expect(combine(0, null, 'Positive')).toBe('Unsure');
+    expect(combine(strong, null, 'Positive')).toBe('Positive');           // agree
+    expect(combine(-strong, null, 'Negative')).toBe('Negative');
+    expect(combine(strong, null, 'Negative')).toBe('Unsure');             // opposite sides
+    expect(combine(weak, 'did not fix', 'Positive')).toBe('Unsure');      // a cue is a side
+    expect(combine(weak, 'did not fix', 'Negative')).toBe('Negative');
+    expect(combine(strong, null, 'Unsure')).toBe('Positive');             // head weak: VADER's side
+    expect(combine(weak, null, 'Positive')).toBe('Positive');             // VADER weak: the head's side
+    expect(combine(-weak, null, 'Negative')).toBe('Negative');
+    expect(combine(weak, null, 'Unsure')).toBe('Unsure');                 // both weak
   });
   it('ships a review head for blink-8M with three classes', () => {
     expect(HEAD.classes).toEqual(['Positive', 'Negative', 'Unsure']);
@@ -107,10 +112,10 @@ describe('analyse', () => {
     expect(a.comments.find(x => x.t.startsWith('Support never'))!.label).toBe('Negative'); // VADER alone said Positive; the complaint phrase fixes it
     expect(a.comments.find(x => x.t.startsWith('Support never'))!.cue).toBe('never answers');
   });
-  it('with the meaning check, labels only what both methods agree on', async () => {
+  it('with the meaning check, is Unsure only on opposite sides or when both are weak', async () => {
     const a = await analyse(embedCtx(), sample(), { ...OPTS, meaning: true });
     expect(a.meaning).toBe(true);
-    expect(counts(a.comments)).toEqual({ n: 25, p: 9, ng: 10, u: 6 }); // was 8/5/12 with the anchor vote
+    expect(counts(a.comments)).toEqual({ n: 25, p: 7, ng: 6, u: 12 }); // 9/10/6 with the agree-only rule, 8/5/12 with the anchor vote
     const by = (s: string) => a.comments.find(x => x.t.startsWith(s))!;
     expect(by('Support never').label).not.toBe('Positive');           // VADER alone called this positive
     expect(by('Helpful support but').label).toBe('Unsure');

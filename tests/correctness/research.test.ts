@@ -15,6 +15,7 @@ import { analyse } from '@/tools/survtext/tool';
 import { fakeCtx, nodeCtx } from '../helpers-tools';
 import { REVIEWS } from './fixtures/reviews';
 import { REVIEWS_TEST } from './fixtures/reviews-test';
+import { REVIEWS_TEST_V2 } from './fixtures/reviews-test-v2';
 import HEAD_JSON from '@/tools/survtext/head.json';
 import { recorder, timed } from './record';
 
@@ -123,7 +124,7 @@ describe('feedback and review analyser', () => {
   it.each([['VADER alone', false], ['VADER and the meaning check', true]] as const)('labels 100 hand-labelled reviews (%s)', async (name, meaning) => {
     const r = await score(REVIEWS, meaning);
     const cv = HEAD_JSON.cv;
-    const note = meaning ? ` (training set; cross-validated: ${Math.round(cv.precision * cv.picked)}/${cv.picked} right, ${cv.unsure}% Unsure)` : '';
+    const note = meaning ? ` (training set; cross-validated over all ${cv.of}: ${Math.round(cv.precision * cv.picked)}/${cv.picked} right, ${Math.round((cv.unsure / cv.of) * 100)}% Unsure)` : '';
     console.log(`${name} on 100: ${line(r)}${note}\n  ${r.wrong.join('\n  ')}`);
     rec({ tool: `Feedback and review analyser (${name})`, check: `100 hand-labelled reviews: ${line(r)}${note}`, inputs: 100, pass: r.right, fail: r.labelled - r.right, ms: r.ms, example: r.wrong.slice(0, 3).join('; ') || undefined });
     // Bars set before the first run (group 11): a side, when given, is right at least 85% of the time.
@@ -135,6 +136,14 @@ describe('feedback and review analyser', () => {
     const r = await score(REVIEWS_TEST, meaning);
     console.log(`${name} on fresh 50: ${line(r)}\n  ${r.wrong.join('\n  ')}`);
     rec({ tool: `Feedback and review analyser (${name})`, check: `50 fresh reviews: ${line(r)}`, inputs: 50, pass: r.right, fail: r.labelled - r.right, ms: r.ms, example: r.wrong.slice(0, 3).join('; ') || undefined });
+    if (meaning) { expect(r.acc).toBeGreaterThanOrEqual(0.95); expect(r.unsure / r.n).toBeLessThanOrEqual(0.35); }
+  });
+  // Sebin, round 13 answer 3 (2026-12-16): same bars, on a second fresh set (60) committed before the retrained head and
+  // the new Unsure rule existed, and before its first run (reviews-test-v2.ts).
+  it.each([['VADER alone', false], ['VADER and the meaning check', true]] as const)('labels 60 fresh reviews, v2 (%s)', async (name, meaning) => {
+    const r = await score(REVIEWS_TEST_V2, meaning);
+    console.log(`${name} on fresh 60 (v2): ${line(r)}\n  ${r.wrong.join('\n  ')}`);
+    rec({ tool: `Feedback and review analyser (${name})`, check: `60 fresh reviews (v2): ${line(r)}`, inputs: 60, pass: r.right, fail: r.labelled - r.right, ms: r.ms, example: r.wrong.slice(0, 3).join('; ') || undefined });
     if (meaning) { expect(r.acc).toBeGreaterThanOrEqual(0.95); expect(r.unsure / r.n).toBeLessThanOrEqual(0.35); }
   });
 });
