@@ -142,4 +142,4 @@ The names "Localkit" and "Orchide" and their logos are not licensed under Apache
 
 ## Privacy
 
-Files are processed on your device and are never received by us. The full privacy policy and terms (v1.1) are in `PRIVACY_AND_TERMS.md` and on the site. Exported landing pages link to Google Fonts; the site itself serves fonts from its own address (`next/font`).
+Files are processed on your device and are never received by us. We count anonymous page views with Vercel Web Analytics: no cookies, no cross-site tracking, and nothing you put into a tool is collected. The privacy policy (v1.3) and terms are on the site (source in `content/legal/`). Pages exported from the landing page generator and the Website maker carry their fonts inside them; the site serves its fonts from its own address.

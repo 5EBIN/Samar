@@ -12,7 +12,7 @@ import { saveFile, toast } from '@/core/save';
 import { embeddedFonts, familiesOf } from '@/engines/sitegen/fonts';
 import { content, cssVars, fileBase, toCsv, tokens, type Img, type Page } from '@/engines/sitegen/gen';
 import { DEFAULTS, EMPTY, isSample, nextSeed, sampleFields, seenWith, type Generated, type Options } from '@/engines/sitegen/landing';
-import { OPTION_SLOT, packSite, productsCsv, readProductsCsv, tailwindTheme, withPictures, type SlotPic } from '@/engines/sitegen/pack';
+import { OPTION_SLOT, packSite, productsCsv, readContentCsv, readProductsCsv, tailwindTheme, withPictures, type SlotPic } from '@/engines/sitegen/pack';
 import { pageChoices, placeBlocks, type Heads, type Placed } from '@/engines/sitegen/place';
 import { PAGE_SETS, pageName, TEXT_TYPES, type PageKind, type TextType } from '@/engines/sitegen/route';
 import { MAX_ITEMS, type ProductIn, type SiteIn } from '@/engines/sitegen/site';
@@ -101,7 +101,7 @@ export default function WebsiteMaker({ name }: { name: string }) {
   const slotFor = useRef<{ slot: string; ratio: number } | null>(null), slotImg = useRef<HTMLInputElement>(null);
   const hydrated = useHydrated();
   const heads = useRef<Heads | null>(null);
-  const imgRef = useRef<HTMLInputElement>(null), logoRef = useRef<HTMLInputElement>(null), csvRef = useRef<HTMLInputElement>(null), rowImg = useRef<HTMLInputElement>(null);
+  const imgRef = useRef<HTMLInputElement>(null), logoRef = useRef<HTMLInputElement>(null), csvRef = useRef<HTMLInputElement>(null), contentRef = useRef<HTMLInputElement>(null), rowImg = useRef<HTMLInputElement>(null);
   const rowFor = useRef<number | null>(null);
 
   const t = opts.type as TypeId;
@@ -172,6 +172,18 @@ export default function WebsiteMaker({ name }: { name: string }) {
     } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
   };
 
+  // Part 3: the content CSV comes back in (edit it, load it, export, replace the files online).
+  const importContent = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const r = readContentCsv(await f.text(), form, rows.map(({ key: _k, ...x }) => x));
+      if (r.products) setRows(r.products.map(p => ({ ...p, key: next() })));
+      regenerate(r.opts);
+      const notes = [r.skipped ? `${r.skipped} products skipped (no name).` : '', r.ignored ? `${r.ignored} rows for stats, quotes, plans, questions or logos left out: the Website maker has no place for them; add them as extra text instead.` : ''].filter(Boolean);
+      setMsg({ kind: notes.length ? 'warn' : 'ok', text: `Content read from ${f.name}${r.products ? `, with ${r.products.length} products` : ''}. ${notes.join(' ')}`.trim() });
+    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
+  };
+
   // ---- Extra text: blink-8M suggests the page and section; the user sees and can change both.
   const embed = async (texts: string[]) => (await browserCtx.run('static-embed', { op: 'embed', texts })).vectors as Float32Array[];
   const suggest = async () => {
@@ -216,7 +228,9 @@ export default function WebsiteMaker({ name }: { name: string }) {
     if (!built) return;
     setBusy('Packing the site…');
     try {
-      const out = packSite(built, base, { fontFaces: await fontCss() });
+      const families = cur ? familiesOf(cur.page.F.hd, cur.page.F.bd, cur.page.F.ui ?? '') : [];
+      const [fontFaces, { siteNotices }] = await Promise.all([fontCss(), import('./notices')]);
+      const out = packSite(built, base, { fontFaces, notices: fontFaces ? siteNotices(built, families, 'inside each page') : [] });
       saveFile(out.name, out.bytes, out.kind === 'zip' ? 'application/zip' : 'text/html');
       setMsg({ kind: 'ok', text: `${out.name}: ${built.pages.length} ${built.pages.length === 1 ? 'page' : 'pages'}, pictures ${out.inline ? 'inside the pages' : 'in images/'}.` });
     } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
@@ -414,6 +428,8 @@ export default function WebsiteMaker({ name }: { name: string }) {
             <button className="btn sm" disabled={!cur} onClick={() => cur && saveFile(base + '-tailwind-theme.css', enc(tailwindTheme(cur.page)), 'text/css')}>Tailwind theme</button>
             <span className="note m0 ml10">Content</span>
             <button className="btn sm" disabled={!built} onClick={() => built && saveFile(base + '-content.csv', enc('﻿' + toCsv(built.content)), 'text/csv')}>Content CSV</button>
+            <button className="btn sm" onClick={() => contentRef.current?.click()}>Import content CSV</button>
+            <input ref={contentRef} type="file" accept=".csv,text/csv" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; void importContent(f); }} />
           </div>
           <div className="row ugbar2" role="group" aria-label="Export as code">
             <span className="note m0">React</span>

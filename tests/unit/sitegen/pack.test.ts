@@ -2,9 +2,10 @@
 import { createHash } from 'node:crypto';
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { content } from '@/engines/sitegen/gen';
+import { content, toCsv } from '@/engines/sitegen/gen';
+import { parseCsv } from '@/lib/csv';
 import { generate } from '@/engines/sitegen/landing';
-import { INLINE_MAX, packSite, productsCsv, readProductsCsv, siteEntries, sitePictures, tailwindTheme, withPictures } from '@/engines/sitegen/pack';
+import { INLINE_MAX, noticeText, packSite, readContentCsv, productsCsv, readProductsCsv, siteEntries, sitePictures, tailwindTheme, withPictures } from '@/engines/sitegen/pack';
 import { renderSite, siteDesigns, type ProductIn, type SiteIn } from '@/engines/sitegen/site';
 import { CAFE, CLINIC } from '../../fixtures/uigen-full-briefs';
 
@@ -30,7 +31,7 @@ describe('site export (6F)', () => {
   });
   it('the zip holds every page, robots.txt, the licence note, and sitemap.xml only with a site address', () => {
     const s = built(CAFE), z = unzipSync(packSite(s, 'cafe').bytes);
-    expect(Object.keys(z).sort()).toEqual([...s.pages.map(p => `${p.slug}.html`), 'LICENSE.txt', 'robots.txt'].sort());
+    expect(Object.keys(z).sort()).toEqual([...s.pages.map(p => `${p.slug}.html`), 'LICENSE.txt', 'README.md', 'content.csv', 'robots.txt'].sort());
     const withUrl = unzipSync(packSite(built(CAFE, { url: 'https://example.com' }), 'cafe').bytes);
     expect(Object.keys(withUrl)).toContain('sitemap.xml');
     expect(new TextDecoder().decode(z['LICENSE.txt']!)).toContain('CC0 1.0');
@@ -156,5 +157,65 @@ describe('drop-to-replace (6E)', () => {
     expect(html).not.toContain('data-slot');
     const files = Object.keys(z);
     expect(files.some(f => f.startsWith('images/hero.')) || html.includes(mine.src)).toBe(true);
+  });
+});
+
+// Round 12 part 3: putting the site online, and changing it later through content.csv.
+describe('README, content.csv and NOTICE in the HTML export (part 3)', () => {
+  const dec = (u: Uint8Array | undefined) => new TextDecoder('utf-8', { ignoreBOM: true }).decode(u!);
+  it('README names every page, the four free hosts, your own domain and the update steps, and says we host nothing', () => {
+    const s = built(CAFE), z = unzipSync(packSite(s, 'cafe').bytes), r = dec(z['README.md']);
+    for (const p of s.pages) expect(r).toContain(`\`${p.slug}.html\``);
+    for (const h of ['https://app.netlify.com/drop', 'Cloudflare Pages', 'GitHub Pages', 'Vercel', 'Use your own domain', 'Update the site later', 'Import content CSV'])
+      expect(r).toContain(h);
+    expect(r).toMatch(/Localkit does not host your site and never uploads anything/);
+    expect(r).not.toContain('NOTICE.txt'); // none given, so none promised
+  });
+  it('content.csv is the Content CSV the tool exports, and NOTICE.txt comes only with notices', () => {
+    const s = built(CLINIC), z = unzipSync(packSite(s, 'c', { notices: ['Font: X\n\nOFL'] }).bytes);
+    expect(dec(z['content.csv'])).toBe('\uFEFF' + toCsv(s.content));
+    expect(dec(z['NOTICE.txt'])).toBe(noticeText(['Font: X\n\nOFL']));
+    expect(dec(z['README.md'])).toContain('NOTICE.txt');
+  });
+});
+
+describe('content CSV back into the Website maker (part 3)', () => {
+  const o = CAFE.opts;
+  const cur: ProductIn[] = [
+    { name: 'Flat white', price: 'AED 16', note: '', tag: 'Popular', order: 'tel:+97140000000', img: pic(200, 1) },
+    { name: 'Banana bread', price: 'AED 14', note: 'Baked daily', tag: '', order: '', img: null },
+  ];
+  const csvFor = (prods: ProductIn[]) => '\uFEFF' + toCsv(built(CAFE, { products: prods }).content);
+  it('round trip: same words in, same brief and products out (pictures, tags and order links kept by name)', () => {
+    const r = readContentCsv(csvFor(cur), o, cur);
+    expect(r.products).toEqual(cur);
+    expect(r.opts.name).toBe(built(CAFE, { products: cur }).content.name);
+    expect(r.skipped).toBe(0);
+  });
+  it('edited words come through: headline, a price, a renamed product (which loses its picture), a new product', () => {
+    const rows = parseCsv(csvFor(cur).slice(1)).map(r => {
+      if (r[0] === 'hero' && r[1] === 'headline') return [r[0], r[1], 'New headline'];
+      if (r[0] === 'item 1' && r[1] === 'price') return [r[0], r[1], 'AED 18'];
+      if (r[0] === 'item 2' && r[1] === 'name') return [r[0], r[1], 'Carrot cake'];
+      return r;
+    });
+    rows.push(['item 3', 'name', '=HYPERLINK("x")'], ['item 3', 'price', 'AED 9']);
+    const text = rows.map(r => r.map(c => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(',')).join('\n');
+    const r = readContentCsv(text, o, cur);
+    expect(r.opts.tag).toBe('New headline');
+    expect(r.products!.map(p => [p.name, p.price, !!p.img, p.order])).toEqual([
+      ['Flat white', 'AED 18', true, 'tel:+97140000000'], ['Carrot cake', 'AED 14', false, ''], ['=HYPERLINK("x")', 'AED 9', false, '']]);
+  });
+  it('the formula guard comes off again; a CSV with no item rows leaves the products alone', () => {
+    const guarded = toCsv({ ...built(CAFE, { products: [{ ...cur[1]!, name: '=1+1' }] }).content });
+    expect(guarded).toContain("'=1+1");
+    expect(readContentCsv(guarded, o, []).products![0]!.name).toBe('=1+1');
+    const noItems = 'section,field,text\nhero,headline,Hello\n';
+    expect(readContentCsv(noItems, o, cur).products).toBeNull();
+  });
+  it('landing-page rows the Website maker has no place for are counted, not read; other CSVs are refused', () => {
+    const text = 'section,field,text\nbrand,name,Cafe\nstat 1,value,10\nstat 1,label,Years\nfaq 1,question,Q\nfaq 1,answer,A\n';
+    expect(readContentCsv(text, o, cur).ignored).toBe(2);
+    expect(() => readContentCsv('name,price\nTea,5\n', o, cur)).toThrow(/not a content CSV/);
   });
 });
