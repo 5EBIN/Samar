@@ -37,4 +37,24 @@ not models: they are covered by the npm licence scan and NOTICE.
   reachable from this build environment. U²-Net's paper names DUTS-TR as its training set; the Selfie Segmentation card does not name its training data (a
   MediaPipe issue asking about it, #6404, was closed on 2026-12-03 without an answer on the data); Tesseract's training data was not looked at. Neither was
   checked beyond the model licence.
-- **ScanCode** over the repository and the built site: not run (it needs a Python install; size to be confirmed with Sebin).
+
+## ScanCode (round 13, answer 5, 2026-12-16)
+
+ScanCode Toolkit 33.0.0 ran once in a throwaway Python virtual environment outside the repository (`/tmp/venv-scan`); it
+is not a dependency and nothing of it is committed. Size: 127 MB downloaded (82 wheels; the scancode-toolkit wheel itself
+is 3.76 MB), 562 MB installed. Its package scan (`-p`) crashes on Python 3.13, so it ran as `scancode -cl --info`
+(licences, copyrights, file info), 3 processes, 120 s per file.
+
+- **Repository** (`git archive` of the commonmark branch, 730 files, 59 MB, 5.4 min): no AGPL, GPL or non-commercial
+  code. Every GPL hit is our own comment saying a GPL library is *not* used (Trianglify in `engines/sitegen/art.ts`,
+  libimagequant in `lib/quantise.ts`, its test, and `tools/imgcompress/tool.ts`), or a licence name in docs
+  (HANDOFF.md, DECISIONS.md, slide-maker.md) and the notices under `licenses/third-party/`. CC-BY-SA-4.0 is found only in
+  the two CommonMark test files (the spec is a pinned devDependency, never in the build). `package-lock.json` lists
+  sharp's libvips as LGPL-3.0-or-later: sharp is used by scripts and tests in Node only, never in the site. One file
+  (`models/golden/blink-8M.golden.json`, numbers) timed out in the copyright scan.
+- **Built site** (`out/`, 1,441 text files; wasm, models, fonts and images skipped, 3.9 min): every GPL, LGPL, MPL,
+  "proprietary" and "unknown" hit is inside the Licences page and its data chunks (the notices we ship, such as Mbed TLS
+  "Apache-2.0 chosen from Apache-2.0 OR GPL-2.0-or-later", OpenLibm's note on its LGPL test files, Eigen MPL-2.0) or the
+  Terms page. Copyright holders found are the ones in NOTICE (Adobe for the PDF.js CMaps, IBM, Google, Meta, Microsoft,
+  the libjpeg, libpng and zlib authors, the font projects).
+
