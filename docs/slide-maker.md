@@ -1,6 +1,8 @@
 # Slide maker: design (round 12, part 8)
 
-Status: design only, no code. Written 2026-12-16 for Sebin's review. Nothing here is built until he says so.
+Status: design only, no code. Written 2026-12-16 for Sebin's review. **Approved as a plan by Sebin (round 13, part D,
+2026-12-16), to be built after launch**, with the change in section 5 (a dropped picture never changes a slide's type) and
+the answers in section 13.
 
 ## 1. What it is
 
@@ -88,7 +90,7 @@ chart: bar
 | Feb | 350 |
 
 ## [image] Our new waiting room
-(picture dropped on the slide in the preview)
+(picture dropped into this slide's picture slot in the preview)
 ```
 
 - `#` is the deck title (title slide); `##` starts a slide; `###` inside a slide is a sub-heading.
@@ -111,8 +113,13 @@ chart: bar
 | List | items of equal weight | a bulleted list |
 | Comparison | two or three things side by side | a table with 2–3 value columns and text rows, or "A vs B" in the title with two lists |
 | Chart | numbers over categories or time | a table whose value column is all numbers, or a `chart:` line |
-| Image | a picture with a caption | `[image]` in the title, or a picture dropped on the slide |
+| Image | a picture with a caption | `[image]` in the title, or the user's pick in the type dropdown |
 | Text | anything else | the fallback |
+
+**A dropped picture only fills a picture slot the slide already has; it never changes the slide's type** (Sebin,
+round 13 part D). Image slides come only from `[image]` in the outline or the user's pick. Dropping a picture on a slide
+with no picture slot does nothing to its layout and says so ("This slide has no place for a picture. Choose Image in the
+slide's type list to add one.").
 
 Detection is a fixed order of written rules over the outline's structure (markup first, then patterns such as a
 number with a unit). Only when the rules leave a slide as "Text" does blink-8M read its text and **suggest** Quote, List
@@ -213,7 +220,7 @@ budget like Prettier): PptxGenJS (MIT; it bundles JSZip, which is dual MIT/GPL-3
 - **Stability on edits**: change slide 5 → slides 1–4 and 6–n are byte-identical in every export; the Merkle diff names
   only slide 5.
 - **Design-around** (section 6): grow a slide's text tenfold → same layout id, smaller font to the minimum, then more
-  slides with the same layout id; shrink a picture or reorder slides → no type changes; only a forced type or the
+  slides with the same layout id; shrink a picture, reorder slides or drop a picture on any slide → no type changes; only a forced type or the
   user's pick changes a layout; a test fails if any layout choice reads text length, item count, picture size or
   position.
 - **Slide types**: a labelled set of outline snippets per type (rules), with precision ≥ 95% per type as a gate; the
@@ -250,8 +257,10 @@ Biggest risks: .pptx fonts in PowerPoint on machines without the four fonts inst
 and naming fallbacks), and matching line breaks exactly between our metrics and PowerPoint's own text engine (PowerPoint
 reflows text it opens; the PDF and HTML exports match the preview exactly, the .pptx matches closely).
 
-## 13. Open questions for Sebin
+## 13. Sebin's answers (round 13, part D, 2026-12-16)
 
-1. Ship PptxGenJS and @pdf-lib/fontkit (both MIT) once their sizes are measured?
-2. Is a 16:9 slide size enough at launch, or 4:3 too?
-3. Patent: who reviews section 6, and before which milestone?
+1. PptxGenJS and @pdf-lib/fontkit: yes, once measured; the 10 MB / 5 s rule applies, so either one over that needs his
+   yes again.
+2. 16:9 only at launch.
+3. Patent: a lawyer reviews section 6 and the shipped code after phase 3, before any public release.
+4. A dropped picture only fills an existing picture slot (section 5).
