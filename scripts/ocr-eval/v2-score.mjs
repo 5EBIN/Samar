@@ -72,7 +72,7 @@ export function scoreRow(p, row) {
     cer: c.e / Math.max(1, c.n), cerRaw: cr.e / Math.max(1, cr.n), wer: w.e / Math.max(1, w.n), werRaw: wr.e / Math.max(1, wr.n), chars: c.n, cerE: c.e, cerRawE: cr.e, words: w.n, werE: w.e, werRawE: wr.e,
     found: ord.found, total: ord.total, wrong: ord.wrong, junk, devOnEng, turned: Number(row.stats?.turned ?? 0),
     qr: count(/\[QR\]/g), qrWant: blocks.filter(b => b.kind === 'qr').length, photo: count(/\[photo\]/gi), photoWant: blocks.filter(b => b.kind === 'photo').length,
-    small: /too small/i.test(row.message || ''), path: row.stats?.path ?? null, kind: row.kind,
+    small: /too small/i.test(row.message || ''), path: row.stats?.path ?? row.debug?.path ?? null, kind: row.kind,
   };
 }
 

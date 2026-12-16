@@ -26,7 +26,9 @@ export function blockRanks(lines: OcrLine[], letter: number): Map<number, number
 
 /** The page text: paragraphs on their own lines, blocks apart by a blank line, tables as tab-separated rows.
  * `letter` is the letter height in the image Tesseract read, to judge how wide a gap between cells is. */
-export function pageText(lines: OcrLine[], table: Table | null, letter: number, order: BlockOrder = 'tesseract'): { text: string; table: boolean } {
+/** plain: no tables found from the words alone and no text columns split out of Tesseract's lines (the column fix,
+ *  Sebin 12-16: on forms those split labels from their values); the column path finds columns itself. */
+export function pageText(lines: OcrLine[], table: Table | null, letter: number, order: BlockOrder = 'tesseract', plain = false): { text: string; table: boolean } {
   const parts: { line: number; text: string; block: number; para: number }[] = [];
   let found = false;
   const inBox = (w: Word, t: Table) => { const [x, y, bw, bh] = t.box, cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2; return cx >= x && cx <= x + bw && cy >= y && cy <= y + bh; };
@@ -42,14 +44,14 @@ export function pageText(lines: OcrLine[], table: Table | null, letter: number, 
     }
   }
   // Text columns Tesseract read across (short columns can look like one block to it): each column's lines in turn.
-  for (const run of textColumns(lines.map((l, i) => [l, i] as const).filter(([, i]) => !used.has(i)), letter)) {
+  for (const run of plain ? [] : textColumns(lines.map((l, i) => [l, i] as const).filter(([, i]) => !used.has(i)), letter)) {
     const n = run.lines.length;
     run.cols.forEach((col, c) => col.forEach((t, k) => { if (t) parts.push({ line: run.lines[0]! + (c * n + k + 1) / (10 * n * run.cols.length + 10), text: t, block: -1 - run.lines[0]! * 10 - c, para: 0 }); }));
     run.lines.forEach(i => used.add(i));
   }
   const rest = lines.map((l, i) => [l, i] as const).filter(([, i]) => !used.has(i));
   // Gaps between cells are wider than a letter and a half; columns line up within a letter.
-  const runs = alignedRows(rest.map(([l]) => l.words), Math.max(8, letter * 1.5), Math.max(6, letter));
+  const runs = plain ? [] : alignedRows(rest.map(([l]) => l.words), Math.max(8, letter * 1.5), Math.max(6, letter));
   const inRun = new Map<number, string[] | null>();
   for (const r of runs) { inRun.set(rest[r.first]![1], r.rows); for (let k = r.first + 1; k <= r.last; k++) inRun.set(rest[k]![1], null); }
   if (runs.length) found = true;

@@ -49,6 +49,9 @@ async function size(i: I) { const m = await sharp(Buffer.from(i.image as ArrayBu
 
 it.skipIf(!man)('OCR v2 set through the tool pipeline', async () => {
   configureTesseract({ workerPath: patchedNodeWorker(root), fetchData: async l => new Uint8Array(fs.readFileSync(path.join(DATA, `${l}.traineddata`))) });
+  // The OCR word check's list (tokenizer.json of blink-8M), where this commit has one (the column fix, 12-16).
+  const words = await import('@/engines/ocrprep/words').catch(() => null);
+  words?.configureWords(async () => new Uint8Array(fs.readFileSync(path.join(root, 'public/models/v1/blink-8M/tokenizer.json'))));
   const ctx = fakeCtx({ 'canvas:encode': encode as never, 'canvas:pixels': pixels as never, 'canvas:size': size as never });
   const out = path.join(root, `test-results/ocr-eval/v2-${TAG}.json`);
   fs.mkdirSync(path.dirname(out), { recursive: true });

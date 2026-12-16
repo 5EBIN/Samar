@@ -15,7 +15,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { buildStaticModel } from '@/engines/static-embed';
 import sharp from 'sharp';
 import { closeTesseract, configureTesseract, tesseract, type Lang, type OcrBlock } from '@/engines/tesseract';
-import { ocrprep } from '@/engines/ocrprep';
+import { ocrprep, type OcrprepOutput } from '@/engines/ocrprep';
 import { cleanByDefault } from '@/tools/ocr/tool';
 import { buildIndex, chunkOcrPage, chunkText, joinColumnBlocks, denseIndex, denseRank, hybrid, search, type Chunk } from '@/tools/rag/search';
 import { patchedNodeWorker } from '../tesseract-patch.mjs';
@@ -51,7 +51,7 @@ async function ocrBlocks(file: string, lang: Lang, mode: Mode, kind: 'scan' | 'p
   if (mode === 'site' && cleanByDefault('auto', false, [lang])) {
     // An image (not a PDF page): the OCR tool cleans it up first by default; both captures arrive as images here.
     const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    image = (await ocrprep.run({ op: 'prepare', rgba: new Uint8Array(data), w: info.width, h: info.height, photo: kind === 'photo' }, {}, new AbortController().signal, () => {})).pgm;
+    image = (await ocrprep.run({ op: 'prepare', rgba: new Uint8Array(data), w: info.width, h: info.height, photo: kind === 'photo' }, {}, new AbortController().signal, () => {}) as OcrprepOutput).pgm;
     clean = true;
   }
   const r = await tesseract.run({ op: 'recognize', image, langs: [lang], detail: true, ...(mode === 'baseline' ? { psm: 6 as const } : { psm: 3 as const, rotate: !clean }) }, {});

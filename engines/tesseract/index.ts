@@ -19,10 +19,10 @@ export const DATA_PATH = lock.tesseract.path;
 
 /** detail: also return the page's blocks and paragraphs in Tesseract's reading order, with each word's confidence. */
 /** psm: Tesseract's page segmentation mode; 3 finds columns and blocks (the site's default since group 10), 6 reads the
- *  page as one block (Tesseract's own default, what the site used before). rotate: try the four turns first (off for a
+ *  page as one block (Tesseract's own default, what the site used before), 7 one line (a run of one script, column fix 12-16). rotate: try the four turns first (off for a
  *  page the clean-up already straightened). layout: also return every line's words with their boxes. */
 /** rect: read only this part of the image (one block of a page the segmentation split, round 13 part C). */
-export type TesseractInput = { op: 'recognize'; image: Uint8Array; langs: Lang[]; detail?: boolean; psm?: 3 | 6; rotate?: boolean; layout?: boolean; rect?: { left: number; top: number; width: number; height: number } };
+export type TesseractInput = { op: 'recognize'; image: Uint8Array; langs: Lang[]; detail?: boolean; psm?: 3 | 6 | 7; rotate?: boolean; layout?: boolean; rect?: { left: number; top: number; width: number; height: number } };
 /** One layout block; its paragraphs in order. conf holds each word's confidence, 0 to 100. */
 export type OcrBlock = { paras: { text: string; conf: number[]; box?: [number, number, number, number] }[] };
 /** confidence is Tesseract's mean word confidence, 0 to 100 (0 when no text was found). */
@@ -179,7 +179,7 @@ export const tesseract: Engine<TesseractInput, TesseractOutput> = {
       signal?.addEventListener('abort', stop, { once: true });
     });
     try {
-      const psm = input.psm === 6 ? 6 : 3;
+      const psm = input.psm === 6 || input.psm === 7 ? input.psm : 3;
       if (psmOf.get(worker) !== psm) { await Promise.race([worker.setParameters({ tessedit_pageseg_mode: String(psm) as never }), aborted]); psmOf.set(worker, psm); }
       const r = await Promise.race([worker.recognize(input.image as never, { rotateAuto: input.rotate !== false, ...(input.rect ? { rectangle: input.rect } : {}) }, { text: true, blocks: !!(input.detail || input.layout) }), aborted]);
       const text = (r.data.text ?? '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();

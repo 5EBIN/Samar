@@ -12,10 +12,11 @@
 import { z } from 'zod';
 import { baseName } from '@/core/format';
 import { LANGS, type OcrLine } from '@/engines/tesseract';
-import type { PrepInfo } from '@/engines/ocrprep/prep';
-import type { Rect } from '@/engines/ocrprep/segment';
+import type { PlanOutput, WordsOutput } from '@/engines/ocrprep';
+import type { PrepInfo, Table } from '@/engines/ocrprep/prep';
+import { wordRatio } from '@/engines/ocrprep/words';
 import { pageText, wordHeight } from './layout';
-import { readBlocks } from './segmented';
+import { PHOTO, QR, readColumns, UNREADABLE, UNREADABLE_BELOW } from './columns';
 import { checkInput, ToolError, type ToolDef } from '../types';
 
 export const LANG_NAMES: Record<(typeof LANGS)[number], string> = { eng: 'English', ara: 'Arabic', hin: 'Hindi' };
@@ -45,8 +46,9 @@ export function cleanByDefault(cleanup: Options['cleanup'], pdf: boolean, _langs
 /** Text under this height on the page as given (pixels: the median height of its pieces of ink) is at most 12 px even
  *  after the clean-up enlarges it as far as it goes (three times), and reads badly whatever is done (round 13 part C:
  *  "far below about 20 px after upscaling"). */
-export const TOO_SMALL_INK = 5;
-export const TOO_SMALL = 'This image is too small to read well — use a sharper or larger one.';
+export const TOO_SMALL = 'Image too small to read reliably — use a sharper scan.';
+/** Added when the text is too small: what was read is a best guess. */
+export const LOW_CONFIDENCE = 'What it could read is a best guess, so check it.';
 /** Shown when a page holds a table (Sebin, 12-14). */
 export const TABLE_NOTE = 'This page has a table; rows may be lost.';
 
@@ -56,7 +58,9 @@ const isPdf = (f: { name: string; type: string }) => f.type === 'application/pdf
 /** lines: the words with their boxes, in the image Tesseract read; prep: how that image was made from the page
  * (absent when the page was read as given), to map a box back onto the page. */
 /** small: the page's text is too small to read well, judged on the page as given (not on a turned try). */
-export type PageRead = { text: string; confidence: number; turn: 0 | 1 | 2 | 3; table: boolean; lines: OcrLine[]; prep?: PrepInfo; small?: boolean };
+export type PageRead = { text: string; confidence: number; turn: 0 | 1 | 2 | 3; table: boolean; lines: OcrLine[]; prep?: PrepInfo; small?: boolean;
+  /** Which path's text was kept (images only), and what each scored, for the eval and the debug picture. */
+  path?: 'columns' | 'page'; debug?: unknown };
 
 export const ocr: ToolDef<Options> = {
   id: 'ocr',
@@ -94,13 +98,15 @@ export const ocr: ToolDef<Options> = {
     const turned = reads.filter(r => r.turn).length;
     const tables = reads.map((r, i) => r.table ? i + 1 : 0).filter(Boolean);
     const small = reads.some(r => r.small);
-    const stats = { pages, words, confidence, turned, tables: tables.length, small: small ? 1 : 0 };
+    // Which path won on each page stays on the device: in stats (pages read by columns) and the debug record.
+    const stats = { pages, words, confidence, turned, tables: tables.length, small: small ? 1 : 0, columns: reads.filter(r => r.path === 'columns').length };
+    const debug = { path: reads[0]?.path ?? null, pages: reads.map(r => ({ path: r.path ?? null, turn: r.turn, ...(r.debug as object | undefined) })) };
     if (!words) {
-      return { files: [], kind: 'warn', stats,
+      return { files: [], kind: 'warn', stats, debug,
         message: small ? TOO_SMALL : `No text found${pages > 1 ? ` on ${pages} pages` : ''}. Try a sharper photo, or check the language.` };
     }
     const parts = [`Read ${words} word${words === 1 ? '' : 's'}${pages > 1 ? ` from ${pages} pages` : ''}.`];
-    if (small) parts.push(TOO_SMALL);
+    if (small) parts.push(TOO_SMALL, LOW_CONFIDENCE);
     if (turned) parts.push(pages > 1 ? `${turned} page${turned === 1 ? ' was' : 's were'} sideways or upside down and read turned.` : 'The page was sideways or upside down, so it was read turned.');
     if (total > pages) parts.push(`Only the first ${pages} of ${total} pages were read.`);
     const check = confidence < CHECK_BELOW && !small;
@@ -108,7 +114,7 @@ export const ocr: ToolDef<Options> = {
     if (tables.length) parts.push(pages > 1 ? `${tables.length === 1 ? 'Page' : 'Pages'} ${tables.join(', ')} ${tables.length === 1 ? 'has a table' : 'have tables'}; rows may be lost, so check them. Rows are kept as lines with cells separated by tabs.` : `${TABLE_NOTE} Rows are kept as lines with cells separated by tabs.`);
     return {
       files: [{ name: `${baseName(f.name)}-text.txt`, type: 'text/plain', bytes: new TextEncoder().encode(all + '\n') }],
-      message: parts.join(' '), kind: check || small || tables.length || total > pages ? 'warn' : 'ok', stats,
+      message: parts.join(' '), kind: check || small || tables.length || total > pages ? 'warn' : 'ok', stats, debug,
     };
   },
 };
@@ -117,44 +123,129 @@ type Ctx = Parameters<ToolDef<Options>['pipeline']>[0];
 /** clean: run the clean-up first; photo: also smooth pixel noise (camera pictures, not rendered PDF pages). */
 export type ReadHow = { clean: boolean; photo: boolean };
 
-/** One read of one image as it stands. Cleaned up first when asked: then the page is split into text blocks by our
- *  own segmentation and each block is read on its own in reading order (round 13 part C; tools/ocr/segmented.ts).
- *  Otherwise, and when no block is found, Tesseract reads the whole page in page segmentation mode 3 and its blocks are
- *  put in reading order by XY-cut (tools/ocr/layout.ts). */
-async function readOnce(ctx: Ctx, png: Uint8Array, langs: Options['langs'], how: ReadHow, onProgress?: (p: number) => void): Promise<Omit<PageRead, 'turn'>> {
-  let image = png, prep: PrepInfo | undefined, blocks: Rect[] = [];
-  if (how.clean) {
-    const px = await ctx.run('canvas', { op: 'pixels', image: png.slice().buffer, maxSide: 4096 });
-    const r = await ctx.run('ocrprep', { op: 'prepare', rgba: px.bytes!, w: px.width, h: px.height, photo: how.photo, segment: true });
-    image = r.pgm; prep = r.info; blocks = r.blocks ?? [];
-  }
-  if (prep && blocks.length) {
-    let done = 0;
-    const total = blocks.length * (langs.length > 1 ? 2 : 1);
-    const r = await readBlocks(blocks, langs, async (l, rect) => {
-      const x = await ctx.run('tesseract', { op: 'recognize', image, langs: l, psm: 6, rotate: false, rect });
-      onProgress?.(Math.min(1, ++done / total));
-      return { text: x.text, conf: x.confidence };
-    }, prep.table);
-    return { text: r.text, confidence: r.confidence, table: !!prep.table, lines: [], prep };
-  }
-  const r = await ctx.run('tesseract', { op: 'recognize', image, langs, psm: 3, rotate: !prep, layout: true }, onProgress);
+/** One read of a PDF page as it stands (rendered clean, so not cleaned up): Tesseract reads the whole page in page
+ *  segmentation mode 3 and its blocks are put in reading order by XY-cut (tools/ocr/layout.ts). */
+async function readOnce(ctx: Ctx, png: Uint8Array, langs: Options['langs'], onProgress?: (p: number) => void): Promise<Omit<PageRead, 'turn'>> {
+  const r = await ctx.run('tesseract', { op: 'recognize', image: png, langs, psm: 3, rotate: true, layout: true }, onProgress);
   const lines = r.lines ?? [];
-  const t = pageText(lines, prep?.table ?? null, prep?.letter ?? wordHeight(lines), 'xycut');
-  return { text: t.text || r.text, confidence: r.confidence, table: t.table, lines, ...(prep ? { prep } : {}) };
+  const t = pageText(lines, null, wordHeight(lines), 'xycut');
+  return { text: t.text || r.text, confidence: r.confidence, table: t.table, lines };
 }
 
-/** Reads one page; a poor first read is tried again turned, and the most confident read is kept. */
+/** A table the clean-up found counts as one when its rows are text rows (four letters high or less): the borders of
+ *  stacked cards also make ruled bands, and reading those as table rows scrambled ID sheets (Sebin 12-16, bisect). */
+export function realTable(t: Table | null, letter: number): Table | null {
+  if (!t || t.rows.length < 3) return null;
+  const gaps = t.rows.slice(1).map((y, i) => y - t.rows[i]!).sort((a, b) => a - b);
+  return gaps[gaps.length >> 1]! <= 4 * letter ? t : null;
+}
+
+/** Reading order for the whole-page read: each word goes to the planned block that holds its centre (the plan's XY-cut
+ *  order), so a line Tesseract read across two columns is split at the gutter. Lines become one per block and line;
+ *  words in no block keep Tesseract's place after the planned ones; a code or picture becomes one marker. Pure, so it
+ *  is tested directly. */
+export function inPlanOrder(lines: OcrLine[], blocks: { kind?: 'text' | 'qr' | 'photo'; box: { x0: number; y0: number; x1: number; y1: number } }[]): OcrLine[] {
+  const at = (w: OcrLine['words'][number]) => {
+    const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2;
+    const k = blocks.findIndex(b => cx >= b.box.x0 && cx < b.box.x1 && cy >= b.box.y0 && cy < b.box.y1);
+    return k < 0 ? blocks.length : k;
+  };
+  const out: { k: number; i: number; line: OcrLine }[] = [];
+  // A code or picture is one marker in its place; whatever Tesseract read inside it is dropped.
+  blocks.forEach((b, k) => { if (b.kind === 'qr' || b.kind === 'photo') out.push({ k, i: -1, line: { block: k, para: 0, words: [{ text: b.kind === 'qr' ? QR : PHOTO, conf: -1, ...b.box }] } }); });
+  lines.forEach((l, i) => {
+    let cur: OcrLine | null = null, ck = -1;
+    for (const w of l.words) {
+      const k = at(w);
+      if (k < blocks.length && blocks[k]!.kind && blocks[k]!.kind !== 'text') continue;
+      if (!cur || k !== ck) { cur = { block: k < blocks.length ? k : blocks.length + l.block, para: l.para, words: [] }; ck = k; out.push({ k, i, line: cur }); }
+      cur.words.push(w);
+    }
+  });
+  // Inside one planned block (a single column), lines go top to bottom, and left to right where they share a row:
+  // Tesseract's own order can put a block's last line first.
+  const rtl = (l: OcrLine) => l.words.some(w => /[\u0590-\u08ff]/.test(w.text));
+  const top = (l: OcrLine) => Math.min(...l.words.map(w => w.y0)), bot = (l: OcrLine) => Math.max(...l.words.map(w => w.y1));
+  const row = (a: OcrLine, b: OcrLine) => Math.min(bot(a), bot(b)) - Math.max(top(a), top(b)) > 0.5 * Math.min(bot(a) - top(a), bot(b) - top(b));
+  return out.sort((a, b) => a.k - b.k || (a.k >= blocks.length ? a.i - b.i : 0) || (a.i < 0 || b.i < 0 ? a.i - b.i
+    : row(a.line, b.line) ? (rtl(a.line) ? -1 : 1) * (a.line.words[0]!.x0 - b.line.words[0]!.x0) : top(a.line) - top(b.line))).map(o => o.line);
+}
+
+/** The whole-page path: Tesseract reads the planned page (mode 3, the languages chosen); its blocks go in XY-cut order,
+ *  a real table as tab-separated rows, and lines under UNREADABLE_BELOW are marked. */
+async function wholeRead(ctx: Ctx, plan: PlanOutput, langs: Options['langs'], onProgress?: (p: number) => void) {
+  const r = await ctx.run('tesseract', { op: 'recognize', image: plan.page, langs, psm: 3, rotate: false, layout: true }, onProgress);
+  const lines = (r.lines ?? []).map(l => {
+    const ws = l.words.filter(w => w.text.trim()), m = ws.length ? ws.reduce((s, w) => s + w.conf, 0) / ws.length : 0;
+    return m < UNREADABLE_BELOW && ws.length ? { ...l, words: [{ ...ws[0]!, x1: Math.max(...ws.map(w => w.x1)), text: UNREADABLE, conf: -1 }] } : l;
+  });
+  const table = realTable(plan.info.table, plan.letter);
+  const ordered = inPlanOrder(lines, plan.blocks);
+  const t = pageText(ordered, table, plan.letter, 'tesseract', true);
+  const confs = ordered.flatMap(l => l.words.filter(w => w.conf >= 0 && w.text.trim()).map(w => w.conf));
+  return { text: t.text, confidence: confs.length ? Math.round(confs.reduce((a, b) => a + b, 0) / confs.length) : 0, table: t.table, lines };
+}
+
+async function planOf(ctx: Ctx, png: Uint8Array, how: ReadHow): Promise<PlanOutput> {
+  const px = await ctx.run('canvas', { op: 'pixels', image: png.slice().buffer, maxSide: 4096 });
+  return await ctx.run('ocrprep', { op: 'plan', rgba: px.bytes!, w: px.width, h: px.height, photo: how.photo }) as PlanOutput;
+}
+async function scores(ctx: Ctx, texts: string[]) {
+  const r = await ctx.run('ocrprep', { op: 'words', texts }) as WordsOutput;
+  return r.scores.map(s => ({ s, ratio: wordRatio(s, r.dictionary) }));
+}
+/** A turned read replaces the upright one only when clearly better: ten points more confident, and no fewer of its
+ *  words real words (so a page read upside down, whose junk can score well, never wins on confidence alone). */
+export const TURN_MARGIN = 10;
+/** The column path wins only when its words are at least this much more confident than the whole-page read's, and no
+ *  fewer of them real words (Sebin 12-16). */
+export const COLUMN_MARGIN = 3;
+/** Share of words that are dictionary words backwards at or above which an upright read counts as upside down. */
+export const REVERSED_SHARE = 0.2;
+
+/** Reads one page. PDF pages: as before (whole page, turned when the first read is poor). Images (Sebin 12-16):
+ *  - the page is planned once (engines/ocrprep plan: enlarged up to 4x, straightened, binarised once, split into cards
+ *    and blocks); a page whose text is too small says so and is never turned;
+ *  - orientation once for the whole page: when the upright whole-page read is poor or reads backwards, the page is
+ *    tried a quarter, three quarters and half way round, and a turn is kept only when clearly better (TURN_MARGIN);
+ *  - then the column path reads the blocks (tools/ocr/columns.ts) and wins over the whole-page read only by
+ *    COLUMN_MARGIN with no fewer real words; which path won is kept in the page's stats (on the device only). */
 export async function readPage(ctx: Ctx, png: Uint8Array, langs: Options['langs'], onProgress?: (p: number) => void, how: ReadHow = { clean: false, photo: false }): Promise<PageRead> {
-  const first = await readOnce(ctx, png, langs, how, p => onProgress?.(p * 0.97));
-  const small = first.prep?.inkHeight !== undefined && first.prep.inkHeight < TOO_SMALL_INK;
-  let best: PageRead = { ...first, turn: 0, small };
-  if (best.confidence >= RETRY_BELOW) return best;
-  for (const turn of [1, 3, 2] as const) {
-    const r = await ctx.run('canvas', { op: 'encode', image: png.slice().buffer, type: 'image/png', turn });
-    const read = await readOnce(ctx, r.bytes!, langs, how);
-    if (read.text && read.confidence > best.confidence) best = { ...read, turn, small };
-    if (best.confidence >= GOOD) break;
+  if (!how.clean) {
+    let best: PageRead = { ...(await readOnce(ctx, png, langs, p => onProgress?.(p * 0.97))), turn: 0 };
+    if (best.confidence >= RETRY_BELOW) return best;
+    for (const turn of [1, 3, 2] as const) {
+      const r = await ctx.run('canvas', { op: 'encode', image: png.slice().buffer, type: 'image/png', turn });
+      const read = await readOnce(ctx, r.bytes!, langs);
+      if (read.text && read.confidence > best.confidence) best = { ...read, turn };
+      if (best.confidence >= GOOD) break;
+    }
+    return best;
   }
-  return best;
+  const plan0 = await planOf(ctx, png, how);
+  let cur = { plan: plan0, whole: await wholeRead(ctx, plan0, langs, p => onProgress?.(p * 0.3)), turn: 0 as 0 | 1 | 2 | 3 };
+  let [sc] = await scores(ctx, [cur.whole.text]);
+  const small = plan0.small;
+  const backwards = sc!.s.n >= 3 && sc!.s.reversed >= REVERSED_SHARE * sc!.s.n;
+  if (!small && (cur.whole.confidence < RETRY_BELOW || backwards)) {
+    for (const turn of [1, 3, 2] as const) {
+      const r = await ctx.run('canvas', { op: 'encode', image: png.slice().buffer, type: 'image/png', turn });
+      const plan = await planOf(ctx, r.bytes!, how), whole = await wholeRead(ctx, plan, langs);
+      const [s] = await scores(ctx, [whole.text]);
+      if (whole.text && whole.confidence >= cur.whole.confidence + TURN_MARGIN && s!.ratio >= sc!.ratio) { cur = { plan, whole, turn }; sc = s; }
+      if (cur.whole.confidence >= GOOD) break;
+    }
+  }
+  const table = realTable(cur.plan.info.table, cur.plan.letter);
+  const col = await readColumns(cur.plan, langs, async (image, lang, psm) => {
+    const x = await ctx.run('tesseract', { op: 'recognize', image, langs: [lang], psm, rotate: false, layout: true });
+    return { text: x.text, conf: x.confidence, lines: x.lines ?? [] };
+  }, p => onProgress?.(0.3 + 0.67 * p), table);
+  const [cs] = await scores(ctx, [col.text]);
+  const useCols = !!col.text && col.confidence >= cur.whole.confidence + COLUMN_MARGIN && cs!.ratio >= sc!.ratio;
+  const out = useCols
+    ? { text: col.text, confidence: col.confidence, table: col.table }
+    : { text: cur.whole.text, confidence: cur.whole.confidence, table: cur.whole.table };
+  return { ...out, turn: cur.turn, lines: cur.whole.lines, prep: cur.plan.info, small, path: useCols ? 'columns' : 'page',
+    debug: { size: cur.plan.size, cards: cur.plan.cards, reads: col.reads, whole: cur.whole.confidence, columns: col.confidence, wholeWords: sc!.ratio, columnWords: cs!.ratio } };
 }

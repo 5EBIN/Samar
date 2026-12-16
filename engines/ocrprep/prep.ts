@@ -354,7 +354,9 @@ export function ruledRows(t: Table, words: Word[], gapMin = Infinity): string[] 
   const rows: string[][][] = Array.from({ length: Math.max(0, t.rows.length - 1) }, () => Array.from({ length: Math.max(1, t.cols.length - 1) }, () => []));
   // A word past the first or last edge goes in the nearest cell: no word is ever dropped.
   const slot = (edges: number[], v: number) => { for (let i = 0; i + 1 < edges.length; i++) if (v >= edges[i]! && v < edges[i + 1]!) return i; return v < edges[0]! ? 0 : Math.max(0, edges.length - 2); };
-  for (const wd of [...words].sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0)) {
+  // Words keep the order Tesseract read them in (its line order): sorting by the top edge put Devanagari words, whose
+  // headline sits higher, ahead of the Latin words on the same line ("/ नाम Name" for "नाम / Name").
+  for (const wd of words) {
     const r = slot(t.rows, (wd.y0 + wd.y1) / 2), c = slot(t.cols, (wd.x0 + wd.x1) / 2);
     rows[r]![c]!.push(wd.text);
   }
@@ -427,7 +429,7 @@ export function sourceBox(i: PrepInfo, [x0, y0, x1, y1]: [number, number, number
   const bx = Math.min(w0, Math.ceil(Math.max(...pts.map(p => p[0])))), by = Math.min(h0, Math.ceil(Math.max(...pts.map(p => p[1]))));
   return [ax, ay, Math.max(1, bx - ax), Math.max(1, by - ay)];
 }
-export type PrepOptions = { /** Target letter height in pixels (about 300 dpi for 10 pt text). */ letter?: number; /** Largest output area. */ maxArea?: number; binarise?: boolean; /** Blur pixel noise before thresholding (photos; scans are clean enough without). */ denoise?: boolean; /** Sauvola k (higher keeps thinner strokes out). */ k?: number; /** Blur radius as letter height over this (photos). */ blurDiv?: number; /** Smallest kept blob as letter height squared over this. */ speckDiv?: number; /** Even out the lighting (grey output; on unless false). */ flatten?: boolean };
+export type PrepOptions = { /** Target letter height in pixels (about 300 dpi for 10 pt text). */ letter?: number; /** Largest output area. */ maxArea?: number; binarise?: boolean; /** Blur pixel noise before thresholding (photos; scans are clean enough without). */ denoise?: boolean; /** Sauvola k (higher keeps thinner strokes out). */ k?: number; /** Blur radius as letter height over this (photos). */ blurDiv?: number; /** Smallest kept blob as letter height squared over this. */ speckDiv?: number; /** Even out the lighting (grey output; on unless false). */ flatten?: boolean; /** Largest upscale (default 3). */ maxScale?: number };
 
 /** The whole clean-up for one page: greyscale in, an image for Tesseract out, with what was done. */
 export function prepare(g0: Gray, o: PrepOptions = {}): { image: Gray; info: PrepInfo } {
@@ -451,7 +453,7 @@ export function prepare(g0: Gray, o: PrepOptions = {}): { image: Gray; info: Pre
   const inkHeight = pieceH.length >= 10 && pieceH.length >= 0.3 * cand.length ? pieceH[pieceH.length >> 1]! : 0;
   // Skew at the original size: cheaper, and the threshold window there matches the first letter-height estimate.
   const angle = L0 ? skewAngle(sauvola(g, Math.max(15, Math.round(L0 * 2) | 1))) : 0;
-  let scale = L0 ? Math.min(3, Math.max(1, target / L0)) : 1;
+  let scale = L0 ? Math.min(o.maxScale ?? 3, Math.max(1, target / L0)) : 1;
   scale = Math.min(scale, Math.sqrt(maxArea / (g.w * g.h)));
   if (scale > 1.1) g = resize(g, Math.round(g.w * scale), Math.round(g.h * scale)); else scale = 1;
   let L = Math.round((L0 || 20) * scale), win = Math.max(15, Math.round(L * 2) | 1);
