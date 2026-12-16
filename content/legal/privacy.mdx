@@ -3,110 +3,60 @@ slug: "privacy"
 title: "Privacy policy"
 description: "What we collect, what we never receive, and your rights."
 version: "1.3"
-updated: "2026-12-15"
+updated: "2026-12-16"
 ---
-<div class="answer"><b>Quick answer</b><p>Your files never leave your device: files and text you use in our tools are processed on your device and are never sent to us. We count anonymous page views with Vercel Web Analytics: no cookies, no cross-site tracking, and nothing you put into a tool is collected. Apart from that we receive only what any website receives (basic server logs), and anything you choose to email us. We do not sell personal data and do not use your content to train AI.</p></div>
+<div class="answer"><b>Quick answer</b><p>Files and text you use in our tools are processed on your device and never sent to us. We count anonymous page views with Vercel Web Analytics: no cookies, no cross-site tracking, and nothing you put into a tool is collected. Otherwise we receive only basic server logs and anything you email us. We do not sell personal data or use your content to train AI.</p></div>
 
-## Our rules
+## In short
 
-<ol class="steps"><li><b>No file or text you add is ever sent anywhere.</b></li><li><b>No session recording tools.</b> They capture what you type and see.</li><li><b>Anonymous page views only.</b> We count page views with Vercel Web Analytics: no cookies, no cross-site tracking, and nothing you put into a tool is collected (section 7). We run no advertising or tracking scripts.</li><li><b>Every claim on a page must be true when you use it</b>, including tool counts and “tested” dates.</li></ol>
-
-
-## How it is enforced
-
-<p>The site sends a Content Security Policy that only allows connections back to our own address. Even if a bug or a compromised library tried to send your data elsewhere, the browser would block it. Page views go to an address on our own site (<code>/_vercel/insights/</code>) that our host, Vercel, answers. Before a page view is sent, our own code cuts the query string and anything after <code>#</code> from the address, and drops anything that is not a page view.</p>
+<ol class="steps"><li><b>Your files and text stay on your device.</b> Pages may connect only to our own address, so even a bug could not send them elsewhere.</li><li><b>No cookies, session recording or tracking scripts</b> (section 5).</li><li><b>Downloads, not uploads.</b> Some tools download an AI model the first time you use them (meaning-based search, OCR, background removal). Buttons that open ChatGPT or Claude send only the prompt you chose to send.</li><li><b>Pages you export are self-contained:</b> their fonts and pictures are inside the files.</li></ol><p>[Open-source line, if the code is public at launch: “Localkit's code is public at [repository address], so anyone can check these rules.”]</p>
 
 
-## Where there are exceptions
+## 1. Who we are and what this covers
 
-<p>Some tools download a small AI model the first time you use them (meaning-based search, OCR, speech to text, background removal). That is a download to you, not an upload from you. Links that open ChatGPT or Claude send only the prompt text you chose to send. Pages you export from the landing page generator link to Google Fonts, so when someone opens that page their browser requests the fonts from Google; you can remove the link before publishing. Our own site serves its fonts from our address.</p><p>Localkit is open source under the Apache-2.0 licence, so anyone can read the code and check these rules.</p>
-
-
-## 1. Who we are
-
-<p>This site (“Localkit”, “we”, “us”) is operated by <b>[operator legal name]</b>, [address], [country]. For the purposes of data protection law, the operator is the <b>controller</b> of the limited personal data described below. Contact: <b>[privacy contact email]</b>. If a company is formed to run the site, this section will name it and you will be told (see section 17).</p>
+<p>Localkit (“we”) is operated by <b>[operator legal name]</b>, [address], [country], the <b>controller</b> of the limited personal data below. Contact: <b>[privacy contact email]</b>. This policy covers <b>[site address]</b>, its tools, guides and blog. It does not cover sites you open from ours, such as ChatGPT or Claude, or OrchideAI products, which have their own policies.</p>
 
 
-## 2. What this policy covers
+## 2. What we collect, why, and on what basis
 
-<p>This policy covers the website at <b>[site address]</b>, its tools, guides and blog. It does not cover other websites you open from ours (for example ChatGPT or Claude), which have their own policies. It does not cover OrchideAI products or the OrchideAI waitlist, which have a separate policy.</p>
-
-
-## 3. Files and text you process
-
-<p>When you use a tool, the file or text is read and processed by code running in your browser tab. It is not uploaded, stored or viewed by us, and we have no copy. When you close or reload the tab it is gone, unless you save the result yourself. This includes files you add to Search your files (the search index lives only in the tab's memory) and the brief, colour and pages in the landing page generator. Because we never receive this content, we cannot recover it for you, and we do not process it as personal data on our side.</p>
+<div class="scroll"><table><thead><tr><th>Data</th><th>What and from where</th><th>Why</th><th>Legal basis</th></tr></thead><tbody><tr><td>Technical logs</td><td>IP address, browser and device type, page, time, referring page; recorded by our host, as on any website</td><td>Running and securing the site</td><td>Legitimate interests</td></tr><tr><td>Anonymous page views</td><td>Page address without query string or <code>#</code> part, referring page, country, region and city worked out from the IP address, browser, operating system, device type, time; recorded by Vercel Web Analytics. Visitors are counted with a value that resets daily, so visits cannot be linked across days or sites. Nothing you put into a tool is included</td><td>Seeing which pages and tools are used</td><td>Legitimate interests</td></tr><tr><td>Messages and tool requests</td><td>Your email address, name if given, and what you write; from you</td><td>Answering you</td><td>Legitimate interests, or steps you ask us to take</td></tr></tbody></table></div><p>Any of it may also be used to meet legal obligations or defend claims. We collect no payment details, ID numbers or precise location, and there are no accounts. Under India's Digital Personal Data Protection Act we rely on its legitimate uses; under the UAE Personal Data Protection Law, on consent or its other lawful grounds.</p><p>Files and text you use in a tool are processed in your browser tab. We never receive them, so we cannot recover them and do not process them as personal data.</p>
 
 
-## 4. Information we do collect
+## 3. Stored on your device only
 
-<div class="scroll"><table><thead><tr><th>Category</th><th>What</th><th>Source</th></tr></thead><tbody><tr><td>Technical logs</td><td>IP address, browser and device type, page requested, date and time, referring page</td><td>Automatically, by our hosting and content delivery providers, as for any website</td></tr><tr><td>Anonymous page views</td><td>The page address (without query string or <code>#</code> part), the referring page if your browser sends one, country, region and city worked out from your IP address, browser, operating system and device type, date and time. No cookies and nothing stored on your device. Nothing you type, pick or drop into a tool is included.</td><td>Automatically, by Vercel Web Analytics. Vercel counts visitors with a value made from the request that is reset every 24 hours, so a visit cannot be linked across days or across websites</td></tr><tr><td>Messages you send us</td><td>Your email address, name if given, and what you write</td><td>You, when you contact us or report a problem</td></tr><tr><td>Tool requests and votes</td><td>The request text and, if you give it, an email for updates</td><td>You</td></tr></tbody></table></div><p>We do not collect payment details, government ID numbers or precise location, and we do not ask you to create an account.</p>
-
-
-## 5. Information stored only on your device
-
-<p>Some conveniences are kept in your browser's local storage, on your device only. We cannot read them.</p><div class="scroll"><table><thead><tr><th>Item</th><th>Purpose</th><th>How to remove</th></tr></thead><tbody><tr><td>Day or night mode</td><td>Remembers your theme</td><td>Clear site data in your browser</td></tr><tr><td>Recently used tools</td><td>Shows them on the home page</td><td>Clear site data</td></tr><tr><td>Starred prompt templates</td><td>Keeps your favourites</td><td>Clear site data</td></tr><tr><td>Cached tool code and AI models</td><td>Makes tools load fast and work offline</td><td>Clear site data or browser cache</td></tr></tbody></table></div>
+<p>Your theme, recent tools, starred prompts, and cached tool code and AI models are kept in your browser, which we cannot read. Clear site data to remove them.</p>
 
 
-## 6. Why we use it and our legal basis
+## 4. Sharing and international transfers
 
-<div class="scroll"><table><thead><tr><th>Purpose</th><th>Data</th><th>Legal basis</th></tr></thead><tbody><tr><td>Delivering and securing the site, preventing abuse</td><td>Technical logs</td><td>Legitimate interests</td></tr><tr><td>Knowing which pages and tools are used, to decide what to improve</td><td>Anonymous page views</td><td>Legitimate interests</td></tr><tr><td>Answering your messages and requests</td><td>Messages</td><td>Legitimate interests, or steps you ask us to take</td></tr><tr><td>Meeting legal obligations and defending claims</td><td>Any of the above, as needed</td><td>Legal obligation; legitimate interests</td></tr></tbody></table></div><p>Under India's Digital Personal Data Protection Act, we rely on the legitimate uses the Act allows. Under the UAE Personal Data Protection Law, we rely on consent or the other lawful grounds the law provides.</p>
-
-
-## 7. Cookies and similar technologies
-
-<p>We use no cookies of our own and no advertising or cross-site tracking cookies. Strictly necessary storage (section 5) needs no consent. Our page view counting (Vercel Web Analytics) sets no cookies and stores nothing on your device, so there is no consent banner. It records anonymous page views only, with no cross-site tracking, and nothing you put into a tool is collected. Vercel explains what it records at vercel.com/docs/analytics/privacy-policy. If your browser sends a Global Privacy Control signal, we honour it by not sending page views from your browser at all.</p>
+<p>We do not sell personal data or share it for advertising. We share it only with Vercel, which hosts the site and counts page views [and [CDN provider], if any], under data processing terms; with authorities when the law requires; and with a successor if the site changes hands, under this policy. Providers may process data outside your country, including in the United States and the EU, under standard contractual clauses or equivalent safeguards where the law requires.</p>
 
 
-## 8. Who we share data with
+## 5. Cookies, Global Privacy Control and Do Not Track
 
-<p>We do not sell or rent personal data, and we do not share it for advertising. We share the limited data above only with:</p><ul><li><b>Service providers</b> that host and deliver the site ([hosting provider], [CDN provider]), and Vercel, which hosts the site and counts anonymous page views (Vercel Web Analytics). They act on our instructions under data processing terms.</li><li><b>Authorities</b>, when required by law or to protect rights, safety and security.</li><li><b>A successor</b>, if the site is transferred, merged or reorganised. This policy will continue to apply to data already collected, or you will be told.</li></ul>
-
-
-## 9. International transfers
-
-<p>Our providers may process technical data outside your country, including in the United States and the European Union. Where the law requires it, transfers are protected by standard contractual clauses or equivalent safeguards. Content you process in our tools is never transferred, because it never leaves your device.</p>
+<p>We set no cookies and page view counting stores nothing on your device, so there is no consent banner. Our code removes the query string and <code>#</code> part before a page view is sent and drops anything else. Vercel describes what it records at vercel.com/docs/analytics/privacy-policy. If your browser sends Global Privacy Control, no page views are sent. Do Not Track has no agreed standard; we do no cross-site tracking either way.</p>
 
 
-## 10. How long we keep data
+## 6. How long we keep data
 
-<div class="scroll"><table><thead><tr><th>Data</th><th>Kept for</th></tr></thead><tbody><tr><td>Technical logs</td><td>Up to [30] days, unless needed to investigate abuse</td></tr><tr><td>Anonymous page view counts</td><td>[As kept by Vercel Web Analytics for our plan]</td></tr><tr><td>Messages and requests</td><td>Until resolved, then up to [12] months</td></tr><tr><td>Data on your device</td><td>Until you clear it</td></tr></tbody></table></div>
-
-
-## 11. Security
-
-<p>The site is served only over HTTPS, uses a strict Content Security Policy that blocks outgoing connections, loads its code from our own domain and verifies the integrity of tool engines and AI models before use. No method is perfectly secure; if a breach affects personal data we hold, we will notify you and the authorities as the law requires.</p>
+<p>Technical logs: up to [30] days, longer only to investigate abuse. Page view counts: [as kept by Vercel Web Analytics for our plan]. Messages and requests: until resolved, then up to [12] months. Data on your device: until you clear it.</p>
 
 
-## 12. Your rights
+## 7. Security
 
-<p>Depending on where you live, you can ask us to:</p><ul><li>tell you what personal data we hold and give you a copy</li><li>correct or delete it</li><li>restrict or object to its use</li><li>move it to another service, where applicable</li><li>withdraw consent at any time, without affecting earlier processing</li><li>name someone to exercise your rights if you cannot (India)</li></ul><p>Email <b>[privacy contact email]</b>. We reply within 30 days, or sooner if your law requires. We may ask you to confirm your identity. You can also complain to your data protection authority, such as the UAE Data Office, the Data Protection Board of India, or the authority in your EU or UK country. California residents can exercise the rights given by the CCPA/CPRA; we do not sell or share personal information as those laws define it.</p>
-
-
-## 13. Children
-
-<p>The site is a general-audience tool and is not directed at children under 13. We do not knowingly collect personal data from children. Users under 18 should use the site with a parent or guardian's involvement. Our page view counting is the same anonymous count for everyone and builds no profile of anyone. If you think a child has sent us personal data, contact us and we will delete it.</p>
+<p>HTTPS only, code from our own address, outgoing connections blocked by a strict Content Security Policy, and tool engines and AI models checked before use. If a breach affects personal data we hold, we will tell you and the authorities as the law requires.</p>
 
 
-## 14. AI and automated results
+## 8. Your rights
 
-<p>We do not use your files, text or prompts to train any AI model, because we never receive them. Scores such as the ATS resume score or the prompt linter score are calculated on your device by fixed rules. They are not decisions about you and are not shared with anyone.</p>
-
-
-## 15. Third-party sites and services
-
-<p>Links to other sites, including buttons that open ChatGPT or Claude with a prompt you filled in, take you to services we do not control. What you send there is governed by their terms and privacy policies.</p>
+<p>Depending on where you live, you can ask for a copy of your personal data, to correct or delete it, to restrict or object to its use, to move it, or to withdraw consent (earlier processing stays lawful). In India you can name someone to act for you. Email <b>[privacy contact email]</b>; we reply within 30 days, or sooner if your law requires, and may ask you to confirm who you are. You can complain to your data protection authority, such as the UAE Data Office, the Data Protection Board of India, or your EU or UK authority. California residents have the rights the CCPA/CPRA give; we do not sell or share personal information as those laws define it.</p>
 
 
-## 16. Do Not Track
+## 9. Children, AI and automated results
 
-<p>Browsers' Do Not Track signals have no agreed standard. We honour Global Privacy Control as described in section 7. We do no cross-site tracking at all.</p>
-
-
-## 17. Changes to this policy
-
-<p>If we change how we handle personal data, we will update this page, change the effective date and version, and for significant changes show a notice on the site before they take effect. We will not apply less protective terms to data already collected without your consent.</p><div class="scroll"><table><thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead><tbody><tr><td>1.3</td><td>15 Dec 2026</td><td>Added anonymous page views with Vercel Web Analytics: no cookies, no cross-site tracking, nothing from tools collected; query strings and <code>#</code> parts cut before sending; Global Privacy Control turns it off</td></tr><tr><td>1.2</td><td>11 Dec 2026</td><td>Removed analytics: the site uses none</td></tr><tr><td>1.1</td><td>11 Dec 2026</td><td>Added file search, landing page generator, fonts in exported pages, open-source code</td></tr><tr><td>1.0</td><td>11 Dec 2026</td><td>First version</td></tr></tbody></table></div>
+<p>The site is not directed at children under 13, and we do not knowingly collect their personal data; users under 18 should use it with a parent or guardian. Page view counting builds no profile of anyone. If a child has sent us personal data, contact us and we will delete it. We never train AI on your files, text or prompts. Scores such as the ATS resume score are calculated on your device by fixed rules; they are not decisions about you and are not shared.</p>
 
 
-## 18. Contact
+## 10. Changes and contact
 
-<p>Questions or requests: <b>[privacy contact email]</b>, or write to [operator legal name], [address]. [Data protection officer or representative, if appointed.]</p>
+<p>If we change how we handle personal data, we will update this page, its version and date, and announce significant changes on the site before they take effect. We will not apply less protective terms to data already collected without your consent. Questions or requests: <b>[privacy contact email]</b>, or write to [operator legal name], [address]. [Data protection officer or representative, if appointed.]</p><div class="scroll"><table><thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead><tbody><tr><td>1.3</td><td>16 Dec 2026</td><td>Added anonymous page views with Vercel Web Analytics (no cookies, no cross-site tracking, nothing from tools collected; Global Privacy Control turns it off). Exported pages now carry their own fonts, so they no longer link to Google Fonts. Shorter, with a summary first</td></tr><tr><td>1.2</td><td>11 Dec 2026</td><td>Removed analytics: the site used none</td></tr><tr><td>1.1</td><td>11 Dec 2026</td><td>Added file search, landing page generator, fonts in exported pages, open-source code</td></tr><tr><td>1.0</td><td>11 Dec 2026</td><td>First version</td></tr></tbody></table></div>
