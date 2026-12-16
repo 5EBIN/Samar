@@ -103,6 +103,30 @@ for (const t of tools) {
   });
 }
 
+// Round 13 part B: Global Privacy Control across in-site navigation (Vercel's script also counts client-side moves),
+// with a control in the same run so the test can tell "no views" from "the counter never ran".
+test('with Global Privacy Control, moving between pages sends no page views; without it, the same moves do', async ({ browser }) => {
+  const run = async (gpc: boolean) => {
+    const ctx = await browser.newContext();
+    if (gpc) await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true }));
+    const page = await ctx.newPage();
+    const { seen } = watch(page);
+    await page.goto('/');
+    await expect.poll(() => seen.some(s => s.url.endsWith('/_vercel/insights/script.js')), { timeout: 15_000 }).toBe(true);
+    for (const href of ['/guides', '/privacy']) {
+      await page.locator(`a[href="${href}"]`).first().click();
+      await expect(page).toHaveURL(new RegExp(`${href}$`));
+      await page.waitForLoadState('networkidle');
+    }
+    await page.waitForTimeout(500);
+    const n = views(seen).length;
+    await ctx.close();
+    return n;
+  };
+  expect(await run(true)).toBe(0);
+  expect(await run(false)).toBeGreaterThanOrEqual(1);
+});
+
 test('a browser that sends Global Privacy Control sends no page views', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true }));
   const { seen } = watch(page);
