@@ -246,10 +246,15 @@ export function pageMeta(c: Content, p0: SitePage) {
   return { title: pageTitle(c, p0.kind === 'home' ? null : p0.title), description: p0.kind === 'home' ? pageDescription(c, [c.sub, ...pageTexts(c, p0)]) : pageDescription(c, pageTexts(c, p0)) };
 }
 /** One page as a file: its own title and description, canonical link and (home page) the schema.org record. */
-export function siteDoc(b: Built, pg: BuiltPage, fontFaces = ''): string {
+/** A page's extra head markup: its canonical link when the site has an address, and the business's JSON-LD on the home
+ * page. Shared by the HTML export and the React and Vue exports (part 2). */
+export function siteHead(b: Built, pg: BuiltPage): string {
   const canon = b.url ? `<link rel="canonical" href="${escAttr(b.url.replace(/\/+$/, '') + '/' + (pg.slug === 'index' ? '' : pg.slug + '.html'))}">` : '';
   const ld = pg.kind === 'home' ? `<script type="application/ld+json">${ldJson(localBusiness(b.content, b.url))}</script>` : '';
-  return exportDoc(b.content, pg.page, fontFaces, { ...pg.meta, extra: canon + ld });
+  return canon + ld;
+}
+export function siteDoc(b: Built, pg: BuiltPage, fontFaces = ''): string {
+  return exportDoc(b.content, pg.page, fontFaces, { ...pg.meta, extra: siteHead(b, pg) });
 }
 /** The site's extra files: robots.txt always, sitemap.xml with the site's address. */
 export const siteFiles = (b: Built): Record<string, string> => ({ 'robots.txt': robots(b.url), ...(b.url ? { 'sitemap.xml': sitemap(b.url, b.pages.map(p0 => `${p0.slug}.html`)) } : {}) });

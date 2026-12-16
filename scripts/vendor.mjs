@@ -148,6 +148,31 @@ const jsquashAssets = {};
   }
 }
 
+// React and Vue for the Website maker's "Ready to deploy" exports (round 12, part 2; Sebin, 12-15: pinned runtimes vendored
+// like other engines). Never loaded by the site's pages: the export reads them from /vendor and puts them in the zip.
+// React has no browser build since 19, so rolldown bundles the pinned react, react-dom and scheduler into one classic
+// script (scripts/vendor-shims/react-runtime.js); the output is the same bytes for the same versions. Vue ships one.
+const exportRuntimes = {};
+{
+  const { build } = await import('rolldown');
+  const rv = ver('react'), vv = ver('vue');
+  const put = (rel, buf) => {
+    const to = path.join(outRoot, rel);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.writeFileSync(to, buf);
+    hashes['/vendor/' + rel] = sha(buf);
+  };
+  const r = await build({ input: path.join(root, 'scripts/vendor-shims/react-runtime.js'), cwd: root, write: false, logLevel: 'warn',
+    transform: { define: { 'process.env.NODE_ENV': '"production"' } }, output: { format: 'iife', minify: true, comments: { legal: true } } });
+  put(`react/${rv}/react-runtime.min.js`, Buffer.from(r.output[0].code));
+  put(`react/${rv}/LICENSE`, fs.readFileSync(nm('react/LICENSE')));
+  put(`vue/${vv}/vue.runtime.global.prod.js`, fs.readFileSync(nm('vue/dist/vue.runtime.global.prod.js')));
+  put(`vue/${vv}/LICENSE`, fs.readFileSync(nm('vue/LICENSE')));
+  // Kept out of lib/vendor-assets.json (the page-script allow-list): these are read as data, never run by the site.
+  exportRuntimes.react = { file: `/vendor/react/${rv}/react-runtime.min.js`, licence: `/vendor/react/${rv}/LICENSE`, version: rv };
+  exportRuntimes.vue = { file: `/vendor/vue/${vv}/vue.runtime.global.prod.js`, licence: `/vendor/vue/${vv}/LICENSE`, version: vv };
+}
+
 const lockPath = path.join(root, 'vendor.lock.json');
 const sorted = Object.fromEntries(Object.entries(hashes).sort(([a], [b]) => a.localeCompare(b)));
 if (update || !fs.existsSync(lockPath)) {
@@ -160,5 +185,6 @@ if (update || !fs.existsSync(lockPath)) {
 }
 fs.writeFileSync(path.join(root, 'lib/vendor-assets.json'), JSON.stringify(assets, null, 2) + '\n');
 fs.writeFileSync(path.join(root, 'lib/jsquash-assets.json'), JSON.stringify(jsquashAssets, null, 2) + '\n');
+fs.writeFileSync(path.join(root, 'lib/export-runtimes.json'), JSON.stringify(exportRuntimes, null, 2) + '\n');
 fs.writeFileSync(path.join(root, 'lib/ort-assets.json'), JSON.stringify(ortAssets, null, 2) + '\n');
 console.log(`vendor: ${Object.keys(sorted).length} files verified for ${Object.keys(ENGINES).length} engines, ${Object.keys(gateHashes).length} gate-only`);

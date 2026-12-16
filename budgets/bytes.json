@@ -699,5 +699,17 @@
    "fonts": 321966,
    "images": 0
   }
+ },
+ "onUse": {
+  "/design/website-maker": {
+   "react-source": {
+    "js": 721751,
+    "note": "JS fetched when React Source project is first asked for: our emitter (38 KB) + Prettier standalone, babel and estree parsers. Measured 656,137 B on 2026-12-16 (three runs equal); budget = measured + 10%."
+   },
+   "all-four": {
+    "js": 1269725,
+    "note": "JS fetched after all four React/Vue downloads: the above + Prettier HTML plugin (Vue only, 162 KB) + React runtime (220 KB) and Vue runtime (115 KB), which are read into the zip and not run. Measured 1,154,295 B on 2026-12-16; budget = measured + 10%."
+   }
+  }
  }
 }

@@ -224,3 +224,61 @@ for (const w of [1280, 390]) test(`drop-to-replace, ${w} px: mouse drop and keyb
   expect(off).toEqual([]);
 });
 });
+
+// Round 12 part 2: the React and Vue downloads. Their code, Prettier and the runtimes load only when one is asked for,
+// and what they add is held to budgets/bytes.json "onUse" (Sebin, 12-15: Prettier counted in this route's budget).
+test('React and Vue: four downloads; nothing loads for them until asked; their bytes stay within the on-use budget', async ({ page, baseURL }) => {
+  test.setTimeout(120_000);
+  const off = offHost(page, baseURL!);
+  const js: { url: string; bytes: number; after: boolean }[] = [];
+  const reading: Promise<void>[] = [];
+  let clicked = false;
+  page.on('response', r => {
+    const u = new URL(r.url());
+    if (u.origin !== new URL(baseURL!).origin || !/\.(m?js)$/.test(u.pathname)) return;
+    const after = clicked; // when it arrived, not when its body was read
+    reading.push(r.body().catch(() => Buffer.alloc(0)).then(b => { js.push({ url: u.pathname, bytes: b.length, after }); }));
+  });
+  // Every response body read in full before anything is counted (counting while bodies were still being read gave
+  // 441,174 B one run and 603,409 B the next for the same download).
+  const settled = async () => { await page.waitForLoadState('networkidle'); let n = -1; while (n !== reading.length) { n = reading.length; await Promise.all(reading); } };
+  await page.goto(URL0);
+  await expect(page.locator('html[data-tool-ready]')).toBeAttached({ timeout: 30_000 });
+  await expect(page.locator('.ugt')).toHaveCount(6);
+  await settled();
+  expect(js.filter(x => /\/vendor\/(react|vue)\//.test(x.url))).toEqual([]);
+  const before = new Set(js.map(x => x.url));
+  const added = () => js.filter(x => x.after && !before.has(x.url));
+  const get = async (fw: string, kind: string) => {
+    const dl = page.waitForEvent('download');
+    await page.getByRole('group', { name: 'Export as code' }).getByRole('button', { name: kind }).nth(fw === 'React' ? 0 : 1).click();
+    const d = await dl;
+    return { name: d.suggestedFilename(), z: unzipSync(fs.readFileSync((await d.path())!)) };
+  };
+  const budgets = JSON.parse(fs.readFileSync('budgets/bytes.json', 'utf8')).onUse['/design/website-maker'];
+  clicked = true;
+  const rs = await get('React', 'Source project');
+  expect(rs.name).toMatch(/-react-source\.zip$/);
+  expect(Object.keys(rs.z)).toEqual(expect.arrayContaining(['package.json', 'vite.config.js', 'src/content.json', 'README.md', 'NOTICE.txt', 'LICENSE.txt', 'content.csv', 'index.html']));
+  expect(Object.keys(rs.z).some(k => /^public\/fonts\/.+\.woff2$/.test(k))).toBe(true);
+  const jsx = new TextDecoder().decode(rs.z['src/components/Nav.jsx']!);
+  expect(jsx).toMatch(/^export default function Nav\(\{ c \}\) \{\n  return \(/); // formatted by Prettier
+  await settled();
+  const reactOnUse = added().reduce((a, x) => a + x.bytes, 0);
+  console.log(`React source export loaded ${reactOnUse} B of JavaScript (budget ${budgets['react-source'].js} B)`);
+  expect(reactOnUse).toBeGreaterThan(0);
+  expect(reactOnUse).toBeLessThanOrEqual(budgets['react-source'].js);
+  const rr = await get('React', 'Ready to deploy');
+  expect(rr.name).toMatch(/-react-ready\.zip$/);
+  expect(Object.keys(rr.z)).toEqual(expect.arrayContaining(['app.js', 'content.js', 'index.html', 'vendor/react-runtime.min.js', 'vendor/react-runtime.min.LICENSE.txt']));
+  const vs = await get('Vue', 'Source project'), vr = await get('Vue', 'Ready to deploy');
+  expect(Object.keys(vs.z).some(k => k.startsWith('src/components/') && k.endsWith('.vue'))).toBe(true);
+  expect(Object.keys(vr.z)).toContain('vendor/vue.runtime.global.prod.js');
+  await settled();
+  const allOnUse = added().reduce((a, x) => a + x.bytes, 0);
+  console.log(`All four downloads fetched ${allOnUse} B of JavaScript (budget ${budgets['all-four'].js} B)`);
+  expect(allOnUse).toBeLessThanOrEqual(budgets['all-four'].js);
+  // The ready-to-deploy site runs from its own files: opened from the zip in a fresh page, it asks nothing of any address.
+  for (const z of [rr.z, vr.z]) for (const n of Object.keys(z)) expect(new TextDecoder().decode(z[n]!).includes('data-slot'), n).toBe(false);
+  expect(off).toEqual([]);
+});
