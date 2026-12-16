@@ -6,10 +6,27 @@ import { alignedRows, ruledRows, type Table, type Word } from '@/engines/ocrprep
 
 export { toLines, type OcrLine } from '@/engines/tesseract';
 import type { OcrLine } from '@/engines/tesseract';
+import { xyCutOrder, type Box } from '@/engines/ocrprep/xycut';
+
+/** How blocks are put in order: Tesseract's own order, or recursive XY-cut over Tesseract's block boxes (round 13). */
+export type BlockOrder = 'tesseract' | 'xycut';
+
+/** Each of Tesseract's blocks' rank in reading order by XY-cut over the blocks' boxes (the union of their words). */
+export function blockRanks(lines: OcrLine[], letter: number): Map<number, number> {
+  const boxes = new Map<number, Box>();
+  for (const l of lines) for (const w of l.words) {
+    const b = boxes.get(l.block);
+    boxes.set(l.block, b ? { x0: Math.min(b.x0, w.x0), y0: Math.min(b.y0, w.y0), x1: Math.max(b.x1, w.x1), y1: Math.max(b.y1, w.y1) } : { x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 });
+  }
+  const ids = [...boxes.keys()], rtl = lines.some(l => l.words.some(w => /[\u0590-\u08ff]/.test(w.text)));
+  // Gaps narrower than half a letter are noise between neighbouring blocks, not a cut.
+  const order = xyCutOrder(ids.map(i => boxes.get(i)!), { rtl, minGapX: Math.max(2, letter / 2), minGapY: Math.max(2, letter / 2) });
+  return new Map(order.map((k, r) => [ids[k]!, r]));
+}
 
 /** The page text: paragraphs on their own lines, blocks apart by a blank line, tables as tab-separated rows.
  * `letter` is the letter height in the image Tesseract read, to judge how wide a gap between cells is. */
-export function pageText(lines: OcrLine[], table: Table | null, letter: number): { text: string; table: boolean } {
+export function pageText(lines: OcrLine[], table: Table | null, letter: number, order: BlockOrder = 'tesseract'): { text: string; table: boolean } {
   const parts: { line: number; text: string; block: number; para: number }[] = [];
   let found = false;
   const inBox = (w: Word, t: Table) => { const [x, y, bw, bh] = t.box, cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2; return cx >= x && cx <= x + bw && cy >= y && cy <= y + bh; };
@@ -43,7 +60,10 @@ export function pageText(lines: OcrLine[], table: Table | null, letter: number):
     // Words in Tesseract's own order, which is reading order (right to left in Arabic).
     parts.push({ line: i, text: l.words.map(w => w.text).join(' '), block: l.block, para: l.para });
   }
-  parts.sort((a, b) => a.line - b.line);
+  // Each part keeps its place among its own block's lines; blocks go in the chosen order.
+  const rank = order === 'xycut' ? blockRanks(lines, letter) : null;
+  const key = (p: (typeof parts)[number]) => rank ? (rank.get(lines[Math.floor(p.line)]!.block) ?? 0) : 0;
+  parts.sort((a, b) => key(a) - key(b) || a.line - b.line);
   let text = '', prev: (typeof parts)[number] | null = null;
   for (const p of parts) {
     if (prev) text += p.block !== prev.block ? '\n\n' : '\n';

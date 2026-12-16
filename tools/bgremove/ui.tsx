@@ -134,7 +134,7 @@ export default function BackgroundRemover({ name }: { name: string }) {
       <div className="work">
         <ImageInput onImage={setImg} />
         <div className="card stack">
-          <p className="note m0">Works best on products and people on a simple background. Busy scenes (trees, landscapes) may need touch-ups.</p>
+          <p className="note m0">Works best on products and people on a simple background. Busy scenes (trees, landscapes) may need touch-ups. For several people, or people small in the background, Product or object gives better results.</p>
           <Seg label="Subject" value={subject} options={SUBJECTS} onChange={v => { setSubject(v as Options['subject']); setSaved(null); }} />
           <Seg label="Save as" value={output} options={OUTPUTS} onChange={v => { setOutput(v as Options['output']); setSaved(null); }} />
           <div className="row">

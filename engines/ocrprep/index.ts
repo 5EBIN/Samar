@@ -3,11 +3,14 @@
 // See engines/ocrprep/prep.ts for each step and docs/DECISIONS.md (2026-12-14, group 10 part 2) for the measurements.
 import { checkAbort, EngineError, type Engine } from '../types';
 import { prepare, toGray, toPgm, type PrepInfo } from './prep';
+import { blockRects, type Rect } from './segment';
 
-/** rgba: the page as RGBA pixels (from the canvas engine's 'pixels' op). photo: blur pixel noise first. */
-export type OcrprepInput = { op: 'prepare'; rgba: Uint8Array; w: number; h: number; photo: boolean };
-/** pgm: the cleaned page as a binary PGM, which Tesseract reads directly. */
-export type OcrprepOutput = { pgm: Uint8Array; info: PrepInfo };
+/** rgba: the page as RGBA pixels (from the canvas engine's 'pixels' op). photo: blur pixel noise first. segment: also
+ *  split the cleaned page into text blocks (engines/ocrprep/segment.ts). */
+export type OcrprepInput = { op: 'prepare'; rgba: Uint8Array; w: number; h: number; photo: boolean; segment?: boolean };
+/** pgm: the cleaned page as a binary PGM, which Tesseract reads directly. blocks: the text blocks on it in reading
+ *  order, each with a margin of half a letter, as Tesseract's rectangle (asked for with segment). */
+export type OcrprepOutput = { pgm: Uint8Array; info: PrepInfo; blocks?: Rect[] };
 
 const MAX_SIDE = 4096;
 /** Largest page after upscaling small text: about 16 megapixels, so the clean-up stays near 200 MB on a phone. */
@@ -26,6 +29,8 @@ export const ocrprep: Engine<OcrprepInput, OcrprepOutput> = {
     checkAbort(signal);
     const r = prepare(toGray(rgba, w, h), { denoise: !!input.photo, maxArea: MAX_AREA, binarise: false });
     checkAbort(signal);
-    return { pgm: toPgm(r.image), info: r.info };
+    const blocks = input.segment ? blockRects(r.image, r.info) : undefined;
+    checkAbort(signal);
+    return { pgm: toPgm(r.image), info: r.info, ...(blocks ? { blocks } : {}) };
   },
 };

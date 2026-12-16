@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import lock from '@/models.lock.json';
 import { checkedData, closeTesseract, configureTesseract, langKey, tesseract, type Lang } from '@/engines/tesseract';
 import { INTEGRITY_FAILED, LOAD_FAILED } from '@/engines/types';
-import { DEFAULTS, ocr, Options, RETRY_BELOW, TABLE_NOTE } from '@/tools/ocr/tool';
+import { DEFAULTS, ocr, Options, RETRY_BELOW, TABLE_NOTE, TOO_SMALL } from '@/tools/ocr/tool';
 import { NO_CDN, patchedNodeWorker, patchTesseract } from '../../../scripts/tesseract-patch.mjs';
 import { fakeCtx, inFile } from '../../helpers-tools';
 
@@ -130,6 +130,17 @@ describe('OCR with Tesseract (real engine, Node)', () => {
     const off = r.files[0] ? await text(r) : ''; // no file: nothing was read at all
     expect(found(on)).toBe(4);
     expect(found(on)).toBeGreaterThanOrEqual(found(off));
+  });
+
+  it('says when an image is too small to read well (round 13 part C)', async () => {
+    // english.png shrunk 8 times (every 8th pixel): letters about 3 px tall, under 12 px even enlarged three times.
+    const { w, h, px } = readGrey(fixture('english.png')), k = 8, W = Math.floor(w / k), H = Math.floor(h / k), out = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) out[y * W + x] = px[y * k * w + x * k]!;
+    const r = await ocr.pipeline(fakeCtx({ 'canvas:encode': encode, 'canvas:pixels': pixels }), [inFile('tiny.png', writeGrey(W, H, out), 'image/png')], { ...DEFAULTS, langs: ['eng'] });
+    expect(r.kind).toBe('warn');
+    expect(r.message).toContain(TOO_SMALL);
+    expect(r.stats).toMatchObject({ small: 1 });
+    // Pages read well elsewhere in this file carry no such message (english.png: 'Read N words.' exactly).
   });
 
   it('reads Arabic, right to left', async () => {

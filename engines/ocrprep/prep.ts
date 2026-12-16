@@ -403,7 +403,13 @@ export const binToGray = (b: Bin): Gray => ({ w: b.w, h: b.h, d: b.d.map(v => (v
 /** What the clean-up did, for the page and the tests. */
 /** scale: upscale factor; angle: the skew found; turned: the angle the page was turned back by (0 when not); size: the
  * page after upscaling; turnedSize: after turning; crop: the part kept, in the turned page, with the white border added (so it can reach past the page's edges). */
-export type PrepInfo = { scale: number; angle: number; turned: number; size: [number, number]; turnedSize: [number, number]; crop: [number, number, number, number]; letter: number; table: Table | null; rulesRemoved: boolean };
+export type PrepInfo = { scale: number; angle: number; turned: number; size: [number, number]; turnedSize: [number, number]; crop: [number, number, number, number]; letter: number; table: Table | null; rulesRemoved: boolean;
+  /** Median height of the pieces of ink on the page as given (only pieces in rows, as letters are;
+   *  absent with fewer than ten, or when most pieces are specks):
+   *  text of 4 px or less is at most 12 px even enlarged three times, and reads badly (round 13 part C, "too small"). */
+  inkHeight?: number;
+  /** The ruling lines taken out of the image (when rulesRemoved), in the output image, for the segmentation. */
+  ruled?: { dir: 'h' | 'v'; x0: number; y0: number; x1: number; y1: number }[] };
 /** Where a point of the cleaned page was on the page as given (for showing the source of an OCR answer). */
 export function sourcePoint(i: PrepInfo, px: number, py: number): [number, number] {
   let x = px + i.crop[0], y = py + i.crop[1];
@@ -428,7 +434,21 @@ export function prepare(g0: Gray, o: PrepOptions = {}): { image: Gray; info: Pre
   const target = o.letter ?? 30, maxArea = o.maxArea ?? 24_000_000;
   let g = normalise(g0);
   // Letter height from a first Sauvola pass (a global threshold is fooled by dark backgrounds in photos).
-  const L0 = letterHeight(components(sauvola(g, Math.max(15, Math.round(Math.min(g.w, g.h) / 40) | 1))), g.h);
+  const first = components(sauvola(g, Math.max(15, Math.round(Math.min(g.w, g.h) / 40) | 1)));
+  const L0 = letterHeight(first, g.h);
+  // Pieces that sit in a row with another of about their height close beside them: letters do, specks of noise mostly
+  // don't (round 13 part C, the "too small" check).
+  const cand = first.filter(b => b.n >= 3 && b.y1 - b.y0 + 1 >= 3 && b.y1 - b.y0 + 1 <= g.h / 2).sort((a, b) => a.x0 - b.x0);
+  const inRow = cand.filter((b, i) => {
+    const bh = b.y1 - b.y0 + 1, cy = (b.y0 + b.y1) / 2;
+    for (let j = i + 1; j < cand.length && cand[j]!.x0 <= b.x1 + 2 * bh; j++) {
+      const o = cand[j]!, oh = o.y1 - o.y0 + 1;
+      if (Math.abs((o.y0 + o.y1) / 2 - cy) <= bh / 2 && oh >= bh / 1.5 && oh <= bh * 1.5) return true;
+    }
+    return false;
+  });
+  const pieceH = inRow.map(b => b.y1 - b.y0 + 1).sort((a, b) => a - b);
+  const inkHeight = pieceH.length >= 10 && pieceH.length >= 0.3 * cand.length ? pieceH[pieceH.length >> 1]! : 0;
   // Skew at the original size: cheaper, and the threshold window there matches the first letter-height estimate.
   const angle = L0 ? skewAngle(sauvola(g, Math.max(15, Math.round(L0 * 2) | 1))) : 0;
   let scale = L0 ? Math.min(3, Math.max(1, target / L0)) : 1;
@@ -492,7 +512,11 @@ export function prepare(g0: Gray, o: PrepOptions = {}): { image: Gray; info: Pre
   const image = padWhite(o.binarise === false ? (o.flatten === false ? cropGray(grey, crop) : normalise(flatten(cropGray(grey, crop), Math.max(8, 2 * L)))) : binToGray(cropBin(clean, crop)), pad);
   const at: [number, number, number, number] = [crop[0] - pad, crop[1] - pad, crop[2] + 2 * pad, crop[3] + 2 * pad];
   if (table) { table.box = [table.box[0] - at[0], table.box[1] - at[1], table.box[2], table.box[3]]; table.cols = table.cols.map(x => x - at[0]); table.rows = table.rows.map(y => y - at[1]); }
-  return { image, info: { scale, angle, turned, size, turnedSize: [g.w, g.h], crop: at, letter: L, table, rulesRemoved } };
+  const ruled = rulesRemoved ? [
+    ...hk.map(q => ({ dir: 'h' as const, x0: q.from - at[0], x1: q.to + 1 - at[0], y0: (q.top ?? q.at) - at[1], y1: q.at + 1 - at[1] })),
+    ...vk.map(q => ({ dir: 'v' as const, x0: (q.top ?? q.at) - at[0], x1: q.at + 1 - at[0], y0: q.from - at[1], y1: q.to + 1 - at[1] })),
+  ] : undefined;
+  return { image, info: { scale, angle, turned, size, turnedSize: [g.w, g.h], crop: at, letter: L, table, rulesRemoved, ...(inkHeight ? { inkHeight } : {}), ...(ruled ? { ruled } : {}) } };
 }
 /** Even lighting: each pixel divided by the paper's brightness around it, so a photo's shadow or a dark corner turns
  * white and only the ink stays dark. The paper's brightness is the brightest pixel in each block of `s` × `s` (a block
