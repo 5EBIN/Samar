@@ -6,7 +6,9 @@ import { verhoeff } from '../pii/tool';
 const LOOK: Record<string, string> = { A: '4', O: '0', o: '0', D: '0', Q: '0', I: '1', l: '1', '|': '1', i: '1', S: '5', s: '5', B: '8', Z: '2', z: '2', G: '6', b: '6', T: '7', g: '9', q: '9' };
 const SWAP: [string, string][] = [['3', '8'], ['5', '6'], ['0', '8'], ['1', '7'], ['2', '7'], ['6', '8'], ['3', '9'], ['0', '6'], ['4', '9'], ['5', '9'], ['0', '9']];
 const CH = '[0-9AOoDQIli|SsBZzGbTgq]';
-const GROUPS = new RegExp(`(?<![\\w])(${CH}{4})[ -](${CH}{4})[ -](${CH}{4})(?![\\w])`, 'gu');
+// Exactly three groups: a fourth group before or after (a 16-digit card number) is not an ID number.
+const GROUPS = new RegExp(
+  `(?<![\\w]|(?<![\\w])${CH}{4}[ -])(${CH}{4})[ -](${CH}{4})[ -](${CH}{4})(?![\\w]|[ -]${CH}{4}(?![\\w]))`, 'gu');
 
 /** Possible readings of 12 digits: one swap of a commonly confused digit pair. */
 function oneSwaps(d: string): string[] {
