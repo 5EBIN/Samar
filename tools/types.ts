@@ -7,7 +7,9 @@ export type Ctx = {
 };
 export type InFile = { name: string; type: string; size: number; bytes: ArrayBuffer };
 export type OutFile = { name: string; type: string; bytes: Uint8Array };
-export type ToolResult = { files: OutFile[]; message: string; kind?: 'ok' | 'warn'; stats?: Record<string, number> };
+export type ToolResult = { files: OutFile[]; message: string; kind?: 'ok' | 'warn'; stats?: Record<string, number>;
+  /** Character ranges of the first file's text to show as unsure (OCR: words read with low confidence). Display only. */
+  marks?: { start: number; end: number; conf: number }[] };
 
 export const ToolMeta = z.object({
   id: z.string().regex(/^[a-z0-9]+$/),

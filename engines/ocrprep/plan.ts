@@ -180,7 +180,38 @@ function headline(word: Box, labels: Set<number>, lab: Int32Array, w: number, L:
 
 /** The page plan (see the head of this file). `g`: the cleaned grey page; `L`: its letter height; `extra`: ruling lines
  *  the clean-up already took out; `photo` is kept for callers and no longer changes the threshold. */
-export function planPage(g: Gray, L0: number, extra: Rule[] = [], photo = false): Plan {
+/** A picture region is labelled [photo] only when it is at least this share of its card (the face on an ID card; Sebin 12-16). */
+export const PHOTO_SHARE = 0.08;
+/** A square, dense black-and-white block at least this many pixels a side (in the image as given) is a code: [QR]. */
+export const QR_SIDE = 40;
+
+/** What a non-text region is (Sebin 12-16, item b): 'qr' for a square, dense black-and-white block at least QR_SIDE a side
+ *  in the image as given (scale: plan pixels per given pixel), even on a tiny image; 'photo' for a picture at least
+ *  PHOTO_SHARE of its card with a wide spread of greys; null (no label) for anything else, such as a logo, an emblem or a
+ *  coloured band. Regions here already hold no lines of text. */
+export function regionKind(g: Gray, b: Box, card: Box, scale = 1): 'qr' | 'photo' | null {
+  const bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+  if (bw < 2 || bh < 2) return null;
+  const at = (x: number, y: number) => g.d[y * g.w + x]!;
+  // Code: square, dark between 30% and 70%, and many dark/light changes across rows and down columns (modules).
+  if (Math.min(bw, bh) >= QR_SIDE * scale && Math.max(bw, bh) <= 1.25 * Math.min(bw, bh)) {
+    let dark = 0, n = 0, tr = 0, tc = 0;
+    for (let y = b.y0; y < b.y1; y++) for (let x = b.x0; x < b.x1; x++) { n++; if (at(x, y) < 128) dark++; }
+    for (let y = b.y0; y < b.y1; y++) for (let x = b.x0 + 1; x < b.x1; x++) if ((at(x, y) < 128) !== (at(x - 1, y) < 128)) tr++;
+    for (let x = b.x0; x < b.x1; x++) for (let y = b.y0 + 1; y < b.y1; y++) if ((at(x, y) < 128) !== (at(x, y - 1) < 128)) tc++;
+    const share = dark / n, perRow = tr / bh, perCol = tc / bw;
+    if (share >= 0.3 && share <= 0.7 && perRow >= 8 && perCol >= 8) return 'qr';
+  }
+  // Photo: big enough on its card, a fifth or more mid grey, and a wide spread of greys (a flat band or logo has little).
+  const cardArea = Math.max(1, (card.x1 - card.x0) * (card.y1 - card.y0));
+  if ((bw * bh) / cardArea < PHOTO_SHARE) return null;
+  let mid = 0, n = 0, sum = 0, sq = 0;
+  for (let y = b.y0; y < b.y1; y += 2) for (let x = b.x0; x < b.x1; x += 2) { const v = at(x, y); n++; sum += v; sq += v * v; if (v > 60 && v < 195) mid++; }
+  const sd = Math.sqrt(Math.max(0, sq / n - (sum / n) ** 2));
+  return mid / n >= 0.2 && sd >= 25 ? 'photo' : null;
+}
+
+export function planPage(g: Gray, L0: number, extra: Rule[] = [], photo = false, scale = 1): Plan {
   const L = Math.max(6, L0), { w, h } = g;
   // 1. One threshold for the page.
   // No blur here: prepare() already denoised, and a second blur fattens small strokes (Devanagari became blobs).
@@ -292,12 +323,15 @@ export function planPage(g: Gray, L0: number, extra: Rule[] = [], photo = false)
   const labOf = new Map(tb.map((b, k) => [b, text[k]! + 1]));
   const cs = cards(units, rules, L, lineGap), blocks: PlanBlock[] = [], cardBoxes: Box[] = [];
   cs.forEach((card, ci) => {
-    cardBoxes.push(bound(card.map(i => units[i]!.b)));
+    const cb = bound(card.map(i => units[i]!.b));
+    cardBoxes.push(cb);
+    // Sebin 12-16 (item b): each non-text region is a code, a photo or nothing; nothing gets no block and no label.
+    const kindOf = new Map(card.filter(i => units[i]!.kind !== 'text').map(i => [i, regionKind(g, units[i]!.b, cb, scale)] as const));
     for (const leaf of cutCard(units, card, { L, charW, lineGap, rules })) {
-      const t = leaf.filter(i => units[i]!.kind === 'text'), nt = leaf.filter(i => units[i]!.kind !== 'text');
+      const t = leaf.filter(i => units[i]!.kind === 'text'), nt = leaf.filter(i => units[i]!.kind !== 'text' && kindOf.get(i));
       const tbx = t.length ? bound(t.map(i => units[i]!.b)) : null;
       const before = nt.filter(i => !tbx || units[i]!.b.y0 < tbx.y0), after = nt.filter(i => !before.includes(i));
-      const region = (i: number): PlanBlock => ({ kind: units[i]!.kind, box: units[i]!.b, card: ci, lines: [], script: null });
+      const region = (i: number): PlanBlock => ({ kind: kindOf.get(i)!, box: units[i]!.b, card: ci, lines: [], script: null });
       blocks.push(...before.map(region));
       if (t.length) blocks.push(textBlock(t.map(i => units[i]!.b), ci));
       blocks.push(...after.map(region));

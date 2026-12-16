@@ -4,9 +4,10 @@
 // no third-party text, no photos of people (a card's "photo" is drawn shapes, its "QR code" random squares). ID numbers
 // are made up but pass the Verhoeff check, as the redactor and the clean-up test them.
 //
-// 29 images: single column (4), two columns (4), label:value forms (4: two ruled, two not; two in Hindi and English),
+// 31 images: single column (4), two columns (4), label:value forms (4: two ruled, two not; two in Hindi and English),
 // receipts (4), low-resolution phone photos (4), and a four-face ID sheet (front and back of two cards, Hindi and English,
-// QR, photo, about 1:2 like the failing picture) in 3 designs at 320, 800 and 1600 px wide (9).
+// QR, photo, about 1:2 like the failing picture) in 3 designs at 320, 800 and 1600 px wide (9). Added 12-16 after the
+// first runs: one card face at 225 px (card-1) and a masked card at 552 px (masked-1), rendered the same way.
 // Ground truth per image: blocks in reading order, each { text, kind: text|qr|photo, script: eng|hin|mixed }.
 //   PLAYWRIGHT_BROWSERS_PATH=/tmp/pwb node scripts/ocr-eval/v2-render.mjs [outDir]   (default /tmp/ocr-v2)
 import fs from 'node:fs';
@@ -144,6 +145,31 @@ function idsheet(n) {
   return { html: `<div class="sheet">${faces.map(f => face(f.html)).join('')}</div>`, blocks: faces.flatMap(f => f.gt), kind: 'idsheet', width: 640 };
 }
 
+/** One card face with a photo (about 11% of the card, as on a real ID card), a QR code, an emblem and a coloured band (Sebin
+ *  12-16, item e), at 225 px wide: the
+ *  emblem and the band must get no label, the photo [photo] and the code [QR]. */
+function card() {
+  const [name, hname] = NAMES[1], dob = `${String(int(1, 28)).padStart(2, '0')}/${String(int(1, 12)).padStart(2, '0')}/${int(1960, 2004)}`, no = idNumber();
+  const emblem = `<svg class="em" width="28" height="28" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="none" stroke="#335" stroke-width="2"/><path d="M17 4 L20 14 L30 14 L22 20 L25 30 L17 24 L9 30 L12 20 L4 14 L14 14 Z" fill="none" stroke="#335" stroke-width="1.5"/></svg>`;
+  return {
+    html: `<div class="cardx"><div class="band"></div><div class="top">${emblem}<div class="hd">Sample Identity Authority</div></div><div class="row">${art(86, 104)}<div class="tx"><p>Name: ${name}</p><p>DOB: ${dob}</p><p>Female</p></div>${qr(70)}</div><div class="no">${no}</div></div>`,
+    blocks: [T('Sample Identity Authority'), PHOTO, T(`Name: ${name}`), T(`DOB: ${dob}`), T('Female'), QR, T(no)], kind: 'card', width: 360,
+  };
+}
+
+/** A masked e-card print (Sebin 12-16, second round, from his tests): text on an orange and a green band, a photo, a
+ *  normal-size QR code beside left-aligned name, DOB and gender lines, an emblem, the masked number, and a line printed
+ *  close to the card's edge ("MASKED SAMPLE"). 552 px wide. All text is made up. */
+function masked() {
+  const [name, hname] = NAMES[2], dob = `${String(int(1, 28)).padStart(2, '0')}/${String(int(1, 12)).padStart(2, '0')}/${int(1960, 2004)}`;
+  const last = String(int(1000, 9999)), code = qr(104), photo = art(78, 96);
+  const emblem = `<svg class="em" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="15" fill="none" stroke="#7a4a12" stroke-width="2"/><path d="M17 4 L20 14 L30 14 L22 20 L25 30 L17 24 L9 30 L12 20 L4 14 L14 14 Z" fill="none" stroke="#7a4a12" stroke-width="1.5"/><circle cx="17" cy="17" r="4" fill="#7a4a12"/></svg>`;
+  return {
+    html: `<div class="mk"><div class="top">${emblem}<div class="bands"><div class="b1">भारत सरकार</div><div class="b2">GOVERNMENT OF INDIA</div></div></div><div class="row">${photo}<div class="tx"><p>${hname}</p><p>${name}</p><p>जन्म तिथि/DOB: ${dob}</p><p>महिला/ FEMALE</p></div>${code}</div><div class="no">XXXX XXXX ${last}</div><div class="ms">MASKED SAMPLE</div></div>`,
+    blocks: [T('भारत सरकार'), T('GOVERNMENT OF INDIA'), PHOTO, T(hname), T(name), T(`जन्म तिथि/DOB: ${dob}`), T('महिला/ FEMALE'), QR, T(`XXXX XXXX ${last}`), T('MASKED SAMPLE')], kind: 'masked', width: 400,
+  };
+}
+
 const CSS = `body{margin:0;background:#fff}
 #page{box-sizing:border-box;padding:48px 56px;font-family:"DejaVu Sans","FreeSans",sans-serif;font-size:15px;line-height:1.45;color:#111;background:#fff}
 h1{font-size:22px;margin:0 0 16px} h2{font-size:18px;margin:16px 0 10px} p{margin:0 0 10px}
@@ -156,7 +182,17 @@ table.form{border-collapse:collapse;width:100%;margin-bottom:16px} table.form td
 .sheet{width:640px} .face{box-sizing:border-box;height:320px;margin:0;border:2px solid #333;border-radius:10px;padding:16px 20px;font-size:14px;line-height:1.4;position:relative}
 .face .hd{font-weight:bold;font-size:15px;margin-bottom:10px} .face .hd.big{font-size:20px;letter-spacing:1px}
 .face .row{display:flex;gap:18px;align-items:flex-start;justify-content:space-between} .face .row .tx{flex:1}
-.face .tx p{margin:0 0 6px} .face .no{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:20px;font-weight:bold;letter-spacing:2px}`;
+.face .tx p{margin:0 0 6px} .face .no{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:20px;font-weight:bold;letter-spacing:2px}
+#page.card{padding:0} .cardx{box-sizing:border-box;width:360px;height:226px;border:2px solid #333;border-radius:10px;padding:0 14px 12px;font-size:13px;line-height:1.35;position:relative;overflow:hidden}
+.cardx .band{height:10px;margin:0 -14px 8px;background:linear-gradient(90deg,#e8892b,#ffffff 50%,#2e8b57)} .cardx .top{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.cardx .hd{font-weight:bold;font-size:14px} .cardx .row{display:flex;gap:12px;align-items:flex-start} .cardx .row .tx{flex:1} .cardx .tx p{margin:0 0 5px}
+.cardx .no{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:17px;font-weight:bold;letter-spacing:2px}
+#page.masked{padding:0} .mk{box-sizing:border-box;width:400px;height:252px;padding:8px 12px;font-size:13px;line-height:1.35;position:relative;background:#fff}
+.mk .top{display:flex;gap:8px;align-items:center;margin-bottom:10px} .mk .bands{flex:1}
+.mk .b1{background:#f4a340;color:#fff;font-weight:bold;font-size:14px;padding:2px 8px} .mk .b2{background:#3f9c49;color:#fff;font-weight:bold;font-size:13px;letter-spacing:1px;padding:2px 8px}
+.mk .row{display:flex;gap:6px;align-items:flex-start} .mk .row .tx{flex:1} .mk .tx p{margin:0 0 5px}
+.mk .no{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:18px;font-weight:bold;letter-spacing:2px}
+.mk .ms{position:absolute;bottom:-1px;right:0;line-height:1;font-size:11px;font-weight:bold;letter-spacing:1px;color:#333}`;
 
 async function degrade({ png, seed, photo, scale }) {
   let a = seed >>> 0;
@@ -183,22 +219,27 @@ for (let i = 0; i < 4; i++) pages.push({ id: `form-${i + 1}`, ...form(i, i % 2 =
 for (let i = 0; i < 4; i++) pages.push({ id: `receipt-${i + 1}`, ...receipt() });
 for (let i = 0; i < 4; i++) pages.push({ id: `photo-${i + 1}`, ...(i < 2 ? single() : i === 2 ? twocol() : receipt()), photo: true, kind: 'photo' });
 for (let i = 0; i < 3; i++) pages.push({ id: `idsheet-${i + 1}`, ...idsheet(i) });
+// Added 12-16 (Sebin item e) after the pages above, so their random draws and images stay as they were.
+pages.push({ id: 'card-1', ...card() });
+// Added 12-16, second round (Sebin's masked card), after card-1 for the same reason.
+pages.push({ id: 'masked-1', ...masked() });
 
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const manifest = [];
 for (const [i, p] of pages.entries()) {
-  const width = p.width ?? 794, sheet = p.kind === 'idsheet';
+  const width = p.width ?? 794, sheet = p.kind === 'idsheet', cardx = p.kind === 'card', mk = p.kind === 'masked';
   const ctx = await browser.newContext({ viewport: { width: width + 40, height: 1400 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
-  await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${CSS}</style></head><body><div id="page" class="${sheet ? 'sheet' : ''}" style="width:${width}px">${p.html}</div></body></html>`, { waitUntil: 'load' });
+  await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${CSS}</style></head><body><div id="page" class="${sheet ? 'sheet' : cardx ? 'card' : mk ? 'masked' : ''}" style="width:${width}px">${p.html}</div></body></html>`, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   const png = `data:image/png;base64,${(await page.locator('#page').screenshot({ type: 'png' })).toString('base64')}`;
   const langs = p.blocks.some(b => b.script !== 'eng') ? ['eng', 'hin'] : ['eng'];
-  const sizes = sheet ? [320, 800, 1600].map(w => ({ suffix: `-${w}`, scale: w / (width * 2), w })) : [{ suffix: '', scale: p.photo ? 0.5 : 1 }];
+  const sizes = sheet ? [320, 800, 1600].map(w => ({ suffix: `-${w}`, scale: w / (width * 2), w })) : cardx ? [{ suffix: '-225', scale: 225 / (width * 2), w: 225 }] : mk ? [{ suffix: '-552', scale: 552 / (width * 2), w: 552 }] : [{ suffix: '', scale: p.photo ? 0.5 : 1 }];
   for (const sz of sizes) {
     const url = await page.evaluate(degrade, { png, seed: 7000 + i * 31, photo: !!p.photo, scale: sz.scale });
     const id = `${p.id}${sz.suffix}`, file = `${id}.jpg`;
-    fs.writeFileSync(path.join(OUT, file), Buffer.from(url.split(',')[1], 'base64'));
+    // Images already made are kept as they are (the set is fixed once run); FORCE=1 makes them again.
+    if (process.env.FORCE || !fs.existsSync(path.join(OUT, file))) fs.writeFileSync(path.join(OUT, file), Buffer.from(url.split(',')[1], 'base64'));
     manifest.push({ id, page: p.id, type: p.kind, width: sz.w, langs, image: file, blocks: `${p.id}.blocks.json` });
   }
   fs.writeFileSync(path.join(OUT, `${p.id}.blocks.json`), JSON.stringify(p.blocks, null, 1));

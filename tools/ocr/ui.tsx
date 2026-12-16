@@ -12,8 +12,9 @@ import { copyText, saveFile } from '@/core/save';
 import { closeTesseract, LANGS, type Lang } from '@/engines/tesseract';
 import routes from '@/manifest/routes.json';
 import { DEFAULTS, LANG_NAMES, ocr, type Options } from './tool';
+import { type WeakMark, weakPieces } from './weak';
 
-type Out = { text: string; pages: number; words: number; confidence: number };
+type Out = { text: string; pages: number; words: number; confidence: number; marks: WeakMark[] };
 
 export default function Ocr({ name }: { name: string }) {
   const router = useRouter();
@@ -32,7 +33,7 @@ export default function Ocr({ name }: { name: string }) {
       const r = await runTool(ocr, [f], { ...DEFAULTS, langs: ls, cleanup: cl }, p => { if (id === run.current) setBusy(`Reading… ${Math.round(p * 100)}%`); });
       if (id !== run.current) return;
       const s = r.stats!;
-      setOut({ text: r.files[0] ? new TextDecoder().decode(r.files[0].bytes).trimEnd() : '', pages: s.pages!, words: s.words!, confidence: s.confidence! });
+      setOut({ text: r.files[0] ? new TextDecoder().decode(r.files[0].bytes).trimEnd() : '', pages: s.pages!, words: s.words!, confidence: s.confidence!, marks: r.marks ?? [] });
       setMsg(r.kind === 'warn' ? { kind: 'warn', text: r.message } : { kind: 'ok', text: r.message });
     } catch (e) { if (id === run.current) setMsg({ kind: 'err', text: errorText(e) }); }
     if (id === run.current) setBusy('');
@@ -69,7 +70,7 @@ export default function Ocr({ name }: { name: string }) {
               <button className="btn sm" disabled={!text || !file} onClick={() => file && saveFile(`${baseName(file.name)}-text.txt`, new Blob([text + '\n'], { type: 'text/plain' }))}>Save .txt</button>
             </div>
           </div>
-          <div className="out tall mt10" dir="auto" aria-live="polite" tabIndex={0}>{busy.startsWith('Reading') ? busy : out ? (text || 'No text found.') : 'Drop an image or a scanned PDF to see its text here.'}</div>
+          <div className="out tall mt10" dir="auto" aria-live="polite" tabIndex={0}>{busy.startsWith('Reading') ? busy : out ? (text ? weakPieces(text, out.marks).map((p, i) => p.conf === undefined ? p.text : <span key={i} className="weak" title={`low confidence (${p.conf}%)`}>{p.text}</span>) : 'No text found.') : 'Drop an image or a scanned PDF to see its text here.'}</div>
         </div>
         <div className="card stack">
           <Dropzone accept="image/*,.pdf,application/pdf" title={file ? file.name : 'Drop an image or scanned PDF'} hint={file ? 'drop another to replace' : 'or tap to choose'} onFiles={fs => void read(fs[0]!, langs)} />

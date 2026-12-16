@@ -99,7 +99,7 @@ function planOp(g0: Gray, photo: boolean, signal?: AbortSignal): PlanOutput {
   const LA = m.L0 * a, angle = m.L0 ? skewAngle(sauvola(gA, Math.max(15, Math.round(LA * 2) | 1))) : 0;
   const A = prepare(gA, { normalised: true, given: { L0: m.L0 ? LA : 20 * a, inkHeight: m.inkHeight, angle, scale: 1 }, denoise: photo, maxArea: MAX_AREA, binarise: false });
   checkAbort(signal);
-  const p = planPage(A.image, A.info.letter, [...tableRules(A.info.table), ...(A.info.ruled ?? [])], photo);
+  const p = planPage(A.image, A.info.letter, [...tableRules(A.info.table), ...(A.info.ruled ?? [])], photo, a);
   checkAbort(signal);
   if (p.text.w !== A.image.w || p.text.h !== A.image.h) throw new EngineError('Could not read that image.');
   const k = S / a;
