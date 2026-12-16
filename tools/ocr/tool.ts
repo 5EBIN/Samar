@@ -19,7 +19,13 @@ import { pageText, wordHeight } from './layout';
 import { langOf, offScript, PHOTO, QR, readColumns, scriptShare } from './columns';
 import { idHints } from './idcheck';
 import { type ReadWord, weakMarks } from './weak';
+import { readPure, readRouted, type ReadMode } from './router';
 import { checkInput, ToolError, type ToolDef } from '../types';
+
+/** Which reader runs (Sebin 12-16, router vs pure PaddleOCR): 'current' on the site; the eval sets 'router' or 'pure'
+ *  until Sebin chooses. */
+let mode: ReadMode = 'current';
+export function setReadMode(m: ReadMode) { mode = m; }
 
 export const LANG_NAMES: Record<(typeof LANGS)[number], string> = { eng: 'English', ara: 'Arabic', hin: 'Hindi' };
 export const MAX_PAGES = 50;
@@ -91,7 +97,8 @@ export const ocr: ToolDef<Options> = {
     const reads: PageRead[] = [];
     for (let i = 0; i < images.length; i++) {
       const step = (p: number) => onProgress?.((i + p) / images.length);
-      reads.push(await readPage(ctx, images[i]!, o.langs, step, { clean, photo: !pdf }));
+      const how = { clean, photo: !pdf };
+      reads.push(await (mode === 'router' ? readRouted(ctx, images[i]!, o.langs, how) : mode === 'pure' ? readPure(ctx, images[i]!, o.langs, how) : readPage(ctx, images[i]!, o.langs, step, how)));
       step(1);
     }
     const pages = reads.length, text = reads.map(r => idHints(r.text));
@@ -179,7 +186,11 @@ export function inPlanOrder(lines: OcrLine[], blocks: { kind?: 'text' | 'qr' | '
   // Tesseract's own order can put a block's last line first.
   const rtl = (l: OcrLine) => l.words.some(w => /[\u0590-\u08ff]/.test(w.text));
   const top = (l: OcrLine) => Math.min(...l.words.map(w => w.y0)), bot = (l: OcrLine) => Math.max(...l.words.map(w => w.y1));
-  const row = (a: OcrLine, b: OcrLine) => Math.min(bot(a), bot(b)) - Math.max(top(a), top(b)) > 0.5 * Math.min(bot(a) - top(a), bot(b) - top(b));
+  const left = (l: OcrLine) => Math.min(...l.words.map(w => w.x0)), right = (l: OcrLine) => Math.max(...l.words.map(w => w.x1));
+  // One row (Sebin 12-16, item 3): they overlap by more than half the shorter line, and sit side by side (no overlap
+  // across), so two lines stacked in one left-aligned column go top to bottom (DOB before Gender).
+  const row = (a: OcrLine, b: OcrLine) => Math.min(bot(a), bot(b)) - Math.max(top(a), top(b)) > 0.5 * Math.min(bot(a) - top(a), bot(b) - top(b))
+    && Math.min(right(a), right(b)) - Math.max(left(a), left(b)) <= 0;
   // Too small to read reliably: a line in a one-script block with letters of the other script is a misread.
   void strict; void offScript; // Sebin 12-16: off-script lines are shown as read, never replaced.
   return out.sort((a, b) => a.k - b.k || (a.k >= blocks.length ? a.i - b.i : 0) || (a.i < 0 || b.i < 0 ? a.i - b.i
