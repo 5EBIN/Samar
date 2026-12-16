@@ -164,5 +164,9 @@ describe('Whole-page reading order (OCR column fix)', () => {
     expect(idHints('No: 4630 6541 5392')).toMatch(/^No: 4630 6541 5392 \(check digit doesn't match; may be /);
     expect(idHints('DOB: 26/11/2007')).toBe('DOB: 26/11/2007');
     expect(idHints('Call 0123 4567 89')).toBe('Call 0123 4567 89');
+    // A 16-digit card number is not an ID number: no note, and never split (chain 2, 12-16)
+    expect(idHints('card number on file 4111 1111 1111 1111.')).toBe('card number on file 4111 1111 1111 1111.');
+    expect(idHints('4111 1111 1111 1111 and 4639 6541 5392')).toBe('4111 1111 1111 1111 and 4639 6541 5392');
+    expect(idHints('ID 4630 6541 5392 is mine')).toMatch(/^ID 4630 6541 5392 \(check digit/);
   });
 });
