@@ -26,9 +26,15 @@ export function cueType(text: string): TextType | null {
   if (q && ((q[1]!.match(/\S+/g) ?? []).length >= 4 || /^(yes|no|usually|sometimes|only|not)\b/i.test(q[2]!))) return 'faq';
   if (has(/\b(\d+\s?%|\d+\s?percent|half price|two for one|buy \w+ (and )?get|free (gift|delivery|class|dessert|coffee|drink)|no joining fee|eat (for )?free|happy hour)\b/, t)) return 'offer';
   if (has(/\b(cancel(l?ation)?s?|refunds?|non-refundable|late arrivals?|must (be|bring|pay|stay|have)|not allowed|deposit|in advance|bring your|please (arrive|bring|note|give)|card only|no (cash|pets|dogs|outside food)|not (inside|allowed|accepted|returned|refundable))\b/, t)) return 'policy';
-  if (has(/\b(car park|parking|metro|tram|bus (stop|station|lines?)|lift|elevator|entrance|ramp|step-free|wheelchair|floor|exit \d|across (the road|from)|next to the|opposite)\b/, t)) return 'visit';
+  if (has(/\b(car park|parking|metro|tram|bus (stop|station|lines?)|lift|elevator|entrance|ramp|step-free|wheelchair|floor|exit \d)\b/, t)) return 'visit';
+  // "Across the road", "next to the", "opposite" say where the business is only when the text opens with them or says
+  // "we"/"us" first ("Find us opposite the library"). v4 miss: "baked by the owner's brother across the road" is about
+  // the pastries, not directions.
+  if (has(/^(across|next to|opposite)\b|\b(we|we're|us|located)\b[^.]*?\b(across (the road|from)|next to the|opposite)\b/, t)) return 'visit';
+  // A staff word after "from", "by", "of" or "with" names who makes an item ("a pastry from our baker"), not the team
+  // (v4 miss); "meet our baker" and "our baker trained in Lyon" still count.
   if (has(/\b(founded|since (19|20)\d\d|(opened|began|started|set up)( [a-z ]{0,30})? in (19|20)\d\d|our (story|history)|it (all )?(started|began))\b/, t)) return 'story';
-  if (has(/\b(meet (the|our)|our (chef|head chef|baristas?|doctors?|nurses?|bakers?|coaches|teachers|stylists|team)|(is|are) led by|trained (in|as|at))\b/, t)) return 'team';
+  if (has(/\b(meet (the|our)|(?<!\b(?:from|by|of|with) )our (chef|head chef|baristas?|doctors?|nurses?|bakers?|coaches|teachers|stylists|team)|(is|are) led by|trained (in|as|at))\b/, t)) return 'team';
   if (has(/^(for|ideal for|perfect for|great for|made for|suitable for)\b|\b(our (customers|patients|students|clients) are)\b/, t)) return 'audience';
   return null;
 }
