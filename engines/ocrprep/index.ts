@@ -2,6 +2,7 @@
 // normalise, noise and border removal, crop to the text, and table ruling-line detection. Runs in the worker.
 // See engines/ocrprep/prep.ts for each step and docs/DECISIONS.md (2026-12-14, group 10 part 2) for the measurements.
 import { checkAbort, EngineError, type Engine } from '../types';
+import { liftBands } from './bands';
 import { boxBlur, cropGray, flatten, measure, normalise, padWhite, prepare, resize, rotate, sauvola, skewAngle, toGray, toPgm, type Bin, type Gray, type PrepInfo, type Table } from './prep';
 import { blockRects, tableRules, type Rect } from './segment';
 import { cropOrigin, cropText, planPage, type PlanBlock, type Script } from './plan';
@@ -63,7 +64,8 @@ export const ocrprep: Engine<OcrprepInput, OcrprepOutput | PlanOutput | WordsOut
     if (!Number.isInteger(w) || !Number.isInteger(h) || w < 16 || h < 16 || w > MAX_SIDE || h > MAX_SIDE) throw new EngineError('That image is too small or too large.');
     if (!(rgba instanceof Uint8Array) || rgba.length !== w * h * 4) throw new EngineError('Could not read that image.');
     checkAbort(signal);
-    if (input.op === 'plan') return planOp(toGray(rgba, w, h), !!input.photo, signal);
+    // Text on coloured bands is re-made from its best colour channel first (Sebin 12-16, item 2).
+    if (input.op === 'plan') return planOp(liftBands(rgba, w, h, toGray(rgba, w, h)).gray, !!input.photo, signal);
     const r = prepare(toGray(rgba, w, h), { denoise: !!input.photo, maxArea: MAX_AREA, binarise: false });
     checkAbort(signal);
     const blocks = input.segment ? blockRects(r.image, r.info) : undefined;
@@ -136,7 +138,15 @@ function planOp(g0: Gray, photo: boolean, signal?: AbortSignal): PlanOutput {
   // The whole-page read gets the full grey page where the plan found text or ruled lines (grown by an eighth of a
   // letter), white elsewhere: Tesseract's own page threshold read receipts' digits better than ours.
   const mask = mapUp(p.page, image.w, image.h, x => (x + atF[0] - WF / 2) / k + WA / 2 - at[0], y => (y + atF[1] - HF / 2) / k + HA / 2 - at[1]);
-  const page = toPgm(maskedGrey(image, mask, Math.max(1, Math.round(LF / 8))));
+  const kept = maskedGrey(image, mask, Math.max(1, Math.round(LF / 8)));
+  // A line that letters stood on (a card's edge) goes white on the page read, grown by a pixel of the copy, or it joins
+  // the letters it touched (Sebin 12-16, item 5).
+  if (p.cut) {
+    const cut = mapUp(p.cut, image.w, image.h, x => (x + atF[0] - WF / 2) / k + WA / 2 - at[0], y => (y + atF[1] - HF / 2) / k + HA / 2 - at[1]);
+    const grown = boxBlur({ w: cut.w, h: cut.h, d: cut.d.map(v => v ? 255 : 0) }, Math.max(1, Math.round(k))).d;
+    for (let i = 0; i < grown.length; i++) if (grown[i]! > 0) kept.d[i] = 255;
+  }
+  const page = toPgm(kept);
   const info: PrepInfo = { ...A.info, scale: S, size: [Math.round(g.w * S), Math.round(g.h * S)], turnedSize: [WF, HF], crop: [atF[0], atF[1], image.w, image.h], letter: LF, table: table(A.info.table),
     ...(A.info.ruled ? { ruled: A.info.ruled.map(q => ({ dir: q.dir, x0: X(q.x0), x1: X(q.x1), y0: Y(q.y0), y1: Y(q.y1) })) } : {}) };
   return { page, size: [image.w, image.h], info, letter: Math.round(p.letter * k), blocks, cards: p.cards.map(box), small: TOO_SMALL_TEXT(m.inkHeight, S),

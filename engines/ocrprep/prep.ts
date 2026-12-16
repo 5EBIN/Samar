@@ -520,6 +520,19 @@ export function prepare(g0: Gray, o: PrepOptions = {}): { image: Gray; info: Pre
     : q.at >= area[0] - 2 * L && q.at <= area[0] + area[2] + 2 * L && q.from < area[1] + area[3] && q.to > area[1];
   const hk = tr.hor.filter(q => clear(q, true) && meets(q, true)), vk = tr.ver.filter(q => clear(q, false) && meets(q, false));
   let [ax0, ay0, ax1, ay1] = [area[0], area[1], area[0] + area[2], area[1] + area[3]];
+  // Letters that touch a thin line (a card's edge, an underline at the bottom of the image) join it into one long piece
+  // that is no letter, so the area above left them out and the crop cut them off (Sebin 12-16, item 5: "MASKED SAMPLE"
+  // flush with the card's edge). With the lines' own ink taken out, their letters count too; the crop is never tighter
+  // than the outermost text.
+  const joined = [...tr.hor.filter(q => (q.thick ?? 1) <= thin && !clear(q, true)).map(q => [q, true] as const), ...tr.ver.filter(q => (q.thick ?? 1) <= thin && !clear(q, false)).map(q => [q, false] as const)];
+  if (joined.length) {
+    const d = bin.d.slice();
+    for (const [q, hor] of joined) for (let a = q.top ?? q.at; a <= q.at; a++) for (let b = q.from; b <= q.to; b++) d[hor ? a * g.w + b : b * g.w + a] = 0;
+    const bx = components({ w: g.w, h: g.h, d }), l2 = lineLetters(bx, g.h);
+    const near2 = l2.near.filter(b => { const bh = b.y1 - b.y0 + 1; return bh >= 0.5 * L && bh <= 4 * L; });
+    const a2 = textArea(near2.length >= 20 ? near2 : letters(bx, L), g.w, g.h, Math.round(L * 2));
+    if (a2[2] < g.w || a2[3] < g.h || a2[0] > 0 || a2[1] > 0) { ax0 = Math.min(ax0, a2[0]); ay0 = Math.min(ay0, a2[1]); ax1 = Math.max(ax1, a2[0] + a2[2]); ay1 = Math.max(ay1, a2[1] + a2[3]); }
+  }
   for (const q of hk) { ax0 = Math.min(ax0, q.from - L); ax1 = Math.max(ax1, q.to + 1 + L); ay0 = Math.min(ay0, q.at - L); ay1 = Math.max(ay1, q.at + 1 + L); }
   for (const q of vk) { ay0 = Math.min(ay0, q.from - L); ay1 = Math.max(ay1, q.to + 1 + L); ax0 = Math.min(ax0, q.at - L); ax1 = Math.max(ax1, q.at + 1 + L); }
   ax0 = Math.max(0, ax0); ay0 = Math.max(0, ay0); ax1 = Math.min(g.w, ax1); ay1 = Math.min(g.h, ay1);
