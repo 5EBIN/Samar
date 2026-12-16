@@ -1,0 +1,257 @@
+{
+  "written": "2026-12-16, held-out v5 for the classifier gate (Sebin, round 13 answer 1): written after the two cue-word fixes, committed before its first run. Never used for training or tuning.",
+  "items": [
+    {
+      "text": "Choose a frame online, upload your photo, and we post the finished print within five days.",
+      "type": "steps"
+    },
+    {
+      "text": "Drop off your bike in the morning, we check the brakes and gears, and you pick it up after work.",
+      "type": "steps"
+    },
+    {
+      "text": "Send us the floor plan, we visit to measure, then we send a fixed quote for the whole job.",
+      "type": "steps"
+    },
+    {
+      "text": "Pick a class on the timetable, pay at the desk on your first visit, and bring a towel.",
+      "type": "steps"
+    },
+    {
+      "text": "Text a photo of the stain, we tell you the price, and the driver collects the rug the next day.",
+      "type": "steps"
+    },
+    {
+      "text": "Fill in the short form, chat with an adviser on the phone, and get your plan by email.",
+      "type": "steps"
+    },
+    {
+      "text": "Order the cake three days ahead, choose the flavour and the message, and collect it from the counter.",
+      "type": "steps"
+    },
+    {
+      "text": "Every repair comes with a twelve-month guarantee on parts and labour.",
+      "type": "reasons"
+    },
+    {
+      "text": "We answer every message within the hour, even on weekends.",
+      "type": "reasons"
+    },
+    {
+      "text": "All our vegetables come from farms less than fifty kilometres away.",
+      "type": "reasons"
+    },
+    {
+      "text": "Small groups mean the instructor knows every learner by name.",
+      "type": "reasons"
+    },
+    {
+      "text": "One fixed price with no hidden extras, written down before we start.",
+      "type": "reasons"
+    },
+    {
+      "text": "Our vans run on electricity, so your delivery leaves no exhaust behind.",
+      "type": "reasons"
+    },
+    {
+      "text": "Same-day appointments are kept free every morning for urgent cases.",
+      "type": "reasons"
+    },
+    {
+      "text": "Ideal for busy parents who want a hot dinner without the washing up.",
+      "type": "audience"
+    },
+    {
+      "text": "Made for first-time runners who have never done more than a jog around the block.",
+      "type": "audience"
+    },
+    {
+      "text": "Our clients are mostly small shops and family businesses in the old town.",
+      "type": "audience"
+    },
+    {
+      "text": "Great for teams of up to twenty who need a quiet room for a whole day.",
+      "type": "audience"
+    },
+    {
+      "text": "Suitable for children from four years old, with or without swimming experience.",
+      "type": "audience"
+    },
+    {
+      "text": "Perfect for anyone working from home who misses a bit of company.",
+      "type": "audience"
+    },
+    {
+      "text": "Students preparing for university entrance exams in maths and physics.",
+      "type": "audience"
+    },
+    {
+      "text": "Our grandmother opened the first stall at the Friday market in 1987.",
+      "type": "story"
+    },
+    {
+      "text": "It started with two sewing machines in a spare bedroom.",
+      "type": "story"
+    },
+    {
+      "text": "Founded by three nurses who wanted a calmer kind of clinic.",
+      "type": "story"
+    },
+    {
+      "text": "We have been fixing watches on this street since 1974.",
+      "type": "story"
+    },
+    {
+      "text": "After ten years in hotel kitchens, Leila set up her own catering business in 2019.",
+      "type": "story"
+    },
+    {
+      "text": "The shop began as a weekend hobby and became a full-time job during the long winter of 2020.",
+      "type": "story"
+    },
+    {
+      "text": "Our history goes back to a single bread oven in the basement of this building.",
+      "type": "story"
+    },
+    {
+      "text": "Meet our head trainer, a former national swimming champion.",
+      "type": "team"
+    },
+    {
+      "text": "Dr Patel leads the dental team and has worked here for fifteen years.",
+      "type": "team"
+    },
+    {
+      "text": "Our stylists trained in London and Milan and still take a course every year.",
+      "type": "team"
+    },
+    {
+      "text": "The kitchen is led by Marco, who grew up cooking with his father in Naples.",
+      "type": "team"
+    },
+    {
+      "text": "Five friendly receptionists who will remember your name after your first visit.",
+      "type": "team"
+    },
+    {
+      "text": "Our teachers all hold a recognised qualification and a clean background check.",
+      "type": "team"
+    },
+    {
+      "text": "Sam and Priya run the workshop and answer the phone themselves.",
+      "type": "team"
+    },
+    {
+      "text": "We are on the second floor, above the bank, with a lift from the street.",
+      "type": "visit"
+    },
+    {
+      "text": "Take the metro to Union Square and walk two minutes towards the clock tower.",
+      "type": "visit"
+    },
+    {
+      "text": "Free parking behind the building for up to three hours.",
+      "type": "visit"
+    },
+    {
+      "text": "Look for the green door between the pharmacy and the bakery.",
+      "type": "visit"
+    },
+    {
+      "text": "Bus lines 12 and 40 stop right outside our front window.",
+      "type": "visit"
+    },
+    {
+      "text": "The entrance is step-free and the corridors are wide enough for wheelchairs.",
+      "type": "visit"
+    },
+    {
+      "text": "Find us at the far end of the harbour, past the fish market.",
+      "type": "visit"
+    },
+    {
+      "text": "Please give us a day's notice if you need to change your booking.",
+      "type": "policy"
+    },
+    {
+      "text": "Deposits are not refundable within forty-eight hours of the event.",
+      "type": "policy"
+    },
+    {
+      "text": "Children under twelve must be with an adult at all times.",
+      "type": "policy"
+    },
+    {
+      "text": "We only accept card and phone payments at the counter.",
+      "type": "policy"
+    },
+    {
+      "text": "Dogs are welcome on the terrace but not inside the dining room.",
+      "type": "policy"
+    },
+    {
+      "text": "Late arrivals may have a shorter session so the next client is not kept waiting.",
+      "type": "policy"
+    },
+    {
+      "text": "Unworn items can be exchanged within thirty days with a receipt.",
+      "type": "policy"
+    },
+    {
+      "text": "Twenty percent off your first month when you join before Sunday.",
+      "type": "offer"
+    },
+    {
+      "text": "Buy five coffees and the sixth one is on us.",
+      "type": "offer"
+    },
+    {
+      "text": "Free delivery on all orders over thirty dollars.",
+      "type": "offer"
+    },
+    {
+      "text": "Students get half price on weekday lunches with a valid card.",
+      "type": "offer"
+    },
+    {
+      "text": "Bring a friend to your next class and they train for free.",
+      "type": "offer"
+    },
+    {
+      "text": "Happy hour on smoothies from three to five every afternoon.",
+      "type": "offer"
+    },
+    {
+      "text": "A free hair wash and blow-dry with any colour treatment this month.",
+      "type": "offer"
+    },
+    {
+      "text": "Do I need to book, or can I just walk in? Walk-ins are welcome when a chair is free.",
+      "type": "faq"
+    },
+    {
+      "text": "Can I bring my own wine? Yes, there is a small corkage fee.",
+      "type": "faq"
+    },
+    {
+      "text": "How long does a first appointment take? About forty-five minutes.",
+      "type": "faq"
+    },
+    {
+      "text": "Is there somewhere to leave a pram while we eat? Yes, by the coat stand.",
+      "type": "faq"
+    },
+    {
+      "text": "What happens if I miss a payment? We send a reminder and you have two weeks to pay.",
+      "type": "faq"
+    },
+    {
+      "text": "Do you offer gift cards? Yes, in any amount, at the counter or online.",
+      "type": "faq"
+    },
+    {
+      "text": "Will the treatment hurt? Most people feel only a light pressure.",
+      "type": "faq"
+    }
+  ]
+}

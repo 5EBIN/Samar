@@ -1,0 +1,305 @@
+{
+  "written": "2026-12-16, held-out v5 for the classifier gate (Sebin, round 13 answer 1): written after the two cue-word fixes, committed before its first run. Never used for training or tuning.",
+  "items": [
+    {
+      "text": "Iced matcha with oat or almond milk, sweetened with honey if you like.",
+      "set": "cafe",
+      "page": "offer"
+    },
+    {
+      "text": "Cheese and mushroom toasties made to order until two o'clock.",
+      "set": "cafe",
+      "page": "offer"
+    },
+    {
+      "text": "A pot of loose-leaf tea for two, with a choice of eight blends.",
+      "set": "cafe",
+      "page": "offer"
+    },
+    {
+      "text": "Banana bread, still warm, with a pat of salted butter.",
+      "set": "cafe",
+      "page": "offer"
+    },
+    {
+      "text": "Breakfast bowls with yoghurt, granola and whatever fruit is in season.",
+      "set": "cafe",
+      "page": "offer"
+    },
+    {
+      "text": "Decaf is available for every coffee on the board.",
+      "set": "cafe",
+      "page": "offer"
+    },
+    {
+      "text": "Homemade lemonade with mint, sold by the glass or the jug.",
+      "set": "cafe",
+      "page": "offer"
+    },
+    {
+      "text": "Vegan cookies baked fresh every morning.",
+      "set": "cafe",
+      "page": "offer"
+    },
+    {
+      "text": "A short soup menu that changes daily, served with sourdough.",
+      "set": "cafe",
+      "page": "offer"
+    },
+    {
+      "text": "Hot chocolate made with real dark chocolate and whole milk.",
+      "set": "cafe",
+      "page": "offer"
+    },
+    {
+      "text": "We roast our own beans in small batches on Monday mornings.",
+      "set": "cafe",
+      "page": "about"
+    },
+    {
+      "text": "The cafe is run by a brother and sister who grew up above it.",
+      "set": "cafe",
+      "page": "about"
+    },
+    {
+      "text": "Meet our barista Tom, who has made coffee here since we opened.",
+      "set": "cafe",
+      "page": "about"
+    },
+    {
+      "text": "We started as a coffee cart outside the station in 2016.",
+      "set": "cafe",
+      "page": "about"
+    },
+    {
+      "text": "Our name comes from the old bicycle repair shop that stood here before.",
+      "set": "cafe",
+      "page": "about"
+    },
+    {
+      "text": "Everything is baked in-house by our pastry chef, Ana.",
+      "set": "cafe",
+      "page": "about"
+    },
+    {
+      "text": "We buy our beans directly from two family farms in Colombia.",
+      "set": "cafe",
+      "page": "about"
+    },
+    {
+      "text": "We are on the corner of Elm Street and Third Avenue.",
+      "set": "cafe",
+      "page": "visit"
+    },
+    {
+      "text": "Open from seven until six, Monday to Saturday.",
+      "set": "cafe",
+      "page": "visit"
+    },
+    {
+      "text": "The nearest metro stop is Riverside, one minute away.",
+      "set": "cafe",
+      "page": "visit"
+    },
+    {
+      "text": "There is a bike rack and two parking spaces at the back.",
+      "set": "cafe",
+      "page": "visit"
+    },
+    {
+      "text": "Call us to reserve a table for groups of six or more.",
+      "set": "cafe",
+      "page": "visit"
+    },
+    {
+      "text": "Find us next to the public library, under the yellow awning.",
+      "set": "cafe",
+      "page": "visit"
+    },
+    {
+      "text": "Closed on Sundays and public holidays.",
+      "set": "cafe",
+      "page": "visit"
+    },
+    {
+      "text": "Step-free entrance from the side street.",
+      "set": "cafe",
+      "page": "visit"
+    },
+    {
+      "text": "A quiet neighbourhood cafe with good coffee and a garden out back.",
+      "set": "cafe",
+      "page": "home"
+    },
+    {
+      "text": "Slow mornings, strong coffee and pastries baked downstairs.",
+      "set": "cafe",
+      "page": "home"
+    },
+    {
+      "text": "Your local spot for coffee, cake and a seat by the window.",
+      "set": "cafe",
+      "page": "home"
+    },
+    {
+      "text": "Fresh coffee every day, made by people who care about it.",
+      "set": "cafe",
+      "page": "home"
+    },
+    {
+      "text": "Come in for a coffee, stay for the cinnamon buns.",
+      "set": "cafe",
+      "page": "home"
+    },
+    {
+      "text": "Routine eye tests for adults and children.",
+      "set": "clinic",
+      "page": "offer"
+    },
+    {
+      "text": "Blood tests with results sent to your phone within two days.",
+      "set": "clinic",
+      "page": "offer"
+    },
+    {
+      "text": "Physiotherapy for back pain, sports injuries and recovery after surgery.",
+      "set": "clinic",
+      "page": "offer"
+    },
+    {
+      "text": "Travel vaccinations and advice before you go abroad.",
+      "set": "clinic",
+      "page": "offer"
+    },
+    {
+      "text": "Hearing checks and fitting of hearing aids.",
+      "set": "clinic",
+      "page": "offer"
+    },
+    {
+      "text": "Annual health check with a doctor and a nurse.",
+      "set": "clinic",
+      "page": "offer"
+    },
+    {
+      "text": "Allergy testing for food, pollen and dust.",
+      "set": "clinic",
+      "page": "offer"
+    },
+    {
+      "text": "Stitches and wound care for minor cuts and injuries.",
+      "set": "clinic",
+      "page": "offer"
+    },
+    {
+      "text": "Diabetes check-ups and diet advice from a qualified dietitian.",
+      "set": "clinic",
+      "page": "offer"
+    },
+    {
+      "text": "Do you see patients without an appointment? Yes, every morning from eight to ten.",
+      "set": "clinic",
+      "page": "faq"
+    },
+    {
+      "text": "Can I get my results by email? Yes, if you sign up for the patient portal.",
+      "set": "clinic",
+      "page": "faq"
+    },
+    {
+      "text": "Is the clinic covered by my insurance? Most major insurers are accepted.",
+      "set": "clinic",
+      "page": "faq"
+    },
+    {
+      "text": "How early should I arrive? Ten minutes before your appointment.",
+      "set": "clinic",
+      "page": "faq"
+    },
+    {
+      "text": "Do children need a parent with them? Yes, anyone under sixteen.",
+      "set": "clinic",
+      "page": "faq"
+    },
+    {
+      "text": "Can I choose a female doctor? Yes, just ask when you book.",
+      "set": "clinic",
+      "page": "faq"
+    },
+    {
+      "text": "What should I bring to my first visit? Your ID and any medicines you take.",
+      "set": "clinic",
+      "page": "faq"
+    },
+    {
+      "text": "How do I cancel an appointment? Call us at least a day before.",
+      "set": "clinic",
+      "page": "faq"
+    },
+    {
+      "text": "Do you offer video consultations? Yes, for follow-up visits.",
+      "set": "clinic",
+      "page": "faq"
+    },
+    {
+      "text": "Is there a pharmacy nearby? Yes, on the ground floor of the same building.",
+      "set": "clinic",
+      "page": "faq"
+    },
+    {
+      "text": "We are on the third floor of the Medical Tower, lift B.",
+      "set": "clinic",
+      "page": "visit"
+    },
+    {
+      "text": "Free parking for patients in the basement car park.",
+      "set": "clinic",
+      "page": "visit"
+    },
+    {
+      "text": "Tram line 3 stops at Hospital Road, a short walk away.",
+      "set": "clinic",
+      "page": "visit"
+    },
+    {
+      "text": "Open weekdays from eight to eight, Saturdays until noon.",
+      "set": "clinic",
+      "page": "visit"
+    },
+    {
+      "text": "WhatsApp us to book or change an appointment.",
+      "set": "clinic",
+      "page": "visit"
+    },
+    {
+      "text": "The main entrance has a ramp and automatic doors.",
+      "set": "clinic",
+      "page": "visit"
+    },
+    {
+      "text": "Opposite the central fire station on King Street.",
+      "set": "clinic",
+      "page": "visit"
+    },
+    {
+      "text": "Reception is just inside the door on the left.",
+      "set": "clinic",
+      "page": "visit"
+    },
+    {
+      "text": "Friendly family doctors who take the time to listen.",
+      "set": "clinic",
+      "page": "home"
+    },
+    {
+      "text": "Care for the whole family, close to home.",
+      "set": "clinic",
+      "page": "home"
+    },
+    {
+      "text": "A modern clinic where you are seen on time.",
+      "set": "clinic",
+      "page": "home"
+    }
+  ]
+}
