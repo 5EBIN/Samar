@@ -73,8 +73,20 @@ export async function checkedData(lang: Lang): Promise<Uint8Array> {
 }
 
 type TessWorker = Awaited<ReturnType<typeof import('tesseract.js')['createWorker']>>;
-let current: { key: string; worker: Promise<TessWorker> } | null = null;
-let onProgress: ((p: number) => void) | undefined;
+/** A started (or starting) worker for one language set; busy while a recognize call runs on it. */
+type Slot = { key: string; worker: Promise<TessWorker>; busy: boolean; progress?: (p: number) => void };
+/** The pool (Sebin 12-16, OCR speed): up to POOL workers, created on first use and reused; blocks of one page are read
+ *  on several at once. closeTesseract() ends them all and drops the language data kept in memory. */
+let slots: Slot[] = [];
+const waiting: (() => void)[] = [];
+export const POOL = Math.max(1, Math.min(((globalThis as { navigator?: { hardwareConcurrency?: number } }).navigator?.hardwareConcurrency ?? 2) - 1, 4));
+/** Each language's checked bytes, fetched and sha256-checked once while the tool is open. */
+const data = new Map<Lang, Promise<Uint8Array>>();
+function dataOf(lang: Lang): Promise<Uint8Array> {
+  let d = data.get(lang);
+  if (!d) { d = checkedData(lang); data.set(lang, d); d.catch(() => { if (data.get(lang) === d) data.delete(lang); }); }
+  return d;
+}
 
 /** Normalises a language list: known languages only, no repeats, in a fixed order. */
 export function langKey(langs: Lang[]): Lang[] {
@@ -83,8 +95,8 @@ export function langKey(langs: Lang[]): Lang[] {
   return out;
 }
 
-async function start(langs: Lang[]): Promise<TessWorker> {
-  const data = await Promise.all(langs.map(checkedData));
+async function start(langs: Lang[], slot: Slot): Promise<TessWorker> {
+  const bytes = await Promise.all(langs.map(dataOf));
   let create: typeof import('tesseract.js')['createWorker'];
   try {
     const mod = await import(/* turbopackIgnore: true */ /* webpackIgnore: true */ '/vendor/tesseract.js/7.0.0/tesseract.esm.min.js');
@@ -94,10 +106,10 @@ async function start(langs: Lang[]): Promise<TessWorker> {
   const timeout = new Promise<never>((_, no) => { timer = setTimeout(() => no(new EngineError(LOAD_FAILED)), config.startTimeout); });
   try {
     return await Promise.race([
-      create(langs.map((code, i) => ({ code, data: data[i] })), 1, {
+      create(langs.map((code, i) => ({ code, data: bytes[i] })), 1, {
         workerPath: config.workerPath, ...(config.corePath ? { corePath: config.corePath } : {}),
         workerBlobURL: false, cacheMethod: 'none', gzip: false,
-        logger: (m: { status?: string; progress?: number }) => { if (m.status === 'recognizing text' && typeof m.progress === 'number') onProgress?.(m.progress); },
+        logger: (m: { status?: string; progress?: number }) => { if (m.status === 'recognizing text' && typeof m.progress === 'number') slot.progress?.(m.progress); },
         errorHandler: () => {},
       }),
       timeout,
@@ -109,22 +121,38 @@ async function start(langs: Lang[]): Promise<TessWorker> {
 
 /** The page segmentation mode each worker is set to (Tesseract starts at 6). */
 const psmOf = new WeakMap<TessWorker, number>();
-/** The worker for these languages; a different set replaces the old worker. A failed start is not kept. */
-function workerFor(langs: Lang[]): Promise<TessWorker> {
+/** A free worker for these languages, marked busy: an idle one for the same set, else a new one while the pool has
+ *  room, else an idle one for another set is ended and replaced; when all are busy, waits for one to finish. A failed
+ *  start is not kept. */
+async function acquire(langs: Lang[]): Promise<Slot> {
   const key = langs.join('+');
-  if (current?.key === key) return current.worker;
-  void closeTesseract();
-  const worker = start(langs);
-  const entry = { key, worker };
-  current = entry;
-  worker.catch(() => { if (current === entry) current = null; });
-  return worker;
+  for (;;) {
+    const same = slots.find(s => s.key === key && !s.busy);
+    if (same) { same.busy = true; return same; }
+    if (slots.length >= POOL) {
+      const other = slots.find(s => !s.busy);
+      if (other) { slots = slots.filter(s => s !== other); void other.worker.then(w => w.terminate(), () => {}); }
+    }
+    if (slots.length < POOL) {
+      const slot: Slot = { key, busy: true, worker: Promise.resolve(null as never) };
+      slot.worker = start(langs, slot);
+      slots.push(slot);
+      slot.worker.catch(() => { slots = slots.filter(s => s !== slot); });
+      return slot;
+    }
+    await new Promise<void>(go => waiting.push(go));
+  }
+}
+function release(slot: Slot) {
+  slot.busy = false; slot.progress = undefined;
+  waiting.shift()?.();
 }
 
-/** Stops the OCR worker and frees its memory (about 100 MB with three languages). */
+/** Stops every OCR worker and frees their memory (about 100 MB each with three languages) and the language data. */
 export async function closeTesseract() {
-  const c = current; current = null;
-  if (c) await c.worker.then(w => w.terminate(), () => {});
+  const all = slots; slots = []; data.clear();
+  while (waiting.length) waiting.shift()!();
+  await Promise.all(all.map(s => s.worker.then(w => w.terminate(), () => {})));
 }
 
 type RawWord = { text?: string; confidence?: number; bbox?: { x0?: number; y0?: number; x1?: number; y1?: number } };
@@ -170,15 +198,16 @@ export const tesseract: Engine<TesseractInput, TesseractOutput> = {
     if (!(input.image instanceof Uint8Array) || !input.image.length) throw new EngineError('Could not read that image.');
     const langs = langKey(input.langs);
     checkAbort(signal);
-    const worker = await workerFor(langs);
-    checkAbort(signal);
-    onProgress = progress;
+    const slot = await acquire(langs);
     let stop: (() => void) | undefined;
-    const aborted = new Promise<never>((_, no) => {
-      stop = () => { void closeTesseract(); no(new EngineError('Stopped')); };
-      signal?.addEventListener('abort', stop, { once: true });
-    });
     try {
+      const worker = await slot.worker;
+      checkAbort(signal);
+      slot.progress = progress;
+      const aborted = new Promise<never>((_, no) => {
+        stop = () => { void closeTesseract(); no(new EngineError('Stopped')); };
+        signal?.addEventListener('abort', stop, { once: true });
+      });
       const psm = input.psm === 6 || input.psm === 7 ? input.psm : 3;
       if (psmOf.get(worker) !== psm) { await Promise.race([worker.setParameters({ tessedit_pageseg_mode: String(psm) as never }), aborted]); psmOf.set(worker, psm); }
       const r = await Promise.race([worker.recognize(input.image as never, { rotateAuto: input.rotate !== false, ...(input.rect ? { rectangle: input.rect } : {}) }, { text: true, blocks: !!(input.detail || input.layout) }), aborted]);
@@ -191,7 +220,7 @@ export const tesseract: Engine<TesseractInput, TesseractOutput> = {
       if (e instanceof EngineError) throw e;
       throw new EngineError('Could not read that image.');
     } finally {
-      onProgress = undefined;
+      release(slot);
       if (stop) signal?.removeEventListener('abort', stop);
     }
   },

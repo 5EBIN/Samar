@@ -12,11 +12,11 @@
 import { z } from 'zod';
 import { baseName } from '@/core/format';
 import { LANGS, type OcrLine } from '@/engines/tesseract';
-import type { PlannedBlock, PlanOutput, WordsOutput } from '@/engines/ocrprep';
+import type { CropsOutput, PlannedBlock, PlanOutput, WordsOutput } from '@/engines/ocrprep';
 import type { PrepInfo, Table } from '@/engines/ocrprep/prep';
 import { wordRatio } from '@/engines/ocrprep/words';
 import { pageText, wordHeight } from './layout';
-import { offScript, PHOTO, QR, readColumns, scriptShare, UNREADABLE, UNREADABLE_BELOW } from './columns';
+import { langOf, offScript, PHOTO, QR, readColumns, scriptShare, UNREADABLE, UNREADABLE_BELOW } from './columns';
 import { checkInput, ToolError, type ToolDef } from '../types';
 
 export const LANG_NAMES: Record<(typeof LANGS)[number], string> = { eng: 'English', ara: 'Arabic', hin: 'Hindi' };
@@ -178,9 +178,14 @@ export function inPlanOrder(lines: OcrLine[], blocks: { kind?: 'text' | 'qr' | '
 /** The whole-page path: Tesseract reads the planned page (mode 3, the languages chosen); its blocks go in XY-cut order,
  *  a real table as tab-separated rows, and lines under UNREADABLE_BELOW are marked. */
 async function wholeRead(ctx: Ctx, plan: PlanOutput, langs: Options['langs'], onProgress?: (p: number) => void) {
-  const strict = plan.small;
   const r = await ctx.run('tesseract', { op: 'recognize', image: plan.page, langs, psm: 3, rotate: false, layout: true }, onProgress);
-  const lines = (r.lines ?? []).map(l => {
+  return wholeText(plan, r.lines ?? []);
+}
+
+/** The whole-page text from Tesseract's lines (page coordinates): weak lines marked, plan order, tables as rows. */
+function wholeText(plan: PlanOutput, raw: OcrLine[]) {
+  const strict = plan.small;
+  const lines = raw.map(l => {
     const ws = l.words.filter(w => w.text.trim()), m = ws.length ? ws.reduce((s, w) => s + w.conf, 0) / ws.length : 0;
     return m < UNREADABLE_BELOW && ws.length ? { ...l, words: [{ ...ws[0]!, x1: Math.max(...ws.map(w => w.x1)), text: UNREADABLE, conf: -1 }] } : l;
   });
@@ -191,6 +196,37 @@ async function wholeRead(ctx: Ctx, plan: PlanOutput, langs: Options['langs'], on
   return { text: t.text, confidence: confs.length ? Math.round(confs.reduce((a, b) => a + b, 0) / confs.length) : 0, table: t.table, lines };
 }
 
+/** Planned text blocks that the whole-page read left out entirely (Tesseract's page layout can drop a lone column, as
+ *  in a table's last column) are read on their own crop (mode 7 for one line, 6 otherwise, in the block's script) and
+ *  their lines added in page coordinates; lines under UNREADABLE_BELOW from these reads are left out, not marked. */
+async function fillMissed(ctx: Ctx, plan: PlanOutput, whole: Awaited<ReturnType<typeof wholeRead>>, langs: Options['langs']) {
+  const inside = (b: PlannedBlock) => whole.lines.some(l => l.words.some(w => {
+    const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2;
+    return cx >= b.box.x0 && cx < b.box.x1 && cy >= b.box.y0 && cy < b.box.y1;
+  }));
+  const missed = plan.blocks.filter(b => b.kind === 'text' && !inside(b));
+  if (!missed.length) return whole;
+  await withCrops(ctx, plan);
+  const add: OcrLine[] = [];
+  const got = await Promise.all(missed.map(b => ctx.run('tesseract', { op: 'recognize', image: b.crop!.pgm, langs: [langOf(b.script === 'mixed' ? null : b.script, langs) ?? langs[0]!], psm: b.lines === 1 ? 7 : 6, rotate: false, layout: true })));
+  for (const [i, b] of missed.entries()) {
+    const x = got[i]!, [ox, oy] = b.crop!.origin;
+    for (const l of x.lines ?? []) {
+      const ws = l.words.filter(w => w.text.trim());
+      if (!ws.length || ws.reduce((s, w) => s + w.conf, 0) / ws.length < UNREADABLE_BELOW) continue;
+      add.push({ block: 10000 + plan.blocks.indexOf(b), para: l.para, words: ws.map(w => ({ ...w, x0: w.x0 + ox, x1: w.x1 + ox, y0: w.y0 + oy, y1: w.y1 + oy })) });
+    }
+  }
+  return add.length ? { ...wholeText(plan, [...whole.lines, ...add]), filled: missed.length } : whole;
+}
+
+/** The column path's crops, cut only when it runs (engines/ocrprep 'crops'). */
+async function withCrops(ctx: Ctx, plan: PlanOutput) {
+  if (plan.blocks.every(b => b.kind !== 'text' || b.crop)) return;
+  const want = plan.blocks.filter(b => b.kind === 'text');
+  const r = await ctx.run('ocrprep', { op: 'crops', page: plan.page, layout: plan.layout, letter: plan.letter, blocks: want.map(b => ({ box: b.box, ...(b.runs ? { runs: b.runs.map(x => x.box) } : {}) })) }) as CropsOutput;
+  want.forEach((b, i) => { const c = r.crops[i]!; b.crop = c.crop; b.runs?.forEach((x, j) => { x.crop = c.runs![j]!; }); });
+}
 async function planOf(ctx: Ctx, png: Uint8Array, how: ReadHow): Promise<PlanOutput> {
   const px = await ctx.run('canvas', { op: 'pixels', image: png.slice().buffer, maxSide: 4096 });
   return await ctx.run('ocrprep', { op: 'plan', rgba: px.bytes!, w: px.width, h: px.height, photo: how.photo }) as PlanOutput;
@@ -247,6 +283,8 @@ export async function readPage(ctx: Ctx, png: Uint8Array, langs: Options['langs'
       if (cur.whole.confidence >= GOOD) break;
     }
   }
+  const filled = await fillMissed(ctx, cur.plan, cur.whole, langs);
+  if (filled !== cur.whole) { cur = { ...cur, whole: filled }; [sc] = await scores(ctx, [filled.text]); }
   const table = realTable(cur.plan.info.table, cur.plan.letter);
   // Text blocks stacked one under another and nothing else (no QR or photo), all in one script: the column path
   // would read the same blocks in the same order, so it is only run when the whole-page read mixed in letters of
@@ -256,6 +294,7 @@ export async function readPage(ctx: Ctx, png: Uint8Array, langs: Options['langs'
   const oneLang = scr.size === 1 ? (scr.has('latin') ? 'eng' : scr.has('deva') ? 'hin' : null) : null;
   const same = (stacked && (langs.length === 1 || (!!oneLang && langs.includes(oneLang) && scriptShare(cur.whole.text, oneLang) >= 0.98)))
     || cur.whole.confidence >= COLUMN_TRY || small;
+  if (!same) await withCrops(ctx, cur.plan);
   const col = same ? { text: '', confidence: 0, reads: [], table: false } : await readColumns(cur.plan, langs, async (image, lang, psm) => {
     const x = await ctx.run('tesseract', { op: 'recognize', image, langs: [lang], psm, rotate: false, layout: true });
     return { text: x.text, conf: x.confidence, lines: x.lines ?? [] };

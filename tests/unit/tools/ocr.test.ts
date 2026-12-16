@@ -207,6 +207,17 @@ describe('OCR with Tesseract (real engine, Node)', () => {
     const r = await tesseract.run({ op: 'recognize', image: fixture('english.png'), langs: ['eng'] }, {});
     expect(r.text).toContain('INVOICE');
   });
+
+  it('reads several images at once on the worker pool (Sebin 12-16), each with its own text, as one at a time does', async () => {
+    const one = (f: string, langs: Lang[]) => tesseract.run({ op: 'recognize', image: fixture(f), langs }, {});
+    const alone = [(await one('english.png', ['eng'])).text, (await one('hindi.png', ['hin'])).text];
+    const [en, hi, en2] = await Promise.all([one('english.png', ['eng']), one('hindi.png', ['hin']), one('english.png', ['eng'])]);
+    expect(en.text).toBe(alone[0]); expect(en2.text).toBe(alone[0]); expect(hi.text).toBe(alone[1]);
+    expect(en.text).toContain('INVOICE 1042'); expect(hi.text).toContain('नमस्ते');
+    // Leaving the tool ends every worker; the next read starts afresh.
+    await closeTesseract();
+    expect((await one('english.png', ['eng'])).text).toBe(alone[0]);
+  });
 });
 
 describe('OCR language data integrity', () => {

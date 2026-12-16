@@ -151,11 +151,15 @@ export function resize(g: Gray, W: number, H: number): Gray {
 export function skewOf(pts: [number, number][], w: number, maxDeg = 8): number {
   if (pts.length < 30) return 0;
   let ymax = 0; for (const p of pts) if (p[1] > ymax) ymax = p[1];
-  const bins = new Float64Array(Math.ceil(2 * w + 4 * ymax) + 8), off = w + 2;
+  const bins = new Float64Array(Math.ceil(2 * w + 4 * ymax) + 8), off = w + 2, n = pts.length;
+  // Flat copies of the points (typed arrays are faster to walk); the sum of squares grows as each bin does (v² to
+  // (v+1)² adds 2v+1), so it is the same whole number as summing the bins afterwards.
+  const X = new Float64Array(n), Y = new Float64Array(n);
+  for (let i = 0; i < n; i++) { X[i] = pts[i]![0]; Y[i] = pts[i]![1]; }
   const score = (deg: number) => {
     const t = Math.tan((deg * Math.PI) / 180); bins.fill(0);
-    for (const [x, y] of pts) bins[Math.round((y - x * t) / 2) + off]!++;
-    let s = 0; for (const v of bins) s += v * v;
+    let s = 0;
+    for (let i = 0; i < n; i++) { const k = Math.round((Y[i]! - X[i]! * t) / 2) + off, v = bins[k]!; s += 2 * v + 1; bins[k] = v + 1; }
     return s;
   };
   let best = 0, bs = -1;
@@ -450,12 +454,12 @@ export function sourceBox(i: PrepInfo, [x0, y0, x1, y1]: [number, number, number
   const bx = Math.min(w0, Math.ceil(Math.max(...pts.map(p => p[0])))), by = Math.min(h0, Math.ceil(Math.max(...pts.map(p => p[1]))));
   return [ax, ay, Math.max(1, bx - ax), Math.max(1, by - ay)];
 }
-export type PrepOptions = { /** Target letter height in pixels (about 300 dpi for 10 pt text). */ letter?: number; /** Largest output area. */ maxArea?: number; binarise?: boolean; /** Blur pixel noise before thresholding (photos; scans are clean enough without). */ denoise?: boolean; /** Sauvola k (higher keeps thinner strokes out). */ k?: number; /** Blur radius as letter height over this (photos). */ blurDiv?: number; /** Smallest kept blob as letter height squared over this. */ speckDiv?: number; /** Even out the lighting (grey output; on unless false). */ flatten?: boolean; /** Largest upscale (default 3). */ maxScale?: number };
+export type PrepOptions = { /** Target letter height in pixels (about 300 dpi for 10 pt text). */ letter?: number; /** Largest output area. */ maxArea?: number; binarise?: boolean; /** Blur pixel noise before thresholding (photos; scans are clean enough without). */ denoise?: boolean; /** Sauvola k (higher keeps thinner strokes out). */ k?: number; /** Blur radius as letter height over this (photos). */ blurDiv?: number; /** Smallest kept blob as letter height squared over this. */ speckDiv?: number; /** Even out the lighting (grey output; on unless false). */ flatten?: boolean; /** Largest upscale (default 3). */ maxScale?: number; /** g0 is already contrast-stretched (normalise). */ normalised?: boolean; /** Measurements and scale from the caller (no measuring here). */ given?: Measure & { scale?: number } };
 
 /** The whole clean-up for one page: greyscale in, an image for Tesseract out, with what was done. */
-export function prepare(g0: Gray, o: PrepOptions = {}): { image: Gray; info: PrepInfo } {
-  const target = o.letter ?? 30, maxArea = o.maxArea ?? 24_000_000;
-  let g = normalise(g0);
+/** What prepare() measures on the page as given (contrast-stretched): letter height, ink height and skew. */
+export type Measure = { L0: number; inkHeight: number; angle: number };
+export function measure(g: Gray, skew = true): Measure {
   // Letter height from a first Sauvola pass (a global threshold is fooled by dark backgrounds in photos).
   const first = components(sauvola(g, Math.max(15, Math.round(Math.min(g.w, g.h) / 40) | 1)));
   const L0 = letterHeight(first, g.h);
@@ -473,10 +477,24 @@ export function prepare(g0: Gray, o: PrepOptions = {}): { image: Gray; info: Pre
   const pieceH = inRow.map(b => b.y1 - b.y0 + 1).sort((a, b) => a - b);
   const inkHeight = pieceH.length >= 10 && pieceH.length >= 0.3 * cand.length ? pieceH[pieceH.length >> 1]! : 0;
   // Skew at the original size: cheaper, and the threshold window there matches the first letter-height estimate.
-  const angle = L0 ? skewAngle(sauvola(g, Math.max(15, Math.round(L0 * 2) | 1))) : 0;
-  let scale = L0 ? Math.min(o.maxScale ?? 3, Math.max(1, target / L0)) : 1;
-  scale = Math.min(scale, Math.sqrt(maxArea / (g.w * g.h)));
-  if (scale > 1.1) g = resize(g, Math.round(g.w * scale), Math.round(g.h * scale)); else scale = 1;
+  const angle = skew && L0 ? skewAngle(sauvola(g, Math.max(15, Math.round(L0 * 2) | 1))) : 0;
+  return { L0, inkHeight, angle };
+}
+
+export function prepare(g0: Gray, o: PrepOptions = {}): { image: Gray; info: PrepInfo } {
+  const target = o.letter ?? 30, maxArea = o.maxArea ?? 24_000_000;
+  let g = o.normalised ? g0 : normalise(g0);
+  const { L0, inkHeight, angle } = o.given ?? measure(g);
+  let scale: number;
+  if (o.given?.scale !== undefined) {
+    // The page plan's layout copy (engines/ocrprep/index.ts): a scale chosen by the caller, up or down.
+    scale = o.given.scale;
+    if (Math.abs(scale - 1) > 0.01) g = resize(g, Math.max(1, Math.round(g.w * scale)), Math.max(1, Math.round(g.h * scale))); else scale = 1;
+  } else {
+    scale = L0 ? Math.min(o.maxScale ?? 3, Math.max(1, target / L0)) : 1;
+    scale = Math.min(scale, Math.sqrt(maxArea / (g.w * g.h)));
+    if (scale > 1.1) g = resize(g, Math.round(g.w * scale), Math.round(g.h * scale)); else scale = 1;
+  }
   let L = Math.round((L0 || 20) * scale), win = Math.max(15, Math.round(L * 2) | 1);
   const size: [number, number] = [g.w, g.h], turned = Math.abs(angle) >= 0.1 ? angle : 0;
   if (turned) g = rotate(g, turned);

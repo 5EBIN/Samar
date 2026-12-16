@@ -24,7 +24,7 @@ export const UNREADABLE = '[unreadable]', QR = '[QR]', PHOTO = '[photo]';
 export const SURE_AT = 85;
 export type ReadFn = (image: Uint8Array, lang: Lang, psm: 6 | 7) => Promise<{ text: string; conf: number; lines: OcrLine[] }>;
 /** What was read where, for the debug picture and the tests: box on the planned page, how it was read. */
-export type BlockRead = { box: Box; kind: PlannedBlock['kind']; lang: Lang | null; psm: 6 | 7 | null; script: PlannedBlock['script']; text: string; conf: number };
+export type BlockRead = { box: Box; kind: PlannedBlock['kind']; lang: Lang | null; psm: 6 | 7 | null; script: PlannedBlock['script']; text: string; conf: number; /** Languages tried on a whole block, the first one first. */ tried?: Lang[] };
 
 const SCRIPT: Record<Lang, RegExp> = { eng: /[A-Za-z]/gu, hin: /[ऀ-ॿ]/gu, ara: /[؀-ۿݐ-ݿࢠ-ࣿ]/gu };
 const LETTER = /[\p{L}]/gu;
@@ -41,7 +41,7 @@ export function offScript(line: string, script: PlannedBlock['script']): boolean
 export function keepScript(text: string, script: PlannedBlock['script']): string {
   return text.split('\n').map(l => (offScript(l, script) ? UNREADABLE : l)).join('\n');
 }
-const langOf = (s: Script | null, langs: Lang[]): Lang | null => s === 'deva' && langs.includes('hin') ? 'hin' : s === 'latin' && langs.includes('eng') ? 'eng' : null;
+export const langOf = (s: Script | null, langs: Lang[]): Lang | null => s === 'deva' && langs.includes('hin') ? 'hin' : s === 'latin' && langs.includes('eng') ? 'eng' : null;
 
 /** Lines of a read as text: words joined by spaces; a line under UNREADABLE_BELOW is [unreadable]. Returns the text
  *  and the confidences of the words shown. */
@@ -69,7 +69,7 @@ export async function readColumns(plan: PlanOutput, langs: Lang[], read: ReadFn,
     if (b.script === 'mixed' && b.runs?.length && langs.length > 1) {
       return { b, kind: 'runs' as const, runs: b.runs.map(r => {
         const l = langOf(r.script, langs);
-        const js = (l ? [l] : langs).map(lang => { const j: Job = { image: r.crop.pgm, lang, psm: 7 }; jobs.push(j); return j; });
+        const js = (l ? [l] : langs).map(lang => { const j: Job = { image: r.crop!.pgm, lang, psm: 7 }; jobs.push(j); return j; });
         return { r, js };
       }) };
     }
@@ -79,13 +79,12 @@ export async function readColumns(plan: PlanOutput, langs: Lang[], read: ReadFn,
     return { b, kind: 'block' as const, js, rest: first ? langs.filter(l => l !== first) : [] };
   });
   let n = 0;
-  const run = async (js: Job[]) => {
-    for (const lang of langs) for (const j of js) if (j.lang === lang && !j.done) {
-      const r = await read(j.image, lang, j.psm);
-      j.done = linesText(r.lines);
-      onProgress?.(Math.min(1, ++n / jobs.length));
-    }
-  };
+  // All at once: the OCR engine's worker pool runs as many as it has workers and queues the rest (Sebin 12-16).
+  const run = (js: Job[]) => Promise.all(js.filter(j => !j.done).map(async j => {
+    const r = await read(j.image, j.lang, j.psm);
+    j.done = linesText(r.lines);
+    onProgress?.(Math.min(1, ++n / jobs.length));
+  }));
   await run(jobs);
   // Second pass: blocks whose own-script read was unsure are read with the other languages too.
   const more: Job[] = [];
@@ -110,7 +109,7 @@ export async function readColumns(plan: PlanOutput, langs: Lang[], read: ReadFn,
       const j = best(p.js), text = strict ? keepScript(j.done!.text, p.b.script) : j.done!.text;
       if (!text) continue;
       parts.push({ text, row: rowOf(p.b.box) }); confs.push(...j.done!.confs);
-      reads.push({ box: p.b.box, kind: 'text', lang: j.lang, psm: 6, script: p.b.script, text, conf: mean(j.done!.confs) });
+      reads.push({ box: p.b.box, kind: 'text', lang: j.lang, psm: 6, script: p.b.script, text, conf: mean(j.done!.confs), tried: p.js.map(x => x.lang) });
       continue;
     }
     // Runs: each line's runs side by side, lines one below the other.

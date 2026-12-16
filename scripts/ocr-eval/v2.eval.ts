@@ -12,6 +12,7 @@ import { closeTesseract, configureTesseract } from '@/engines/tesseract';
 import { DEFAULTS, ocr } from '@/tools/ocr/tool';
 import { patchedNodeWorker } from '../tesseract-patch.mjs';
 import { fakeCtx, inFile } from '../../tests/helpers-tools';
+import type { Ctx } from '@/tools/types';
 
 const DIR = process.env.OCR_V2_DIR ?? '/tmp/ocr-v2';
 const TAG = process.env.OCR_V2_TAG ?? 'run';
@@ -52,7 +53,18 @@ it.skipIf(!man)('OCR v2 set through the tool pipeline', async () => {
   // The OCR word check's list (tokenizer.json of blink-8M), where this commit has one (the column fix, 12-16).
   const words = await import('@/engines/ocrprep/words').catch(() => null);
   words?.configureWords(async () => new Uint8Array(fs.readFileSync(path.join(root, 'public/models/v1/blink-8M/tokenizer.json'))));
-  const ctx = fakeCtx({ 'canvas:encode': encode as never, 'canvas:pixels': pixels as never, 'canvas:size': size as never });
+  const base = fakeCtx({ 'canvas:encode': encode as never, 'canvas:pixels': pixels as never, 'canvas:size': size as never });
+  // Time per engine step for each page (Sebin 12-16, OCR speed), kept in its row as `prof` (ms by engine:op[:psm]).
+  const prof: Record<string, number> = {};
+  const ctx: Ctx = {
+    async run(id, input, onProgress) {
+      const t = performance.now();
+      try { return await base.run(id, input, onProgress); } finally {
+        const i = input as { op?: string; psm?: number }, k = `${id}:${i.op}${i.psm ? `:${i.psm}` : ''}`;
+        prof[k] = (prof[k] ?? 0) + performance.now() - t;
+      }
+    },
+  };
   const out = path.join(root, `test-results/ocr-eval/v2-${TAG}.json`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const rows: unknown[] = [];
@@ -67,6 +79,7 @@ it.skipIf(!man)('OCR v2 set through the tool pipeline', async () => {
     } catch (e) {
       rows.push({ id: p.id, ms: Math.round(performance.now() - t0), text: '', raw: '', message: String(e), kind: 'error', stats: {} });
     }
+    Object.assign(rows[rows.length - 1] as object, { prof: { ...prof } }); for (const k in prof) delete prof[k];
     fs.writeFileSync(out, JSON.stringify({ tag: TAG, date: new Date().toISOString(), rows }, null, 1));
     console.log(p.id, 'done');
   }

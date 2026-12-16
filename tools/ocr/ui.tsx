@@ -9,7 +9,7 @@ import { baseName } from '@/core/format';
 import { putHand, takeHandFile } from '@/core/handoff';
 import { errorText, runTool } from '@/core/run';
 import { copyText, saveFile } from '@/core/save';
-import { LANGS, type Lang } from '@/engines/tesseract';
+import { closeTesseract, LANGS, type Lang } from '@/engines/tesseract';
 import routes from '@/manifest/routes.json';
 import { DEFAULTS, LANG_NAMES, ocr, type Options } from './tool';
 
@@ -38,6 +38,8 @@ export default function Ocr({ name }: { name: string }) {
     if (id === run.current) setBusy('');
   };
   useEffect(() => { const f = takeHandFile(ocr.accepts); if (f) void read(f, DEFAULTS.langs); }, []);
+  // Leaving the tool ends the OCR workers and drops the language data they hold (Sebin 12-16).
+  useEffect(() => () => { void closeTesseract(); }, []);
   const toggle = (l: Lang) => {
     const next = langs.includes(l) ? langs.filter(x => x !== l) : LANGS.filter(x => x === l || langs.includes(x));
     if (!next.length) return;
