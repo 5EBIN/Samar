@@ -14,6 +14,7 @@ export const EXCEPTIONS = [
   [/^@img\/sharp-/, 'LGPL-3.0 native image library, optional dependency of next; unused (static export, images unoptimized) and never shipped'],
   [/^axe-core$/, 'MPL-2.0 accessibility checker, devDependency pinned at 4.14.1, used unmodified in browser tests only; never shipped (Sebin 2026-12-14)'],
   [/^lightningcss(?:-|$)/, 'MPL-2.0 CSS compiler used by Tailwind at build time; not shipped'],
+  [/^commonmark-spec$/, 'CC-BY-SA-4.0 CommonMark spec and examples, devDependency pinned at 0.31.2, read by tests/correctness/markdown.test.ts at test time only; never imported by app code, never in the build (Sebin, round 13 answer 4)'],
   [/^caniuse-lite$/, 'CC-BY-4.0 browser-support data read by browserslist at build time; not shipped'],
   [/^(?:@isaacs\/nonrecursive-glob-match|glob|graceful-fs|lru-cache|minimatch|minipass|path-scurry)$/, 'BlueOak-1.0.0 (permissive) build and test tooling; not shipped'],
 ];
