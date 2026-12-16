@@ -1106,3 +1106,13 @@ No new runtime dependency: the clean-up is our own code in the worker (`engines/
 - **Blocks the whole read missed** (Tesseract's page layout can drop a lone column, such as a table's last column) are read on their own crop and added; their weak lines are left out.
 - **Speed** (Sebin 12-16): layout, orientation, skew and block finding on a copy about 1000 px wide (letters at least 14 px), boxes mapped back; the enlarged page is built once; crops only when the column path or a missed block needs them. Tesseract runs on a pool of min(cores − 1, 4) workers, created on first use, reused, all ended (with the language data held in memory) when the tool is left. Each language's data is fetched and sha256-checked once while the tool is open.
 - **Kept at 28 px**: a 24 px target with no enlargement for text already 20 px tall changed the output (receipt-2 CER 0.4% → 22.9%, photo-4 0.8% → 16.7%) and saved little time.
+
+## 2026-12-16: Aadhaar in the PII redactor (round 13, part C5)
+- **Rule**: 12 digits, spaces allowed, first digit 2–9, Verhoeff check digit valid, not a palindrome; also the 16-digit VID and masked "XXXX XXXX 1234". Verhoeff is our own code from the published tables (1969, unpatented; not python-stdnum, which is LGPL).
+- **Tests**: synthetic numbers only, including every one-digit change of a valid number. One existing test changed: the sample's exact count list now also expects `aadhaar: 0` (the new kind appears in the counts); still an exact match, so not weaker.
+
+## 2026-12-16: OCR never hides what was read (Sebin, spec change)
+- **Rule**: no "[unreadable]" on any path (whole page, column path, missed blocks, too-small pages, text in the other script). Every line Tesseract read is shown as read; the page notes ("too small", "check it") stay. Supersedes the earlier "under 40 → [unreadable]" and off-script rules.
+- **ID numbers**: a 4-4-4 number with look-alike letters (A→4, O→0, S→5, B→8…) or a failing Verhoeff check keeps its text as read and gets a note: "(may be …)" when the look-alike reading passes, "(check digit doesn't match; may be …)" when exactly one common digit confusion passes, else "(check digit doesn't match; may be misread)". Never replaced.
+- **Tests changed by this decision, not weakened**: the too-small and keepScript tests now expect the text as read; new tests for no [unreadable] and for the ID notes.
+
