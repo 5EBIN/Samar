@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { cost, EXAMPLE_ROWS, headline, money, monthly, parseSaved, ranked, type Row } from '@/tools/cost/tool';
-import { checkIban, IBAN_LEN, iban97, KINDS, luhn, pii, redact, SAMPLE } from '@/tools/pii/tool';
+import { checkIban, IBAN_LEN, iban97, isAadhaar, KINDS, luhn, pii, redact, SAMPLE, verhoeff, verhoeffDigit } from '@/tools/pii/tool';
 import { nodeCtx } from '../../helpers-tools';
 
 describe('PII redactor', () => {
   it('replaces every kind in the sample and drops the hidden character', () => {
     const r = redact(SAMPLE, KINDS);
     expect(r.text).toBe('Hi team, customer Priya Nair ([EMAIL_1], [PHONE_1]) says checkout fails.\nServer [IP_1] logs show key [KEY_1] used with card [CARD_1].\nSession: [JWT_1]');
-    expect(r.counts).toEqual({ iban: 0, key: 1, jwt: 1, email: 1, card: 1, phone: 1, ip: 1 });
+    expect(r.counts).toEqual({ iban: 0, key: 1, jwt: 1, email: 1, aadhaar: 0, card: 1, phone: 1, ip: 1 }); // aadhaar added in round 13
     expect(r.notes).toEqual([]);
     expect(r.hidden).toBe(1);
   });
@@ -98,5 +98,48 @@ describe('LLM cost calculator', () => {
     await expect(cost.pipeline(nodeCtx, [], { rows: [], usage: u })).rejects.toThrow('Add at least one option.');
     await expect(cost.pipeline(nodeCtx, [], { rows: [['x', -1, 2]], usage: u })).rejects.toThrow('zero or more');
     await expect(cost.pipeline(nodeCtx, [], { rows: EXAMPLE_ROWS, usage: { ...u, days: 32 } })).rejects.toThrow('1 to 31 days');
+  });
+});
+
+// Round 13 part C5. Every number here is synthetic: made up and given a Verhoeff check digit by verhoeffDigit, never a real one.
+describe('PII redactor: Aadhaar, VID and masked Aadhaar (round 13)', () => {
+  const withCheck = (body: string) => body + verhoeffDigit(body);
+  const group = (d: string) => d.replace(/(\d{4})(?=\d)/g, '$1 ');
+  it('Verhoeff: the published example, and every one-digit change and swap of neighbours is caught', () => {
+    expect(verhoeffDigit('236')).toBe(3);
+    expect(verhoeff('2363')).toBe(true);
+    expect(verhoeff('2364')).toBe(false);
+    const n = withCheck('73459128604');
+    expect(n).toHaveLength(12);
+    expect(verhoeff(n)).toBe(true);
+    for (let i = 0; i < 12; i++) for (let d = 0; d <= 9; d++) {
+      if (+n[i]! === d) continue;
+      expect(verhoeff(n.slice(0, i) + d + n.slice(i + 1)), `digit ${i} to ${d}`).toBe(false);
+    }
+    for (let i = 0; i < 11; i++) if (n[i] !== n[i + 1]) expect(verhoeff(n.slice(0, i) + n[i + 1] + n[i] + n.slice(i + 2))).toBe(false);
+  });
+  it('keeps only 12 digits that start 2 to 9, pass Verhoeff and are not a palindrome; 16-digit VIDs; masked numbers', () => {
+    const good = withCheck('73459128604'), vid = withCheck('912345678901234');
+    expect(isAadhaar(good)).toBe(true);
+    expect(isAadhaar(group(good))).toBe(true);
+    expect(isAadhaar(withCheck('03459128604'))).toBe(false); // starts with 0
+    expect(isAadhaar(withCheck('13459128604'))).toBe(false); // starts with 1
+    expect(isAadhaar(good.slice(0, 11) + ((+good[11]! + 1) % 10))).toBe(false); // check digit off by one
+    let pal = '';
+    for (let a = 200000; a < 999999 && !pal; a++) { const h = String(a), p = h + [...h].reverse().join(''); if (verhoeff(p)) pal = p; }
+    expect(pal).toHaveLength(12);
+    expect(isAadhaar(pal)).toBe(false); // a palindrome is not issued, even with a valid check digit
+    expect(isAadhaar(vid)).toBe(true);
+    expect(isAadhaar(vid.slice(0, 15) + ((+vid[15]! + 3) % 10))).toBe(false);
+    expect(isAadhaar('XXXX XXXX 1234')).toBe(true);
+  });
+  it('redacts them in text, the same number the same way whatever its spacing, and leaves look-alikes', () => {
+    const a = withCheck('73459128604'), vid = withCheck('912345678901234');
+    const r = redact(`Aadhaar ${group(a)} (also ${a}), VID ${group(vid)}, e-Aadhaar XXXX XXXX 4821; order ${a.slice(0, 11)}${(+a[11]! + 1) % 10}.`, ['aadhaar']);
+    expect(r.text).toBe(`Aadhaar [AADHAAR_1] (also [AADHAAR_1]), VID [AADHAAR_2], e-Aadhaar [AADHAAR_3]; order ${a.slice(0, 11)}${(+a[11]! + 1) % 10}.`); // the order number fails Verhoeff, so it stays
+    expect(r.counts.aadhaar).toBe(3);
+    // A card number that passes Luhn but not Verhoeff is still a card.
+    expect(redact('card 4111 1111 1111 1111', KINDS).text).toBe('card [CARD_1]');
+    expect(redact(`x${a}`, ['aadhaar']).text).toBe(`x${a}`); // glued to a letter: not a standalone number
   });
 });

@@ -3,16 +3,19 @@ import { z } from 'zod';
 import { HIDDEN_CHARS } from '@/lib/content/schema';
 import { ToolError, type ToolDef } from '../types';
 
-export const KINDS = ['iban', 'key', 'jwt', 'email', 'card', 'phone', 'ip'] as const;
+export const KINDS = ['iban', 'key', 'jwt', 'email', 'aadhaar', 'card', 'phone', 'ip'] as const;
 export type Kind = (typeof KINDS)[number];
 /** Order matters: IBANs first, so the line and character in their notes are those of your text (an IBAN cannot start
  * inside a key, token or email: it needs a non-letter before it); then keys and tokens, so an email or number inside a
- * token is not split off; cards and phones last among numbers. */
+ * token is not split off; Aadhaar numbers before cards and phones, so a 12-digit Aadhaar or 16-digit VID is not taken for
+ * one of them; cards and phones last among numbers. */
 export const RULES: readonly (readonly [Kind, string, RegExp])[] = [
   ['iban', 'IBANs', /(?<![A-Za-z0-9])[A-Z]{2}\d{2}(?: ?[A-Z0-9]){11,30}(?![a-z0-9])/g],
   ['key', 'API keys', /\b(?:sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|xox[bp]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{30,})\b/g],
   ['jwt', 'Tokens (JWT)', /\beyJ[\w-]+\.[\w-]+\.[\w-]+/g],
   ['email', 'Emails', /[\w.+-]+@[\w-]+\.[\w.-]+\w/g],
+  // Aadhaar (12 digits), its 16-digit Virtual ID, and the masked form printed on e-Aadhaar (XXXX XXXX 1234); single spaces allowed between groups of four.
+  ['aadhaar', 'Aadhaar numbers', /(?<![\dA-Za-z])(?:[Xx*]{4} ?[Xx*]{4} ?\d{4}|\d{4} ?\d{4} ?\d{4}(?: ?\d{4})?)(?![\dA-Za-z])/g],
   ['card', 'Card numbers', /\b(?:\d[ -]?){13,19}\b/g],
   ['phone', 'Phone numbers', /\+?\d[\d\s().-]{7,}\d/g],
   ['ip', 'IP addresses', /\b(?:\d{1,3}\.){3}\d{1,3}\b/g],
@@ -25,6 +28,34 @@ export function luhn(s: string) {
   let sum = 0, alt = false;
   for (let i = d.length - 1; i >= 0; i--) { let n = +d[i]!; if (alt) { n *= 2; if (n > 9) n -= 9; } sum += n; alt = !alt; }
   return d.length >= 13 && sum % 10 === 0;
+}
+// Verhoeff check digit (Verhoeff 1969), as UIDAI uses for Aadhaar and VID numbers. Our own code from the published
+// tables (dihedral group D5 multiplication, the position permutation and the inverse); no library.
+const VD = [[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],
+  [5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]];
+const VP = [[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],
+  [4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]];
+const VINV = [0,4,3,2,1,5,6,7,8,9];
+/** True when the digits (check digit last) pass the Verhoeff check. */
+export function verhoeff(digits: string): boolean {
+  if (!/^\d+$/.test(digits)) return false;
+  let c = 0;
+  for (let i = 0; i < digits.length; i++) c = VD[c]![VP[i % 8]![+digits[digits.length - 1 - i]!]!]!;
+  return c === 0;
+}
+/** The Verhoeff check digit for a run of digits (for building test numbers). */
+export function verhoeffDigit(digits: string): number {
+  let c = 0;
+  for (let i = 0; i < digits.length; i++) c = VD[c]![VP[(i + 1) % 8]![+digits[digits.length - 1 - i]!]!]!;
+  return VINV[c]!;
+}
+/** An Aadhaar match is kept when it is masked (XXXX XXXX 1234), a 12-digit number that starts 2 to 9, passes Verhoeff and
+ *  is not a palindrome, or a 16-digit Virtual ID that passes Verhoeff. */
+export function isAadhaar(m: string): boolean {
+  if (/[Xx*]/.test(m)) return true;
+  const d = m.replace(/ /g, '');
+  if (d.length === 12) return /^[2-9]/.test(d) && verhoeff(d) && d !== [...d].reverse().join('');
+  return d.length === 16 && verhoeff(d);
 }
 /** A phone match is kept only with 9 or more digits and when it is not a date or a date and time. */
 const isPhone = (m: string) => m.replace(/\D/g, '').length >= 9 && !/^\d{4}-\d{2}-\d{2}\b/.test(m) && !/^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b/.test(m);
@@ -94,11 +125,12 @@ export function redact(input: string, kinds: readonly Kind[]): Redacted {
       continue;
     }
     s = s.replace(re, m => {
+      if (k === 'aadhaar' && !isAadhaar(m)) return m;
       if (k === 'card' && !luhn(m)) return m;
       if (k === 'phone' && !isPhone(m)) return m;
       if (k === 'ip' && !isIp(m)) return m;
       const lead = k === 'card' ? m.match(/^\s*/)![0] : '', trail = k === 'card' ? m.match(/[ -]*$/)![0] : '';
-      const v = m.slice(lead.length, m.length - trail.length), key = k === 'card' || k === 'phone' ? v.replace(/\D/g, '') : v;
+      const v = m.slice(lead.length, m.length - trail.length), key = k === 'card' || k === 'phone' ? v.replace(/\D/g, '') : k === 'aadhaar' ? v.replace(/ /g, '').toUpperCase() : v;
       return lead + place(key) + trail;
     });
     counts[k] = seen.size;
