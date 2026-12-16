@@ -16,7 +16,8 @@ import type { CropsOutput, PlannedBlock, PlanOutput, WordsOutput } from '@/engin
 import type { PrepInfo, Table } from '@/engines/ocrprep/prep';
 import { wordRatio } from '@/engines/ocrprep/words';
 import { pageText, wordHeight } from './layout';
-import { langOf, offScript, PHOTO, QR, readColumns, scriptShare, UNREADABLE, UNREADABLE_BELOW } from './columns';
+import { langOf, offScript, PHOTO, QR, readColumns, scriptShare } from './columns';
+import { idHints } from './idcheck';
 import { checkInput, ToolError, type ToolDef } from '../types';
 
 export const LANG_NAMES: Record<(typeof LANGS)[number], string> = { eng: 'English', ara: 'Arabic', hin: 'Hindi' };
@@ -90,7 +91,7 @@ export const ocr: ToolDef<Options> = {
       reads.push(await readPage(ctx, images[i]!, o.langs, step, { clean, photo: !pdf }));
       step(1);
     }
-    const pages = reads.length, text = reads.map(r => r.text);
+    const pages = reads.length, text = reads.map(r => idHints(r.text));
     const all = pages > 1 ? text.map((t, i) => `--- Page ${i + 1} ---\n\n${t || '(no text found)'}`).join('\n\n') : text[0]!;
     const found = reads.filter(r => r.text);
     const words = wordCount(text.join('\n'));
@@ -168,15 +169,13 @@ export function inPlanOrder(lines: OcrLine[], blocks: { kind?: 'text' | 'qr' | '
   const top = (l: OcrLine) => Math.min(...l.words.map(w => w.y0)), bot = (l: OcrLine) => Math.max(...l.words.map(w => w.y1));
   const row = (a: OcrLine, b: OcrLine) => Math.min(bot(a), bot(b)) - Math.max(top(a), top(b)) > 0.5 * Math.min(bot(a) - top(a), bot(b) - top(b));
   // Too small to read reliably: a line in a one-script block with letters of the other script is a misread.
-  if (strict) for (const o of out) if (o.i >= 0 && o.k < blocks.length && offScript(o.line.words.map(w => w.text).join(' '), blocks[o.k]!.script ?? null)) {
-    const ws = o.line.words; o.line = { ...o.line, words: [{ ...ws[0]!, x1: Math.max(...ws.map(w => w.x1)), text: UNREADABLE, conf: -1 }] };
-  }
+  void strict; void offScript; // Sebin 12-16: off-script lines are shown as read, never replaced.
   return out.sort((a, b) => a.k - b.k || (a.k >= blocks.length ? a.i - b.i : 0) || (a.i < 0 || b.i < 0 ? a.i - b.i
     : row(a.line, b.line) ? (rtl(a.line) ? -1 : 1) * (a.line.words[0]!.x0 - b.line.words[0]!.x0) : top(a.line) - top(b.line))).map(o => o.line);
 }
 
 /** The whole-page path: Tesseract reads the planned page (mode 3, the languages chosen); its blocks go in XY-cut order,
- *  a real table as tab-separated rows, and lines under UNREADABLE_BELOW are marked. */
+ *  a real table as tab-separated rows; every line is kept as read. */
 async function wholeRead(ctx: Ctx, plan: PlanOutput, langs: Options['langs'], onProgress?: (p: number) => void) {
   const r = await ctx.run('tesseract', { op: 'recognize', image: plan.page, langs, psm: 3, rotate: false, layout: true }, onProgress);
   return wholeText(plan, r.lines ?? []);
@@ -185,10 +184,7 @@ async function wholeRead(ctx: Ctx, plan: PlanOutput, langs: Options['langs'], on
 /** The whole-page text from Tesseract's lines (page coordinates): weak lines marked, plan order, tables as rows. */
 function wholeText(plan: PlanOutput, raw: OcrLine[]) {
   const strict = plan.small;
-  const lines = raw.map(l => {
-    const ws = l.words.filter(w => w.text.trim()), m = ws.length ? ws.reduce((s, w) => s + w.conf, 0) / ws.length : 0;
-    return m < UNREADABLE_BELOW && ws.length ? { ...l, words: [{ ...ws[0]!, x1: Math.max(...ws.map(w => w.x1)), text: UNREADABLE, conf: -1 }] } : l;
-  });
+  const lines = raw; // Sebin 12-16: every line is shown as read; weak words are reported, never hidden.
   const table = realTable(plan.info.table, plan.letter);
   const ordered = inPlanOrder(lines, plan.blocks, strict);
   const t = pageText(ordered, table, plan.letter, 'tesseract', true);
@@ -198,7 +194,7 @@ function wholeText(plan: PlanOutput, raw: OcrLine[]) {
 
 /** Planned text blocks that the whole-page read left out entirely (Tesseract's page layout can drop a lone column, as
  *  in a table's last column) are read on their own crop (mode 7 for one line, 6 otherwise, in the block's script) and
- *  their lines added in page coordinates; lines under UNREADABLE_BELOW from these reads are left out, not marked. */
+ *  their lines added in page coordinates; every line from these reads is kept as read. */
 async function fillMissed(ctx: Ctx, plan: PlanOutput, whole: Awaited<ReturnType<typeof wholeRead>>, langs: Options['langs']) {
   const inside = (b: PlannedBlock) => whole.lines.some(l => l.words.some(w => {
     const cx = (w.x0 + w.x1) / 2, cy = (w.y0 + w.y1) / 2;
@@ -213,7 +209,7 @@ async function fillMissed(ctx: Ctx, plan: PlanOutput, whole: Awaited<ReturnType<
     const x = got[i]!, [ox, oy] = b.crop!.origin;
     for (const l of x.lines ?? []) {
       const ws = l.words.filter(w => w.text.trim());
-      if (!ws.length || ws.reduce((s, w) => s + w.conf, 0) / ws.length < UNREADABLE_BELOW) continue;
+      if (!ws.length) continue;
       add.push({ block: 10000 + plan.blocks.indexOf(b), para: l.para, words: ws.map(w => ({ ...w, x0: w.x0 + ox, x1: w.x1 + ox, y0: w.y0 + oy, y1: w.y1 + oy })) });
     }
   }

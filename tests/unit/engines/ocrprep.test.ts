@@ -1,7 +1,7 @@
 // OCR clean-up (engines/ocrprep, group 10 part 2.2), on drawn pages with known answers.
 import { describe, expect, it } from 'vitest';
 import { components, findTable, otsu, prepare, rotate, rules, sauvola, skewAngle, sourcePoint, threshold, toPgm, type Gray } from '@/engines/ocrprep/prep';
-import { ocrprep } from '@/engines/ocrprep';
+import { ocrprep, type OcrprepOutput } from '@/engines/ocrprep';
 
 /** A letter: a 2 px outline (half filled, like real strokes; a solid block is not taken for a letter). */
 const glyph = (d: Uint8Array, w: number, x: number, y: number, lw: number, lh = 12) => {
@@ -124,7 +124,7 @@ describe('OCR clean-up', () => {
     const g = page(300, 200, 4), rgba = new Uint8Array(300 * 200 * 4);
     for (let i = 0; i < g.d.length; i++) rgba.set([g.d[i]!, g.d[i]!, g.d[i]!, 255], i * 4);
     const out = await ocrprep.run({ op: 'prepare', rgba, w: 300, h: 200, photo: true }, {} as never, new AbortController().signal, () => {});
-    expect(new TextDecoder().decode(out.pgm.subarray(0, 2))).toBe('P5');
+    expect(new TextDecoder().decode((out as OcrprepOutput).pgm.subarray(0, 2))).toBe('P5');
     await expect(ocrprep.run({ op: 'prepare', rgba, w: 301, h: 200, photo: true }, {} as never, new AbortController().signal, () => {})).rejects.toThrow();
     await expect(ocrprep.run({ op: 'prepare', rgba: new Uint8Array(4), w: 5000, h: 1, photo: true }, {} as never, new AbortController().signal, () => {})).rejects.toThrow();
     expect(toPgm({ w: 2, h: 1, d: new Uint8Array([0, 255]) })).toEqual(new Uint8Array([...new TextEncoder().encode('P5\n2 1\n255\n'), 0, 255]));

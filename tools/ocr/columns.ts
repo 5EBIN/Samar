@@ -16,7 +16,7 @@ import type { Box } from '@/engines/ocrprep/xycut';
 import type { Table } from '@/engines/ocrprep/prep';
 import { joinBlocks, tableRow } from './segmented';
 
-/** A line whose words' mean confidence is under this is not shown (Sebin 12-16). */
+/** Words under this confidence are listed as a best guess (Sebin 12-16, second call: never hide what was read). */
 export const UNREADABLE_BELOW = 40;
 export const UNREADABLE = '[unreadable]', QR = '[QR]', PHOTO = '[photo]';
 /** A block whose script the plan saw is read first with that script's language; the other languages are tried too
@@ -39,7 +39,8 @@ export function offScript(line: string, script: PlannedBlock['script']): boolean
   return script === 'latin' ? /[\u0900-\u097f]/u.test(line) : script === 'deva' ? /[A-Za-z]{2}/.test(line) : false;
 }
 export function keepScript(text: string, script: PlannedBlock['script']): string {
-  return text.split('\n').map(l => (offScript(l, script) ? UNREADABLE : l)).join('\n');
+  // Sebin 12-16: never replace what was read; text in the other script stays as read.
+  void script; return text;
 }
 export const langOf = (s: Script | null, langs: Lang[]): Lang | null => s === 'deva' && langs.includes('hin') ? 'hin' : s === 'latin' && langs.includes('eng') ? 'eng' : null;
 
@@ -51,7 +52,7 @@ export function linesText(lines: OcrLine[]): { text: string; confs: number[] } {
     const ws = l.words.filter(w => w.text.trim());
     if (!ws.length) continue;
     const mean = ws.reduce((s, w) => s + w.conf, 0) / ws.length;
-    if (mean < UNREADABLE_BELOW) { out.push(UNREADABLE); continue; }
+    void mean;
     out.push(ws.map(w => w.text).join(' ')); confs.push(...ws.map(w => w.conf));
   }
   return { text: out.join('\n'), confs };

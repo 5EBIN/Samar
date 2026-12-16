@@ -1,5 +1,5 @@
 // The OCR column fix (Sebin 12-16): the page plan's scale and crops, the whole-page read's reading order, and the
-// check that turns another script's letters on a too-small page into [unreadable]. The real engine runs are in
+// rule that what was read is always shown (Sebin 12-16: never [unreadable]), and the ID check-digit notes. The real engine runs are in
 // ocr.test.ts; these run the page plan (engines/ocrprep) and the pure helpers only.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { ocrprep, type CropsOutput, type PlanOutput } from '@/engines/ocrprep';
 import { CROP_PAD } from '@/engines/ocrprep/plan';
 import { inPlanOrder } from '@/tools/ocr/tool';
-import { keepScript, offScript, PHOTO, QR, UNREADABLE } from '@/tools/ocr/columns';
+import { keepScript, linesText, offScript, PHOTO, QR, UNREADABLE } from '@/tools/ocr/columns';
+import { idHints } from '@/tools/ocr/idcheck';
 
 const FIX = path.resolve(import.meta.dirname, '../../fixtures/ocr');
 
@@ -102,11 +103,11 @@ describe('Whole-page reading order (OCR column fix)', () => {
     expect(inPlanOrder(lines, blocks).map(l => l.words.map(w => w.text).join(' '))).toEqual(['Name', QR, PHOTO]);
   });
 
-  it('on a too-small page only, marks a line with the other script\'s letters in a one-script block', () => {
+  it('never hides a line, even on a too-small page or in the other script (Sebin 12-16, spec change)', () => {
     const lines = [{ block: 0, para: 0, words: [word('INFO', 10, 10)] }, { block: 0, para: 0, words: [word('ਇਤਨਾ', 10, 40), word('टेलो', 60, 40)] }];
     const blocks = [{ kind: 'text' as const, script: 'latin' as const, box: box(0, 0, 300, 80) }];
     const text = (strict: boolean) => inPlanOrder(lines, blocks, strict).map(l => l.words.map(w => w.text).join(' '));
-    expect(text(true)).toEqual(['INFO', UNREADABLE]);
+    expect(text(true)).toEqual(['INFO', 'ਇਤਨਾ टेलो']);
     expect(text(false)).toEqual(['INFO', 'ਇਤਨਾ टेलो']);
   });
 
@@ -116,6 +117,20 @@ describe('Whole-page reading order (OCR column fix)', () => {
     expect(offScript('नाम Name', 'deva')).toBe(true);
     expect(offScript('नाम', 'deva')).toBe(false);
     expect(offScript('नाम Name', 'mixed')).toBe(false);
-    expect(keepScript('Name\nटेलो', 'latin')).toBe(`Name\n${UNREADABLE}`);
+    expect(keepScript('Name\nटेलो', 'latin')).toBe('Name\nटेलो');
+  });
+
+  it('keeps low-confidence lines as read; output never holds [unreadable]', () => {
+    const r = linesText([{ block: 0, para: 0, words: [{ ...word('Pavni', 0, 0), conf: 12 }, { ...word('Sethi', 60, 0), conf: 20 }] }]);
+    expect(r.text).toBe('Pavni Sethi');
+    expect(r.text).not.toContain(UNREADABLE);
+  });
+
+  it('notes ID numbers that fail the check digit and suggests a single likely fix, never replacing the text', () => {
+    expect(idHints('4639 6541 5392')).toBe('4639 6541 5392');
+    expect(idHints('A639 6541 5392')).toBe('A639 6541 5392 (may be 4639 6541 5392)');
+    expect(idHints('No: 4630 6541 5392')).toMatch(/^No: 4630 6541 5392 \(check digit doesn't match; may be /);
+    expect(idHints('DOB: 26/11/2007')).toBe('DOB: 26/11/2007');
+    expect(idHints('Call 0123 4567 89')).toBe('Call 0123 4567 89');
   });
 });
