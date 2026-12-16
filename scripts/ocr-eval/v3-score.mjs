@@ -19,7 +19,10 @@ const mdOut = opt('--md'), jsonOut = opt('--json');
 const man = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.json'), 'utf8'));
 const DEV = /[ऀ-ॿ]/;
 const MARK = /\[(QR|photo|unreadable)\]/gi;
-const norm = s => s.normalize('NFC').replace(MARK, ' ').replace(/\s+/gu, ' ').trim();
+// The ID check notes (idcheck.ts: "(may be …)", "(check digit doesn't match; may be …)") are added on purpose and are
+// scored on their own (ID right, notes right), so like the markers they are taken out before the CER.
+const NOTE = /\((?:check digit doesn't match; )?may be [^)]*\)/gu;
+const norm = s => s.normalize('NFC').replace(NOTE, ' ').replace(MARK, ' ').replace(/\s+/gu, ' ').trim();
 function dist(a, b) {
   const n = a.length, m = b.length; if (!n) return m; if (!m) return n;
   let prev = new Uint32Array(m + 1), cur = new Uint32Array(m + 1);
@@ -99,7 +102,7 @@ for (const tag of tags) {
   const data = JSON.parse(fs.readFileSync(path.join(root, `test-results/ocr-eval/v2-${tag}.json`), 'utf8'));
   meta[tag] = { mode: data.mode ?? 'current', pdfTotalMs: data.rows.find(r => r.pdfTotalMs)?.pdfTotalMs ?? null };
   all[tag] = data.rows.filter(r => byId.has(r.id)).map(r => {
-    const p = byId.get(r.id), s = scoreRow(p, r), d = r.debug ?? {};
+    const p = byId.get(r.id), s = scoreRow(p, r), d = r.debug?.route ? r.debug : r.debug?.pages?.[0] ?? r.debug ?? {};
     return { ...s, type: typeOf(p), small: (p.width ?? 999) <= 320, warnSmall: s.small, mb: r.mb ?? null, ...idScore(p, r),
       orderAcc: s.found ? 1 - s.wrong / s.found : 0, unreadable: (r.text || '').includes('[unreadable]') ? 1 : 0,
       route: d.route ?? null, kept: d.kept ?? null, paddle: Array.isArray(d.tries) ? d.tries.some(t => t.path === 'paddle') : false, tries: d.tries ?? null };

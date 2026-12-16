@@ -1,17 +1,22 @@
 // OCR router vs pure PaddleOCR (Sebin 12-16). Two configurations beside the current reader, for the eval to decide:
 // - ROUTER: each page is routed once from the plan's layout copy (engines/ocrprep/route.ts) to CLASSIC (the pre-column
 //   path: clean-up, then Tesseract mode 3 on the page, as at 03da6db) or COLUMN (the plan's blocks read one by one,
-//   cut from the plain grey page: no evening out, no ink mask). A weak read (mean confidence under 70, under 70% real
+//   cut from the plain page, no evening out, kept to the text ink). A weak read (mean confidence under 70, under 70% real
 //   words, or an ID page whose 12-digit number fails its check) is read by the other path too, and if still weak by
 //   PaddleOCR; the best read by one score is kept. The route and why are kept in the page's debug record (on the device).
 // - PURE: PaddleOCR's finder and readers on every page, no Tesseract, no routing.
 // Both keep the output rules: no "[unreadable]", [QR] for codes and [photo] for the face, what was read shown as read.
-// PaddleOCR is not on the live site: the eval hands its runner in with setPaddle (engines/ppocr), and until Sebin
+// PaddleOCR is not on the live site: the eval hands its runner in with setPaddle (scripts/ocr-eval/ppocr), and until Sebin
 // approves the download the tool never loads it.
 import type { Lang, OcrLine } from '@/engines/tesseract';
 import type { CropsOutput, OcrprepOutput, PlanOutput, WordsOutput } from '@/engines/ocrprep';
 import type { PrepInfo } from '@/engines/ocrprep/prep';
-import type { PpInput, PpLine, PpOutput, PpScript } from '@/engines/ppocr';
+/** PaddleOCR's runner as the router uses it (scripts/ocr-eval/ppocr is the eval's; it is on no page of the site). */
+export type PpScript = 'latin' | 'deva';
+export type PpBox = { x0: number; y0: number; x1: number; y1: number };
+export type PpLine = { box: PpBox; text: string; conf: number; script: PpScript; words: { text: string; conf: number }[]; det: number };
+export type PpInput = { rgba: Uint8Array; w: number; h: number; skip?: PpBox[]; scripts?: PpScript[]; letter?: number };
+export type PpOutput = { lines: PpLine[]; timing: { det: number; rec: number; load: number } };
 import { wordRatio } from '@/engines/ocrprep/words';
 import { pageText } from './layout';
 import { PHOTO, QR, readColumns } from './columns';
@@ -31,6 +36,11 @@ export function setPaddle(p: Paddle | null) { paddle = p; }
 export const WEAK_CONF = 70, WEAK_WORDS = 0.7;
 /** A read whose ID number fails its check loses this much of its score. */
 export const ID_PENALTY = 25;
+/** PaddleOCR's CTC confidence runs higher than Tesseract's on the same text (99 against 93 on the ID sheets, where
+ *  Tesseract's read was the better one), so its read is kept only when it scores this much more. */
+export const PADDLE_MARGIN = 5;
+/** A turned retry must keep at least this share of the upright read's words. */
+export const TURN_KEEPS = 0.8;
 /** Turns tried when the classic read is poor (as at 03da6db). */
 const RETRY_BELOW = 60, GOOD = 80;
 
@@ -111,19 +121,41 @@ async function readClassic(ctx: Ctx, png: Uint8Array, langs: Lang[], how: ReadHo
     for (const turn of [1, 3, 2] as const) {
       const r = await ctx.run('canvas', { op: 'encode', image: png.slice().buffer, type: 'image/png', turn });
       const read = finish(await once(r.bytes!), turn);
-      if (read.text && read.confidence > best.confidence) best = read;
+      // A turned read of an upright page reads a few numbers with high confidence and loses the rest (the ID sheets at
+      // 320 px): it replaces the upright read only when it keeps most of its words.
+      if (read.text && read.confidence > best.confidence && read.words.length >= TURN_KEEPS * best.words.length) best = read;
       if (best.confidence >= GOOD) break;
     }
   }
   return { ...best, ms: performance.now() - t0 };
 }
 
-/** COLUMN: the plan's blocks read one by one (tools/ocr/columns.ts), each cut from the plain grey page (no evening out,
- *  no ink mask). */
-async function readColumn(ctx: Ctx, langs: Lang[], plan: PlanOutput): Promise<Read> {
+/** COLUMN: the plan's blocks read one by one (tools/ocr/columns.ts), each cut from the plain page (no evening out)
+ *  and kept to its text ink (the ink mask): on the eval the mask kept a nukta that grey crops lost (form-3). */
+/** A run of the plan much smaller than a letter (a colon's dot, an anusvara, the dot of an i) is part of the word beside
+ *  it, not a line of its own: it is folded into the nearest run within a letter height, which grows to hold it, so it is
+ *  read with its word and never on its own as "." (nothing is dropped: a speck with no run near stays). */
+export function foldSpecks<T extends { box: B }>(runs: T[], letter: number): T[] {
+  const small = (b: B) => b.x1 - b.x0 < letter / 2 && b.y1 - b.y0 < letter / 2;
+  const gap = (a: B, b: B) => Math.hypot(Math.max(0, a.x0 - b.x1, b.x0 - a.x1), Math.max(0, a.y0 - b.y1, b.y0 - a.y1));
+  const out = runs.map(r => ({ ...r, box: { ...r.box } }));
+  const keep = out.map(r => !small(r.box));
+  out.forEach((r, i) => {
+    if (keep[i]) return;
+    let best = -1, bd = letter;
+    out.forEach((q, j) => { if (j !== i && keep[j]) { const d = gap(r.box, q.box); if (d <= bd) { bd = d; best = j; } } });
+    if (best < 0) { keep[i] = true; return; }
+    const q = out[best]!.box;
+    out[best]!.box = { x0: Math.min(q.x0, r.box.x0), y0: Math.min(q.y0, r.box.y0), x1: Math.max(q.x1, r.box.x1), y1: Math.max(q.y1, r.box.y1) };
+  });
+  return out.filter((_, i) => keep[i]);
+}
+
+async function readColumn(ctx: Ctx, langs: Lang[], plan0: PlanOutput): Promise<Read> {
   const t0 = performance.now();
+  const plan = { ...plan0, blocks: plan0.blocks.map(b => (b.runs ? { ...b, runs: foldSpecks(b.runs, plan0.letter) } : b)) };
   const want = plan.blocks.filter(b => b.kind === 'text');
-  const r = await ctx.run('ocrprep', { op: 'crops', page: plan.plain ?? plan.page, layout: plan.layout, letter: plan.letter, grey: true, blocks: want.map(b => ({ box: b.box, ...(b.runs ? { runs: b.runs.map(x => x.box) } : {}) })) }) as CropsOutput;
+  const r = await ctx.run('ocrprep', { op: 'crops', page: plan.plain ?? plan.page, layout: plan.layout, letter: plan.letter, blocks: want.map(b => ({ box: b.box, ...(b.runs ? { runs: b.runs.map(x => x.box) } : {}) })) }) as CropsOutput;
   const blocks = plan.blocks.map(b => ({ ...b, ...(b.runs ? { runs: b.runs.map(x => ({ ...x })) } : {}) }));
   const textBlocks = blocks.filter(b => b.kind === 'text');
   textBlocks.forEach((b, i) => { const c = r.crops[i]!; b.crop = c.crop; b.runs?.forEach((x, j) => { x.crop = c.runs![j]!; }); });
@@ -220,7 +252,8 @@ export async function readRouted(ctx: Ctx, png: Uint8Array, langs: Lang[], how: 
   const run = (p: 'classic' | 'column') => p === 'classic' ? readClassic(ctx, png, langs, how, plan) : readColumn(ctx, langs, plan);
   const first = await run(plan.route.path);
   const tries: { read: Read; j: Judged }[] = [{ read: first, j: await judged(ctx, first, idPage) }];
-  const best = () => tries.reduce((a, b) => (b.j.score > a.j.score ? b : a));
+  const eff = (t: { read: Read; j: Judged }) => t.j.score - (t.read.path === 'paddle' ? PADDLE_MARGIN : 0);
+  const best = () => tries.reduce((a, b) => (eff(b) > eff(a) ? b : a));
   if (tries[0]!.j.weak) {
     const other = await run(plan.route.path === 'classic' ? 'column' : 'classic');
     tries.push({ read: other, j: await judged(ctx, other, idPage) });

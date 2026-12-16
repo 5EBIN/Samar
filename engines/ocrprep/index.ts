@@ -20,8 +20,7 @@ export type OcrprepInput = { op: 'prepare'; rgba: Uint8Array; w: number; h: numb
   | { op: 'words'; texts: string[] }
   /** The column path's crops, made only when the column path runs: the planned page binarised once, kept to the
    *  plan's text ink, cut per block (and per script run of a mixed block). */
-  | { op: 'crops'; page: Uint8Array; layout: PlanLayout; letter: number; blocks: { box: Box; runs?: Box[] }[];
-    /** Cut from the page as given, grey (the router's column path: no binarising, no ink mask). */ grey?: boolean };
+  | { op: 'crops'; page: Uint8Array; layout: PlanLayout; letter: number; blocks: { box: Box; runs?: Box[] }[] };
 /** pgm: the cleaned page as a binary PGM, which Tesseract reads directly. blocks: the text blocks on it in reading
  *  order, each with a margin of half a letter, as Tesseract's rectangle (asked for with segment). */
 export type OcrprepOutput = { pgm: Uint8Array; info: PrepInfo; blocks?: Rect[] };
@@ -183,19 +182,8 @@ function fromPgm(b: Uint8Array): Gray {
 
 /** The column path's crops: the planned page binarised once (Sauvola, window twice a letter), kept to the plan's text
  *  ink mapped up and grown by an eighth of a letter (rules, codes and photos stay out), cut per box. */
-function cropsOp(input: { page: Uint8Array; layout: PlanLayout; letter: number; blocks: { box: Box; runs?: Box[] }[]; grey?: boolean }): CropsOutput {
+function cropsOp(input: { page: Uint8Array; layout: PlanLayout; letter: number; blocks: { box: Box; runs?: Box[] }[] }): CropsOutput {
   const g = fromPgm(input.page), L = input.layout, LF = Math.max(6, input.letter);
-  if (input.grey) {
-    // The router's column path (Sebin 12-16): crops straight from the plain grey page, a quarter letter round the box,
-    // padded with half a letter of white.
-    const m = Math.max(2, Math.round(LF / 4)), pad = Math.max(4, Math.round(LF / 2));
-    const crop = (b: Box): Crop => {
-      const x0 = Math.max(0, Math.floor(b.x0) - m), y0 = Math.max(0, Math.floor(b.y0) - m);
-      const x1 = Math.min(g.w, Math.ceil(b.x1) + m), y1 = Math.min(g.h, Math.ceil(b.y1) + m);
-      return { pgm: toPgm(padWhite(cropGray(g, [x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)]), pad)), origin: [x0 - pad, y0 - pad] };
-    };
-    return { crops: input.blocks.map(b => ({ crop: crop(b.box), ...(b.runs ? { runs: b.runs.map(crop) } : {}) })) };
-  }
   const bin = sauvola(g, odd(Math.max(15, 2 * LF)));
   const ink = mapUp({ w: L.w, h: L.h, d: L.text }, g.w, g.h, x => (x + L.atF[0] - L.full[0] / 2) / L.k + L.turned[0] / 2 - L.at[0], y => (y + L.atF[1] - L.full[1] / 2) / L.k + L.turned[1] / 2 - L.at[1]);
   const near = boxBlur({ w: ink.w, h: ink.h, d: ink.d.map(v => (v ? 255 : 0)) }, Math.max(1, Math.round(LF / 8)));

@@ -77,13 +77,14 @@ it.skipIf(!man)('OCR v3: the v2 set and the scanned PDF through the tool pipelin
     if (!t.setReadMode) throw new Error(`OCR_MODE=${MODE} needs a commit with the router`);
     t.setReadMode(MODE);
     const ort = await import('onnxruntime-web');
-    const pp = await import('@/engines/ppocr' as string) as { configurePpocr(c: unknown): void; ppocr: { run(i: unknown, o: unknown): Promise<unknown> } };
-    const router = await import('@/tools/ocr/router' as string) as { setPaddle(p: (i: unknown) => Promise<unknown>): void };
+    // Older commits (a, b) have neither module: their copy of this harness runs with OCR_MODE=current only.
+    const pp = await import('./ppocr');
+    const router = await import('@/tools/ocr/router');
     const sha = (b: Uint8Array) => crypto.createHash('sha256').update(b).digest('hex');
     const file = ([p, h]: readonly [string, string]) => ({ url: path.join(PP, p), sha256: h, size: fs.statSync(path.join(PP, p)).size });
     pp.configurePpocr({ ort: async () => ort as never, fetchFile: async (f: { url: string }) => new Uint8Array(fs.readFileSync(f.url)), sha256: async (b: Uint8Array) => sha(b),
       files: { det: file(PP_FILES.det), rec: { latin: file(PP_FILES.latin), deva: file(PP_FILES.deva) }, dict: { latin: file(PP_FILES.latinDict), deva: file(PP_FILES.devaDict) } } });
-    router.setPaddle(input => pp.ppocr.run(input, {}));
+    router.setPaddle(input => pp.ppocr.run(input, {} as never));
   }
   const base = fakeCtx({ 'canvas:encode': encode as never, 'canvas:pixels': pixels as never, 'canvas:size': size as never });
   const prof: Record<string, number> = {};

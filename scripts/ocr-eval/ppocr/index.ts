@@ -1,10 +1,11 @@
 // PaddleOCR engine (Sebin 12-16, OCR Part 3): PP-OCR's finder (DBNet) and readers (English, Devanagari; CRNN/SVTR
-// with CTC) in our own onnxruntime-web, with our own pre- and post-processing (./prep.ts). Used by the eval only until
-// Sebin approves the download: nothing on the live site loads it. Boxes inside the page plan's QR and photo regions
-// are dropped before reading. Each model loads on first use; free() lets the sessions go when the tool closes.
+// with CTC) in our own onnxruntime-web, with our own pre- and post-processing (./prep.ts). Kept with the eval
+// (scripts/ocr-eval), not among the site's engines, until Sebin approves the download: nothing on the site loads it.
+// Boxes inside the page plan's QR and photo regions are dropped before reading. Each model loads on first use; free()
+// lets the sessions go when the tool closes.
 //
 // STANDING RULE (Sebin, 2026-12-15): no model ever scores, ranks or compares layouts. These models only read text.
-import { checkAbort, EngineError, IntegrityError, type Engine } from '../types';
+import { checkAbort, EngineError, IntegrityError, type Engine } from '@/engines/types';
 import { ctcDecode, dbBoxes, detTensor, dictionary, recTensor, type DetBox, type PBox } from './prep';
 
 export type PpScript = 'latin' | 'deva';
