@@ -346,3 +346,20 @@ export function layoutDeck(slides: readonly TypedSlide[], look: Look, cache?: La
 
 export const FAMILIES = FAMILY_IDS;
 export { lineMetrics, breakLines, balanceTitle };
+
+/** Each line's baseline and left x, as every printer places them. */
+export function textLines(t: TextItem) {
+  const { ascent, descent } = lineMetrics(t.face, t.size), lh = t.size * t.lineHeight, lead = (lh - ascent - descent) / 2;
+  const out: { text: string; x: number; y: number; width: number; para: number; first: boolean }[] = [];
+  let y = t.y;
+  t.paras.forEach((p, pi) => {
+    p.forEach((l, li) => {
+      const left = t.x + (t.indent ?? 0);
+      const x = t.align === 'center' ? t.x + (t.w - l.width) / 2 : left;
+      out.push({ text: l.text, x, y: y + lead + ascent, width: l.width, para: pi, first: li === 0 });
+      y += lh;
+    });
+    y += t.gap;
+  });
+  return out;
+}

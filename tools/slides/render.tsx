@@ -1,29 +1,11 @@
 // Draws a laid-out slide (deck.ts) as SVG for the preview. The HTML deck printer draws the same items, so the export
 // matches what the user sees. Text is placed line by line from the text-layout engine's own breaks.
-import { lineMetrics } from '@/engines/text-layout/layout';
 import type { Faces, Item, SlideLayout, TextItem } from './deck';
-import { H, W } from './deck';
+import { H, textLines, W } from './deck';
 
 const FAMILY: Record<string, string> = { 'DM Sans': "'DM Sans',system-ui,sans-serif", 'DM Serif Display': "'DM Serif Display',Georgia,serif",
   'Space Grotesk': "'Space Grotesk','DM Sans',sans-serif", 'IBM Plex Mono': "'IBM Plex Mono',ui-monospace,monospace" };
 export const cssFont = (face: string) => { const [f, w] = face.split('/'); return { fontFamily: FAMILY[f!] ?? f, fontWeight: Number(w) }; };
-
-/** Each line's baseline and left x, as every printer places them. */
-export function textLines(t: TextItem) {
-  const { ascent, descent } = lineMetrics(t.face, t.size), lh = t.size * t.lineHeight, lead = (lh - ascent - descent) / 2;
-  const out: { text: string; x: number; y: number; width: number; para: number; first: boolean }[] = [];
-  let y = t.y;
-  t.paras.forEach((p, pi) => {
-    p.forEach((l, li) => {
-      const left = t.x + (t.indent ?? 0);
-      const x = t.align === 'center' ? t.x + (t.w - l.width) / 2 : left;
-      out.push({ text: l.text, x, y: y + lead + ascent, width: l.width, para: pi, first: li === 0 });
-      y += lh;
-    });
-    y += t.gap;
-  });
-  return out;
-}
 
 function TextSvg({ t, acc }: { t: TextItem; acc: string }) {
   const f = cssFont(t.face);

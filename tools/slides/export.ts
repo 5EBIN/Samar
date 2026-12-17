@@ -3,9 +3,8 @@
 // entries. PptxGenJS loads only when a .pptx is asked for; pdf-lib and fontkit only when a PDF is.
 import { loadPdf, loadPptx, strToU8, unzipSync, zipSync, type Zippable } from '@/engines/slide-export/libs';
 import type { FaceId } from '@/engines/text-layout/layout';
-import { H, W, type DeckLayout, type Item, type TextItem } from './deck';
+import { H, textLines, W, type DeckLayout, type Item, type TextItem } from './deck';
 import { faceFiles, FILE_NAME, fontFaceCss, fontLicences, type FaceFiles } from './fonts';
-import { textLines } from './render';
 
 export type Fetcher = (url: string) => Promise<Uint8Array>;
 export type ExportOpts = { title: string; pictures?: Record<number, string>; get?: Fetcher };

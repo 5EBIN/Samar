@@ -180,7 +180,7 @@ export default function SlideMaker({ name }: { name: string }) {
                     <li key={k} className="stack" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); dropPicture(s.index, hasSlot, e.dataTransfer.files[0]); }}>
                       <SlideSvg s={s} acc={built.layout.palette.acc} label={`Slide ${k + 1}`} picture={pictures[s.index]} />
                       {s.part[0] === 1 && s.type !== 'title' ? (
-                        <label className="sub">Slide {k + 1} type <select value={s.type} onChange={e => setPicks(p => ({ ...p, [String(pos)]: e.target.value as SlideType }))}>
+                        <label><span className="sub">Slide {k + 1} type</span> <select value={s.type} onChange={e => setPicks(p => ({ ...p, [String(pos)]: e.target.value as SlideType }))}>
                           {PICKABLE.map(t => <option key={t} value={t}>{TYPE_NAMES[t]}</option>)}</select></label>
                       ) : <span className="sub">Slide {k + 1}</span>}
                     </li>

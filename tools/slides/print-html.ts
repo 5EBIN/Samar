@@ -2,21 +2,12 @@
 // as the preview. Navigation needs no script: each slide is a full-height section with scroll snapping, so Page Down,
 // Space and the arrow keys move one slide, and touch scrolling works. A print style sheet gives one slide per page.
 // No script, no inline event handlers, no external requests. Output is CC0.
-import { lineMetrics } from '@/engines/text-layout/layout';
-import { H, W, type DeckLayout, type Item, type TextItem } from './deck';
+import { H, textLines, W, type DeckLayout, type Item } from './deck';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const n = (v: number) => String(Math.round(v * 100) / 100);
 const FAMILY: Record<string, string> = { 'DM Sans': "'DM Sans',system-ui,sans-serif", 'DM Serif Display': "'DM Serif Display',Georgia,serif",
   'Space Grotesk': "'Space Grotesk','DM Sans',sans-serif", 'IBM Plex Mono': "'IBM Plex Mono',ui-monospace,monospace" };
-
-export function lines(t: TextItem) {
-  const { ascent, descent } = lineMetrics(t.face, t.size), lh = t.size * t.lineHeight, lead = (lh - ascent - descent) / 2;
-  const out: { text: string; x: number; y: number; para: number; first: boolean }[] = [];
-  let y = t.y;
-  t.paras.forEach((p, pi) => { p.forEach((l, li) => { out.push({ text: l.text, x: t.align === 'center' ? t.x + (t.w - l.width) / 2 : t.x + (t.indent ?? 0), y: y + lead + ascent, para: pi, first: li === 0 }); y += lh; }); y += t.gap; });
-  return out;
-}
 
 function itemSvg(i: Item, acc: string): string {
   switch (i.kind) {
@@ -26,10 +17,10 @@ function itemSvg(i: Item, acc: string): string {
     case 'picture': return `<rect x="${n(i.x)}" y="${n(i.y)}" width="${n(i.w)}" height="${n(i.h)}" rx="${n(i.radius)}" fill="${i.fill}"/>`;
     case 'text': {
       const [fam, w] = i.face.split('/'), ff = esc(FAMILY[fam!] ?? fam!);
-      return lines(i).map(l => (i.marker && l.first ? (i.marker === 'bullet'
+      return textLines(i).map(l => (i.marker && l.first ? (i.marker === 'bullet'
         ? `<circle cx="${n(i.x + 10)}" cy="${n(l.y - i.size * 0.33)}" r="${n(Math.max(4, i.size * 0.18))}" fill="${acc}"/>`
         : `<text x="${n(i.x)}" y="${n(l.y)}" fill="${acc}" font-family="${ff}" font-weight="700" font-size="${n(i.size)}">${(i.start ?? 1) + l.para}.</text>`) : '')
-        + `<text x="${n(l.x)}" y="${n(l.y)}" fill="${i.colour}" font-family="${ff}" font-weight="${w}" font-size="${n(i.size)}" xml:space="preserve">${esc(l.text)}</text>`).join('');
+        + `<text x="${n(l.x)}" y="${n(l.y)}" data-w="${n(l.width)}" fill="${i.colour}" font-family="${ff}" font-weight="${w}" font-size="${n(i.size)}" xml:space="preserve">${esc(l.text)}</text>`).join('');
     }
   }
 }
@@ -52,7 +43,7 @@ export function printHtml(deck: DeckLayout, title: string, fontCss = '', picture
 <style>${fontCss}
 html{scroll-snap-type:y mandatory;background:#111}body{margin:0}
 section{scroll-snap-align:start;min-height:100vh;display:grid;place-items:center;padding:2vh 2vw;box-sizing:border-box}
-section svg{width:min(96vw,170vh);height:auto;box-shadow:0 8px 30px #0006}
+section svg{text-rendering:geometricPrecision;width:min(96vw,170vh);height:auto;box-shadow:0 8px 30px #0006}
 .notes{display:none}
 @media print{@page{size:13.333in 7.5in;margin:0}html{background:none}section{min-height:0;height:7.5in;padding:0;break-after:page}section svg{width:13.333in;height:7.5in;box-shadow:none}}
 </style></head><body>
