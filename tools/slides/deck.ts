@@ -10,12 +10,15 @@
 //  4/5. A layout changes only when the slide's type changes or the user picks another type or look.
 //  6. Checks verify; they never select a layout (checks.ts).
 import { rng } from '@/engines/sitegen/art';
+import { contentHash } from '@/engines/cache/sha256';
+import { buildTree, type Tree } from '@/engines/cache/merkle';
 import { FAMILY_SPECS, PAIRS, schemeTheme, DARK_SCHEMES, isViolet, type PairId, type SchemeId } from '@/engines/sitegen/look';
 import { FAMILY_IDS, type FamilyKey } from '@/engines/sitegen/recipes';
-import { balanceTitle, breakLines, fitToBox, lineMetrics, place, textWidth, type FaceId, type Line, type Role } from '@/engines/text-layout/layout';
+import { balanceTitle, breakLines, fitToBox, lineMetrics, METRICS_VERSION, place, textWidth, type FaceId, type Line, type Role } from '@/engines/text-layout/layout';
 import type { Block, SlideType, TypedSlide } from './outline';
 
 export const W = 1280, H = 720;
+/** Bump when a change to this file would change any layout, so cached layouts are never read across versions. */
 export const ENGINE_VERSION = 1;
 
 // ── Colour ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -178,7 +181,7 @@ function layoutSlide(c: Ctx, s: TypedSlide, index: number): SlideLayout[] {
   const { pal, st, faces } = c, m = st.margin, layoutId = `${c.look.family}:${s.type}`;
   const bodyTop = m + 180, bodyBox = { x: m, y: bodyTop, w: W - 2 * m, h: H - bodyTop - m * 0.8 };
   const base = (items: Item[], part: [number, number] = [1, 1]): SlideLayout => ({ layoutId, type: s.type, index, part, bg: pal.bg, items, notes: s.notes, warnings: [] });
-  const seed = `${c.look.seed}:${JSON.stringify([s.type, s.title, s.blocks])}`;
+  const seed = slideKey(s, c.look);
   const out: SlideLayout[] = [];
   const title = strip(s.title);
   switch (s.type) {
@@ -314,14 +317,31 @@ function chartItems(c: Ctx, s: TypedSlide, title: string): Item[] {
   return items;
 }
 
-export type DeckLayout = { look: Look; palette: Palette; faces: Faces; slides: SlideLayout[] };
+export type DeckLayout = { look: Look; palette: Palette; faces: Faces; slides: SlideLayout[]; keys: string[]; tree: Tree; reused: number };
 
-/** Lay out a whole deck in one look. The same slides and look always give the same layout. */
-export function layoutDeck(slides: readonly TypedSlide[], look: Look): DeckLayout {
+/** Content hash of one slide in one look (plan §10): its content, type, look, engine and metrics versions.
+ *  It is also the decoration seed, so an unchanged slide draws the same wherever it moves. */
+export const slideKey = (s: TypedSlide, look: Look) => contentHash({ e: ENGINE_VERSION, m: METRICS_VERSION, look, s });
+
+/** Where laid-out slides are kept between edits; engines/cache's TwoLevelCache fits. */
+export type LayoutCache = { getSync(k: string): SlideLayout[] | undefined; setSync(k: string, v: SlideLayout[]): void };
+
+/** Lay out a whole deck in one look. The same slides and look always give the same layout; with a cache, only slides
+ *  whose content hash is new are laid out again. */
+export function layoutDeck(slides: readonly TypedSlide[], look: Look, cache?: LayoutCache): DeckLayout {
   const pal = paletteOf(look), faces = facesOf(look.pair), st = STYLE[look.family];
   const c: Ctx = { look, pal, faces, st };
-  const out = slides.flatMap((s, i) => layoutSlide(c, s, i));
-  return { look, palette: pal, faces, slides: out };
+  const keys = slides.map(s => slideKey(s, look));
+  let group = 0, reused = 0;
+  const tree = buildTree(slides.map((s, i) => ({ hash: keys[i]!, group: s.type === 'section' ? ++group : group })));
+  const out = slides.flatMap((s, i) => {
+    const hit = cache?.getSync(keys[i]!);
+    if (hit) { reused++; return hit.map(l => ({ ...l, index: i })); }
+    const laid = layoutSlide(c, s, i);
+    cache?.setSync(keys[i]!, laid);
+    return laid;
+  });
+  return { look, palette: pal, faces, slides: out, keys, tree, reused };
 }
 
 export const FAMILIES = FAMILY_IDS;

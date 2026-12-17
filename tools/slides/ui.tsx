@@ -7,16 +7,24 @@ import ToolHead from '@/components/ui/ToolHead';
 import { takeHandFile, takeHandText } from '@/core/handoff';
 import { errorText } from '@/core/run';
 import { FAMILIES as FAMILY_NAMES } from '@/engines/sitegen/recipes';
-import { FAMILIES, makeLook } from './deck';
+import { TwoLevelCache, idbStore } from '@/engines/cache/lru';
+import { METRICS_VERSION } from '@/engines/text-layout/layout';
+import { ENGINE_VERSION, FAMILIES, makeLook, type SlideLayout } from './deck';
 import { PICKABLE, type SlideType } from './outline';
 import { printHtml } from './print-html';
 import { SlideSvg } from './render';
-import { buildDeck, fileBase, MAX_BYTES, SAMPLE } from './tool';
+import { buildDeck, deckKeys, fileBase, MAX_BYTES, SAMPLE } from './tool';
 
 const TYPE_NAMES: Record<SlideType, string> = { title: 'Title', section: 'Section', quote: 'Quote', number: 'Number', steps: 'Steps', list: 'List',
   comparison: 'Comparison', chart: 'Chart', image: 'Image', text: 'Text' };
 
 /** The prompt the user can paste into an AI chat. Nothing is sent from here. */
+/** Laid-out slides kept between edits (plan §10): memory, then IndexedDB on this device. Made on first use only. */
+let cache: TwoLevelCache<SlideLayout[]> | null = null;
+const layoutCache = () => (cache ??= new TwoLevelCache<SlideLayout[]>(`${ENGINE_VERSION}:${METRICS_VERSION}`, {
+  memCap: 2_000_000, sizeOf: v => JSON.stringify(v).length, store: idbStore<SlideLayout[]>('localkit-slides'), storeKeep: 300,
+}));
+
 export const aiPrompt = (topic: string, audience: string, n: number) =>
   `Write an outline for a ${n}-slide presentation about: ${topic.trim() || '[topic]'}.\nAudience: ${audience.trim() || 'general'}.\n\n` +
   'Use exactly this format and nothing else:\n# Deck title\nOne-line subtitle\n\n## Slide title\nShort lines, or a list with - for points or 1. for steps.\n\n' +
@@ -43,10 +51,20 @@ export default function SlideMaker({ name }: { name: string }) {
     if (f) void load(f);
   }, []);
 
+  // Read this outline's saved layouts from the device before the first layout, so a reload reuses them (at most 300 ms).
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let keys: string[] = [];
+    try { keys = deckKeys(text, { format, look: makeLook(family, { dark, variant, seed: family }), types: picks }); } catch { /* laid out (and reported) below */ }
+    void Promise.race([layoutCache().warm(keys), new Promise(r => setTimeout(r, 300))]).finally(() => setReady(true));
+    // Only on the first visit: later edits read the memory level synchronously.
+  }, []);
+
   const built = useMemo(() => {
-    try { return buildDeck(outline, { format, look: makeLook(family, { dark, variant, seed: family }), types: picks }); }
+    if (!ready) return null;
+    try { return buildDeck(outline, { format, look: makeLook(family, { dark, variant, seed: family }), types: picks, cache: layoutCache() }); }
     catch (e) { return { error: errorText(e) } as const; }
-  }, [outline, format, family, dark, variant, picks]);
+  }, [ready, outline, format, family, dark, variant, picks]);
 
   async function load(f: File) {
     if (f.size > MAX_BYTES) { setMsg({ kind: 'err', text: 'Over 2 MB: too large for an outline.' }); return; }
@@ -65,7 +83,7 @@ export default function SlideMaker({ name }: { name: string }) {
   }
 
   function save() {
-    if ('error' in built) return;
+    if (!built || 'error' in built) return;
     const html = printHtml(built.layout, built.deck.title, '', pictures);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
@@ -109,9 +127,9 @@ export default function SlideMaker({ name }: { name: string }) {
               {FAMILIES.map(f => <option key={f} value={f}>{FAMILY_NAMES[f].name}</option>)}</select></label>
             <label><input type="checkbox" checked={dark} onChange={e => setDark(e.target.checked)} /> Dark</label>
             <button type="button" className="btn sm" onClick={() => setVariant(v => v + 1)}>Try another look</button>
-            <button type="button" className="btn sm primary" disabled={'error' in built} onClick={save}>Save HTML deck</button>
+            <button type="button" className="btn sm primary" disabled={!built || 'error' in built} onClick={save}>Save HTML deck</button>
           </div>
-          {'error' in built ? <p className="note m0" role="alert">{built.error}</p> : (
+          {!built ? null : 'error' in built ? <p className="note m0" role="alert">{built.error}</p> : (
             <>
               {built.findings.length ? <p className="note m0" role="status">{built.findings.length} {built.findings.length === 1 ? 'check needs' : 'checks need'} a look: {built.findings.slice(0, 3).map(f => `slide ${f.slide}, ${f.detail}`).join('; ')}</p> : null}
               <ol className="slides" aria-label="Slides">
