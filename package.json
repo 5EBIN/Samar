@@ -7,7 +7,7 @@
     "node": "22.x"
   },
   "scripts": {
-    "prepare-content": "node scripts/vendor.mjs && node scripts/build-content.mjs",
+    "prepare-content": "node scripts/build-id.mjs && node scripts/vendor.mjs && node scripts/build-content.mjs",
     "dev": "npm run prepare-content && NEXT_TELEMETRY_DISABLED=1 next dev",
     "build": "npm run prepare-content && NEXT_TELEMETRY_DISABLED=1 next build && node scripts/externalize-inline-scripts.mjs out && node scripts/build-sw.mjs out && node scripts/postbuild-check.mjs out && node scripts/html-style-check.mjs out && node scripts/byte-budget.mjs out",
     "serve": "node scripts/serve-with-headers.mjs out",

@@ -1,7 +1,7 @@
 // Model files in the Cache API (Sebin, 2026-12-11): versioned, immutable URLs under /models/v1, a sha256 check before
 // every use, large files fetched in parallel byte ranges with progress and cancel. Works in the page and in workers.
 // Nothing here goes to another origin: a model URL must be same-origin and under /models/.
-import { CACHES } from '@/sw/rules';
+import { MODELS_CACHE } from '@/sw/rules';
 import { IntegrityError } from '@/engines/types';
 
 export const CHUNK_THRESHOLD = 8 * 1024 * 1024;
@@ -88,7 +88,7 @@ const hasCaches = () => typeof caches !== 'undefined';
 export async function fetchModel(f: ModelFile, o: Opts = {}): Promise<Uint8Array> {
   const path = checkModelUrl(f.url);
   usedModelUrls.add(path);
-  const cache = hasCaches() ? await caches.open(CACHES.models) : null;
+  const cache = hasCaches() ? await caches.open(MODELS_CACHE) : null;
   const hit = await cache?.match(path);
   if (hit) {
     const b = new Uint8Array(await hit.arrayBuffer());
@@ -105,7 +105,7 @@ export async function fetchModel(f: ModelFile, o: Opts = {}): Promise<Uint8Array
 /** Whether every file is already in the cache (by URL; the sha256 check still runs when a file is used). */
 export async function modelsCached(files: Pick<ModelFile, 'url'>[]): Promise<boolean> {
   if (!hasCaches()) return false;
-  const cache = await caches.open(CACHES.models);
+  const cache = await caches.open(MODELS_CACHE);
   for (const f of files) if (!(await cache.match(checkModelUrl(f.url)))) return false;
   return true;
 }
@@ -113,7 +113,7 @@ export async function modelsCached(files: Pick<ModelFile, 'url'>[]): Promise<boo
 /** Bytes and paths of the downloaded models, for the settings page. */
 export async function cachedModels(): Promise<{ path: string; bytes: number }[]> {
   if (!hasCaches()) return [];
-  const cache = await caches.open(CACHES.models);
+  const cache = await caches.open(MODELS_CACHE);
   const out: { path: string; bytes: number }[] = [];
   for (const req of await cache.keys()) {
     const r = await cache.match(req);
@@ -121,4 +121,4 @@ export async function cachedModels(): Promise<{ path: string; bytes: number }[]>
   }
   return out;
 }
-export const clearModels = async () => (hasCaches() ? caches.delete(CACHES.models) : false);
+export const clearModels = async () => (hasCaches() ? caches.delete(MODELS_CACHE) : false);

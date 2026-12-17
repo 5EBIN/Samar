@@ -58,6 +58,15 @@
       ]
     },
     {
+      "source": "/version.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
       "source": "/(_next/static|_inline|vendor|models)/(.*)",
       "headers": [
         {

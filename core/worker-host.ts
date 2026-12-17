@@ -20,7 +20,10 @@ export function workerResources(): string[] {
   return [...(here ? [here] : []), ...seen, ...usedModelUrls];
 }
 
-export const hostApi = { run: runInHost, resources: workerResources };
+/** The build this worker's code came from, so a page can refuse a worker from another build (core/update.ts). */
+export const workerBuild = () => process.env.NEXT_PUBLIC_LK_BUILD ?? 'dev';
+
+export const hostApi = { run: runInHost, resources: workerResources, build: workerBuild };
 export type HostApi = typeof hostApi;
 
 // Only in a worker scope (not when unit tests import this file).

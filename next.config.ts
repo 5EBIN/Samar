@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import flagsJson from './manifest/flags.json';
+import { readBuildId } from './scripts/build-id.mjs';
 
 const preview = (process.env.NEXT_PUBLIC_LK_PREVIEW_FLAGS ?? '').split(',').map(s => s.trim());
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
@@ -16,6 +17,7 @@ const config: NextConfig = {
   typedRoutes: false,
   // Build-time switch for a flagged tool's UI: when the Slide maker is off, its entry is left out of tools/ported.tsx
   // entirely, so its chunks do not change how other pages' JavaScript is split (12-17: it added 14 KB to them).
-  env: { LK_BUILD_SLIDES: flagsJson.slides === true || preview.includes('slides') ? '1' : '0' },
+  // The build id (scripts/build-id.mjs), so a tab can tell that a newer Localkit was deployed (core/update.ts).
+  env: { LK_BUILD_SLIDES: flagsJson.slides === true || preview.includes('slides') ? '1' : '0', NEXT_PUBLIC_LK_BUILD: readBuildId() },
 };
 export default withNextIntl(config);

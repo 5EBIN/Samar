@@ -4,7 +4,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { CACHES, routeFor } from '@/sw/rules';
+import { cachesFor, routeFor } from '@/sw/rules';
+
+const CACHES = cachesFor('t1');
 import { shellFiles } from '../../scripts/sw-shell.mjs';
 import { CHUNK_THRESHOLD, checkModelUrl, clearModels, download, fetchModel, ModelError, modelsCached, usedModelUrls } from '@/core/model-store';
 import { cacheablePaths } from '@/core/offline';
@@ -35,8 +37,11 @@ describe('service worker routing rules', () => {
     expect(routeFor(req('/sw.js'), O)).toBe('none');
     expect(routeFor(req('/manifest.webmanifest'), O)).toBe('none');
   });
-  it('uses versioned cache names', () => {
-    expect(Object.values(CACHES).every(n => /-v\d+$/.test(n))).toBe(true);
+  it('uses versioned cache names: pages and code per build, models with a fixed version that outlives builds', () => {
+    expect(CACHES.pages).toBe('lk-pages-t1');
+    expect(CACHES.static).toBe('lk-static-t1');
+    expect(CACHES.models).toMatch(/-v\d+$/);
+    expect(cachesFor('t2').models).toBe(CACHES.models);
   });
   it('the page helper keeps only same-origin static and model paths', () => {
     expect(cacheablePaths([O + '/_next/static/a.js', O + '/models/v1/x.bin', O + '/pdf/merge-pdf', 'https://cdn.example/x.js', O + '/vendor/v.js?x=1'], O))
