@@ -1,15 +1,18 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 
-const all = JSON.parse(fs.readFileSync('manifest/tools.json', 'utf8')).tools as { name: string; route: string; status: string }[];
-const tools = all.filter(t => t.status !== 'off');
-const off = all.filter(t => t.status === 'off');
+const all = JSON.parse(fs.readFileSync('manifest/tools.json', 'utf8')).tools as { id: string; name: string; route: string; status: string }[];
+// A flagged tool is public while its flag is on (lib/flags.ts, lib/registry.ts); the slide maker since 2026-12-17.
+const flagOn = JSON.parse(fs.readFileSync('manifest/flags.json', 'utf8')) as Record<string, unknown>;
+const isOff = (t: { id: string; status: string }) => t.status === 'off' && !(['sitemaker', 'slides'].includes(t.id) && flagOn[t.id] === true);
+const tools = all.filter(t => !isOff(t));
+const off = all.filter(isOff);
 const routes = JSON.parse(fs.readFileSync('manifest/routes.json', 'utf8')) as Record<string, string>;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 
-// 52 since the Website maker was added behind its flag (7421976); 53 since the slide maker (bf5d3fd). Both are off, so
-// still 50 shown, and each off tool's route must 404 (test below).
-test('the registry has 53 tools and shows 50', () => { expect(all.length).toBe(53); expect(tools.length).toBe(50); });
+// 52 since the Website maker was added behind its flag (7421976); 53 since the slide maker (bf5d3fd). The slide maker's
+// flag went on 2026-12-17 (Sebin), so 51 shown; each tool still off must 404 (test below).
+test('the registry has 53 tools and shows 51', () => { expect(all.length).toBe(53); expect(tools.length).toBe(51); });
 
 for (const t of off) {
   test(`switched-off tool ${t.route} has no page`, async ({ request }) => {
@@ -50,7 +53,7 @@ test('robots.txt and llms.txt are served, and the legacy bridge is gone', async 
   for (const p of ['/legacy/legacy-runtime.js', '/legacy/legacy.css', '/legacy/regex-worker.js']) expect((await request.get(p)).status(), p).toBe(404);
   const llms = await request.get('/llms.txt');
   expect(llms.status()).toBe(200);
-  expect(await llms.text()).toContain('50 free browser tools');
+  expect(await llms.text()).toContain(`${tools.length} free browser tools`);
 });
 
 test('unknown pages return 404', async ({ request }) => {

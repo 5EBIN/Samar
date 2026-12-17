@@ -15,7 +15,11 @@ const manifest = parseStrict(ManifestSchema, json('manifest/tools.json'), 'manif
 const routes = parseStrict(RoutesSchema, json('manifest/routes.json'), 'manifest/routes.json');
 const toolIds = new Set(manifest.tools.map(t => t.id));
 // Tools switched off (status "off") are not public: content may not count, link or point a "Do it now" card at them.
-const offTools = manifest.tools.filter(t => t.status === 'off');
+// A tool behind a feature flag is public while its flag is on, as in lib/registry.ts (FLAG_TOOLS in lib/flags.ts).
+const flagsOn = new Set([...Object.entries(json('manifest/flags.json')).filter(([k, v]) => k !== 'note' && v === true).map(([k]) => k),
+  ...(process.env.NEXT_PUBLIC_LK_PREVIEW_FLAGS ?? '').split(',').map(x => x.trim()).filter(Boolean)]);
+const FLAG_TOOLS = { sitemaker: 'sitemaker', slides: 'slides' };
+const offTools = manifest.tools.filter(t => t.status === 'off' && !(FLAG_TOOLS[t.id] && flagsOn.has(FLAG_TOOLS[t.id])));
 /** The public tool count, from the registry's rule. Content writes {{toolCount}} instead of a number. */
 const toolCount = manifest.tools.length - offTools.length;
 

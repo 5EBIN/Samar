@@ -1116,3 +1116,13 @@ No new runtime dependency: the clean-up is our own code in the worker (`engines/
 - **ID numbers**: a 4-4-4 number with look-alike letters (A→4, O→0, S→5, B→8…) or a failing Verhoeff check keeps its text as read and gets a note: "(may be …)" when the look-alike reading passes, "(check digit doesn't match; may be …)" when exactly one common digit confusion passes, else "(check digit doesn't match; may be misread)". Never replaced.
 - **Tests changed by this decision, not weakened**: the too-small and keepScript tests now expect the text as read; new tests for no [unreadable] and for the ID notes.
 
+
+## 2026-12-17: Slide maker switched on (Sebin: "switch ppt maker on")
+
+- `manifest/flags.json` slides: true. Sebin asked for it after being told the lawyer review of the slide maker
+  (docs/slide-maker-review.md) is still open; the review stays to do.
+- Privacy policy 1.4: §3 says the slide maker keeps slide layouts in the browser (IndexedDB, layouts only, up to 300).
+- Byte budget: with the slide maker built, the bundler splits the code it shares with the landing page generator into
+  different chunks, and /featured/landing-page-generator loads about 14 KB more JS (1,741,255 → 1,755,596 B by
+  script tags). Sebin: "12 kb over limit is fine". Its JS limit goes from 1,747,639 to 1,759,927 B (+12,288 B); no
+  other limit changes.
