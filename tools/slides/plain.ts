@@ -9,7 +9,7 @@
 // slide type still comes only from the outline's markup (deck.ts design-around rule 1).
 
 type L = { ind: number; t: string };
-type S = { title: string; body: string[]; notes: string[]; steps: number; table: boolean; level: number };
+type S = { title: string; body: string[]; notes: string[]; steps: number; table: boolean; level: number; paras: string[] };
 
 const RULE = /^[-=_*~#.]{5,}$/, PAGE = /^(page|p\.)\s*\d+(\s*(of|\/)\s*\d+)?$/i;
 const NUMH = /^(\d+(?:\.\d+)*)\.?\s+(.+)$/, STEP = /^step\s+(\d+)\s*[-–—:.)]\s*(.+)$/i;
@@ -60,7 +60,13 @@ function casing(lines: string[]) {
 const cell = (s: string) => s.replace(/\|/g, '/').trim();
 const flat = (s: string) => s.replace(/\s{4,}/g, ' · ').replace(/\s{2,}/g, ' ').trim();
 
-export function plainToMarkdown(text: string): string {
+/** What the meaning model (plain-meaning.ts) settled, by paragraph text: which sentence goes on the slide, which
+ *  heading-less paragraphs share a slide with the one before, and the title of a slide with no heading. */
+export type Hints = { key?: Map<string, number>; join?: Set<string>; title?: Map<string, string> };
+/** What the rules could not settle, for the meaning model. */
+export type Open = { paras: { text: string; sentences: string[] }[]; pairs: [string, string][]; untitled: { text: string; candidates: string[] }[] };
+
+export function plainToMarkdown(text: string, hints: Hints = {}, need?: Open): string {
   const raw = text.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').replace(/^\uFEFF/, '').split('\n').map(l => l.replace(/\s+$/, ''));
   const lines: (L | null)[] = raw.map(l => { const t = l.trim(); return !t || RULE.test(t) || PAGE.test(t) ? null : { ind: l.length - l.trimStart().length, t: t.replace(/^(\d+(?:\.\d+)*\.?|[-*•]) {2,}(?=\S)/, '$1 ') }; });
   const blocks: L[][] = [];
@@ -89,19 +95,30 @@ export function plainToMarkdown(text: string): string {
     if (!s) return;
     if (!s.body.length && !s.notes.length) md.push('---', `## ${s.title}`, '');
     else {
-      md.push(`## ${s.title || keyphrase([...s.body, ...s.notes].join(' '), docWords)}`, ...s.body, ...s.notes.map(x => `> ${x}`), '');
+      const all = s.paras.join(' ') || [...s.body, ...s.notes].join(' ');
+      if (!s.title) need?.untitled.push({ text: all, candidates: keyphrases(all, docWords, 8) });
+      md.push(`## ${s.title || hints.title?.get(all) || keyphrase(all, docWords)}`, ...s.body, ...s.notes.map(x => `> ${x}`), '');
     }
     s = null;
   };
-  const open = (title: string, level: number) => { close(); s = { title: fix(title), body: [], notes: [], steps: 0, table: false, level }; };
-  const cur = () => (s ??= { title: '', body: [], notes: [], steps: 0, table: false, level: 9 });
+  const open = (title: string, level: number) => { close(); s = { title: fix(title), body: [], notes: [], steps: 0, table: false, level, paras: [] }; };
+  const cur = () => (s ??= { title: '', body: [], notes: [], steps: 0, table: false, level: 9, paras: [] });
   const para = (p: string) => {
-    if (s && !s.title && s.body.length && !s.table && !s.steps) close(); // text with no headings: a slide per paragraph
-    const c = cur(), t = flat(p);
+    const t = flat(p);
     if (!t) return;
+    // Text with no headings: a slide per paragraph, unless the meaning model found it on the same subject.
+    const prev = s?.paras.at(-1);
+    if (s && !s.title && s.body.length && !s.table && !s.steps) {
+      if (prev) need?.pairs.push([prev, t]);
+      if (!prev || !hints.join?.has(t)) close();
+    }
+    const c = cur();
+    c.paras.push(t);
     if (c.table || c.steps || /:$/.test(t)) { c.notes.push(t); return; }
-    const [first, ...rest] = sentences(t);
-    c.body.push(first!, ''); if (rest.length) c.notes.push(rest.join(' '));
+    const ss = sentences(t);
+    if (ss.length > 1) need?.paras.push({ text: t, sentences: ss });
+    const k = Math.min(ss.length - 1, hints.key?.get(t) ?? 0);
+    c.body.push(ss[k]!, ''); const rest = ss.filter((_, i) => i !== k); if (rest.length) c.notes.push(rest.join(' '));
   };
 
   function isHeading(bl: L[], k: number): string | null {
@@ -211,6 +228,12 @@ const STOP = new Set('a an and are as at be been but by can could do does for fr
 /** A slide title for a paragraph with no heading: its strongest word run of one to three words (count in the
  *  paragraph, weighted by how few other paragraphs use it; longer runs preferred on a tie), as written. */
 export function keyphrase(text: string, doc: Map<string, number>): string {
+  const [best] = keyphrases(text, doc, 1);
+  return best ? best[0]!.toUpperCase() + best.slice(1) : 'Notes';
+}
+
+/** The strongest word runs, best first, as written. */
+export function keyphrases(text: string, doc: Map<string, number>, count: number): string[] {
   const toks = text.match(/[A-Za-z][A-Za-z'’-]*|\d[\d.,%]*/g) ?? [];
   const n = doc.get('') ?? 1, score = new Map<string, { s: number; form: string; at: number }>();
   for (let i = 0; i < toks.length; i++) for (let len = 1; len <= 3 && i + len <= toks.length; len++) {
@@ -220,7 +243,5 @@ export function keyphrase(text: string, doc: Map<string, number>): string {
     const k = low.join(' '), e = score.get(k);
     if (e) e.s += idf * (1 + 0.15 * len); else score.set(k, { s: idf * (1 + 0.15 * len), form: run.join(' '), at: i });
   }
-  const best = [...score.values()].sort((a, b) => b.s - a.s || a.at - b.at)[0];
-  if (!best) return 'Notes';
-  return best.form[0]!.toUpperCase() + best.form.slice(1);
+  return [...score.values()].sort((a, b) => b.s - a.s || a.at - b.at).slice(0, count).map(x => x.form);
 }

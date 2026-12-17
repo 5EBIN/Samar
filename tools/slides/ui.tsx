@@ -5,7 +5,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Msg, { type MsgState } from '@/components/ui/Msg';
 import ToolHead from '@/components/ui/ToolHead';
 import { takeHandFile, takeHandText } from '@/core/handoff';
-import { errorText } from '@/core/run';
+import { browserCtx, errorText } from '@/core/run';
 import { FAMILIES as FAMILY_NAMES } from '@/engines/sitegen/recipes';
 import { TwoLevelCache, idbStore } from '@/engines/cache/lru';
 import { METRICS_VERSION } from '@/engines/text-layout/layout';
@@ -13,7 +13,8 @@ import { brandColour, ENGINE_VERSION, FAMILIES, makeLook, type DeckLayout, type 
 import { PICKABLE, type SlideType } from './outline';
 import { printHtml } from './print-html';
 import { SlideSvg } from './render';
-import { plainToMarkdown } from './plain';
+import { plainToMarkdown, type Hints } from './plain';
+import { meaningHints } from './plain-meaning';
 import { applyMoves, clampMove, moveGroups, slideMoveKey, type Moves } from './move';
 import { buildDeck, deckKeys, fileBase, MAX_BYTES, SAMPLE } from './tool';
 import { cropTo, SLOT_TYPES, slotFileError } from '../slots';
@@ -128,11 +129,27 @@ export default function SlideMaker({ name }: { name: string }) {
     // Only on the first visit: later edits read the memory level synchronously.
   }, []);
 
+  // Plain text: the meaning model (blink-8M, already shipped) loads in the background once plain text is used and
+  // settles what the rules leave open (plain-meaning.ts). The rules' slides show at once; these replace them when ready.
+  const [meaning, setMeaning] = useState<{ text: string; hints: Hints } | null>(null);
+  const [reading, setReading] = useState(false);
+  useEffect(() => {
+    if (format !== 'text' || !ready || meaning?.text === outline) return;
+    let live = true;
+    const t = setTimeout(() => {
+      setReading(true);
+      void meaningHints(outline, async texts => (await browserCtx.run('static-embed', { op: 'embed', texts })).vectors)
+        .then(h => { if (live) setMeaning({ text: outline, hints: h }); }, () => { /* the rules' slides stay */ })
+        .finally(() => { if (live) setReading(false); });
+    }, 400);
+    return () => { live = false; clearTimeout(t); };
+  }, [format, ready, outline, meaning]);
+
   const built = useMemo(() => {
     if (!ready) return null;
-    try { return buildDeck(outline, { format, look: makeLook(family, lookOpts), types: picks, cache: layoutCache() }); }
+    try { return buildDeck(outline, { format, look: makeLook(family, lookOpts), types: picks, cache: layoutCache(), ...(meaning?.text === outline ? { hints: meaning.hints } : {}) }); }
     catch (e) { return { error: errorText(e) } as const; }
-  }, [ready, outline, format, family, lookOpts, picks]);
+  }, [ready, outline, format, family, lookOpts, picks, meaning]);
   // Each slide's movable groups (from the laid-out slide) and the slide as shown, with the person's offsets.
   const placed = useMemo(() => {
     if (!built || 'error' in built) return null;
@@ -246,13 +263,14 @@ export default function SlideMaker({ name }: { name: string }) {
           )}
         </div>
         <div className="card stack ug2">
-          <div><label htmlFor="slo">Outline <span className="note inl">a # line starts a slide</span></label>
+          <div><label htmlFor="slo">Outline or any text</label>
             <textarea id="slo" className="ta320" spellCheck value={text} onChange={e => setText(e.target.value)}
               onPaste={e => {
                 const t = e.clipboardData.getData('text'), el = e.currentTarget, whole = el.selectionStart === 0 && el.selectionEnd === el.value.length;
                 if (/^\s{0,3}##?\s/m.test(t)) { if (format !== 'markdown') setFormat('markdown'); }
                 else if (whole && format === 'markdown' && /\n\s*\n/.test(t)) setFormat('text'); // a report or notes with no # headings
               }} />
+            <p className="note m0">Paste or open any text and it becomes slides: a Markdown outline (each # line starts a slide), a plain report or notes, or a CSV. Headings, lists, tables and steps are picked up on this device.{format === 'text' ? (reading ? ' Reading paragraphs by meaning…' : ' For plain text, a small on-device model (blink, about 30 MB the first time) picks each paragraph\'s key sentence and joins paragraphs on the same subject; it never chooses a layout.') : ''}</p>
             <div className="row mt6">
               <label htmlFor="slf" className="note m0">Format</label>
               <select id="slf" className="field slfmt" value={format} onChange={e => setFormat(e.target.value as typeof format)}>

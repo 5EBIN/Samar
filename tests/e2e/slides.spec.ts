@@ -144,3 +144,18 @@ test('a pasted plain report switches to Plain text, reads its headings into slid
   await expect(page.locator('#slf')).toHaveValue('markdown');
   await expect(box).toHaveValue(/^# Field notes\n[\s\S]*## Summary\nRain is uneven\.[\s\S]*## Setup\n- Farms: 12/);
 });
+
+test('plain text with no headings: the rules\' slides show at once, then blink (loaded only now) joins paragraphs on the same subject', async ({ page }) => {
+  const models: string[] = [];
+  page.on('request', r => { if (r.url().includes('/models/')) models.push(r.url()); });
+  await ready(page);
+  expect(models).toEqual([]); // nothing loads with the page
+  await page.locator('#slf').selectOption('text');
+  await page.locator('#slo').fill(['Garden notes', '',
+    'Tomatoes need six hours of sun and deep watering twice a week. Stake tomatoes early so the stems do not snap.', '',
+    'Cherry tomatoes ripen faster than beefsteak tomatoes. Pick tomatoes when they are fully red.', '',
+    'Compost adds nutrients to the soil. Turn the compost pile every two weeks so it heats up.', '',
+    'Kitchen scraps and dry leaves make good compost. Keep meat out of the compost bin.'].join('\n'));
+  await expect(page.locator('svg.slide-svg')).toHaveCount(3, { timeout: 60_000 });
+  expect(models.some(u => u.includes('blink-8M'))).toBe(true);
+});

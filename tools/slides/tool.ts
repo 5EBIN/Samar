@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { checkInput, ToolError, type ToolDef } from '../types';
 import { checkDeck } from './checks';
 import { layoutDeck, makeLook, slideKey, type LayoutCache, type Look } from './deck';
+import type { Hints } from './plain';
 import { parseOutline, PICKABLE, typedSlides, type SlideType, type TypedSlide } from './outline';
 import { printHtml } from './print-html';
 import { FAMILY_IDS } from '@/engines/sitegen/recipes';
@@ -63,16 +64,16 @@ export function withPicks(slides: TypedSlide[], picks: Record<string, SlideType>
   return slides.map(s => { if (s.type === 'title') return s; k++; const p = picks[String(k)]; return p ? { ...s, type: p, forced: p } : s; });
 }
 
-export function buildDeck(outline: string, o: { format?: 'markdown' | 'text' | 'csv'; look: Look; types?: Record<string, SlideType>; cache?: LayoutCache }) {
-  const deck = parseOutline(outline, o.format ?? 'markdown');
+export function buildDeck(outline: string, o: { format?: 'markdown' | 'text' | 'csv'; look: Look; types?: Record<string, SlideType>; cache?: LayoutCache; hints?: Hints }) {
+  const deck = parseOutline(outline, o.format ?? 'markdown', o.hints);
   const slides = withPicks(typedSlides(deck), o.types ?? {});
   const layout = layoutDeck(slides, o.look, o.cache);
   return { deck, slides, layout, findings: checkDeck(layout.slides) };
 }
 
 /** The content hashes buildDeck would use, without laying anything out (to warm the cache first). */
-export function deckKeys(outline: string, o: { format?: 'markdown' | 'text' | 'csv'; look: Look; types?: Record<string, SlideType> }) {
-  return withPicks(typedSlides(parseOutline(outline, o.format ?? 'markdown')), o.types ?? {}).map(s => slideKey(s, o.look));
+export function deckKeys(outline: string, o: { format?: 'markdown' | 'text' | 'csv'; look: Look; types?: Record<string, SlideType>; hints?: Hints }) {
+  return withPicks(typedSlides(parseOutline(outline, o.format ?? 'markdown', o.hints)), o.types ?? {}).map(s => slideKey(s, o.look));
 }
 
 export const fileBase = (t: string) => (t.normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').toLowerCase().slice(0, 60) || 'slides');

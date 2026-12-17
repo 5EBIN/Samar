@@ -3,7 +3,7 @@
 // never how long the text is, how many items there are, a picture's size or the slide's position (design-around
 // rule 1, US11615233). A model may later *suggest* a type for a slide these rules leave as Text; it never sets one.
 import { parseCsv } from '@/lib/csv';
-import { plainToMarkdown } from './plain';
+import { plainToMarkdown, type Hints } from './plain';
 
 export const SLIDE_TYPES = ['title', 'section', 'quote', 'number', 'steps', 'list', 'comparison', 'chart', 'image', 'text'] as const;
 export type SlideType = (typeof SLIDE_TYPES)[number];
@@ -125,8 +125,8 @@ export function parseMarkdown(text: string): Deck {
 }
 
 /** Plain text: its headings, lists, tables and steps read by fixed rules (plain.ts), then as Markdown. */
-export function parsePlain(text: string): Deck {
-  return parseMarkdown(plainToMarkdown(text));
+export function parsePlain(text: string, hints?: Hints): Deck {
+  return parseMarkdown(plainToMarkdown(text, hints));
 }
 
 /** CSV with columns slide,type,title,body (body lines joined by newlines inside the quoted cell). Row with slide 0,
@@ -149,8 +149,8 @@ export function parseCsvOutline(text: string): Deck {
 }
 
 export type OutlineFormat = 'markdown' | 'text' | 'csv';
-export function parseOutline(text: string, format: OutlineFormat = 'markdown'): Deck {
-  return format === 'csv' ? parseCsvOutline(text) : format === 'text' ? parsePlain(text) : parseMarkdown(text);
+export function parseOutline(text: string, format: OutlineFormat = 'markdown', hints?: Hints): Deck {
+  return format === 'csv' ? parseCsvOutline(text) : format === 'text' ? parsePlain(text, hints) : parseMarkdown(text);
 }
 
 // ── Slide types ────────────────────────────────────────────────────────────────────────────────────────────────
