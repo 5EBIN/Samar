@@ -9,7 +9,7 @@ import { errorText } from '@/core/run';
 import { FAMILIES as FAMILY_NAMES } from '@/engines/sitegen/recipes';
 import { TwoLevelCache, idbStore } from '@/engines/cache/lru';
 import { METRICS_VERSION } from '@/engines/text-layout/layout';
-import { ENGINE_VERSION, FAMILIES, makeLook, type SlideLayout } from './deck';
+import { ENGINE_VERSION, FAMILIES, makeLook, type DeckLayout, type SlideLayout } from './deck';
 import { PICKABLE, type SlideType } from './outline';
 import { printHtml } from './print-html';
 import { SlideSvg } from './render';
@@ -24,6 +24,31 @@ let cache: TwoLevelCache<SlideLayout[]> | null = null;
 const layoutCache = () => (cache ??= new TwoLevelCache<SlideLayout[]>(`${ENGINE_VERSION}:${METRICS_VERSION}`, {
   memCap: 2_000_000, sizeOf: v => JSON.stringify(v).length, store: idbStore<SlideLayout[]>('localkit-slides'), storeKeep: 300,
 }));
+
+/** A picture as a JPEG data URL, at most 1920 px wide. */
+async function toJpeg(f: File): Promise<string> {
+  const bmp = await createImageBitmap(f), k = Math.min(1, 1920 / bmp.width);
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  return c.toDataURL('image/jpeg', 0.9);
+}
+
+/** Each picture cropped to fill its slot (centre crop, as the preview shows it), at twice the slot's size. */
+async function croppedPictures(layout: DeckLayout, pics: Record<number, string>): Promise<Record<number, string>> {
+  const out: Record<number, string> = {};
+  for (const s of layout.slides) {
+    const slot = s.items.find(i => i.kind === 'picture'), u = pics[s.index];
+    if (!slot || !u || out[s.index]) continue;
+    const img = new Image(); img.src = u; await img.decode();
+    const c = document.createElement('canvas'); c.width = Math.round(slot.w * 2); c.height = Math.round(slot.h * 2);
+    const k = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+    c.getContext('2d')!.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
+    out[s.index] = c.toDataURL('image/jpeg', 0.9);
+  }
+  return out;
+}
 
 export const aiPrompt = (topic: string, audience: string, n: number) =>
   `Write an outline for a ${n}-slide presentation about: ${topic.trim() || '[topic]'}.\nAudience: ${audience.trim() || 'general'}.\n\n` +
@@ -77,19 +102,32 @@ export default function SlideMaker({ name }: { name: string }) {
   function dropPicture(slideIndex: number, hasSlot: boolean, f: File | undefined) {
     if (!f || !f.type.startsWith('image/')) return;
     if (!hasSlot) { setMsg({ kind: 'warn', text: 'This slide has no place for a picture. Choose Image in the slide\'s type list to add one.' }); return; }
-    const r = new FileReader();
-    r.onload = () => { if (typeof r.result === 'string' && r.result.startsWith('data:image/')) setPictures(p => ({ ...p, [slideIndex]: r.result as string })); };
-    r.readAsDataURL(f);
+    // Kept as JPEG at most 1920 px wide, so every export can carry it (PDF and .pptx take PNG or JPEG).
+    void toJpeg(f).then(u => setPictures(p => ({ ...p, [slideIndex]: u })), () => setMsg({ kind: 'err', text: 'That picture could not be read.' }));
   }
 
-  function save() {
-    if (!built || 'error' in built) return;
-    const html = printHtml(built.layout, built.deck.title, '', pictures);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    a.download = `${fileBase(built.deck.title)}.html`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const [busy, setBusy] = useState<'' | 'html' | 'pdf' | 'pptx'>('');
+  async function save(kind: 'html' | 'pdf' | 'pptx') {
+    if (!built || 'error' in built || busy) return;
+    setBusy(kind); setMsg(null);
+    try {
+      const { layout, deck } = built, base = fileBase(deck.title), pics = await croppedPictures(layout, pictures);
+      // The printers and their libraries load only now, so the page itself stays small.
+      const { facesUsed, fontFaceCss, toPdf, toPptxZip } = await import('./export');
+      let blob: Blob, name: string;
+      if (kind === 'html') {
+        const css = await fontFaceCss(facesUsed(layout));
+        blob = new Blob([printHtml(layout, deck.title, css, pics)], { type: 'text/html' }); name = `${base}.html`;
+      } else if (kind === 'pdf') {
+        blob = new Blob([await toPdf(layout, { title: deck.title, pictures: pics }) as BlobPart], { type: 'application/pdf' }); name = `${base}.pdf`;
+      } else {
+        blob = new Blob([await toPptxZip(layout, { title: deck.title, pictures: pics }, base) as BlobPart], { type: 'application/zip' }); name = `${base}-pptx.zip`;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch (e) { setMsg({ kind: 'err', text: errorText(e) }); }
+    finally { setBusy(''); }
   }
 
   const prompt = aiPrompt(ai.topic, ai.audience, ai.n);
@@ -127,7 +165,9 @@ export default function SlideMaker({ name }: { name: string }) {
               {FAMILIES.map(f => <option key={f} value={f}>{FAMILY_NAMES[f].name}</option>)}</select></label>
             <label><input type="checkbox" checked={dark} onChange={e => setDark(e.target.checked)} /> Dark</label>
             <button type="button" className="btn sm" onClick={() => setVariant(v => v + 1)}>Try another look</button>
-            <button type="button" className="btn sm primary" disabled={!built || 'error' in built} onClick={save}>Save HTML deck</button>
+            <button type="button" className="btn sm primary" disabled={!built || 'error' in built || !!busy} onClick={() => void save('pptx')}>{busy === 'pptx' ? 'Making…' : 'PowerPoint'}</button>
+            <button type="button" className="btn sm" disabled={!built || 'error' in built || !!busy} onClick={() => void save('pdf')}>{busy === 'pdf' ? 'Making…' : 'PDF'}</button>
+            <button type="button" className="btn sm" disabled={!built || 'error' in built || !!busy} onClick={() => void save('html')}>{busy === 'html' ? 'Making…' : 'HTML deck'}</button>
           </div>
           {!built ? null : 'error' in built ? <p className="note m0" role="alert">{built.error}</p> : (
             <>

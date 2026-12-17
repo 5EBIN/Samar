@@ -24,7 +24,10 @@ const PORTED: Record<string, Ui> = {
   rag: dynamic(() => import('./rag/ui').then(r)),
   uigen: dynamic(() => import('./uigen/ui').then(r)),
   sitemaker: dynamic(() => import('./sitemaker/ui').then(r)),
-  slides: dynamic(() => import('./slides/ui').then(r)),
+  // Only in builds with the Slide maker on (next.config.ts env), so it leaves other pages' chunks alone when off.
+  ...(process.env.LK_BUILD_SLIDES === '1' ? {
+    slides: dynamic(() => import('./slides/ui').then(r)),
+  } : {}),
   imgpdf: dynamic(() => import('./imgpdf/ui').then(r)),
   pdfsign: dynamic(() => import('./pdfsign/ui').then(r)),
   pdftext: dynamic(() => import('./pdftext/ui').then(r)),

@@ -1,0 +1,118 @@
+{
+  "faces": {
+    "DM Sans/400": [
+      {
+        "subset": "latin",
+        "file": "/vendor/fonts/dm-sans/5.3.0/dm-sans-latin-400-normal.woff",
+        "sha256": "38702875fe179437d200e7ba6f7fab4d497ffe48117ef332029b2081751186ad"
+      },
+      {
+        "subset": "latin-ext",
+        "file": "/vendor/fonts/dm-sans/5.3.0/dm-sans-latin-ext-400-normal.woff",
+        "sha256": "3d63423c3204f61bb196d1ae3729b7f2871d87abd4403d198f4810923888c016"
+      }
+    ],
+    "DM Sans/500": [
+      {
+        "subset": "latin",
+        "file": "/vendor/fonts/dm-sans/5.3.0/dm-sans-latin-500-normal.woff",
+        "sha256": "7deb957e430b780ee3272d801af4f9f2211b1330ec40a312a8f25309eacb4034"
+      },
+      {
+        "subset": "latin-ext",
+        "file": "/vendor/fonts/dm-sans/5.3.0/dm-sans-latin-ext-500-normal.woff",
+        "sha256": "e1f67472aa96c6f60969c696ba8a9d36ed8ea26c2ff5c3e27ee29c664911575d"
+      }
+    ],
+    "DM Sans/700": [
+      {
+        "subset": "latin",
+        "file": "/vendor/fonts/dm-sans/5.3.0/dm-sans-latin-700-normal.woff",
+        "sha256": "af422a448ac00679a8dbb13532db3616829c5a35b58d3eeea5903ce17ad2e36a"
+      },
+      {
+        "subset": "latin-ext",
+        "file": "/vendor/fonts/dm-sans/5.3.0/dm-sans-latin-ext-700-normal.woff",
+        "sha256": "56084e69490970432de58b4a2406ee4daa1f58d90f9600ae3fda0e895a6355e7"
+      }
+    ],
+    "DM Serif Display/400": [
+      {
+        "subset": "latin",
+        "file": "/vendor/fonts/dm-serif-display/5.3.0/dm-serif-display-latin-400-normal.woff",
+        "sha256": "1b81107f3d9a44a99991606475201ac3b97033e4035df2f3b0858433f663cfda"
+      },
+      {
+        "subset": "latin-ext",
+        "file": "/vendor/fonts/dm-serif-display/5.3.0/dm-serif-display-latin-ext-400-normal.woff",
+        "sha256": "b8f76796e73a271ad015112701e7c89dfc7f6e68826746170b9e640910cd08ed"
+      }
+    ],
+    "Space Grotesk/400": [
+      {
+        "subset": "latin",
+        "file": "/vendor/fonts/space-grotesk/5.3.0/space-grotesk-latin-400-normal.woff",
+        "sha256": "d3fcfce61e3792f35b7c95c2f7f4f26c8d19c93998c03ad77d7bf0cd6d334e35"
+      },
+      {
+        "subset": "latin-ext",
+        "file": "/vendor/fonts/space-grotesk/5.3.0/space-grotesk-latin-ext-400-normal.woff",
+        "sha256": "41c5af675d526f6df3941159158f9eb6e75ac2903f0834e479205cbccccb6dfc"
+      }
+    ],
+    "Space Grotesk/500": [
+      {
+        "subset": "latin",
+        "file": "/vendor/fonts/space-grotesk/5.3.0/space-grotesk-latin-500-normal.woff",
+        "sha256": "aa3f2941f6db6ca253c9f55bb173e1a1ade690dcc50e501119814a4414027df3"
+      },
+      {
+        "subset": "latin-ext",
+        "file": "/vendor/fonts/space-grotesk/5.3.0/space-grotesk-latin-ext-500-normal.woff",
+        "sha256": "b1faf7147e8b2fd11385c78412b2ba9d120645e68336ec9982d2e0f645accd7a"
+      }
+    ],
+    "Space Grotesk/700": [
+      {
+        "subset": "latin",
+        "file": "/vendor/fonts/space-grotesk/5.3.0/space-grotesk-latin-700-normal.woff",
+        "sha256": "145016049aa47932e2d116f70151edc5a53df894cb367514c52ea2d11289bee7"
+      },
+      {
+        "subset": "latin-ext",
+        "file": "/vendor/fonts/space-grotesk/5.3.0/space-grotesk-latin-ext-700-normal.woff",
+        "sha256": "215b0cac2778da21525aab1d204b59b4261099b64afd010864f73ec9613ec5ba"
+      }
+    ],
+    "IBM Plex Mono/400": [
+      {
+        "subset": "latin",
+        "file": "/vendor/fonts/ibm-plex-mono/5.3.0/ibm-plex-mono-latin-400-normal.woff",
+        "sha256": "328d50b6ece9ca25c46eea3e885ba497f6237f2fb84ef7b92f88e14a1a25e381"
+      },
+      {
+        "subset": "latin-ext",
+        "file": "/vendor/fonts/ibm-plex-mono/5.3.0/ibm-plex-mono-latin-ext-400-normal.woff",
+        "sha256": "f8ddaa0ab9d3c052c9fe035751c8214b7e0d59e6e7b69b045f8659c2fe4dced2"
+      }
+    ],
+    "IBM Plex Mono/500": [
+      {
+        "subset": "latin",
+        "file": "/vendor/fonts/ibm-plex-mono/5.3.0/ibm-plex-mono-latin-500-normal.woff",
+        "sha256": "09f018c58556e5801ecc49d5b5275dcff4c73311c2af6b88e31c51d76d076a9d"
+      },
+      {
+        "subset": "latin-ext",
+        "file": "/vendor/fonts/ibm-plex-mono/5.3.0/ibm-plex-mono-latin-ext-500-normal.woff",
+        "sha256": "ff5da89c3ee20d38359943b61a7aae9200d2a0f61cf95ca10a7cccef81da2ff5"
+      }
+    ]
+  },
+  "licences": {
+    "DM Sans": "/vendor/fonts/dm-sans/5.3.0/LICENSE",
+    "DM Serif Display": "/vendor/fonts/dm-serif-display/5.3.0/LICENSE",
+    "Space Grotesk": "/vendor/fonts/space-grotesk/5.3.0/LICENSE",
+    "IBM Plex Mono": "/vendor/fonts/ibm-plex-mono/5.3.0/LICENSE"
+  }
+}
