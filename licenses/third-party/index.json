@@ -229,6 +229,18 @@
     "oxipng-LICENSE.txt"
    ],
    "source": "https://github.com/shssoichiro/oxipng/blob/master/LICENSE"
+  },
+  {
+   "name": "PaddleOCR PP-OCRv5 mobile models",
+   "version": "commit 5cf92330404ea5860077b488557bdce2268e980e",
+   "license": "Apache-2.0",
+   "bundledIn": "/models/v1/ppocr/det.onnx",
+   "use": "The OCR tool's reader for ID cards and pages with a code or photo: PP-OCRv5 detector, English and Devanagari recognisers by the PaddlePaddle authors.",
+   "files": [
+    "paddleocr-5cf9233-LICENSE.txt"
+   ],
+   "href": "/licenses/paddleocr-5cf9233-LICENSE.txt",
+   "source": "https://github.com/PaddlePaddle/PaddleOCR/blob/5cf92330404ea5860077b488557bdce2268e980e/LICENSE"
   }
  ],
  "sha256": {
@@ -255,6 +267,7 @@
   "jsquash-libwebp-PATENTS.txt": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
   "u2net-ac7e1c8-LICENSE.txt": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
   "rembg-525eb54-LICENSE.txt": "90a3215072968fd304669c5389f04f1274a587abdd0507d99dead0f5511f8999",
-  "mediapipe-f8ef212-LICENSE.txt": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8"
+  "mediapipe-f8ef212-LICENSE.txt": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8",
+  "paddleocr-5cf9233-LICENSE.txt": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e"
  }
 }

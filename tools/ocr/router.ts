@@ -27,10 +27,16 @@ import type { ToolDef } from '../types';
 
 type Ctx = Parameters<ToolDef<Options>['pipeline']>[0];
 export type ReadMode = 'current' | 'router' | 'pure';
-export type Paddle = (input: PpInput) => Promise<PpOutput>;
-let paddle: Paddle | null = null;
-/** PaddleOCR's runner (the eval only, until Sebin approves the download); null takes it away. */
+export type Paddle = (input: PpInput, ctx: Ctx) => Promise<PpOutput>;
+/** On the site PaddleOCR runs in the engine worker (engines/ppocr); the eval sets its own runner; null takes it away. */
+let paddle: Paddle | null = (input, ctx) => ctx.run('ppocr', input) as Promise<PpOutput>;
 export function setPaddle(p: Paddle | null) { paddle = p; }
+/** Sebin 12-17 (lite eval, then shipped): a page routed as a card (code or photo found) goes straight to PaddleOCR,
+ *  when its readers cover the page's languages (English, Hindi; not Arabic). If PaddleOCR can't run (offline before
+ *  its files arrived), the page is routed as before. */
+let cardsToPaddle = true;
+export function setCardsToPaddle(v: boolean) { cardsToPaddle = v; }
+const PADDLE_LANGS: readonly Lang[] = ['eng', 'hin'];
 
 /** Weak read (Sebin 12-16, Part 1 step 2): mean confidence under this, or real words under this share. */
 export const WEAK_CONF = 70, WEAK_WORDS = 0.7;
@@ -216,13 +222,13 @@ const SCRIPTS: Record<Lang, PpScript | null> = { eng: 'latin', hin: 'deva', ara:
 /** PaddleOCR on the plain planned page: finder boxes inside codes and photos dropped (their markers come from the plan),
  *  each line read with the readers of the languages chosen (the higher CTC confidence kept), lines put in the plan's
  *  XY-cut order with the same-row rule (inPlanOrder). */
-async function readPaddle(plan: PlanOutput, langs: Lang[]): Promise<Read> {
+async function readPaddle(ctx: Ctx, plan: PlanOutput, langs: Lang[]): Promise<Read> {
   if (!paddle) throw new Error('PaddleOCR is not set up.');
   const t0 = performance.now();
   const px = pgmToRgba(plan.plain ?? plan.page);
   const scripts = [...new Set(langs.map(l => SCRIPTS[l]).filter((s): s is PpScript => !!s))];
   const skip = plan.blocks.filter(b => b.kind !== 'text').map(b => b.box);
-  const r = await paddle({ ...px, skip, scripts: scripts.length ? scripts : ['latin'], letter: plan.letter });
+  const r = await paddle({ ...px, skip, scripts: scripts.length ? scripts : ['latin'], letter: plan.letter }, ctx);
   const lines = rowsOf(r.lines.map(asOcrLine));
   const ordered = inPlanOrder(lines, plan.blocks);
   const t = pageText(ordered, realTable(plan.info.table, plan.letter), plan.letter, 'tesseract', true);
@@ -249,6 +255,15 @@ export async function readRouted(ctx: Ctx, png: Uint8Array, langs: Lang[], how: 
   const t0 = performance.now();
   const plan = await planFor(ctx, png, how);
   const tPlan = performance.now() - t0, idPage = plan.route.card;
+  if (cardsToPaddle && plan.route.card && paddle && langs.every(l => PADDLE_LANGS.includes(l))) {
+    try {
+      const r = await readPaddle(ctx, plan, langs);
+      return asPage(r, plan, { mode: 'router', route: 'paddle', reason: plan.route.reason, kept: 'paddle', plan: Math.round(tPlan), tries: [{ path: 'paddle', ms: Math.round(r.ms), conf: r.confidence }] });
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') throw e;
+      // PaddleOCR could not run (its files are not here yet and the network is down): route the page as before.
+    }
+  }
   const run = (p: 'classic' | 'column') => p === 'classic' ? readClassic(ctx, png, langs, how, plan) : readColumn(ctx, langs, plan);
   const first = await run(plan.route.path);
   const tries: { read: Read; j: Judged }[] = [{ read: first, j: await judged(ctx, first, idPage) }];
@@ -259,8 +274,8 @@ export async function readRouted(ctx: Ctx, png: Uint8Array, langs: Lang[], how: 
     tries.push({ read: other, j: await judged(ctx, other, idPage) });
   }
   if (best().j.weak && paddle) {
-    const p = await readPaddle(plan, langs);
-    tries.push({ read: p, j: await judged(ctx, p, idPage) });
+    const p = await readPaddle(ctx, plan, langs).catch((e: Error) => { if (e?.name === 'AbortError') throw e; return null; });
+    if (p) tries.push({ read: p, j: await judged(ctx, p, idPage) });
   }
   const b = best();
   return asPage(b.read, plan, { mode: 'router', route: plan.route.path, reason: plan.route.reason, kept: b.read.path, plan: Math.round(tPlan),
@@ -272,6 +287,6 @@ export async function readPure(ctx: Ctx, png: Uint8Array, langs: Lang[], how: Re
   const t0 = performance.now();
   const plan = await planFor(ctx, png, how);
   const tPlan = performance.now() - t0;
-  const r = await readPaddle(plan, langs);
+  const r = await readPaddle(ctx, plan, langs);
   return asPage(r, plan, { mode: 'pure', route: plan.route.path, reason: plan.route.reason, kept: 'paddle', plan: Math.round(tPlan), tries: [{ path: 'paddle', ms: Math.round(r.ms), conf: r.confidence }] });
 }

@@ -1,11 +1,14 @@
-// PaddleOCR engine (Sebin 12-16, OCR Part 3): PP-OCR's finder (DBNet) and readers (English, Devanagari; CRNN/SVTR
-// with CTC) in our own onnxruntime-web, with our own pre- and post-processing (./prep.ts). Kept with the eval
-// (scripts/ocr-eval), not among the site's engines, until Sebin approves the download: nothing on the site loads it.
-// Boxes inside the page plan's QR and photo regions are dropped before reading. Each model loads on first use; free()
-// lets the sessions go when the tool closes.
+// PaddleOCR engine (Sebin 12-16, OCR Part 3; shipped 12-17 as the router's reader for cards): PP-OCR's finder (DBNet)
+// and readers (English, Devanagari; CRNN/SVTR with CTC) in our own onnxruntime-web (the runtime the background remover
+// loads), with our own pre- and post-processing (./prep.ts). Boxes inside the page plan's QR and photo regions are
+// dropped before reading. Files come from /models/v1/ppocr through core/model-store (sha256 from models.lock.json);
+// free() lets the sessions go when the tool closes.
 //
 // STANDING RULE (Sebin, 2026-12-15): no model ever scores, ranks or compares layouts. These models only read text.
-import { checkAbort, EngineError, IntegrityError, type Engine } from '@/engines/types';
+import { fetchModel, sha256Hex } from '@/core/model-store';
+import { loadRuntime } from '../bgmask';
+import { checkAbort, EngineError, IntegrityError, type Engine } from '../types';
+import { PP_FILES } from './files';
 import { ctcDecode, dbBoxes, detTensor, dictionary, recTensor, type DetBox, type PBox } from './prep';
 
 export type PpScript = 'latin' | 'deva';
@@ -20,8 +23,9 @@ type Session = { inputNames: string[]; outputNames: string[]; run(f: Record<stri
 type Ort = { Tensor: new (t: 'float32', d: Float32Array, dims: number[]) => unknown; InferenceSession: { create(m: Uint8Array, o?: Record<string, unknown>): Promise<Session> } };
 
 export type PpConfig = { ort: () => Promise<Ort>; fetchFile(f: PpModel): Promise<Uint8Array>; files: PpFiles; sha256(b: Uint8Array): Promise<string> };
-let config: PpConfig | null = null;
-/** Where the runtime and the files come from (the eval sets this; the live site does not use the engine yet). */
+const browserConfig = (): PpConfig => ({ ort: () => loadRuntime() as unknown as Promise<Ort>, fetchFile: f => fetchModel(f), files: PP_FILES, sha256: sha256Hex });
+let config: PpConfig | null = typeof window === 'undefined' && typeof self === 'undefined' ? null : browserConfig();
+/** For Node (the eval and tests): where the runtime and the files come from. The sha256 checks still run. */
 export function configurePpocr(c: PpConfig) { void free(); config = c; }
 
 const sessions = new Map<string, Promise<Session>>();

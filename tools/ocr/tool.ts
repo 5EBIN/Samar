@@ -22,9 +22,9 @@ import { type ReadWord, weakMarks } from './weak';
 import { readPure, readRouted, type ReadMode } from './router';
 import { checkInput, ToolError, type ToolDef } from '../types';
 
-/** Which reader runs (Sebin 12-16, router vs pure PaddleOCR): 'current' on the site; the eval sets 'router' or 'pure'
- *  until Sebin chooses. */
-let mode: ReadMode = 'current';
+/** Which reader runs: the router on the site (Sebin 12-17: router, cards to PaddleOCR); the eval also sets 'current'
+ *  (the pre-router reader) or 'pure'. */
+let mode: ReadMode = 'router';
 export function setReadMode(m: ReadMode) { mode = m; }
 
 export const LANG_NAMES: Record<(typeof LANGS)[number], string> = { eng: 'English', ara: 'Arabic', hin: 'Hindi' };

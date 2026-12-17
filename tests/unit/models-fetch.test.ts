@@ -34,9 +34,10 @@ describe('fetch-models', () => {
     const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name)) : all.push(path.join(d, e.name)); };
     walk('public');
     expect(all.filter(f => /isnet|whisper|silueta/i.test(f))).toEqual([]);
-    // The model files shipped as .onnx are u2netp (group 11, outside Phase 4) and the Person-mode selfie model
-    // (round 13); nothing else.
-    expect(all.filter(f => /\.onnx$/i.test(f)).sort()).toEqual([path.join('public', 'models', 'v1', 'selfie', 'selfie_segmenter.onnx'), path.join('public', 'models', 'v1', 'u2netp', 'u2netp.onnx')]);
+    // The model files shipped as .onnx are u2netp (group 11, outside Phase 4), the Person-mode selfie model
+    // (round 13) and PaddleOCR's three (Sebin 12-17); nothing else.
+    const ppocr = ['det.onnx', 'rec-deva.onnx', 'rec-latin.onnx'].map(f => path.join('public', 'models', 'v1', 'ppocr', f));
+    expect(all.filter(f => /\.onnx$/i.test(f)).sort()).toEqual([...ppocr, path.join('public', 'models', 'v1', 'selfie', 'selfie_segmenter.onnx'), path.join('public', 'models', 'v1', 'u2netp', 'u2netp.onnx')]);
     expect(fs.readFileSync('.gitignore', 'utf8')).toMatch(/^models\/phase4\/$/m);
   });
   it('refuses to fetch an unpinned model, and says how to pin it', () => {

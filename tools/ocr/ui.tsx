@@ -12,6 +12,7 @@ import { copyText, saveFile } from '@/core/save';
 import { closeTesseract, LANGS, type Lang } from '@/engines/tesseract';
 import routes from '@/manifest/routes.json';
 import { DEFAULTS, LANG_NAMES, ocr, type Options } from './tool';
+import { warmPaddle } from './warm';
 import { type WeakMark, weakPieces } from './weak';
 
 type Out = { text: string; pages: number; words: number; confidence: number; marks: WeakMark[] };
@@ -29,6 +30,7 @@ export default function Ocr({ name }: { name: string }) {
   const read = async (f: File, ls: Lang[], cl: Options['cleanup'] = cleanup) => {
     const id = ++run.current;
     setFile(f); setOut(null); setMsg(null); setBusy('Reading…');
+    warmPaddle(ls);
     try {
       const r = await runTool(ocr, [f], { ...DEFAULTS, langs: ls, cleanup: cl }, p => { if (id === run.current) setBusy(`Reading… ${Math.round(p * 100)}%`); });
       if (id !== run.current) return;

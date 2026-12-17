@@ -74,7 +74,7 @@ function keep<T>(get: () => Promise<T> | null, set: (p: Promise<T> | null) => vo
   return p;
 }
 /** The shared runtime (glue and .wasm), without any model. */
-function loadRuntime(onProgress?: (d: number) => void): Promise<Ort> {
+export function loadRuntime(onProgress?: (d: number) => void): Promise<Ort> {
   return keep(() => runtime, p => { runtime = p; }, async () => {
     const [glue, wasm] = await Promise.all([GLUE(), checked(RUNTIME, d => onProgress?.(d))]);
     const o = ((glue as { default?: Ort }).default ?? glue) as Ort;

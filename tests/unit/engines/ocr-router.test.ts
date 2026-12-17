@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Bin } from '@/engines/ocrprep/prep';
 import { gutters, isForm, isReceipt, routeOf } from '@/engines/ocrprep/route';
-import { ctcDecode, dbBoxes, dictionary } from '@/scripts/ocr-eval/ppocr/prep';
+import { ctcDecode, dbBoxes, dictionary } from '@/engines/ppocr/prep';
 import { asOcrLine, foldSpecks, judge, pagePoint, rowsOf, withMarkers } from '@/tools/ocr/router';
 import { inPlanOrder } from '@/tools/ocr/tool';
 import { PHOTO, QR } from '@/tools/ocr/columns';
@@ -161,5 +161,17 @@ describe('PaddleOCR pre/post-processing', () => {
     expect(b[0]!.x0).toBeLessThan(16); expect(b[0]!.x1).toBeGreaterThan(78);
     expect(b[0]!.y0).toBeLessThan(20); expect(b[0]!.y1).toBeGreaterThan(30);
     expect(b[0]!.score).toBeCloseTo(0.9, 5);
+  });
+});
+
+describe('PaddleOCR background download (Sebin 12-17)', () => {
+  it('fetches only what the chosen languages need, and nothing for Arabic', async () => {
+    const { paddleFiles } = await import('@/tools/ocr/warm');
+    const { PP_FILES, PP_BYTES } = await import('@/engines/ppocr/files');
+    expect(paddleFiles(['eng']).map(f => f.url)).toEqual([expect.stringContaining('ort-wasm'), PP_FILES.det.url, PP_FILES.rec.latin.url, PP_FILES.dict.latin.url]);
+    expect(paddleFiles(['eng', 'hin'])).toHaveLength(6);
+    expect(paddleFiles(['ara'])).toEqual([]);
+    expect(paddleFiles(['eng', 'ara'])).toEqual([]);
+    expect(PP_BYTES).toBe(20_544_739);
   });
 });

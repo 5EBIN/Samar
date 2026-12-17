@@ -88,5 +88,19 @@
       "sha256": "75da6c8d2f8096ec743d071951be73b4a8bc7b3e51d9a6625d63644f90ffeedb",
       "source": "rembg release v0.0.0 asset, fetched once by the URL Sebin gave on 2026-12-15; kept outside the repo"
     }
+  },
+  "ppocr": {
+    "use": "OCR: PaddleOCR reader for ID cards and pages with a code or photo (Sebin 2026-12-17: router, cards to PaddleOCR, downloaded in the background while the OCR tool is used)",
+    "source": "ONNX exports of PP-OCRv5 mobile from PT-Perkasa-Pilar-Utama/ppu-paddle-ocr-models at 60c7c79a407c434c4dee94221703fd3278471f57 (Apache-2.0; its README says they came from paddleocr.ai). The official host (paddle-model-ecology.bj.bcebos.com) was not reachable from the build machine: compare before relying on provenance.",
+    "weights": "PaddleOCR PP-OCRv5 mobile detector and English and Devanagari recognisers, https://github.com/PaddlePaddle/PaddleOCR at 5cf92330404ea5860077b488557bdce2268e980e, Apache-2.0 (LICENSE read at that commit)",
+    "license": "apache-2.0",
+    "path": "/models/v1/ppocr/",
+    "files": {
+      "det.onnx": "d7fe3ea74652890722c0f4d02458b7261d9f5ae6c92904d05707c9eb155c7924",
+      "rec-latin.onnx": "1081b104a3c44d103511f150763d997a846994431c5775a800c802254c1124bf",
+      "rec-deva.onnx": "932e2d53fafdfd929131c4e20133f49901288e8ec1ba03b18317a4780b21f3ce",
+      "dict-latin.txt": "c60d46e9e01d500ed6388fe8681051eac9cf6692e0d57238315be171927a0a1b",
+      "dict-deva.txt": "4bfb5fc511c24da3b1f3a582ae4e07ecd16601997b70b864bb34e111fc646cfe"
+    }
   }
 }
