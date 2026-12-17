@@ -2,6 +2,7 @@
 // as the preview. Navigation needs no script: each slide is a full-height section with scroll snapping, so Page Down,
 // Space and the arrow keys move one slide, and touch scrolling works. A print style sheet gives one slide per page.
 // No script, no inline event handlers, no external requests. Output is CC0.
+import { shapePath } from './art';
 import { H, textLines, W, type DeckLayout, type Item } from './deck';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -15,12 +16,13 @@ function itemSvg(i: Item, acc: string): string {
     case 'ellipse': return `<ellipse cx="${n(i.x + i.w / 2)}" cy="${n(i.y + i.h / 2)}" rx="${n(i.w / 2)}" ry="${n(i.h / 2)}" fill="${i.fill}"${i.opacity != null && i.opacity !== 1 ? ` opacity="${i.opacity}"` : ''}/>`;
     case 'line': return `<line x1="${n(i.x1)}" y1="${n(i.y1)}" x2="${n(i.x2)}" y2="${n(i.y2)}" stroke="${i.colour}" stroke-width="${n(i.width)}" stroke-linecap="round"/>`;
     case 'picture': return `<rect x="${n(i.x)}" y="${n(i.y)}" width="${n(i.w)}" height="${n(i.h)}" rx="${n(i.radius)}" fill="${i.fill}"/>`;
+    case 'art': return i.shapes.map(sh => `<path d="${shapePath(sh)}" ${sh.fill ? `fill="${sh.fill}"` : `fill="none" stroke="${sh.stroke}" stroke-width="${n(sh.strokeWidth ?? 1)}" stroke-linejoin="round"`}${sh.opacity != null ? ` opacity="${sh.opacity}"` : ''}/>`).join('');
     case 'text': {
       const [fam, w] = i.face.split('/'), ff = esc(FAMILY[fam!] ?? fam!);
       return textLines(i).map(l => (i.marker && l.first ? (i.marker === 'bullet'
         ? `<circle cx="${n(i.x + 10)}" cy="${n(l.y - i.size * 0.33)}" r="${n(Math.max(4, i.size * 0.18))}" fill="${acc}"/>`
         : `<text x="${n(i.x)}" y="${n(l.y)}" fill="${acc}" font-family="${ff}" font-weight="700" font-size="${n(i.size)}">${(i.start ?? 1) + l.para}.</text>`) : '')
-        + `<text x="${n(l.x)}" y="${n(l.y)}" data-w="${n(l.width)}" fill="${i.colour}" font-family="${ff}" font-weight="${w}" font-size="${n(i.size)}" xml:space="preserve">${esc(l.text)}</text>`).join('');
+        + `<text x="${n(l.x)}" y="${n(l.y)}" data-w="${n(l.width)}" fill="${i.colour}" font-family="${ff}" font-weight="${w}" font-size="${n(i.size)}"${i.track ? ` letter-spacing="${n(i.track * i.size)}"` : ''} xml:space="preserve">${esc(l.text)}</text>`).join('');
     }
   }
 }

@@ -42,6 +42,8 @@ describe('slide maker exports', () => {
     const xml = names.filter(n => n.startsWith('ppt/slides/slide')).map(n => new TextDecoder().decode(z[n])).join('');
     expect(xml).toContain('typeface="DM Sans"');
     expect(xml).toContain('Zażółć');
+    // The landing-page artwork as custom shapes (no clip in PowerPoint: outlines arrive already cropped).
+    expect(xml).toContain('<a:custGeom>');
     const notes = names.filter(n => n.startsWith('ppt/notesSlides/notesSlide')).map(n => new TextDecoder().decode(z[n])).join('');
     const said = d.slides.flatMap(s => s.notes);
     expect(said.length).toBeGreaterThan(0);

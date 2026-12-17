@@ -4,6 +4,7 @@
 import { loadPdf, loadPptx, strToU8, unzipSync, zipSync, type Zippable } from '@/engines/slide-export/libs';
 import type { FaceId } from '@/engines/text-layout/layout';
 import { H, textLines, W, type DeckLayout, type Item, type TextItem } from './deck';
+import { shapePath } from './art';
 import { faceFiles, FILE_NAME, fontFaceCss, fontLicences, type FaceFiles } from './fonts';
 
 export type Fetcher = (url: string) => Promise<Uint8Array>;
@@ -33,7 +34,7 @@ function dataUrl(u: string): { type: 'png' | 'jpeg'; bytes: Uint8Array } | null 
 
 // ---------- PDF ----------
 export async function toPdf(d: DeckLayout, o: ExportOpts): Promise<Uint8Array> {
-  const [{ PDFDocument, rgb }, { default: fontkit }] = await loadPdf();
+  const [{ PDFDocument, rgb, setCharacterSpacing }, { default: fontkit }] = await loadPdf();
   const pdf = await PDFDocument.create({ updateMetadata: false });
   pdf.registerFontkit(fontkit);
   pdf.setTitle(o.title || 'Slides'); pdf.setCreator('Localkit'); pdf.setProducer('Localkit');
@@ -57,12 +58,15 @@ export async function toPdf(d: DeckLayout, o: ExportOpts): Promise<Uint8Array> {
     }
     return out;
   };
-  const drawText = (page: ReturnType<typeof pdf.addPage>, face: string, text: string, x: number, baseline: number, size: number, colour: string) => {
+  const drawText = (page: ReturnType<typeof pdf.addPage>, face: string, text: string, x: number, baseline: number, size: number, colour: string, track = 0) => {
     let cx = x * PT;
+    const tc = track * size * PT; // letter spacing after every character, as the layout engine and browsers count it
+    if (tc) page.pushOperators(setCharacterSpacing(tc));
     for (const r of runs(face, text)) {
       page.drawText(r.text, { x: cx, y: H_PT - baseline * PT, size: size * PT, font: r.font, color: rgb(...rgb01(colour)) });
-      cx += r.font.widthOfTextAtSize(r.text, size * PT);
+      cx += r.font.widthOfTextAtSize(r.text, size * PT) + tc * [...r.text].length;
     }
+    if (tc) page.pushOperators(setCharacterSpacing(0));
   };
   for (const s of d.slides) {
     const page = pdf.addPage([W * PT, H_PT]);
@@ -73,6 +77,11 @@ export async function toPdf(d: DeckLayout, o: ExportOpts): Promise<Uint8Array> {
       switch (i.kind) {
         case 'rect': page.drawRectangle({ ...box(i.x, i.y, i.w, i.h), color: rgb(...rgb01(i.fill)), opacity: i.opacity ?? 1 }); break;
         case 'ellipse': page.drawEllipse({ x: (i.x + i.w / 2) * PT, y: H_PT - (i.y + i.h / 2) * PT, xScale: (i.w / 2) * PT, yScale: (i.h / 2) * PT, color: rgb(...rgb01(i.fill)), opacity: i.opacity ?? 1 }); break;
+        case 'art':
+          for (const sh of i.shapes) page.drawSvgPath(shapePath(sh), { x: 0, y: H_PT, scale: PT, ...(sh.fill
+            ? { color: rgb(...rgb01(sh.fill)), opacity: sh.opacity ?? 1 }
+            : { borderColor: rgb(...rgb01(sh.stroke!)), borderWidth: (sh.strokeWidth ?? 1) * PT, borderOpacity: sh.opacity ?? 1 }) });
+          break;
         case 'line': page.drawLine({ start: { x: i.x1 * PT, y: H_PT - i.y1 * PT }, end: { x: i.x2 * PT, y: H_PT - i.y2 * PT }, thickness: i.width * PT, color: rgb(...rgb01(i.colour)) }); break;
         case 'picture': {
           const pic = o.pictures?.[s.index] ? dataUrl(o.pictures[s.index]!) : null;
@@ -88,7 +97,7 @@ export async function toPdf(d: DeckLayout, o: ExportOpts): Promise<Uint8Array> {
               if (i.marker === 'bullet') page.drawCircle({ x: (i.x + 10) * PT, y: H_PT - (l.y - i.size * 0.33) * PT, size: Math.max(4, i.size * 0.18) * PT, color: rgb(...rgb01(acc)) });
               else drawText(page, `${i.face.split('/')[0]}/700`, `${(i.start ?? 1) + l.para}.`, i.x, l.y, i.size, acc);
             }
-            drawText(page, i.face, l.text, l.x, l.y, i.size, i.colour);
+            drawText(page, i.face, l.text, l.x, l.y, i.size, i.colour, i.track ?? 0);
           }
         }
       }
@@ -134,6 +143,13 @@ export async function toPptx(d: DeckLayout, o: ExportOpts): Promise<Uint8Array> 
           else sl.addShape(p.ShapeType.rect, { x: i.x * IN, y: i.y * IN, w: i.w * IN, h: i.h * IN, fill: { color: hex(i.fill) }, line: { type: 'none' } });
           break;
         }
+        case 'art':
+          for (const sh of i.shapes) sl.addShape('custGeom' as Parameters<typeof sl.addShape>[0], {
+            x: i.x * IN, y: i.y * IN, w: i.w * IN, h: i.h * IN,
+            points: sh.rings.flatMap(r => [...r.map(([x, y], k) => ({ x: (x - i.x) * IN, y: (y - i.y) * IN, ...(k === 0 ? { moveTo: true } : {}) })), ...(sh.fill ? [{ close: true as const }] : [])]),
+            ...(sh.fill ? { fill: { color: hex(sh.fill), transparency: Math.round((1 - (sh.opacity ?? 1)) * 100) }, line: { type: 'none' as const } }
+              : { line: { color: hex(sh.stroke!), width: (sh.strokeWidth ?? 1) * PT, transparency: Math.round((1 - (sh.opacity ?? 1)) * 100) } }) });
+          break;
         case 'text': addText(i); break;
       }
     }
@@ -147,7 +163,7 @@ export async function toPptx(d: DeckLayout, o: ExportOpts): Promise<Uint8Array> 
       // One paragraph per outline paragraph; the engine's line breaks become soft breaks, so PowerPoint does not rewrap.
       const runs = t.paras.flatMap((para, pi) => para.map((l, li) => ({ text: l.text, options: { softBreakBefore: li > 0, breakLine: li === para.length - 1 && pi < t.paras.length - 1, paraSpaceAfter: t.gap * PT } })));
       sl.addText(runs, { x: (t.x + (t.indent ?? 0)) * IN, y: t.y * IN, w: (t.w - (t.indent ?? 0)) * IN * 1.04, h: t.h * IN, fontFace: fam(t.face), bold: bold(t.face),
-        fontSize: t.size * PT, color: hex(t.colour), align: t.align === 'center' ? 'center' : 'left', valign: 'top', margin: 0, lineSpacing: t.size * t.lineHeight * PT, wrap: false, fit: 'none' });
+        fontSize: t.size * PT, color: hex(t.colour), align: t.align === 'center' ? 'center' : 'left', valign: 'top', margin: 0, lineSpacing: t.size * t.lineHeight * PT, wrap: false, fit: 'none', ...(t.track ? { charSpacing: t.track * t.size * PT } : {}) });
     }
   }
   const raw = (await p.write({ outputType: 'uint8array', compression: true })) as Uint8Array;

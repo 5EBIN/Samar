@@ -17,12 +17,12 @@ function faceOf(face: FaceId): FaceMetrics {
 }
 
 /** Width of a run of text in px at a font size, with the font's own kerning. A character the metrics lack counts as
- *  the face's average width. */
-export function textWidth(text: string, face: FaceId, size: number): number {
+ *  the face's average width. `track` is letter spacing in em, added after every character as browsers do. */
+export function textWidth(text: string, face: FaceId, size: number, track = 0): number {
   const f = faceOf(face);
   let u = 0, prev = '';
   for (const c of text) {
-    u += f.adv[c] ?? f.avg;
+    u += (f.adv[c] ?? f.avg) + track * 1000;
     if (prev) u += f.kern[prev + c] ?? 0;
     prev = c;
   }
@@ -33,17 +33,17 @@ export type Line = { text: string; width: number };
 type Word = { text: string; w: number };
 
 /** Words of a paragraph, with a word wider than the box broken into pieces that fit (no hyphen). */
-function words(text: string, face: FaceId, size: number, maxWidth: number): Word[] {
+function words(text: string, face: FaceId, size: number, maxWidth: number, track = 0): Word[] {
   const out: Word[] = [];
   for (const t of text.split(/\s+/).filter(Boolean)) {
-    const w = textWidth(t, face, size);
+    const w = textWidth(t, face, size, track);
     if (w <= maxWidth) { out.push({ text: t, w }); continue; }
     let piece = '';
     for (const c of t) {
-      if (piece && textWidth(piece + c, face, size) > maxWidth) { out.push({ text: piece, w: textWidth(piece, face, size) }); piece = ''; }
+      if (piece && textWidth(piece + c, face, size, track) > maxWidth) { out.push({ text: piece, w: textWidth(piece, face, size, track) }); piece = ''; }
       piece += c;
     }
-    if (piece) out.push({ text: piece, w: textWidth(piece, face, size) });
+    if (piece) out.push({ text: piece, w: textWidth(piece, face, size, track) });
   }
   return out;
 }
@@ -55,10 +55,10 @@ const WIDOW = (maxWidth: number) => (maxWidth * 0.5) ** 2;
  * Knuth–Plass total-fit line breaking, ragged right: chooses the breaks that minimise the sum of squared shortfalls
  * of every line but the last, plus a penalty for a last line of one word. No justification, no hyphens.
  */
-export function breakLines(text: string, face: FaceId, size: number, maxWidth: number): Line[] {
-  const ws = words(text, face, size, maxWidth);
+export function breakLines(text: string, face: FaceId, size: number, maxWidth: number, track = 0): Line[] {
+  const ws = words(text, face, size, maxWidth, track);
   if (!ws.length) return [];
-  const sp = textWidth(' ', face, size), n = ws.length;
+  const sp = textWidth(' ', face, size, track), n = ws.length;
   const cost = new Array<number>(n + 1).fill(Infinity), from = new Array<number>(n + 1).fill(0);
   cost[0] = 0;
   for (let j = 1; j <= n; j++) {
@@ -83,24 +83,24 @@ export function breakLines(text: string, face: FaceId, size: number, maxWidth: n
  * A balanced title: the same number of lines as the best ragged breaking, at the narrowest width that keeps that
  * number, so the lines come out close in length and the last line is not one short word.
  */
-export function balanceTitle(text: string, face: FaceId, size: number, maxWidth: number): Line[] {
-  const base = breakLines(text, face, size, maxWidth);
+export function balanceTitle(text: string, face: FaceId, size: number, maxWidth: number, track = 0): Line[] {
+  const base = breakLines(text, face, size, maxWidth, track);
   if (base.length < 2) return base;
-  let lo = Math.max(...words(text, face, size, maxWidth).map(w => w.w)), hi = maxWidth, best = base;
+  let lo = Math.max(...words(text, face, size, maxWidth, track).map(w => w.w)), hi = maxWidth, best = base;
   for (let k = 0; k < 24 && hi - lo > 0.5; k++) {
-    const mid = (lo + hi) / 2, lines = breakLines(text, face, size, mid);
+    const mid = (lo + hi) / 2, lines = breakLines(text, face, size, mid, track);
     if (lines.length <= base.length) { best = lines; hi = mid; } else lo = mid;
   }
   return best;
 }
 
 export type Box = { width: number; height: number };
-export type Role = { face: FaceId; scale: readonly number[]; minSize: number; lineHeight: number; paragraphGap?: number; balance?: boolean };
+export type Role = { face: FaceId; scale: readonly number[]; minSize: number; lineHeight: number; paragraphGap?: number; balance?: boolean; /** letter spacing, em */ track?: number };
 export type Fit = { size: number; lines: Line[][]; height: number; fits: boolean };
 
 /** Lay out paragraphs at one size. */
 export function setParagraphs(paras: readonly string[], role: Role, size: number, width: number): Fit {
-  const lines = paras.map(p => (role.balance ? balanceTitle : breakLines)(p, role.face, size, width));
+  const lines = paras.map(p => (role.balance ? balanceTitle : breakLines)(p, role.face, size, width, role.track ?? 0));
   const lh = size * role.lineHeight, gap = size * (role.paragraphGap ?? 0);
   const height = lines.reduce((t, l) => t + l.length * lh, 0) + gap * Math.max(0, paras.length - 1);
   return { size, lines, height, fits: false };

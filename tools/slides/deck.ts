@@ -12,14 +12,15 @@
 import { rng } from '@/engines/sitegen/art';
 import { contentHash } from '@/engines/cache/sha256';
 import { buildTree, type Tree } from '@/engines/cache/merkle';
-import { FAMILY_SPECS, PAIRS, schemeTheme, DARK_SCHEMES, isViolet, type PairId, type SchemeId } from '@/engines/sitegen/look';
+import { FAMILY_SPECS, PAIRS, schemeTheme, secColour, DARK_SCHEMES, isViolet, type PairId, type SchemeId } from '@/engines/sitegen/look';
+import { artShapes, type ArtColours, type ArtShape } from './art';
 import { FAMILY_IDS, type FamilyKey } from '@/engines/sitegen/recipes';
 import { balanceTitle, breakLines, fitToBox, lineMetrics, METRICS_VERSION, place, textWidth, type FaceId, type Line, type Role } from '@/engines/text-layout/layout';
 import type { Block, SlideType, TypedSlide } from './outline';
 
 export const W = 1280, H = 720;
 /** Bump when a change to this file would change any layout, so cached layouts are never read across versions. */
-export const ENGINE_VERSION = 1;
+export const ENGINE_VERSION = 2; // 2: landing-page artwork and headline letter spacing (12-17)
 
 // ── Colour ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -55,7 +56,7 @@ export const contrast = (a: string, b: string) => { const [x, y] = [luminance(a)
 
 export type Palette = { bg: string; alt: string; ink: string; mute: string; acc: string; on: string; line: string; soft: string; deep: string };
 export type Look = { family: FamilyKey; pair: PairId; scheme: SchemeId; hue: number; dark: boolean; seed: string };
-export type Faces = { head: FaceId; body: FaceId; caps: boolean; serif: boolean };
+export type Faces = { head: FaceId; body: FaceId; caps: boolean; serif: boolean; /** headline letter spacing, em, as the landing page */ track: number };
 
 /** The hosted faces for a type pair. Body text set in Georgia on the web uses DM Sans here, because exports carry
  *  only our own fonts. */
@@ -64,7 +65,7 @@ export function facesOf(pair: PairId): Faces {
   const head: FaceId = p.hd.startsWith("'DM Serif") ? 'DM Serif Display/400' : p.hd.startsWith("'Space") ? (`Space Grotesk/${hw}` as FaceId)
     : p.hd.startsWith("'IBM") ? 'IBM Plex Mono/500' : (`DM Sans/${hw}` as FaceId);
   const body: FaceId = p.bd.startsWith("'Space") ? 'Space Grotesk/400' : 'DM Sans/400';
-  return { head, body, caps: !!p.up, serif: head.startsWith('DM Serif') };
+  return { head, body, caps: !!p.up, serif: head.startsWith('DM Serif'), track: Number(p.ls.replace('em', '')) || 0 };
 }
 
 export function makeLook(family: FamilyKey, o: { dark?: boolean; hue?: number; seed?: string; variant?: number } = {}): Look {
@@ -73,6 +74,24 @@ export function makeLook(family: FamilyKey, o: { dark?: boolean; hue?: number; s
   if (o.hue == null && isViolet(hue)) hue = 205;
   const schemes = spec.schemes[dark ? 'dark' : 'light'];
   return { family, pair: spec.pairs[v % 2]!, scheme: schemes[v % schemes.length]!, hue, dark: DARK_SCHEMES.has(schemes[v % schemes.length]!), seed: o.seed ?? 'deck' };
+}
+
+const parseOklch = (css: string): [number, number, number] => {
+  const m = /oklch\(\s*([\d.]+)%\s+([\d.]+)\s+([\d.]+)\s*\)/.exec(css);
+  if (!m) throw new Error(`slides: colour ${css}`);
+  return [Number(m[1]), Number(m[2]), Number(m[3])];
+};
+/** CSS color-mix(in oklch, a p, b): lightness and chroma mixed, hue the shorter way round. */
+const mixOklch = (a: string, b: string, p: number) => {
+  const [l1, c1, h1] = parseOklch(a), [l2, c2, h2] = parseOklch(b);
+  let d = h2 - h1; if (d > 180) d -= 360; if (d < -180) d += 360;
+  return oklchHex(l1 * p + l2 * (1 - p), c1 * p + c2 * (1 - p), (((h1 + d * (1 - p)) % 360) + 360) % 360);
+};
+/** The artwork's colours exactly as the landing page's style sheet paints them (engines/sitegen/art.ts artCss). */
+export function artColours(look: Look): ArtColours {
+  const spec = FAMILY_SPECS[look.family], t = schemeTheme(look.scheme, look.hue, spec.chroma, spec.accL), sec = secColour(look.family, look.hue, look.dark);
+  return { a0: toHex(t.acc), a1: mixOklch(t.acc, sec, 0.7), a2: mixOklch(t.acc, sec, 0.45), a3: mixOklch(t.acc, sec, 0.22), a4: toHex(sec),
+    a5: toHex(t.soft), a6: toHex(t.alt), a7: toHex(t.deep), a8: toHex(t.bg) };
 }
 
 export function paletteOf(look: Look): Palette {
@@ -85,13 +104,15 @@ export function paletteOf(look: Look): Palette {
 
 export type Align = 'left' | 'center';
 export type TextItem = { kind: 'text'; role: 'title' | 'body' | 'figure' | 'quote' | 'caption' | 'label' | 'number'; x: number; y: number; w: number; h: number;
-  face: FaceId; size: number; lineHeight: number; colour: string; align: Align; paras: Line[][]; gap: number; marker?: 'bullet' | 'number'; start?: number; indent?: number };
+  face: FaceId; size: number; lineHeight: number; colour: string; align: Align; paras: Line[][]; gap: number; marker?: 'bullet' | 'number'; start?: number; indent?: number; /** letter spacing, em */ track?: number };
 /** Room left of a list's text for its bullet or number. */
 export const MARKER_INDENT = 52;
 export type ShapeItem = { kind: 'rect' | 'ellipse'; x: number; y: number; w: number; h: number; fill: string; opacity?: number; radius?: number; deco?: boolean };
 export type LineItem = { kind: 'line'; x1: number; y1: number; x2: number; y2: number; colour: string; width: number };
 export type PictureItem = { kind: 'picture'; x: number; y: number; w: number; h: number; radius: number; fill: string };
-export type Item = TextItem | ShapeItem | LineItem | PictureItem;
+/** The landing page's generated artwork, as outlines already cropped to the box (tools/slides/art.ts). */
+export type ArtItem = { kind: 'art'; x: number; y: number; w: number; h: number; shapes: ArtShape[] };
+export type Item = TextItem | ShapeItem | LineItem | PictureItem | ArtItem;
 export type SlideLayout = { layoutId: string; type: SlideType; index: number; part: [number, number]; bg: string; items: Item[]; notes: string[]; warnings: string[] };
 
 /** Per-family drawing parameters. Each family gives exactly one layout per type (rule 2). */
@@ -111,8 +132,8 @@ const STYLE: Record<FamilyKey, FamilyStyle> = {
 export const styleOf = (f: FamilyKey) => STYLE[f];
 
 const SCALE = [14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 44, 48, 56, 64, 72, 88, 104, 128, 160, 200] as const;
-const role = (face: FaceId, max: number, min: number, lineHeight: number, balance = false, paragraphGap = 0.5): Role =>
-  ({ face, scale: SCALE.filter(s => s <= max), minSize: min, lineHeight, balance, paragraphGap });
+const role = (face: FaceId, max: number, min: number, lineHeight: number, balance = false, paragraphGap = 0.5, track = 0): Role =>
+  ({ face, scale: SCALE.filter(s => s <= max), minSize: min, lineHeight, balance, paragraphGap, ...(track ? { track } : {}) });
 /** Minimum sizes per role (rule 3): text never goes below these; past them the slide splits. */
 export const MIN = { title: 32, body: 20, figure: 72, quote: 28, caption: 16 } as const;
 
@@ -121,21 +142,21 @@ const strip = (s: string) => s.replace(/\*\*|__|`/g, '');
 
 function textItem(r: TextItem['role'], paras: string[], ro: Role, box: { x: number; y: number; w: number; h: number }, colour: string, align: Align, extra: Partial<TextItem> = {}): TextItem {
   const f = fitToBox(paras, ro, { width: box.w, height: box.h });
-  return { kind: 'text', role: r, ...box, face: ro.face, size: f.size, lineHeight: ro.lineHeight, colour, align, paras: f.lines, gap: f.size * (ro.paragraphGap ?? 0), ...extra };
+  return { kind: 'text', role: r, ...box, face: ro.face, size: f.size, lineHeight: ro.lineHeight, colour, align, paras: f.lines, gap: f.size * (ro.paragraphGap ?? 0), ...(ro.track ? { track: ro.track } : {}), ...extra };
 }
 
-type Ctx = { look: Look; pal: Palette; faces: Faces; st: FamilyStyle };
+type Ctx = { look: Look; pal: Palette; faces: Faces; st: FamilyStyle; art: ArtColours };
 
 function titleBlock(c: Ctx, title: string, items: Item[], y = c.st.margin, h = 150) {
   const m = c.st.margin, t = c.faces.caps ? title.toUpperCase() : title;
-  items.push(textItem('title', [t], role(c.faces.head, 64, MIN.title, 1.08, true), { x: m, y, w: W - 2 * m, h }, c.pal.ink, c.st.align));
+  items.push(textItem('title', [t], role(c.faces.head, 64, MIN.title, 1.08, true, 0.5, c.faces.track), { x: m, y, w: W - 2 * m, h }, c.pal.ink, c.st.align));
   ruleUnder(c, items, y + h + 8);
 }
-function ruleUnder(c: Ctx, items: Item[], y: number) {
+function ruleUnder(c: Ctx, items: Item[], y: number, right = W - c.st.margin) {
   const m = c.st.margin;
-  if (c.st.rule === 'thick') items.push({ kind: 'rect', x: m, y, w: W - 2 * m, h: 6, fill: c.pal.ink });
-  else if (c.st.rule === 'thin') items.push({ kind: 'line', x1: m, y1: y + 2, x2: W - m, y2: y + 2, colour: c.pal.line, width: 2 });
-  else if (c.st.rule === 'short') { const w = 56, x = c.st.align === 'center' ? (W - w) / 2 : m; items.push({ kind: 'rect', x, y, w, h: 3, fill: c.pal.acc }); }
+  if (c.st.rule === 'thick') items.push({ kind: 'rect', x: m, y, w: right - m, h: 6, fill: c.pal.ink });
+  else if (c.st.rule === 'thin') items.push({ kind: 'line', x1: m, y1: y + 2, x2: right, y2: y + 2, colour: c.pal.line, width: 2 });
+  else if (c.st.rule === 'short') { const w = 56, x = c.st.align === 'center' ? (m + right - w) / 2 : m; items.push({ kind: 'rect', x, y, w, h: 3, fill: c.pal.acc }); }
 }
 
 /** Seeded Poisson-disk sampling (Bridson's algorithm) of decoration points inside the slide but outside every text and
@@ -166,7 +187,7 @@ export function poissonDisk(seed: string, r: number, keepOut: { x: number; y: nu
 }
 
 function decorate(c: Ctx, items: Item[], seed: string, types: SlideType) {
-  if (c.st.deco === 'none' || !['title', 'section', 'number', 'quote'].includes(types)) return;
+  if (c.st.deco === 'none' || !['number', 'quote'].includes(types)) return;
   const boxes = items.filter((i): i is TextItem | PictureItem => i.kind === 'text' || i.kind === 'picture').map(i => ({ x: i.x, y: i.y, w: i.w, h: i.h }));
   const pts = poissonDisk(seed, c.st.deco === 'blocks' ? 150 : 110, boxes);
   const rand = rng(seed + ':size');
@@ -186,14 +207,20 @@ function layoutSlide(c: Ctx, s: TypedSlide, index: number): SlideLayout[] {
   const title = strip(s.title);
   switch (s.type) {
     case 'title': case 'section': {
+      // The landing page's artwork (its family's own kind, as on the landing page): a panel on the right for
+      // left-aligned families, a band along the bottom for centred ones. Fixed per family, never chosen from content.
       const items: Item[] = [];
       if (s.type === 'section') items.push({ kind: 'rect', x: 0, y: 0, w: W, h: H, fill: pal.soft });
+      const spec = FAMILY_SPECS[c.look.family], kind = spec.art[Math.max(0, spec.pairs.indexOf(c.look.pair))]!;
+      const side = st.align === 'left', artBox = side ? { x: Math.round(W * 0.6), y: 0, w: W - Math.round(W * 0.6), h: H } : { x: 0, y: Math.round(H * 0.7), w: W, h: H - Math.round(H * 0.7) };
+      items.push({ kind: 'art', ...artBox, shapes: artShapes(kind, seed, artBox, c.art) });
+      const right = side ? artBox.x - 56 : W - m, tw = right - m;
+      const [ty, th, ry, cy, ch] = side ? [H * 0.26, H * 0.34, H * 0.62, H * 0.66, H * 0.2] : [H * 0.1, H * 0.34, H * 0.46, H * 0.5, H * 0.16];
       const t = faces.caps ? title.toUpperCase() : title;
-      items.push(textItem('title', [t], role(faces.head, s.type === 'title' ? 104 : 88, MIN.title + 8, 1.04, true), { x: m, y: H * 0.26, w: W - 2 * m, h: H * 0.34 }, pal.ink, st.align));
-      ruleUnder(c, items, H * 0.62);
+      items.push(textItem('title', [t], role(faces.head, s.type === 'title' ? 104 : 88, MIN.title + 8, 1.04, true, 0.5, faces.track), { x: m, y: ty, w: tw, h: th }, pal.ink, st.align));
+      ruleUnder(c, items, ry, right);
       const sub = s.blocks.flatMap(plain).map(strip);
-      if (sub.length) items.push(textItem('caption', sub, role(faces.body, 32, MIN.caption + 4, 1.3), { x: m, y: H * 0.66, w: W - 2 * m, h: H * 0.2 }, pal.mute, st.align));
-      decorate(c, items, seed, s.type);
+      if (sub.length) items.push(textItem('caption', sub, role(faces.body, 32, MIN.caption + 4, 1.3), { x: m, y: cy, w: tw, h: ch }, pal.mute, st.align));
       return [base(items)];
     }
     case 'number': {
@@ -330,7 +357,7 @@ export type LayoutCache = { getSync(k: string): SlideLayout[] | undefined; setSy
  *  whose content hash is new are laid out again. */
 export function layoutDeck(slides: readonly TypedSlide[], look: Look, cache?: LayoutCache): DeckLayout {
   const pal = paletteOf(look), faces = facesOf(look.pair), st = STYLE[look.family];
-  const c: Ctx = { look, pal, faces, st };
+  const c: Ctx = { look, pal, faces, st, art: artColours(look) };
   const keys = slides.map(s => slideKey(s, look));
   let group = 0, reused = 0;
   const tree = buildTree(slides.map((s, i) => ({ hash: keys[i]!, group: s.type === 'section' ? ++group : group })));
