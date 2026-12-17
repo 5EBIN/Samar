@@ -1,0 +1,111 @@
+{
+  "_note": "Labelled outline snippets for the slide-type rules (docs/slide-maker.md §11). Written for this test, CC0.",
+  "quote": [
+    "## \"The best clinic I've been to.\"\n— Amira K., patient",
+    "## “Fast, kind and on time.”",
+    "## What people say\n\"They called me back within the hour.\"\n-- J. Ortiz, customer",
+    "## Feedback\n“I'd recommend them to anyone.”\n— Priya, Pune",
+    "## 'Simple to set up'\n— IT lead at a school",
+    "## A word from our founder\n\"We built this because we needed it.\"\n— Sam Lee",
+    "## \"Less paperwork, more patients.\"\n~ Dr Okafor",
+    "## Review\n«Excellent service.»\n— Marie, Lyon",
+    "## “It just works.”\n— a reviewer",
+    "## Customer voice\n\"Best purchase this year.\"\n— K. Tan"
+  ],
+  "number": [
+    "## 4,200\npatients a year",
+    "## 98%\nof orders ship the same day",
+    "## $1.2M\nraised in our seed round",
+    "## 3x\nfaster than last year",
+    "## 12 min\naverage wait",
+    "## €450\nsaved per family",
+    "## 250k\nmonthly readers",
+    "## 7\nnew clinics in 2026",
+    "## ₹18,000\nper month",
+    "## 40%\nless energy use"
+  ],
+  "steps": [
+    "## How to book\n1. Call or message us\n2. Pick a time\n3. Get a reminder the day before",
+    "## Getting started\n1. Sign up\n2. Import your data",
+    "## Our process\n1) Listen\n2) Draft\n3) Review\n4) Ship",
+    "## Returns\n1. Pack the item\n2. Print the label\n3. Drop it off",
+    "## Plan\n1. Research\n2. Prototype\n3. Pilot\n4. Launch\n5. Measure",
+    "## Install\n1. Download\n2. Run the installer",
+    "## Onboarding\n1. Meet the team\n2. Set up your laptop\n3. First project",
+    "## Recipe\n1. Boil water\n2. Add pasta\n3. Drain and serve",
+    "## Hiring\n1. Apply\n2. Interview\n3. Offer",
+    "## Roadmap\n1. Q1: beta\n2. Q2: launch\n3. Q3: scale"
+  ],
+  "list": [
+    "## Why customers come back\n- Same-day appointments\n- Parking at the door\n- Reminders by text",
+    "## Features\n* Offline\n* Private\n* Free",
+    "## Team\n- Design\n- Engineering\n- Sales\n- Support",
+    "## Risks\n- Supply delays\n- Hiring",
+    "## What's included\n- Hosting\n- Backups\n- Support by email",
+    "## Our values\n- Honesty\n- Care\n- Craft",
+    "## Agenda\n- Welcome\n- Results\n- Questions",
+    "## Ingredients\n- Flour\n- Water\n- Salt\n- Yeast",
+    "## Benefits\n- Saves time\n- Saves money",
+    "## Markets\n- India\n- UAE\n- UK"
+  ],
+  "comparison": [
+    "## Clinic A vs clinic B\n| | Us | Typical |\n|---|---|---|\n| Wait | 10 min | 45 min |\n| Evening hours | Yes | No |",
+    "## Plans\n| | Free | Pro | Team |\n|---|---|---|---|\n| Users | 1 | 5 | 50 |\n| Support | Email | Chat | Phone |",
+    "## Old vs new\n- Slow\n- Manual\n\n- Fast\n- Automatic",
+    "## Renting versus buying\n- Flexible\n- No deposit\n\n- Equity\n- Stability",
+    "## Options\n| | A | B |\n|---|---|---|\n| Cost | High | Low |\n| Speed | Fast | Slow |",
+    "## Us vs them\n- Private\n- Free\n\n- Tracks you\n- Paid",
+    "## Phone or laptop\n| | Phone | Laptop |\n|---|---|---|\n| Battery | 1 day | 10 h |\n| Weight | Light | Heavy |",
+    "## In-house versus agency\n- Control\n- Cost\n\n- Speed\n- Expertise",
+    "## Before and after\n| | Before | After |\n|---|---|---|\n| Steps | Many | Few |\n| Errors | Often | Rare |",
+    "## Cloud vs local\n- Anywhere\n- Subscription\n\n- Private\n- One-off"
+  ],
+  "chart": [
+    "## Visits per month\nchart: bar\n| Month | Visits |\n|---|---|\n| Jan | 310 |\n| Feb | 350 |",
+    "## Revenue\n| Year | Revenue |\n|---|---|\n| 2024 | 1,200 |\n| 2025 | 1,900 |\n| 2026 | 2,600 |",
+    "## Share by region\nchart: pie\n| Region | Share |\n|---|---|\n| North | 40% |\n| South | 60% |",
+    "## Signups\n| Week | Signups |\n|---|---|\n| 1 | 20 |\n| 2 | 35 |\n| 3 | 50 |",
+    "## Costs\n| Item | 2025 | 2026 |\n|---|---|---|\n| Rent | 12 | 13 |\n| Staff | 40 | 44 |",
+    "## Temperature\nchart: line\n| Day | °C |\n|---|---|\n| Mon | 30 |\n| Tue | 32 |",
+    "## Users\n| Quarter | Users |\n|---|---|\n| Q1 | 1000 |\n| Q2 | 1500 |",
+    "## Sales by product\n| Product | Units |\n|---|---|\n| Tea | 120 |\n| Coffee | 340 |",
+    "## Budget\nchart: bar\n| Team | $ |\n|---|---|\n| Design | 20 |\n| Eng | 60 |",
+    "## Conversion\n| Step | Rate |\n|---|---|\n| Visit | 100% |\n| Signup | 12% |"
+  ],
+  "image": [
+    "## [image] Our new waiting room",
+    "## [image] The team\nAll twelve of us at the summer retreat",
+    "## [IMAGE] Product photo",
+    "## [image] Map of the site",
+    "## [image] Before the renovation",
+    "## [image] Screenshot of the dashboard",
+    "## [image] Our shop front",
+    "## [image] Award night",
+    "## [image] Field trip\nStudents planting trees",
+    "## [image] The prototype"
+  ],
+  "text": [
+    "## About us\nWe are a small clinic in Dubai. We have been open since 2019.",
+    "## The problem\nBooking a doctor still means a phone call and a long wait.",
+    "## Our mission\nMake private tools that run on your own device.",
+    "## Next steps\nWe will share the pilot results in March.",
+    "## Thank you\nQuestions are welcome.",
+    "## Context\nSales grew in every region except the north, where a new competitor opened.",
+    "## Summary\nThe pilot worked. We want to expand it.",
+    "## Why now\nPrices fell this year, so the switch pays for itself sooner.",
+    "## Contact\nhello@example.com",
+    "## Background\n### History\nFounded by two nurses who wanted shorter waits."
+  ],
+  "section": [
+    "---\n## Part one: results",
+    "---\n## Plans for 2027",
+    "---\n## Appendix",
+    "## Results\ntype: section",
+    "---\n## Q&A",
+    "---\n## Background",
+    "---\n## The team",
+    "---\n## Finance",
+    "---\n## Roadmap",
+    "---\n## Thank you"
+  ]
+}
