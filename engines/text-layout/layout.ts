@@ -64,16 +64,16 @@ export function breakLines(text: string, face: FaceId, size: number, maxWidth: n
   for (let j = 1; j <= n; j++) {
     let len = -sp;
     for (let i = j - 1; i >= 0; i--) {
-      len += ws[i].w + sp;
+      len += ws[i]!.w + sp;
       if (len > maxWidth + 1e-6 && i < j - 1) break;
       const last = j === n;
-      const c = cost[i] + (last ? (j - i === 1 && n > 1 ? WIDOW(maxWidth) : 0) : (maxWidth - len) ** 2);
-      if (c < cost[j]) { cost[j] = c; from[j] = i; }
+      const c = cost[i]! + (last ? (j - i === 1 && n > 1 ? WIDOW(maxWidth) : 0) : (maxWidth - len) ** 2);
+      if (c < cost[j]!) { cost[j] = c; from[j] = i; }
     }
   }
   const lines: Line[] = [];
-  for (let j = n; j > 0; j = from[j]) {
-    const part = ws.slice(from[j], j);
+  for (let j = n; j > 0; j = from[j]!) {
+    const part = ws.slice(from[j]!, j);
     lines.unshift({ text: part.map(w => w.text).join(' '), width: part.reduce((t, w) => t + w.w, 0) + sp * (part.length - 1) });
   }
   return lines;
@@ -121,9 +121,9 @@ export function fitToBox(paras: readonly string[], role: Role, box: Box): Fit {
   let lo = 0, hi = sizes.length - 1, found = -1;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
-    if (ok(setParagraphs(paras, role, sizes[mid], box.width))) { found = mid; hi = mid - 1; } else lo = mid + 1;
+    if (ok(setParagraphs(paras, role, sizes[mid]!, box.width))) { found = mid; hi = mid - 1; } else lo = mid + 1;
   }
-  const f = setParagraphs(paras, role, sizes[found < 0 ? sizes.length - 1 : found], box.width);
+  const f = setParagraphs(paras, role, sizes[found < 0 ? sizes.length - 1 : found]!, box.width);
   return { ...f, fits: found >= 0 };
 }
 
@@ -142,14 +142,14 @@ export function splitBlocks(heights: readonly number[], boxHeight: number, o: Sp
   for (let j = 1; j <= n; j++) {
     let h = -gap;
     for (let i = j - 1; i >= 0; i--) {
-      h += heights[i] + gap;
+      h += heights[i]! + gap;
       if (h > boxHeight + 1e-6 && i < j - 1) break;
-      const c = cost[i] + Math.max(0, boxHeight - h) ** 2 + (j - i === 1 && n > 1 ? pen : 0);
-      if (c < cost[j]) { cost[j] = c; from[j] = i; }
+      const c = cost[i]! + Math.max(0, boxHeight - h) ** 2 + (j - i === 1 && n > 1 ? pen : 0);
+      if (c < cost[j]!) { cost[j] = c; from[j] = i; }
     }
   }
   const parts: [number, number][] = [];
-  for (let j = n; j > 0; j = from[j]) parts.unshift([from[j], j]);
+  for (let j = n; j > 0; j = from[j]!) parts.unshift([from[j]!, j]);
   return parts;
 }
 
