@@ -187,7 +187,7 @@ describe('OCR with Tesseract (real engine, Node)', () => {
   it('reads each page of a scanned PDF and marks the pages', async () => {
     const ctx = fakeCtx({
       'pdfjs:render': () => ({ numPages: 3, pages: [fixture('english.png'), fixture('blank.png')].map((bytes, i) => ({ n: i + 1, bytes, width: 1, height: 1, ptWidth: 1, ptHeight: 1 })) }),
-      'canvas:encode': encode,
+      'canvas:encode': encode, 'canvas:pixels': pixels, // the router plans PDF pages too (Sebin 12-17)
     });
     const r = await ocr.pipeline(ctx, [inFile('scan.pdf', new Uint8Array([37, 80, 68, 70]), 'application/pdf')], { ...DEFAULTS, langs: ['eng'], maxPages: 2 });
     const t = await text(r);

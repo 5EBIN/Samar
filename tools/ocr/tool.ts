@@ -18,7 +18,14 @@ import { wordRatio } from '@/engines/ocrprep/words';
 import { pageText, wordHeight } from './layout';
 import { langOf, offScript, PHOTO, QR, readColumns, scriptShare } from './columns';
 import { idHints } from './idcheck';
+import { type ReadWord, weakMarks } from './weak';
+import { readPure, readRouted, type ReadMode } from './router';
 import { checkInput, ToolError, type ToolDef } from '../types';
+
+/** Which reader runs: the router on the site (Sebin 12-17: router, cards to PaddleOCR); the eval also sets 'current'
+ *  (the pre-router reader) or 'pure'. */
+let mode: ReadMode = 'router';
+export function setReadMode(m: ReadMode) { mode = m; }
 
 export const LANG_NAMES: Record<(typeof LANGS)[number], string> = { eng: 'English', ara: 'Arabic', hin: 'Hindi' };
 export const MAX_PAGES = 50;
@@ -61,7 +68,9 @@ const isPdf = (f: { name: string; type: string }) => f.type === 'application/pdf
 /** small: the page's text is too small to read well, judged on the page as given (not on a turned try). */
 export type PageRead = { text: string; confidence: number; turn: 0 | 1 | 2 | 3; table: boolean; lines: OcrLine[]; prep?: PrepInfo; small?: boolean;
   /** Which path's text was kept (images only), and what each scored, for the eval and the debug picture. */
-  path?: 'columns' | 'page'; debug?: unknown };
+  path?: 'columns' | 'page'; debug?: unknown;
+  /** The words the text was made from, with Tesseract's confidence (for marking weak words in the result view). */
+  words?: ReadWord[] };
 
 export const ocr: ToolDef<Options> = {
   id: 'ocr',
@@ -88,11 +97,21 @@ export const ocr: ToolDef<Options> = {
     const reads: PageRead[] = [];
     for (let i = 0; i < images.length; i++) {
       const step = (p: number) => onProgress?.((i + p) / images.length);
-      reads.push(await readPage(ctx, images[i]!, o.langs, step, { clean, photo: !pdf }));
+      const how = { clean, photo: !pdf };
+      reads.push(await (mode === 'router' ? readRouted(ctx, images[i]!, o.langs, how) : mode === 'pure' ? readPure(ctx, images[i]!, o.langs, how) : readPage(ctx, images[i]!, o.langs, step, how)));
       step(1);
     }
     const pages = reads.length, text = reads.map(r => idHints(r.text));
-    const all = pages > 1 ? text.map((t, i) => `--- Page ${i + 1} ---\n\n${t || '(no text found)'}`).join('\n\n') : text[0]!;
+    // Weak words (Sebin 12-16, item a): marked over the final text, page by page, for the result view only.
+    const marks: ReturnType<typeof weakMarks> = [];
+    let all = '';
+    text.forEach((t, i) => {
+      const head = pages > 1 ? `${i ? '\n\n' : ''}--- Page ${i + 1} ---\n\n` : '';
+      all += head;
+      const at = all.length;
+      for (const m of weakMarks(t, reads[i]!.words ?? reads[i]!.lines.flatMap(l => l.words))) marks.push({ start: at + m.start, end: at + m.end, conf: m.conf });
+      all += pages > 1 ? t || '(no text found)' : t;
+    });
     const found = reads.filter(r => r.text);
     const words = wordCount(text.join('\n'));
     const confidence = found.length ? Math.round(found.reduce((s, r) => s + r.confidence, 0) / found.length) : 0;
@@ -115,7 +134,7 @@ export const ocr: ToolDef<Options> = {
     if (tables.length) parts.push(pages > 1 ? `${tables.length === 1 ? 'Page' : 'Pages'} ${tables.join(', ')} ${tables.length === 1 ? 'has a table' : 'have tables'}; rows may be lost, so check them. Rows are kept as lines with cells separated by tabs.` : `${TABLE_NOTE} Rows are kept as lines with cells separated by tabs.`);
     return {
       files: [{ name: `${baseName(f.name)}-text.txt`, type: 'text/plain', bytes: new TextEncoder().encode(all + '\n') }],
-      message: parts.join(' '), kind: check || small || tables.length || total > pages ? 'warn' : 'ok', stats, debug,
+      message: parts.join(' '), kind: check || small || tables.length || total > pages ? 'warn' : 'ok', stats, debug, marks,
     };
   },
 };
@@ -167,7 +186,11 @@ export function inPlanOrder(lines: OcrLine[], blocks: { kind?: 'text' | 'qr' | '
   // Tesseract's own order can put a block's last line first.
   const rtl = (l: OcrLine) => l.words.some(w => /[\u0590-\u08ff]/.test(w.text));
   const top = (l: OcrLine) => Math.min(...l.words.map(w => w.y0)), bot = (l: OcrLine) => Math.max(...l.words.map(w => w.y1));
-  const row = (a: OcrLine, b: OcrLine) => Math.min(bot(a), bot(b)) - Math.max(top(a), top(b)) > 0.5 * Math.min(bot(a) - top(a), bot(b) - top(b));
+  const left = (l: OcrLine) => Math.min(...l.words.map(w => w.x0)), right = (l: OcrLine) => Math.max(...l.words.map(w => w.x1));
+  // One row (Sebin 12-16, item 3): they overlap by more than half the shorter line, and sit side by side (no overlap
+  // across), so two lines stacked in one left-aligned column go top to bottom (DOB before Gender).
+  const row = (a: OcrLine, b: OcrLine) => Math.min(bot(a), bot(b)) - Math.max(top(a), top(b)) > 0.5 * Math.min(bot(a) - top(a), bot(b) - top(b))
+    && Math.min(right(a), right(b)) - Math.max(left(a), left(b)) <= 0;
   // Too small to read reliably: a line in a one-script block with letters of the other script is a misread.
   void strict; void offScript; // Sebin 12-16: off-script lines are shown as read, never replaced.
   return out.sort((a, b) => a.k - b.k || (a.k >= blocks.length ? a.i - b.i : 0) || (a.i < 0 || b.i < 0 ? a.i - b.i
@@ -291,8 +314,10 @@ export async function readPage(ctx: Ctx, png: Uint8Array, langs: Options['langs'
   const same = (stacked && (langs.length === 1 || (!!oneLang && langs.includes(oneLang) && scriptShare(cur.whole.text, oneLang) >= 0.98)))
     || cur.whole.confidence >= COLUMN_TRY || small;
   if (!same) await withCrops(ctx, cur.plan);
+  const colWords: ReadWord[] = [];
   const col = same ? { text: '', confidence: 0, reads: [], table: false } : await readColumns(cur.plan, langs, async (image, lang, psm) => {
     const x = await ctx.run('tesseract', { op: 'recognize', image, langs: [lang], psm, rotate: false, layout: true });
+    for (const l of x.lines ?? []) for (const w of l.words) colWords.push(w);
     return { text: x.text, conf: x.confidence, lines: x.lines ?? [] };
   }, p => onProgress?.(0.3 + 0.67 * p), table, cur.plan.small);
   const [cs] = same ? [sc] : await scores(ctx, [col.text]);
@@ -300,6 +325,6 @@ export async function readPage(ctx: Ctx, png: Uint8Array, langs: Options['langs'
   const out = useCols
     ? { text: col.text, confidence: col.confidence, table: col.table }
     : { text: cur.whole.text, confidence: cur.whole.confidence, table: cur.whole.table };
-  return { ...out, turn: cur.turn, lines: cur.whole.lines, prep: cur.plan.info, small, path: useCols ? 'columns' : 'page',
+  return { ...out, turn: cur.turn, lines: cur.whole.lines, words: useCols ? colWords : cur.whole.lines.flatMap(l => l.words), prep: cur.plan.info, small, path: useCols ? 'columns' : 'page',
     debug: { size: cur.plan.size, cards: cur.plan.cards, reads: col.reads, whole: cur.whole.confidence, columns: col.confidence, wholeWords: sc!.ratio, columnWords: cs!.ratio } };
 }

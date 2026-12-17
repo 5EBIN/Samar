@@ -15,6 +15,7 @@
 //     A block's lines are split into runs of one script, so no run is read with two languages at once.
 import { components, rules as findRules, sauvola, touching, type Bin, type Box as PBox, type Gray } from './prep';
 import type { Box, Rule } from './xycut';
+import { findQRs } from './finder';
 
 export type Script = 'latin' | 'deva';
 export type Run = { box: Box; script: Script | null };
@@ -22,7 +23,7 @@ export type PlanLine = { box: Box; runs: Run[] };
 export type PlanBlock = { kind: 'text' | 'qr' | 'photo'; box: Box; card: number; lines: PlanLine[]; script: Script | 'mixed' | null };
 /** text: the page's text ink only (rules, codes, pictures and specks taken out), 1 = ink; what every crop is cut from. */
 /** page: the text ink plus the ruled lines, what the whole-page read reads. */
-export type Plan = { blocks: PlanBlock[]; cards: Box[]; rules: Rule[]; letter: number; charW: number; lineGap: number; text: Bin; page: Bin };
+export type Plan = { blocks: PlanBlock[]; cards: Box[]; rules: Rule[]; letter: number; charW: number; lineGap: number; text: Bin; page: Bin; /** A line taken off letters that stood on it: white on the page read. */ cut?: Bin };
 
 /** XY-cut depth inside a card (Sebin 12-16). */
 export const MAX_DEPTH = 3;
@@ -180,7 +181,39 @@ function headline(word: Box, labels: Set<number>, lab: Int32Array, w: number, L:
 
 /** The page plan (see the head of this file). `g`: the cleaned grey page; `L`: its letter height; `extra`: ruling lines
  *  the clean-up already took out; `photo` is kept for callers and no longer changes the threshold. */
-export function planPage(g: Gray, L0: number, extra: Rule[] = [], photo = false): Plan {
+/** A picture region is labelled [photo] only when it is at least this share of its card (the face on an ID card; Sebin 12-16). */
+export const PHOTO_SHARE = 0.08;
+/** A square, dense black-and-white block at least this many pixels a side (in the image as given) is a code: [QR]. */
+export const QR_SIDE = 40;
+
+/** What a non-text region is (Sebin 12-16, item b): 'qr' for a square, dense black-and-white block at least QR_SIDE a side
+ *  in the image as given (scale: plan pixels per given pixel), even on a tiny image; 'photo' for a picture at least
+ *  PHOTO_SHARE of its card with a wide spread of greys; null (no label) for anything else, such as a logo, an emblem or a
+ *  coloured band. Regions here already hold no lines of text. */
+export function regionKind(g: Gray, b: Box, card: Box, scale = 1, codes: Set<Box> = new Set()): 'qr' | 'photo' | null {
+  if (codes.has(b)) return 'qr';
+  const bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+  if (bw < 2 || bh < 2) return null;
+  const at = (x: number, y: number) => g.d[y * g.w + x]!;
+  // Code: square, dark between 30% and 70%, and many dark/light changes across rows and down columns (modules).
+  if (Math.min(bw, bh) >= QR_SIDE * scale && Math.max(bw, bh) <= 1.25 * Math.min(bw, bh)) {
+    let dark = 0, n = 0, tr = 0, tc = 0;
+    for (let y = b.y0; y < b.y1; y++) for (let x = b.x0; x < b.x1; x++) { n++; if (at(x, y) < 128) dark++; }
+    for (let y = b.y0; y < b.y1; y++) for (let x = b.x0 + 1; x < b.x1; x++) if ((at(x, y) < 128) !== (at(x - 1, y) < 128)) tr++;
+    for (let x = b.x0; x < b.x1; x++) for (let y = b.y0 + 1; y < b.y1; y++) if ((at(x, y) < 128) !== (at(x, y - 1) < 128)) tc++;
+    const share = dark / n, perRow = tr / bh, perCol = tc / bw;
+    if (share >= 0.3 && share <= 0.7 && perRow >= 8 && perCol >= 8) return 'qr';
+  }
+  // Photo: big enough on its card, a fifth or more mid grey, and a wide spread of greys (a flat band or logo has little).
+  const cardArea = Math.max(1, (card.x1 - card.x0) * (card.y1 - card.y0));
+  if ((bw * bh) / cardArea < PHOTO_SHARE) return null;
+  let mid = 0, n = 0, sum = 0, sq = 0;
+  for (let y = b.y0; y < b.y1; y += 2) for (let x = b.x0; x < b.x1; x += 2) { const v = at(x, y); n++; sum += v; sq += v * v; if (v > 60 && v < 195) mid++; }
+  const sd = Math.sqrt(Math.max(0, sq / n - (sum / n) ** 2));
+  return mid / n >= 0.2 && sd >= 25 ? 'photo' : null;
+}
+
+export function planPage(g: Gray, L0: number, extra: Rule[] = [], photo = false, scale = 1): Plan {
   const L = Math.max(6, L0), { w, h } = g;
   // 1. One threshold for the page.
   // No blur here: prepare() already denoised, and a second blur fattens small strokes (Devanagari became blobs).
@@ -259,11 +292,55 @@ export function planPage(g: Gray, L0: number, extra: Rule[] = [], photo = false)
     const back = ids.filter(i => !large.includes(i) && !text.includes(i) && (() => { const b = all[i]!, cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; return cx >= a.x0 && cx < a.x1 && cy >= a.y0 && cy < a.y1; })());
     text = [...text, ...back].sort((x, y) => x - y);
   }
+  // QR codes by their three finder squares (Sebin 12-16, item 1): on a small card a code's modules come out letter-sized
+  // and were read as text, or the code split into two "photos". The code's square is a region whatever its pieces were,
+  // and every piece whose centre lies in it leaves the text before anything is read.
+  const codes = new Set<Box>();
+  for (const q of findQRs(g, QR_SIDE * scale * 0.85)) {
+    const inQ = (b: PBox | Box) => { const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2; return cx >= q.x0 && cx < q.x1 && cy >= q.y0 && cy < q.y1; };
+    text = text.filter(i => !inQ(all[i]!));
+    for (let k = regions.length - 1; k >= 0; k--) {
+      const r = regions[k]!, ov = Math.max(0, Math.min(r.x1, q.x1) - Math.max(r.x0, q.x0)) * Math.max(0, Math.min(r.y1, q.y1) - Math.max(r.y0, q.y0));
+      if (ov >= 0.5 * (r.x1 - r.x0) * (r.y1 - r.y0)) regions.splice(k, 1);
+    }
+    const box = { x0: q.x0, y0: q.y0, x1: q.x1, y1: q.y1 };
+    regions.push(box); codes.add(box);
+  }
   // A rounded corner left where two rules end.
   const ends = rules.flatMap(q => q.dir === 'h' ? [[q.x0, (q.y0 + q.y1) / 2], [q.x1, (q.y0 + q.y1) / 2]] : [[(q.x0 + q.x1) / 2, q.y0], [(q.x0 + q.x1) / 2, q.y1]]);
   text = text.filter(i => { const b = all[i]!; return !(b.x1 - b.x0 <= 1.2 * L && b.y1 - b.y0 <= 1.2 * L && ends.some(([x, y]) => x! >= b.x0 - 0.6 * L && x! <= b.x1 + 0.6 * L && y! >= b.y0 - 0.6 * L && y! <= b.y1 + 0.6 * L)); });
   // Line-like pieces (a picture's or box's edge: eight times longer than thick, longer than two letters) are no text.
-  text = text.filter(i => { const b = all[i]!, bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1; return !(Math.max(bw, bh) >= 8 * Math.min(bw, bh) && Math.max(bw, bh) > 2 * L); });
+  const lineLike = (b: PBox) => { const bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1; return Math.max(bw, bh) >= 8 * Math.min(bw, bh) && Math.max(bw, bh) > 2 * L; };
+  // Letters that touch such a line (a card's edge or an underline at the image's edge) are part of its piece; they come
+  // back as pieces of their own once the line's long runs are taken out (Sebin 12-16, item 5: "MASKED SAMPLE" flush
+  // with the card's edge was dropped with the edge). The line stays out.
+  let cut: Uint8Array | null = null;
+  for (const i of text.filter(i => lineLike(all[i]!))) {
+    const b = all[i]!, bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1, hor = bw >= bh;
+    if (Math.min(bw, bh) < 0.5 * L) continue; // a bare line: nothing to give back
+    const sub = new Uint8Array(bw * bh);
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) if (lab[(b.y0 + y) * w + b.x0 + x] === i + 1) sub[y * bw + x] = 1;
+    // Long runs along the line (two letters or more) are the line.
+    const n = hor ? bh : bw, len = hor ? bw : bh, at = (a: number, c: number) => hor ? a * bw + c : c * bw + a;
+    for (let a = 0; a < n; a++) {
+      let st = -1;
+      for (let c = 0; c <= len; c++) {
+        const on = c < len && sub[at(a, c)];
+        if (on && st < 0) st = c;
+        if (!on && st >= 0) { if (c - st >= 2 * L) for (let k = st; k < c; k++) { const q = at(a, k); sub[q] = 0; (cut ??= new Uint8Array(w * h))[(b.y0 + Math.floor(q / bw)) * w + b.x0 + (q % bw)] = 1; } st = -1; }
+      }
+    }
+    const sl = new Int32Array(bw * bh);
+    components({ w: bw, h: bh, d: sub }, sl).forEach((pc, k) => {
+      if (pc.n < Math.max(3, (L * L) / 120) || Math.max(pc.y1 - pc.y0 + 1, pc.x1 - pc.x0 + 1) < 0.4 * L) return;
+      // A new piece on the page: its pixels get their own label, so its ink is kept as text.
+      const id = all.length;
+      for (let y = pc.y0; y <= pc.y1; y++) for (let x = pc.x0; x <= pc.x1; x++) if (sl[y * bw + x] === k + 1) lab[(b.y0 + y) * w + b.x0 + x] = id + 1;
+      all.push({ x0: b.x0 + pc.x0, y0: b.y0 + pc.y0, x1: b.x0 + pc.x1, y1: b.y0 + pc.y1, n: pc.n });
+      text.push(id);
+    });
+  }
+  text = text.filter(i => !lineLike(all[i]!));
   const tb = text.map(i => box(all[i]!));
   // Sizes: a character's width (single letters: no wider than tall), the gap between lines.
   const charW = med(tb.filter(b => b.y1 - b.y0 >= 0.5 * L && b.y1 - b.y0 <= 1.3 * L && b.x1 - b.x0 <= 1.2 * L).map(b => b.x1 - b.x0), 0.55 * L) || 0.55 * L;
@@ -292,12 +369,15 @@ export function planPage(g: Gray, L0: number, extra: Rule[] = [], photo = false)
   const labOf = new Map(tb.map((b, k) => [b, text[k]! + 1]));
   const cs = cards(units, rules, L, lineGap), blocks: PlanBlock[] = [], cardBoxes: Box[] = [];
   cs.forEach((card, ci) => {
-    cardBoxes.push(bound(card.map(i => units[i]!.b)));
+    const cb = bound(card.map(i => units[i]!.b));
+    cardBoxes.push(cb);
+    // Sebin 12-16 (item b): each non-text region is a code, a photo or nothing; nothing gets no block and no label.
+    const kindOf = new Map(card.filter(i => units[i]!.kind !== 'text').map(i => [i, regionKind(g, units[i]!.b, cb, scale, codes)] as const));
     for (const leaf of cutCard(units, card, { L, charW, lineGap, rules })) {
-      const t = leaf.filter(i => units[i]!.kind === 'text'), nt = leaf.filter(i => units[i]!.kind !== 'text');
+      const t = leaf.filter(i => units[i]!.kind === 'text'), nt = leaf.filter(i => units[i]!.kind !== 'text' && kindOf.get(i));
       const tbx = t.length ? bound(t.map(i => units[i]!.b)) : null;
       const before = nt.filter(i => !tbx || units[i]!.b.y0 < tbx.y0), after = nt.filter(i => !before.includes(i));
-      const region = (i: number): PlanBlock => ({ kind: units[i]!.kind, box: units[i]!.b, card: ci, lines: [], script: null });
+      const region = (i: number): PlanBlock => ({ kind: kindOf.get(i)!, box: units[i]!.b, card: ci, lines: [], script: null });
       blocks.push(...before.map(region));
       if (t.length) blocks.push(textBlock(t.map(i => units[i]!.b), ci));
       blocks.push(...after.map(region));
@@ -323,7 +403,8 @@ export function planPage(g: Gray, L0: number, extra: Rule[] = [], photo = false)
     const scripts = new Set(ls.flatMap(l => l.runs.map(r => r.script)).filter(Boolean));
     return { kind: 'text', box: bound(pieces), card, lines: ls, script: scripts.size > 1 ? 'mixed' : ([...scripts][0] as Script | undefined) ?? null };
   }
-  return { blocks, cards: cardBoxes, rules, letter: L, charW, lineGap, text: { w, h, d: textInk }, page: { w, h, d: pageInk } };
+  // A line given back letters only counts when some letter came back (cut marks it then); a bare edge stays as it was.
+  return { blocks, cards: cardBoxes, rules, letter: L, charW, lineGap, text: { w, h, d: textInk }, page: { w, h, d: pageInk }, ...(cut ? { cut: { w, h, d: cut } } : {}) };
 }
 
 /** WHITE padding round every crop (Sebin 12-16: 12 px). */

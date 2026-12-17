@@ -5,6 +5,7 @@ import { jsquash } from './jsquash';
 import { marked } from './marked';
 import { ocrprep } from './ocrprep';
 import { pdfLib } from './pdf-lib';
+import { ppocr } from './ppocr';
 import { qrcodeGenerator } from './qrcode-generator';
 import { staticEmbed } from './static-embed';
 import { textcount } from './textcount';
@@ -18,6 +19,7 @@ export const ENGINES = Object.freeze({
   marked,
   ocrprep,
   'pdf-lib': pdfLib,
+  ppocr,
   'qrcode-generator': qrcodeGenerator,
   'static-embed': staticEmbed,
   textcount,

@@ -56,6 +56,38 @@ describe('Page plan: scale and crops (OCR column fix)', () => {
     }
   });
 
+  it('keeps text that touches the image edge whole, with at least a letter of white round it (Sebin 12-16, item 5)', async () => {
+    // Rows of outlined letters, 14 px tall, the last row flush with the bottom edge and every row running to the right
+    // edge; the first row starts at the left edge and touches the top. Then the same with the last row standing on a
+    // 2 px line along the bottom edge (a card's edge): before the fix the line took that row with it.
+    for (const edgeLine of [false, true]) {
+    const w = 420, h = 98, LH = 14, px = new Uint8Array(w * h).fill(240), tops = [0, 28, 56, h - LH - (edgeLine ? 2 : 0)];
+    if (edgeLine) for (let y = h - 2; y < h; y++) for (let x = 0; x < w; x++) px[y * w + x] = 20;
+    let drawn = 0, seed = 3; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    for (const y of tops) for (let x = y === 0 ? 0 : 6; x < w;) {
+      const lw = Math.min(7 + Math.floor(rnd() * 4), w - x); if (lw < 6) break;
+      for (let yy = y; yy < y + LH; yy++) for (let xx = x; xx < x + lw; xx++) if (yy < y + 2 || yy >= y + LH - 2 || xx < x + 2 || xx >= x + lw - 2) px[yy * w + xx] = 20;
+      drawn++; x += lw + 3; if (rnd() < 0.2) x += 8;
+    }
+    const plan = await run<PlanOutput>({ op: 'plan', rgba: rgbaOf(px), w, h, photo: false });
+    const page = pgm(plan.page), S = plan.info.scale;
+    // Letters on the page: dark pieces; each must be its full height (a letter cut at an edge comes out shorter).
+    const dark = new Uint8Array(page.w * page.h); for (let i = 0; i < dark.length; i++) dark[i] = page.d[i]! < 128 ? 1 : 0;
+    const seen = new Int32Array(dark.length), hs: number[] = []; let x0 = page.w, y0 = page.h, x1 = 0, y1 = 0;
+    for (let i = 0; i < dark.length; i++) if (dark[i] && !seen[i]) {
+      const st = [i]; seen[i] = 1; let a = page.h, b = 0;
+      while (st.length) { const p = st.pop()!, x = p % page.w, y = (p - x) / page.w; a = Math.min(a, y); b = Math.max(b, y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        for (const q of [p - 1, p + 1, p - page.w, p + page.w]) if (q >= 0 && q < dark.length && Math.abs((q % page.w) - x) <= 1 && dark[q] && !seen[q]) { seen[q] = 1; st.push(q); } }
+      hs.push(b - a + 1);
+    }
+    expect(hs.length).toBe(drawn);
+    for (const v of hs) expect(v).toBeGreaterThanOrEqual(Math.floor((LH - 1) * S));
+    const letter = Math.round(LH * S);
+    expect(x0).toBeGreaterThanOrEqual(letter); expect(y0).toBeGreaterThanOrEqual(letter);
+    expect(page.w - 1 - x1).toBeGreaterThanOrEqual(letter); expect(page.h - 1 - y1).toBeGreaterThanOrEqual(letter);
+    }
+  });
+
   it('cuts each crop from the page the boxes were measured on, not turned, flipped or transposed', async () => {
     const { w, h, px } = readGrey('columns.png');
     const plan = await run<PlanOutput>({ op: 'plan', rgba: rgbaOf(px), w, h, photo: false });

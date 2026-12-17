@@ -137,6 +137,7 @@ licRows.push({ name: 'VADER sentiment lexicon', version: 'see engines/vader/LICE
   } };
   add(lock['blink-8M'].path, lock['blink-8M'].files);
   add(lock.tesseract.path, lock.tesseract.files);
+  add(lock.ppocr.path, lock.ppocr.files);
   fs.writeFileSync(path.join(root, '.generated/models.json'), JSON.stringify(models, null, 1) + '\n');
 }
 // NOTICE is generated from the same rows, so it can never drift from /licenses (a test checks it).
