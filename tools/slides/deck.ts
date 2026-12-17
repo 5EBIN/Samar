@@ -56,7 +56,8 @@ export const contrast = (a: string, b: string) => { const [x, y] = [luminance(a)
 // ── Look ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export type Palette = { bg: string; alt: string; ink: string; mute: string; acc: string; on: string; line: string; soft: string; deep: string };
-export type Look = { family: FamilyKey; pair: PairId; scheme: SchemeId; hue: number; dark: boolean; seed: string };
+/** chroma is set only for the user's own brand colour (as the landing page's compose: clamped, accent lightness 47). */
+export type Look = { family: FamilyKey; pair: PairId; scheme: SchemeId; hue: number; dark: boolean; seed: string; chroma?: number };
 export type Faces = { head: FaceId; body: FaceId; caps: boolean; serif: boolean; /** headline letter spacing, em, as the landing page */ track: number };
 
 /** The hosted faces for a type pair. Body text set in Georgia on the web uses DM Sans here, because exports carry
@@ -69,13 +70,29 @@ export function facesOf(pair: PairId): Faces {
   return { head, body, caps: !!p.up, serif: head.startsWith('DM Serif'), track: Number(p.ls.replace('em', '')) || 0 };
 }
 
-export function makeLook(family: FamilyKey, o: { dark?: boolean; hue?: number; seed?: string; variant?: number } = {}): Look {
+export function makeLook(family: FamilyKey, o: { dark?: boolean; hue?: number; chroma?: number | null; seed?: string; variant?: number } = {}): Look {
   const spec = FAMILY_SPECS[family], v = o.variant ?? 0, dark = o.dark ?? family === 'elegant-dark';
   let hue = o.hue ?? 205;
   if (o.hue == null && isViolet(hue)) hue = 205;
   const schemes = spec.schemes[dark ? 'dark' : 'light'];
-  return { family, pair: spec.pairs[v % 2]!, scheme: schemes[v % schemes.length]!, hue, dark: DARK_SCHEMES.has(schemes[v % schemes.length]!), seed: o.seed ?? 'deck' };
+  const look: Look = { family, pair: spec.pairs[v % 2]!, scheme: schemes[v % schemes.length]!, hue, dark: DARK_SCHEMES.has(schemes[v % schemes.length]!), seed: o.seed ?? 'deck' };
+  if (o.hue != null && o.chroma != null) look.chroma = Math.min(0.2, Math.max(0.03, o.chroma));
+  return look;
 }
+/** Brand colour (#rrggbb) to OKLCH hue and chroma (the landing page's hex2lch, kept here so the slide maker does not
+ *  load the page generator). */
+export function brandColour(hex: string): { hue: number; chroma: number } {
+  const n = parseInt(hex.slice(1), 16), f = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const r = f(n >> 16 & 255), g = f(n >> 8 & 255), b = f(n & 255);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return { hue: Math.round((Math.atan2(B, A) * 180 / Math.PI + 360) % 360), chroma: Math.hypot(A, B) };
+}
+/** The scheme's colours for this look; a brand colour keeps its own chroma, like the landing page's. */
+const themeOf = (look: Look) => {
+  const spec = FAMILY_SPECS[look.family], own = look.chroma != null;
+  return schemeTheme(look.scheme, look.hue, own ? look.chroma! : spec.chroma, own ? 47 : spec.accL, own);
+};
 
 const parseOklch = (css: string): [number, number, number] => {
   const m = /oklch\(\s*([\d.]+)%\s+([\d.]+)\s+([\d.]+)\s*\)/.exec(css);
@@ -92,13 +109,13 @@ const mixOklch = (a: string, b: string, p: number) => {
 const mixHex = (a: string, b: string, p: number) => '#' + [1, 3, 5].map(k => Math.round(parseInt(a.slice(k, k + 2), 16) * p + parseInt(b.slice(k, k + 2), 16) * (1 - p)).toString(16).padStart(2, '0')).join('');
 /** The artwork's colours exactly as the landing page's style sheet paints them (engines/sitegen/art.ts artCss). */
 export function artColours(look: Look): ArtColours {
-  const spec = FAMILY_SPECS[look.family], t = schemeTheme(look.scheme, look.hue, spec.chroma, spec.accL), sec = secColour(look.family, look.hue, look.dark);
+  const t = themeOf(look), sec = secColour(look.family, look.hue, look.dark);
   return { a0: toHex(t.acc), a1: mixOklch(t.acc, sec, 0.7), a2: mixOklch(t.acc, sec, 0.45), a3: mixOklch(t.acc, sec, 0.22), a4: toHex(sec),
     a5: toHex(t.soft), a6: toHex(t.alt), a7: toHex(t.deep), a8: toHex(t.bg) };
 }
 
 export function paletteOf(look: Look): Palette {
-  const spec = FAMILY_SPECS[look.family], t = schemeTheme(look.scheme, look.hue, spec.chroma, spec.accL);
+  const t = themeOf(look);
   const p = Object.fromEntries(Object.entries(t).map(([k, v]) => [k, toHex(v)])) as Palette;
   return p;
 }

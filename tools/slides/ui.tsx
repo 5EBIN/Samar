@@ -9,7 +9,7 @@ import { errorText } from '@/core/run';
 import { FAMILIES as FAMILY_NAMES } from '@/engines/sitegen/recipes';
 import { TwoLevelCache, idbStore } from '@/engines/cache/lru';
 import { METRICS_VERSION } from '@/engines/text-layout/layout';
-import { ENGINE_VERSION, FAMILIES, makeLook, type DeckLayout, type SlideLayout } from './deck';
+import { brandColour, ENGINE_VERSION, FAMILIES, makeLook, type DeckLayout, type SlideLayout } from './deck';
 import { PICKABLE, type SlideType } from './outline';
 import { printHtml } from './print-html';
 import { SlideSvg } from './render';
@@ -74,6 +74,10 @@ export default function SlideMaker({ name }: { name: string }) {
   const [family, setFamily] = useState<(typeof FAMILIES)[number]>('minimal');
   const [dark, setDark] = useState(false);
   const [variant, setVariant] = useState(0);
+  // The brand colour: off (the look's own colour) until the user picks one; the picker waits 120 ms between redraws.
+  const [colour, setColour] = useState('#2563eb');
+  const [own, setOwn] = useState<string | null>(null);
+  const timer = useRef(0);
   const [picks, setPicks] = useState<Record<string, SlideType>>({});
   const [pictures, setPictures] = useState<Record<number, string>>({});
   // The part of each photo shown (Sebin, 12-17: the smart picture drop): a focus point moved by drag or arrow keys,
@@ -85,6 +89,7 @@ export default function SlideMaker({ name }: { name: string }) {
   const [msg, setMsg] = useState<MsgState>(null);
   const [ai, setAi] = useState({ open: false, topic: '', audience: '', n: 8 });
   const outline = useDeferredValue(text);
+  const lookOpts = useMemo(() => ({ dark, variant, seed: family, ...(own ? brandColour(own) : {}) }), [dark, variant, family, own]);
 
   useEffect(() => {
     const t = takeHandText();
@@ -97,16 +102,16 @@ export default function SlideMaker({ name }: { name: string }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let keys: string[] = [];
-    try { keys = deckKeys(text, { format, look: makeLook(family, { dark, variant, seed: family }), types: picks }); } catch { /* laid out (and reported) below */ }
+    try { keys = deckKeys(text, { format, look: makeLook(family, lookOpts), types: picks }); } catch { /* laid out (and reported) below */ }
     void Promise.race([layoutCache().warm(keys), new Promise(r => setTimeout(r, 300))]).finally(() => setReady(true));
     // Only on the first visit: later edits read the memory level synchronously.
   }, []);
 
   const built = useMemo(() => {
     if (!ready) return null;
-    try { return buildDeck(outline, { format, look: makeLook(family, { dark, variant, seed: family }), types: picks, cache: layoutCache() }); }
+    try { return buildDeck(outline, { format, look: makeLook(family, lookOpts), types: picks, cache: layoutCache() }); }
     catch (e) { return { error: errorText(e) } as const; }
-  }, [ready, outline, format, family, dark, variant, picks]);
+  }, [ready, outline, format, family, lookOpts, picks]);
 
   async function load(f: File) {
     if (f.size > MAX_BYTES) { setMsg({ kind: 'err', text: 'Over 2 MB: too large for an outline.' }); return; }
@@ -165,39 +170,15 @@ export default function SlideMaker({ name }: { name: string }) {
     <div className="page">
       <ToolHead name={name} sub="Write an outline, get a slide deck. Nothing leaves your device." badge="Preview" />
       <div className="work">
-        <div className="card stack">
-          <div className="row">
-            <label>Format <select value={format} onChange={e => setFormat(e.target.value as typeof format)}>
-              <option value="markdown">Markdown</option><option value="text">Plain text</option><option value="csv">CSV</option></select></label>
-            <label className="btn sm">Open file<input type="file" accept=".md,.markdown,.txt,.csv,text/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} /></label>
-            <button type="button" className="btn sm" aria-expanded={ai.open} onClick={() => setAi(a => ({ ...a, open: !a.open }))}>Write it with AI</button>
-          </div>
-          {ai.open ? (
-            <div className="stack" role="group" aria-label="Write it with AI">
-              <label>Topic <input value={ai.topic} onChange={e => setAi(a => ({ ...a, topic: e.target.value }))} /></label>
-              <label>Audience <input value={ai.audience} onChange={e => setAi(a => ({ ...a, audience: e.target.value }))} /></label>
-              <label>Slides <input type="number" min={3} max={30} value={ai.n} onChange={e => setAi(a => ({ ...a, n: Math.max(3, Math.min(30, Number(e.target.value) || 8)) }))} /></label>
-              <textarea readOnly aria-label="Prompt" className="ta120" value={prompt} />
-              <p className="note m0">Copy the prompt, paste it into ChatGPT or Claude yourself, then paste the answer below. Nothing is sent from this page.</p>
-              <div className="row">
-                <button type="button" className="btn sm" onClick={() => { void navigator.clipboard.writeText(prompt).then(() => setMsg({ kind: 'ok', text: 'Prompt copied.' })); }}>Copy prompt</button>
-                <a className="btn sm" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
-                <a className="btn sm" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Open Claude</a>
-              </div>
+        {/* The slides come first, as on the landing page generator: preview on the left, settings in the panel. */}
+        <div className="card stack ug1">
+          <div className="spread">
+            <span className="note m0">{built && !('error' in built) ? `${built.layout.slides.length} slides, 16:9` : ''}</span>
+            <div className="row">
+              <button type="button" className="btn sm p" disabled={!built || 'error' in built || !!busy} onClick={() => void save('pptx')}>{busy === 'pptx' ? 'Making…' : 'PowerPoint'}</button>
+              <button type="button" className="btn sm" disabled={!built || 'error' in built || !!busy} onClick={() => void save('pdf')}>{busy === 'pdf' ? 'Making…' : 'PDF'}</button>
+              <button type="button" className="btn sm" disabled={!built || 'error' in built || !!busy} onClick={() => void save('html')}>{busy === 'html' ? 'Making…' : 'HTML deck'}</button>
             </div>
-          ) : null}
-          <textarea className="ta320" aria-label="Outline" spellCheck value={text} onChange={e => setText(e.target.value)} />
-          <Msg m={msg} />
-        </div>
-        <div className="card stack">
-          <div className="row">
-            <label>Look <select value={family} onChange={e => { setFamily(e.target.value as typeof family); setVariant(0); }}>
-              {FAMILIES.map(f => <option key={f} value={f}>{FAMILY_NAMES[f].name}</option>)}</select></label>
-            <label><input type="checkbox" checked={dark} onChange={e => setDark(e.target.checked)} /> Dark</label>
-            <button type="button" className="btn sm" onClick={() => setVariant(v => v + 1)}>Try another look</button>
-            <button type="button" className="btn sm primary" disabled={!built || 'error' in built || !!busy} onClick={() => void save('pptx')}>{busy === 'pptx' ? 'Making…' : 'PowerPoint'}</button>
-            <button type="button" className="btn sm" disabled={!built || 'error' in built || !!busy} onClick={() => void save('pdf')}>{busy === 'pdf' ? 'Making…' : 'PDF'}</button>
-            <button type="button" className="btn sm" disabled={!built || 'error' in built || !!busy} onClick={() => void save('html')}>{busy === 'html' ? 'Making…' : 'HTML deck'}</button>
           </div>
           {!built ? null : 'error' in built ? <p className="note m0" role="alert">{built.error}</p> : (
             <>
@@ -228,6 +209,52 @@ export default function SlideMaker({ name }: { name: string }) {
               </ol>
             </>
           )}
+        </div>
+        <div className="card stack ug2">
+          <div><label htmlFor="slo">Outline <span className="note inl">a # line starts a slide</span></label>
+            <textarea id="slo" className="ta320" spellCheck value={text} onChange={e => setText(e.target.value)} />
+            <div className="row mt6">
+              <label htmlFor="slf" className="note m0">Format</label>
+              <select id="slf" className="field slfmt" value={format} onChange={e => setFormat(e.target.value as typeof format)}>
+                <option value="markdown">Markdown</option><option value="text">Plain text</option><option value="csv">CSV</option></select>
+              <label className="btn sm">Open file<input type="file" accept=".md,.markdown,.txt,.csv,text/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} /></label>
+            </div></div>
+          <details className="ugd" open={ai.open || undefined} onToggle={e => { const o = (e.currentTarget as HTMLDetailsElement).open; setAi(a => a.open === o ? a : { ...a, open: o }); }}>
+            <summary>Write it with AI</summary>
+            {/* Drawn only once opened, so the page as served links to no other site (postbuild check). */}
+            {ai.open ? <div className="stack">
+              <p className="note m0">Copy the prompt into ChatGPT or Claude yourself, then paste the answer into the outline. Nothing is sent from this page.</p>
+              <div><label htmlFor="slat">Topic</label><input id="slat" className="field" value={ai.topic} onChange={e => setAi(a => ({ ...a, topic: e.target.value }))} /></div>
+              <div><label htmlFor="slaa">Audience</label><input id="slaa" className="field" value={ai.audience} onChange={e => setAi(a => ({ ...a, audience: e.target.value }))} /></div>
+              <div><label htmlFor="slan">Slides</label><input id="slan" className="field" type="number" min={3} max={30} value={ai.n} onChange={e => setAi(a => ({ ...a, n: Math.max(3, Math.min(30, Number(e.target.value) || 8)) }))} /></div>
+              <div><label htmlFor="slap">Prompt</label><textarea id="slap" readOnly className="ugta ugmono ta120" value={prompt} /></div>
+              <div className="row">
+                <button type="button" className="btn sm" onClick={() => { void navigator.clipboard.writeText(prompt).then(() => setMsg({ kind: 'ok', text: 'Prompt copied.' })); }}>Copy prompt</button>
+                <a className="btn sm" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
+                <a className="btn sm" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Open Claude</a>
+              </div>
+            </div> : null}
+          </details>
+          <div className="row">
+            <div className="grow"><label htmlFor="sly">Style</label><select id="sly" className="field" value={family} onChange={e => { setFamily(e.target.value as typeof family); setVariant(0); }}>
+              {FAMILIES.map(f => <option key={f} value={f}>{FAMILY_NAMES[f].name}</option>)}</select></div>
+          </div>
+          <div><label htmlFor="slcol">Brand colour</label>
+            <div className="row nowrap">
+              <input type="color" id="slcol" className="ugcol" value={colour} onChange={e => {
+                const v = e.target.value; setColour(v);
+                clearTimeout(timer.current);
+                timer.current = window.setTimeout(() => setOwn(v), 120);
+              }} />
+              <label className="ck m0"><input type="checkbox" checked={!own} onChange={e => setOwn(e.target.checked ? null : colour)} /> Use the style&apos;s colour</label>
+            </div>
+            <p className="note mt6">Your colour sets the hue; lightness is adjusted so text stays readable.</p></div>
+          <div className="row">
+            <label className="ck"><input type="checkbox" checked={dark} onChange={e => setDark(e.target.checked)} /> Dark version</label>
+            <button type="button" className="btn" onClick={() => setVariant(v => v + 1)}>Try another look</button>
+          </div>
+          <p className="note m0">Slides are laid out by rules, not by an AI model; the same outline and look always give the same slides.</p>
+          <Msg m={msg} />
         </div>
       </div>
     </div>
