@@ -192,8 +192,8 @@ export default function WebsiteMaker({ name }: { name: string }) {
     setBusy(`Loading the text model (about ${MODEL_MB} MB, once)…`);
     try {
       if (!heads.current) {
-        const [{ loadHead }, j] = await Promise.all([import('@/engines/static-embed/head'), import('@/engines/sitegen/heads.json')]);
-        heads.current = { type: loadHead(j.default.type), page: loadHead(j.default.page) };
+        const [{ loadTextHead }, j] = await Promise.all([import('@/engines/textheads/heads'), import('@/engines/sitegen/heads.json')]);
+        heads.current = { section: loadTextHead(j.default.section), page: loadTextHead(j.default.page) };
       }
       const vecs = await embed(todo.map(x => x.text));
       const items = rows.map(r => r.name).filter(Boolean);

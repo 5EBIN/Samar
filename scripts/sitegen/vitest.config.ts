@@ -4,5 +4,5 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: { alias: [{ find: '@', replacement: path.resolve(import.meta.dirname, '../..') }] },
   publicDir: false,
-  test: { root: path.resolve(import.meta.dirname, '../..'), include: ['scripts/sitegen/*.train.ts'], environment: 'node', reporters: ['default'], testTimeout: 1_800_000 },
+  test: { root: path.resolve(import.meta.dirname, '../..'), include: ['scripts/sitegen/rows.train.ts'], environment: 'node', reporters: ['default'], testTimeout: 1_800_000 },
 });

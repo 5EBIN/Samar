@@ -1,0 +1,705 @@
+{
+"written": "scripts/sitegen/heads_train.py",
+"items": [
+{
+"task": "section",
+"text": "Fill in the form, we call you back, then we agree a date.",
+"allow": null,
+"probs": [
+0.999984,
+0.0,
+0.0,
+1.5e-05,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"task": "section",
+"text": "Our classes suit people over sixty who want to stay active.",
+"allow": null,
+"probs": [
+2.5e-05,
+0.007416,
+0.991985,
+9e-05,
+0.000316,
+1e-06,
+0.000115,
+5.1e-05,
+1e-06
+]
+},
+{
+"task": "section",
+"text": "Parking is free for the first hour in the mall car park.",
+"allow": null,
+"probs": [
+0.0,
+0.0,
+2e-06,
+2e-06,
+0.0,
+0.999986,
+0.0,
+1e-05,
+0.0
+]
+},
+{
+"task": "section",
+"text": "Students get 15% off with a student card.",
+"allow": null,
+"probs": [
+2e-05,
+2.2e-05,
+0.000254,
+3e-06,
+2e-06,
+4e-06,
+0.000671,
+0.999024,
+1e-06
+]
+},
+{
+"task": "section",
+"text": "Order online, we cook it, and the driver brings it to your door.",
+"allow": null,
+"probs": [
+0.999999,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"task": "section",
+"text": "Patients like our modern equipment and calm waiting room.",
+"allow": null,
+"probs": [
+2.4e-05,
+0.999003,
+0.000118,
+1.2e-05,
+0.0008,
+4e-06,
+3.1e-05,
+8e-06,
+0.0
+]
+},
+{
+"task": "section",
+"text": "Teenagers preparing for their final exams.",
+"allow": null,
+"probs": [
+1.5e-05,
+0.00013,
+0.999474,
+2e-06,
+2.9e-05,
+3.6e-05,
+4e-05,
+0.000271,
+1e-06
+]
+},
+{
+"task": "section",
+"text": "We moved to our new building in 2020 and doubled in size.",
+"allow": null,
+"probs": [
+8e-06,
+0.000213,
+6.2e-05,
+0.999335,
+0.00032,
+7e-06,
+5.2e-05,
+3e-06,
+0.0
+]
+},
+{
+"task": "section",
+"text": "The nearest metro stop is Union, exit 2.",
+"allow": null,
+"probs": [
+7e-06,
+1e-05,
+1e-06,
+4e-06,
+5e-06,
+0.999951,
+1.8e-05,
+4e-06,
+0.0
+]
+},
+{
+"task": "section",
+"text": "All prices include VAT; we take card and cash.",
+"allow": null,
+"probs": [
+0.000659,
+0.016671,
+0.000177,
+2.5e-05,
+1.8e-05,
+8e-06,
+0.982275,
+0.000161,
+7e-06
+]
+},
+{
+"task": "section",
+"text": "Book three sessions and get the fourth free.",
+"allow": null,
+"probs": [
+0.000365,
+0.000117,
+7.4e-05,
+2e-06,
+0.000126,
+0.000561,
+1.8e-05,
+0.998736,
+0.0
+]
+},
+{
+"task": "section",
+"text": "Is there a minimum age? Sixteen and over.",
+"allow": null,
+"probs": [
+0.0,
+1e-06,
+5e-06,
+0.0,
+1e-06,
+0.0,
+0.0,
+0.0,
+0.999992
+]
+},
+{
+"task": "section",
+"text": "Call the front desk, the doctor sees you, and the pharmacy has your medicine ready.",
+"allow": null,
+"probs": [
+0.999737,
+4e-06,
+2e-06,
+1e-06,
+0.000185,
+7e-05,
+0.0,
+1e-06,
+0.0
+]
+},
+{
+"task": "section",
+"text": "Our patients include office workers, students and retired people.",
+"allow": null,
+"probs": [
+0.0,
+0.000514,
+0.999186,
+3e-06,
+0.000283,
+0.0,
+4e-06,
+1.1e-05,
+0.0
+]
+},
+{
+"task": "section",
+"text": "Do I need an appointment? No, walk-ins are welcome.",
+"allow": null,
+"probs": [
+0.0,
+1e-06,
+0.0,
+0.0,
+0.0,
+0.0,
+6e-06,
+0.0,
+0.999993
+]
+},
+{
+"task": "section",
+"text": "Pets must stay on a lead inside the shop.",
+"allow": null,
+"probs": [
+2.7e-05,
+0.000138,
+1e-05,
+0.000505,
+7.9e-05,
+0.001047,
+0.998154,
+3.9e-05,
+3e-06
+]
+},
+{
+"task": "section",
+"text": "Enter through the car park at the back.",
+"allow": null,
+"probs": [
+2e-06,
+0.0,
+0.0,
+0.0,
+0.0,
+0.999997,
+1e-06,
+0.0,
+0.0
+]
+},
+{
+"task": "section",
+"text": "The lift is to the right of the main door.",
+"allow": null,
+"probs": [
+1e-06,
+0.0,
+0.0,
+0.0,
+0.0,
+0.999998,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"task": "section",
+"text": "Bring the car in before nine and we text you when it is ready.",
+"allow": null,
+"probs": [
+0.999976,
+0.0,
+0.0,
+1.9e-05,
+1e-06,
+2e-06,
+0.0,
+0.0,
+0.0
+]
+},
+{
+"task": "section",
+"text": "Every repair comes with a twelve-month guarantee.",
+"allow": null,
+"probs": [
+0.000433,
+0.968333,
+0.000235,
+0.000228,
+0.000145,
+5.7e-05,
+0.00286,
+0.027697,
+1.2e-05
+]
+},
+{
+"task": "page",
+"text": "Fresh orange juice and smoothies made to order.",
+"allow": [
+"home",
+"offer",
+"about",
+"visit"
+],
+"probs": [
+0.00012,
+0.999563,
+0.0,
+7.1e-05,
+0.0,
+0.0,
+0.000246
+]
+},
+{
+"task": "page",
+"text": "Ear, nose and throat check-ups for all ages.",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+1e-05,
+0.999967,
+0.0,
+0.0,
+0.0,
+7e-06,
+1.6e-05
+]
+},
+{
+"task": "page",
+"text": "We train every barista for two weeks before their first shift.",
+"allow": [
+"home",
+"offer",
+"about",
+"visit"
+],
+"probs": [
+0.002923,
+0.004764,
+0.0,
+0.990473,
+0.0,
+0.0,
+0.001839
+]
+},
+{
+"task": "page",
+"text": "We opened our doors in 2014.",
+"allow": [
+"home",
+"offer",
+"about",
+"visit"
+],
+"probs": [
+1.7e-05,
+5.3e-05,
+0.0,
+0.998964,
+0.0,
+0.0,
+0.000966
+]
+},
+{
+"task": "page",
+"text": "How do I get my test results?",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+0.0,
+0.0,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0
+]
+},
+{
+"task": "page",
+"text": "Sports injury treatment and rehab.",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+7.4e-05,
+0.999568,
+0.0,
+0.0,
+0.0,
+0.000318,
+4e-05
+]
+},
+{
+"task": "page",
+"text": "There is a bike rack outside the door.",
+"allow": [
+"home",
+"offer",
+"about",
+"visit"
+],
+"probs": [
+0.001331,
+0.000362,
+0.0,
+0.000505,
+0.0,
+0.0,
+0.997801
+]
+},
+{
+"task": "page",
+"text": "Eye tests and glasses fitting.",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+4.8e-05,
+0.999711,
+0.0,
+0.0,
+0.0,
+0.000173,
+6.7e-05
+]
+},
+{
+"task": "page",
+"text": "The clinic entrance faces the park.",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+0.000195,
+0.000898,
+0.0,
+0.0,
+0.0,
+8.3e-05,
+0.998824
+]
+},
+{
+"task": "page",
+"text": "Vaccines for babies and school-age children.",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+3.8e-05,
+0.999806,
+0.0,
+0.0,
+0.0,
+5.4e-05,
+0.000102
+]
+},
+{
+"task": "page",
+"text": "Eye checks and referrals to a specialist when needed.",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+0.00028,
+0.997905,
+0.0,
+0.0,
+0.0,
+0.001091,
+0.000725
+]
+},
+{
+"task": "page",
+"text": "Can you send my prescription to the pharmacy?",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+9e-06,
+1.3e-05,
+0.0,
+0.0,
+0.0,
+0.999943,
+3.6e-05
+]
+},
+{
+"task": "page",
+"text": "Enter from the side street; the front door is for the pharmacy.",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+0.002242,
+0.002573,
+0.0,
+0.0,
+0.0,
+0.000468,
+0.994718
+]
+},
+{
+"task": "page",
+"text": "Good care without the long wait.",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+0.994882,
+0.004315,
+0.0,
+0.0,
+0.0,
+0.000272,
+0.000531
+]
+},
+{
+"task": "page",
+"text": "Decaf and herbal teas for the evening crowd.",
+"allow": [
+"home",
+"offer",
+"about",
+"visit"
+],
+"probs": [
+0.000892,
+0.996943,
+0.0,
+0.001646,
+0.0,
+0.0,
+0.000519
+]
+},
+{
+"task": "page",
+"text": "The tables were built from an old boat by a local carpenter.",
+"allow": [
+"home",
+"offer",
+"about",
+"visit"
+],
+"probs": [
+0.001218,
+0.004192,
+0.0,
+0.993118,
+0.0,
+0.0,
+0.001471
+]
+},
+{
+"task": "page",
+"text": "Our garden entrance has no steps.",
+"allow": [
+"home",
+"offer",
+"about",
+"visit"
+],
+"probs": [
+0.000145,
+0.001093,
+0.0,
+0.003043,
+0.0,
+0.0,
+0.995719
+]
+},
+{
+"task": "page",
+"text": "General consultations with a family doctor, same day if you call before ten.",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+0.00091,
+0.997072,
+0.0,
+0.0,
+0.0,
+0.001878,
+0.00014
+]
+},
+{
+"task": "page",
+"text": "Childhood vaccines on the national schedule.",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+7.6e-05,
+0.99775,
+0.0,
+0.0,
+0.0,
+0.000498,
+0.001677
+]
+},
+{
+"task": "page",
+"text": "Diabetes monitoring with HbA1c tests every three months.",
+"allow": [
+"home",
+"offer",
+"faq",
+"visit"
+],
+"probs": [
+2.3e-05,
+0.999921,
+0.0,
+0.0,
+0.0,
+5e-05,
+7e-06
+]
+}
+]
+}

@@ -3,10 +3,12 @@
 //
 // Where an extra block of the user's text goes (Sebin, item 1, 2026-12-15, option C upgraded), in this order:
 // 1. cue-word rules, as the business-type word lists do;
-// 2. a softmax head over blink-8M (head.ts), when its top probability is at least the head's `sure`;
+// 2. a logistic head over blink-8M plus hashed n-grams and flags (engines/textheads, Sebin's interim upgrade Part 1),
+//    when its temperature-scaled top probability is at least the head's `sure`;
 // 3. otherwise nothing: the block's dropdown shows "Choose" and the block is not placed until the user picks.
 // Every extra block is shown with its section and page dropdowns, filled or not, so nothing is placed unseen.
-import { predict, type Head } from '@/engines/static-embed/head';
+import { predictText, type TextHead } from '@/engines/textheads/heads';
+import { cue } from './cues';
 import { PAGE_SETS, TEXT_PAGE, type PageKind, type TextType } from './route';
 import type { TypeId } from './types';
 
@@ -26,15 +28,11 @@ export function cueType(text: string): TextType | null {
   if (q && ((q[1]!.match(/\S+/g) ?? []).length >= 4 || /^(yes|no|usually|sometimes|only|not)\b/i.test(q[2]!))) return 'faq';
   if (has(/\b(\d+\s?%|\d+\s?percent|half price|two for one|buy \w+ (and )?get|free (gift|delivery|class|dessert|coffee|drink)|no joining fee|eat (for )?free|happy hour)\b/, t)) return 'offer';
   if (has(/\b(cancel(l?ation)?s?|refunds?|non-refundable|late arrivals?|must (be|bring|pay|stay|have)|not allowed|deposit|in advance|bring your|please (arrive|bring|note|give)|card only|no (cash|pets|dogs|outside food)|not (inside|allowed|accepted|returned|refundable))\b/, t)) return 'policy';
-  if (has(/\b(car park|parking|metro|tram|bus (stop|station|lines?)|lift|elevator|entrance|ramp|step-free|wheelchair|floor|exit \d)\b/, t)) return 'visit';
-  // "Across the road", "next to the", "opposite" say where the business is only when the text opens with them or says
-  // "we"/"us" first ("Find us opposite the library"). v4 miss: "baked by the owner's brother across the road" is about
-  // the pastries, not directions.
-  if (has(/^(across|next to|opposite)\b|\b(we|we're|us|located)\b[^.]*?\b(across (the road|from)|next to the|opposite)\b/, t)) return 'visit';
-  // A staff word after "from", "by", "of" or "with" names who makes an item ("a pastry from our baker"), not the team
-  // (v4 miss); "meet our baker" and "our baker trained in Lyon" still count.
+  // "floor", "entrance" and "across"/"opposite" count only when their context agrees (cues.ts).
+  if (has(/\b(car park|parking|metro|tram|bus (stop|station|lines?)|lift|elevator|ramp|step-free|wheelchair|exit \d)\b/, t) || cue('floor', t) || cue('entrance', t) || cue('across-opposite', t)) return 'visit';
+  // A staff word after "from", "by", "of" or "with" names who makes an item, not the team (cues.ts, our-staff).
   if (has(/\b(founded|since (19|20)\d\d|(opened|began|started|set up)( [a-z ]{0,30})? in (19|20)\d\d|our (story|history)|it (all )?(started|began))\b/, t)) return 'story';
-  if (has(/\b(meet (the|our)|(?<!\b(?:from|by|of|with) )our (chef|head chef|baristas?|doctors?|nurses?|bakers?|coaches|teachers|stylists|team)|(is|are) led by|trained (in|as|at))\b/, t)) return 'team';
+  if (has(/\b(meet (the|our)|(is|are) led by|trained (in|as|at))\b/, t) || cue('our-staff', t)) return 'team';
   if (has(/^(for|ideal for|perfect for|great for|made for|suitable for)\b|\b(our (customers|patients|students|clients) are)\b/, t)) return 'audience';
   return null;
 }
@@ -47,25 +45,26 @@ export function cuePage(text: string, set: readonly PageKind[], items: readonly 
   if (ty === 'visit') return on('visit');
   if (ty === 'story' || ty === 'team') return on('about');
   if (has(/\b(whatsapp|call us|message us|book by phone|contact form|reserve a table)\b/, t)) return on('visit');
+  if (cue('plans-pricing', t)) return on('pricing');
   // No item-name rule: on the v1 set it sent "Regulars say it's the best flat white in the city" to the menu page.
   void items;
   return null;
 }
 
-export type Heads = { type: Head; page: Head };
+export type Heads = { section: TextHead; page: TextHead };
 /** Where one block goes: rules, then the heads, else unplaced. `vec` is the block's blink-8M vector (whole text). */
 export function placeBlock(text: string, vec: Float32Array, set: readonly PageKind[], heads: Heads, items: readonly string[] = []): Placed {
   let type: TextType | null = cueType(text), typeBy: By = type ? 'rule' : 'none', typeP = type ? 1 : 0;
   if (!type) {
-    const r = predict(heads.type, vec);
+    const r = predictText(heads.section, text, vec);
     typeP = r.p;
-    if (r.p >= heads.type.sure) { type = r.label as TextType; typeBy = 'model'; }
+    if (r.p >= heads.section.sure) { type = r.label as TextType; typeBy = 'model'; }
   }
   let page: PageKind | null = cuePage(text, set, items), pageBy: By = page ? 'rule' : 'none', pageP = page ? 1 : 0;
   if (!page) {
     const allow = heads.page.classes.filter(c => set.includes(c as PageKind));
     if (allow.length) {
-      const r = predict(heads.page, vec, allow);
+      const r = predictText(heads.page, text, vec, allow);
       pageP = r.p;
       if (r.p >= heads.page.sure) { page = r.label as PageKind; pageBy = 'model'; }
     }

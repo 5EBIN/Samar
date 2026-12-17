@@ -1,5 +1,5 @@
 {
- "written": "2026-12-15, for tuning; 2026-12-15 later: more items added for the softmax heads (item 1), after the v3 first run",
+ "written": "2026-12-15, for tuning; 2026-12-15 later: more items added for the softmax heads (item 1), after the v3 first run 2026-12-17: added 42 clinic service lines and 16 clinic FAQ lines, hand-written (Sebin, interim upgrade Part 3), so services stop going to FAQ.",
  "items": [
   {
    "text": "Fresh orange juice and smoothies made to order.",
@@ -425,6 +425,296 @@
    "text": "Regulars come for the cake and stay for the chat.",
    "set": "cafe",
    "page": "home"
+  },
+  {
+   "text": "General consultations with a family doctor, same day if you call before ten.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Annual health check-up with blood tests, ECG and a full report.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Scale and polish to remove plaque and stains.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Digital X-rays of teeth and jaw, with results explained on screen.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Flu vaccination for adults and children over six months.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Childhood vaccines on the national schedule.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Physiotherapy for knee, shoulder and sports injuries.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Ultrasound scans for pregnancy and the abdomen.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Pap smear and women's health screening.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Skin checks for moles, with photos to compare next year.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Diabetes monitoring with HbA1c tests every three months.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Hearing tests and ear wax removal.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Eye examinations and prescriptions for glasses.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Allergy testing with skin prick or blood tests.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Minor surgery for cysts, warts and ingrown nails.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Wound dressing and stitch removal.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Home visits for patients who cannot travel.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Teeth whitening in one sitting.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Root canal treatment by a specialist.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Dental fillings in tooth-coloured material.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Braces and clear aligners for teens and adults.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Paediatric consultations for newborns and toddlers.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Blood pressure checks without an appointment.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Cholesterol and thyroid blood panels.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Sleep studies for snoring and sleep apnoea.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Dietitian consultations with a meal plan you can follow.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Speech therapy for children with delayed speech.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Occupational health checks for new employees.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Pre-travel advice and malaria tablets.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Antenatal care from the first scan to delivery.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Hair loss consultations and scalp treatments.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Laser treatment for acne scars.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Chest X-ray with a radiologist's report the same day.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Vitamin D and B12 tests and injections.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Mental health counselling sessions of fifty minutes.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Asthma reviews and inhaler checks.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Back pain assessment and a home exercise plan.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Sports massage after injury or a long race.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Implant placement and crowns.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Emergency dental appointments for toothache.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Covid and PCR testing with results online.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Medical certificates for school and work.",
+   "set": "clinic",
+   "page": "offer"
+  },
+  {
+   "text": "Do I need to fast before a blood test? Yes, for eight hours for cholesterol tests.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Is the X-ray safe in pregnancy? Tell us first; we will use another test if possible.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Can I see the same doctor every time? Yes, if you book ahead.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Will my insurance cover physiotherapy? Most plans cover ten sessions a year.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "How long do test results take? Usually two working days.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Do you see children under one? Yes, our paediatrician does.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Can I get a sick note after a video call? Yes, if the doctor agrees it is needed.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "What should I bring to my first visit? Your ID, insurance card and any medicines you take.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Do you offer payment plans for braces? Yes, over twelve months.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Is parking free for patients? Yes, for two hours with a validated ticket.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Can a family member come into the room with me? Yes, one person.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Does teeth cleaning hurt? Most people feel only mild pressure.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Do I need a referral for an ultrasound? No, you can book it yourself.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Are vaccines given without an appointment? Only flu shots on weekday mornings.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "How do I get my medical records? Ask at reception or request them by email.",
+   "set": "clinic",
+   "page": "faq"
+  },
+  {
+   "text": "Can I cancel online? Yes, up to 24 hours before your appointment.",
+   "set": "clinic",
+   "page": "faq"
   }
  ]
 }

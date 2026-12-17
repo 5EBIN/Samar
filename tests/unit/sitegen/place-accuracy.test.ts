@@ -6,7 +6,10 @@
 // - v4 (2228ce3, committed before its first run): sections 95.1% (39/41, coverage 65.1%), routing 92.5% (37/40,
 //   coverage 66.7%). Failed. Then (Sebin, round 13): the "across the road" visit rule now needs "we"/"us" first or the
 //   text to open with it, and a staff word after "from"/"by"/"of"/"with" no longer means team. v4 is printed only now.
-// - v5 (2ffbdd5, committed after those two fixes, before its first run) is the gate.
+// - v5 (2ffbdd5, committed after those two fixes, before its first run) was the gate until the interim upgrade.
+// - v6 (6354cd5, 153 new hand-written items over 26 business types, 83% from types not in training, committed and
+//   pushed before its first run; Sebin, interim upgrade Part 3) is the gate from 2026-12-17. Precision is reported with
+//   a 95% Wilson interval. v5 keeps its own two tests below.
 // This replaces the two 90% tests in route-accuracy.test.ts (Sebin's ruling: the gate measures what is placed unseen,
 // and anything not sure is shown as "Choose" instead of placed). v1, v2 and the dev sets are printed only.
 import fs from 'node:fs';
@@ -14,7 +17,7 @@ import { describe, expect, it } from 'vitest';
 import { shippedFlags as flags } from '@/lib/flags';
 import { buildStaticModel } from '@/engines/static-embed';
 import { content } from '@/engines/sitegen/gen';
-import { loadHead } from '@/engines/static-embed/head';
+import { loadTextHead } from '@/engines/textheads/heads';
 import { placeBlock, type Heads } from '@/engines/sitegen/place';
 import { PAGE_SETS, type PageKind, type TextType } from '@/engines/sitegen/route';
 import { CAFE, CLINIC } from '../../fixtures/uigen-full-briefs';
@@ -23,13 +26,19 @@ import HEADS from '@/engines/sitegen/heads.json';
 const DIR = 'public/models/v1/blink-8M';
 const w = fs.readFileSync(`${DIR}/model.safetensors`);
 const model = buildStaticModel(w.buffer.slice(w.byteOffset, w.byteOffset + w.length) as ArrayBuffer, JSON.parse(fs.readFileSync(`${DIR}/tokenizer.json`, 'utf8')));
-const heads: Heads = { type: loadHead(HEADS.type), page: loadHead(HEADS.page) };
+const heads: Heads = { section: loadTextHead(HEADS.section), page: loadTextHead(HEADS.page) };
 const load = <T,>(f: string) => (JSON.parse(fs.readFileSync(`tests/fixtures/sitemaker/${f}`, 'utf8')) as { items: T[] }).items;
 type S = { text: string; type: TextType };
 type R = { text: string; set: 'cafe' | 'clinic'; page: PageKind };
 // Each set's own item names (the full briefs of the contact sheets) are cue words for its offer page.
 const ITEMS: Record<R['set'], string[]> = { cafe: content({ ...CAFE.opts, extra: CAFE.extra }).items.map(x => x.name), clinic: content({ ...CLINIC.opts, extra: CLINIC.extra }).items.map(x => x.name) };
 
+/** 95% Wilson score interval for k right out of n, in percent. */
+export function wilson(k: number, n: number, z = 1.96): [number, number] {
+  if (!n) return [0, 100];
+  const p = k / n, d = 1 + (z * z) / n, c = p + (z * z) / (2 * n), r = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n));
+  return [Math.round(((c - r) / d) * 1000) / 10, Math.round(((c + r) / d) * 1000) / 10];
+}
 type Score = { n: number; placed: number; right: number; rule: string; model: string; precision: number; coverage: number; miss: string[] };
 function score(got: { by: string; label: string | null }[], want: string[], texts: string[]): Score {
   const placed = got.filter(g => g.label), right = placed.filter(g => g.label === want[got.indexOf(g)]);
@@ -46,7 +55,7 @@ function routing(xs: R[]) {
   const vs = model.embed(xs.map(x => x.text));
   return score(xs.map((x, i) => { const p = placeBlock(x.text, vs[i]!, PAGE_SETS[x.set], heads, ITEMS[x.set]); return { by: p.pageBy, label: p.page }; }), xs.map(x => x.page), xs.map(x => x.text));
 }
-const show = (name: string, s: Score) => console.log(`${name}: precision ${s.precision}% (${s.right}/${s.placed} placed), coverage ${s.coverage}% of ${s.n}; rules ${s.rule}, model ${s.model}${s.miss.length ? '\n  ' + s.miss.join('\n  ') : ''}`);
+const show = (name: string, s: Score) => console.log(`${name}: precision ${s.precision}% (${s.right}/${s.placed} placed, 95% CI ${wilson(s.right, s.placed).join('–')}%), coverage ${s.coverage}% of ${s.n}; rules ${s.rule}, model ${s.model}${s.miss.length ? '\n  ' + s.miss.join('\n  ') : ''}`);
 
 describe('Website maker text placement (rules, then a blink-8M head, else Choose)', () => {
   it('v5 sets: sizes and no overlap with any earlier set', () => {
@@ -72,6 +81,31 @@ describe('Website maker text placement (rules, then a blink-8M head, else Choose
   });
   it(`v5 routing: precision ≥ 95% on auto-placed blocks${flags.sitemaker ? '' : ' (report-only, flag off)'}`, () => {
     const s = routing(load('routing-test-v5.json')); show('ROUTING v5', s);
+    gate(s.precision);
+  });
+
+  type S6 = S & { biz: string }; type R6 = R & { biz: string };
+  const SEEN = new Set(['cafe', 'clinic']);
+  it('v6 sets: sizes, ten or more business types, 40% or more not in training, no overlap with any earlier set', () => {
+    const s = load<S6>('sections-test-v6.json'), r = load<R6>('routing-test-v6.json'), all = [...s, ...r];
+    expect(s.length).toBe(81); expect(r.length).toBe(72);
+    expect(new Set(all.map(x => x.biz)).size).toBeGreaterThanOrEqual(10);
+    expect(all.filter(x => !SEEN.has(x.biz)).length / all.length).toBeGreaterThanOrEqual(0.4);
+    const seen = new Set(all.map(x => x.text.toLowerCase()));
+    expect(seen.size).toBe(all.length);
+    for (const f of fs.readdirSync('tests/fixtures/sitemaker').filter(f => f.endsWith('.json') && !f.includes('v6') && !f.includes('parity')))
+      for (const x of load<{ text: string }>(f)) expect(seen.has(x.text.toLowerCase()), `${f}: ${x.text}`).toBe(false);
+  });
+  const split = (name: string, xs: { biz: string }[], f: (ys: never[]) => Score) => {
+    const a = xs.filter(x => SEEN.has(x.biz)), b = xs.filter(x => !SEEN.has(x.biz));
+    show(`${name} (types in training)`, f(a as never[])); show(`${name} (types not in training)`, f(b as never[]));
+  };
+  it(`v6 sections: precision ≥ 95% on auto-placed blocks${flags.sitemaker ? '' : ' (report-only, flag off)'}`, () => {
+    const xs = load<S6>('sections-test-v6.json'), s = sections(xs); show('SECTIONS v6', s); split('SECTIONS v6', xs, sections as never);
+    gate(s.precision);
+  });
+  it(`v6 routing: precision ≥ 95% on auto-placed blocks${flags.sitemaker ? '' : ' (report-only, flag off)'}`, () => {
+    const xs = load<R6>('routing-test-v6.json'), s = routing(xs); show('ROUTING v6', s); split('ROUTING v6', xs, routing as never);
     gate(s.precision);
   });
 });
