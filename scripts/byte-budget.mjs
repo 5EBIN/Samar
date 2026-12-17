@@ -97,7 +97,7 @@ const root = path.resolve(import.meta.dirname, '..');
 const flagsOn = new Set([...Object.entries(JSON.parse(fs.readFileSync(path.join(root, 'manifest/flags.json'), 'utf8'))).filter(([k, v]) => k !== 'note' && v === true).map(([k]) => k),
   ...(process.env.NEXT_PUBLIC_LK_PREVIEW_FLAGS ?? '').split(',').map(x => x.trim()).filter(Boolean)]);
 const toolRoute = id => JSON.parse(fs.readFileSync(path.join(root, 'manifest/tools.json'), 'utf8')).tools.find(t => t.id === id)?.route;
-const FLAG_ROUTES = { sitemaker: toolRoute('sitemaker') }; // lib/flags.ts FLAG_TOOLS
+const FLAG_ROUTES = { sitemaker: toolRoute('sitemaker'), slides: toolRoute('slides') }; // lib/flags.ts FLAG_TOOLS
 const waiting = new Set(Object.entries(FLAG_ROUTES).filter(([f]) => !flagsOn.has(f)).map(([, r]) => r));
 for (const r of Object.keys(limits)) if (!routes[r] && !waiting.has(r)) fails.push(`${r}: in the budget but not built`);
 if (fails.length) { console.error('byte-budget: FAIL\n  ' + fails.join('\n  ')); process.exit(1); }

@@ -7,8 +7,8 @@ import { allTools, routes, toolById, tools } from '@/lib/registry';
 import { suggestFor } from '@/lib/suggest';
 import { read, readJson } from '../helpers';
 
-// The Website maker (group 11 part 6) is off behind its flag (lib/flags.ts) until it meets its gates.
-const OFF = ['sitemaker', 'stt'];
+// The Website maker (group 11 part 6) and the Slide maker (2026-12-17) are off behind their flags (lib/flags.ts).
+const OFF = ['sitemaker', 'slides', 'stt'];
 const publicIds = new Set(tools.map(t => t.id));
 
 describe('switched-off tools', () => {

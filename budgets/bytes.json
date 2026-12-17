@@ -698,6 +698,12 @@
    "css": 54513,
    "fonts": 321966,
    "images": 0
+  },
+  "/design/slide-maker": {
+   "js": 1882489,
+   "css": 54882,
+   "fonts": 321966,
+   "images": 0
   }
  },
  "onUse": {
