@@ -1126,3 +1126,8 @@ No new runtime dependency: the clean-up is our own code in the worker (`engines/
   different chunks, and /featured/landing-page-generator loads about 14 KB more JS (1,741,255 → 1,755,596 B by
   script tags). Sebin: "12 kb over limit is fine". Its JS limit goes from 1,747,639 to 1,759,927 B (+12,288 B); no
   other limit changes.
+
+## 2026-12-17: Slide maker components and picture drop (Sebin: "the smart components not in ppt like in landing page, also ppt to also get the smart image drop in")
+- Lists are the landing page's feature cards (rows of three, each with its icon tile when keyword rules find an icon for every card, as on the landing page; no blink hint), numbered lists are a steps timeline, big numbers sit on a stat panel and quotes on a quote card. One layout per type and family still (design-around rules 1–3): cards and steps flow and split onto more slides; nothing reads the item count to pick a layout. Engine version 4.
+- Icons are Lucide (ISC, already shipped) turned into stroked outlines (tools/slides/icons.ts), so every export draws them.
+- Picture boxes take a drop, a click, Enter or Space; PNG, JPEG, WebP or GIF up to 4 MB (tools/slots.ts checks); cropped to the box around a focus point moved by drag or arrow keys; the cropped picture is what the exports carry. A picture still fills only a picture box.

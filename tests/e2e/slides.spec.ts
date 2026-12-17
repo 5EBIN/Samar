@@ -1,11 +1,12 @@
-// Slide maker tool page (docs/slide-maker.md §11). Behind its flag (lib/flags.ts): these tests run against a test
-// build made with NEXT_PUBLIC_LK_PREVIEW_FLAGS=slides and skip otherwise.
+// Slide maker tool page (docs/slide-maker.md §11). On since 2026-12-17; before that behind its flag (lib/flags.ts), tested on a
+// build made with NEXT_PUBLIC_LK_PREVIEW_FLAGS=slides.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { unzipSync } from 'fflate';
 import { expect, test, type Page } from '@playwright/test';
 
-const ON = (process.env.NEXT_PUBLIC_LK_PREVIEW_FLAGS ?? '').split(',').includes('slides');
+// On since 2026-12-17 (Sebin): the flag in manifest/flags.json, or a preview build's flag.
+const ON = JSON.parse(fs.readFileSync('manifest/flags.json', 'utf8')).slides === true || (process.env.NEXT_PUBLIC_LK_PREVIEW_FLAGS ?? '').split(',').includes('slides');
 test.skip(!ON, 'Slide maker is behind its flag; build with NEXT_PUBLIC_LK_PREVIEW_FLAGS=slides to test it');
 const URL0 = '/design/slide-maker';
 const axeSrc = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');

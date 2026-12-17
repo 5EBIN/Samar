@@ -1,7 +1,7 @@
 'use client';
 // Slide maker page: outline on the left, the deck on the right, regenerated on every change. The look is chosen for
 // the whole deck; a slide's type changes only when its content does or the user picks one (design-around rules).
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Msg, { type MsgState } from '@/components/ui/Msg';
 import ToolHead from '@/components/ui/ToolHead';
 import { takeHandFile, takeHandText } from '@/core/handoff';
@@ -14,6 +14,7 @@ import { PICKABLE, type SlideType } from './outline';
 import { printHtml } from './print-html';
 import { SlideSvg } from './render';
 import { buildDeck, deckKeys, fileBase, MAX_BYTES, SAMPLE } from './tool';
+import { cropTo, SLOT_TYPES, slotFileError } from '../slots';
 
 const TYPE_NAMES: Record<SlideType, string> = { title: 'Title', section: 'Section', quote: 'Quote', number: 'Number', steps: 'Steps', list: 'List',
   comparison: 'Comparison', chart: 'Chart', image: 'Image', text: 'Text' };
@@ -32,6 +33,16 @@ async function toJpeg(f: File): Promise<string> {
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
   bmp.close();
+  return c.toDataURL('image/jpeg', 0.9);
+}
+
+/** A picture cropped to a box of `ratio` around its focus point (0..1 each way), at most 2560 px wide, as JPEG: the
+ *  landing page's drop-to-replace crop (tools/slots.ts), so what the preview shows is what every export carries. */
+async function frame(u: string, ratio: number, f: { x: number; y: number }): Promise<string> {
+  const img = new Image(); img.src = u; await img.decode();
+  const c0 = cropTo(img.naturalWidth, img.naturalHeight, ratio, f.x, f.y), k = Math.min(1, 2560 / c0.sw);
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(c0.sw * k)); c.height = Math.max(1, Math.round(c0.sh * k));
+  c.getContext('2d')!.drawImage(img, c0.sx, c0.sy, c0.sw, c0.sh, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.9);
 }
 
@@ -65,6 +76,12 @@ export default function SlideMaker({ name }: { name: string }) {
   const [variant, setVariant] = useState(0);
   const [picks, setPicks] = useState<Record<string, SlideType>>({});
   const [pictures, setPictures] = useState<Record<number, string>>({});
+  // The part of each photo shown (Sebin, 12-17: the smart picture drop): a focus point moved by drag or arrow keys,
+  // and the photo cropped around it for the preview and the exports.
+  const [focus, setFocus] = useState<Record<number, { x: number; y: number }>>({});
+  const [framed, setFramed] = useState<Record<number, string>>({});
+  const [refocus, setRefocus] = useState(0);
+  const fileIn = useRef<HTMLInputElement>(null), pickFor = useRef(-1);
   const [msg, setMsg] = useState<MsgState>(null);
   const [ai, setAi] = useState({ open: false, topic: '', audience: '', n: 8 });
   const outline = useDeferredValue(text);
@@ -100,18 +117,31 @@ export default function SlideMaker({ name }: { name: string }) {
   }
 
   function dropPicture(slideIndex: number, hasSlot: boolean, f: File | undefined) {
-    if (!f || !f.type.startsWith('image/')) return;
+    if (!f) return;
+    const bad = slotFileError(f);
+    if (bad) { setMsg({ kind: 'err', text: bad }); return; }
     if (!hasSlot) { setMsg({ kind: 'warn', text: 'This slide has no place for a picture. Choose Image in the slide\'s type list to add one.' }); return; }
     // Kept as JPEG at most 1920 px wide, so every export can carry it (PDF and .pptx take PNG or JPEG).
-    void toJpeg(f).then(u => setPictures(p => ({ ...p, [slideIndex]: u })), () => setMsg({ kind: 'err', text: 'That picture could not be read.' }));
+    void toJpeg(f).then(u => { setFocus(p => ({ ...p, [slideIndex]: { x: 0.5, y: 0.5 } })); setPictures(p => ({ ...p, [slideIndex]: u })); }, () => setMsg({ kind: 'err', text: 'That picture could not be read.' }));
   }
+
+  // Re-crop when a photo, its focus (after a drag or key press) or its box's shape changes.
+  const ratios = built && !('error' in built) ? built.layout.slides.flatMap(s => s.items.filter(i => i.kind === 'picture').map(i => [s.index, i.w / i.h] as const)) : [];
+  const ratioKey = ratios.map(r => `${r[0]}:${r[1].toFixed(3)}`).join(',');
+  useEffect(() => {
+    let live = true;
+    void Promise.all(ratios.filter(([i]) => pictures[i]).map(async ([i, r]) => [i, await frame(pictures[i]!, r, focus[i] ?? { x: 0.5, y: 0.5 })] as const))
+      .then(xs => { if (live) setFramed(Object.fromEntries(xs)); }, () => undefined);
+    return () => { live = false; };
+    // focus is read when a move ends (refocus), not on every pointer move.
+  }, [pictures, ratioKey, refocus]);
 
   const [busy, setBusy] = useState<'' | 'html' | 'pdf' | 'pptx'>('');
   async function save(kind: 'html' | 'pdf' | 'pptx') {
     if (!built || 'error' in built || busy) return;
     setBusy(kind); setMsg(null);
     try {
-      const { layout, deck } = built, base = fileBase(deck.title), pics = await croppedPictures(layout, pictures);
+      const { layout, deck } = built, base = fileBase(deck.title), pics = await croppedPictures(layout, framed);
       // The printers and their libraries load only now, so the page itself stays small.
       const { facesUsed, fontFaceCss, toPdf, toPptxZip } = await import('./export');
       let blob: Blob, name: string;
@@ -172,13 +202,22 @@ export default function SlideMaker({ name }: { name: string }) {
           {!built ? null : 'error' in built ? <p className="note m0" role="alert">{built.error}</p> : (
             <>
               {built.findings.length ? <p className="note m0" role="status">{built.findings.length} {built.findings.length === 1 ? 'check needs' : 'checks need'} a look: {built.findings.slice(0, 3).map(f => `slide ${f.slide}, ${f.detail}`).join('; ')}</p> : null}
+              <input ref={fileIn} type="file" accept={SLOT_TYPES.join(',')} hidden aria-hidden="true" tabIndex={-1}
+                onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (pickFor.current >= 0) dropPicture(pickFor.current, true, f); }} />
+              {Object.keys(pictures).length || built.layout.slides.some(s => s.items.some(i => i.kind === 'picture')) ? <p className="note m0">Drop a photo on a picture box or click it (Enter works too). PNG, JPEG, WebP or GIF up to 4 MB, cropped to the box on this device. Drag the photo or use the arrow keys to choose the part shown.</p> : null}
               <ol className="slides" aria-label="Slides">
                 {built.layout.slides.map((s, k) => {
                   const pos = s.type === 'title' ? -1 : built.slides.slice(0, s.index).filter(x => x.type !== 'title').length;
                   const hasSlot = s.items.some(i => i.kind === 'picture');
                   return (
                     <li key={k} className="stack" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); dropPicture(s.index, hasSlot, e.dataTransfer.files[0]); }}>
-                      <SlideSvg s={s} acc={built.layout.palette.acc} label={`Slide ${k + 1}`} picture={pictures[s.index]} />
+                      <SlideSvg s={s} acc={built.layout.palette.acc} label={`Slide ${k + 1}`} picture={framed[s.index] ?? pictures[s.index]}
+                        slot={hasSlot ? {
+                          hint: 'Drop a photo, or click', label: `Slide ${k + 1} picture: ${pictures[s.index] ? 'drag or use the arrow keys to choose the part shown; click to replace' : 'click to choose a photo'}`,
+                          onPick: () => { pickFor.current = s.index; fileIn.current?.click(); },
+                          onMove: (dx, dy) => setFocus(p => { const f = p[s.index] ?? { x: 0.5, y: 0.5 }; return { ...p, [s.index]: { x: Math.min(1, Math.max(0, f.x + dx)), y: Math.min(1, Math.max(0, f.y + dy)) } }; }),
+                          onMoved: () => setRefocus(n => n + 1),
+                        } : undefined} />
                       {s.part[0] === 1 && s.type !== 'title' ? (
                         <label><span className="sub">Slide {k + 1} type</span> <select value={s.type} onChange={e => setPicks(p => ({ ...p, [String(pos)]: e.target.value as SlideType }))}>
                           {PICKABLE.map(t => <option key={t} value={t}>{TYPE_NAMES[t]}</option>)}</select></label>

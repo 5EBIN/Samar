@@ -1,5 +1,6 @@
 // Draws a laid-out slide (deck.ts) as SVG for the preview. The HTML deck printer draws the same items, so the export
 // matches what the user sees. Text is placed line by line from the text-layout engine's own breaks.
+import { useRef } from 'react';
 import type { Faces, Item, SlideLayout, TextItem } from './deck';
 import { H, textLines, W } from './deck';
 import { shapePath } from './art';
@@ -37,14 +38,39 @@ function ItemSvg({ i, acc }: { i: Item; acc: string }) {
   }
 }
 
-export function SlideSvg({ s, acc, label, picture }: { s: SlideLayout; acc: string; faces?: Faces; label: string; picture?: string }) {
+/** The picture box's controls in the preview (Sebin, 12-17: the landing page's smart picture drop on slides): the box
+ *  takes a click, Enter or Space (file picker), a drag or the arrow keys (the part of the photo shown). */
+export type SlotProps = { hint: string; label: string; onPick(): void; onMove(dx: number, dy: number): void; onMoved(): void };
+
+export function SlideSvg({ s, acc, label, picture, slot }: { s: SlideLayout; acc: string; faces?: Faces; label: string; picture?: string; slot?: SlotProps }) {
+  const box = s.items.find(i => i.kind === 'picture');
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="slide-svg">
+    <svg viewBox={`0 0 ${W} ${H}`} role={slot ? 'group' : 'img'} aria-label={label} className="slide-svg">
       <rect width={W} height={H} fill={s.bg} />
       {s.items.map((i, k) => i.kind === 'picture' && picture
         ? <g key={k}><clipPath id={`pc${s.index}-${k}`}><rect x={i.x} y={i.y} width={i.w} height={i.h} rx={i.radius} /></clipPath>
             <image href={picture} x={i.x} y={i.y} width={i.w} height={i.h} preserveAspectRatio="xMidYMid slice" clipPath={`url(#pc${s.index}-${k})`} /></g>
         : <ItemSvg key={k} i={i} acc={acc} />)}
+      {box && box.kind === 'picture' && slot ? <SlotBox box={box} slot={slot} has={!!picture} /> : null}
     </svg>
+  );
+}
+
+function SlotBox({ box, slot, has }: { box: { x: number; y: number; w: number; h: number; radius: number }; slot: SlotProps; has: boolean }) {
+  const ref = useRef<{ x: number; y: number; k: number; moved: boolean } | null>(null);
+  return (
+    <g>
+      {!has ? <text x={box.x + box.w / 2} y={box.y + box.h / 2} textAnchor="middle" fontSize={26} fill="currentColor" opacity={0.7} className="slot-hint">{slot.hint}</text> : null}
+      <rect data-slot="picture" x={box.x} y={box.y} width={box.w} height={box.h} rx={box.radius} fill="transparent" role="button" tabIndex={0} aria-label={slot.label}
+        onPointerDown={e => { const r = (e.currentTarget.ownerSVGElement ?? e.currentTarget).getBoundingClientRect(); ref.current = { x: e.clientX, y: e.clientY, k: W / Math.max(1, r.width), moved: false }; e.currentTarget.setPointerCapture(e.pointerId); }}
+        onPointerMove={e => { const start = ref.current; if (!start || !has) return; const dx = (e.clientX - start.x) * start.k, dy = (e.clientY - start.y) * start.k;
+          if (!start.moved && Math.hypot(dx, dy) < 6) return; start.moved = true; slot.onMove(-dx / box.w, -dy / box.h); start.x = e.clientX; start.y = e.clientY; }}
+        onPointerUp={() => { const st = ref.current; ref.current = null; if (!st) return; if (st.moved) slot.onMoved(); else slot.onPick(); }}
+        onKeyDown={e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); slot.onPick(); return; }
+          const d = ({ ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, -0.05], ArrowDown: [0, 0.05] } as Record<string, [number, number]>)[e.key];
+          if (d && has) { e.preventDefault(); slot.onMove(d[0], d[1]); slot.onMoved(); }
+        }} />
+    </g>
   );
 }

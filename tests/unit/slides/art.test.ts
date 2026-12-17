@@ -43,7 +43,8 @@ describe('landing-page artwork on slides (Sebin, 12-17)', () => {
           expect(overlap, `${f} ${s.type}: text over artwork`).toBe(false);
         }
       }
-      for (const s of d.slides.filter(s => s.type !== 'title' && s.type !== 'section')) expect(s.items.some(i => i.kind === 'art')).toBe(false);
+      // Card icons (12-17) are drawn as art items marked icon; the landing page's artwork stays on title and section slides.
+      for (const s of d.slides.filter(s => s.type !== 'title' && s.type !== 'section')) expect(s.items.some(i => i.kind === 'art' && !i.icon)).toBe(false);
     }
     expect(Object.values(FAMILY_SPECS).every(s => s.art.every(k => (ART_KINDS as readonly string[]).includes(k)))).toBe(true);
   });
