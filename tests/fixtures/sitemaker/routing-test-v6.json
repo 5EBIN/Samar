@@ -1,0 +1,437 @@
+{
+  "written": "2026-12-17, held-out v6 for the Website maker gate (Sebin, interim upgrade Part 3): hand-written, new, committed before its first run and never changed after. Training business types are cafe and clinic; 'biz' names each item's type. Never used for training, tuning or thresholds.",
+  "items": [
+    {
+      "text": "Flat whites, cortados and a single-origin filter that changes every week.",
+      "set": "cafe",
+      "page": "offer",
+      "biz": "cafe"
+    },
+    {
+      "text": "Banana bread and cardamom buns come out of the oven at eight.",
+      "set": "cafe",
+      "page": "offer",
+      "biz": "cafe"
+    },
+    {
+      "text": "Our roaster visits the farms in Ethiopia we buy from every spring.",
+      "set": "cafe",
+      "page": "about",
+      "biz": "cafe"
+    },
+    {
+      "text": "We are inside the old fire station, opposite the park gates.",
+      "set": "cafe",
+      "page": "visit",
+      "biz": "cafe"
+    },
+    {
+      "text": "Regulars tell us this is the calmest place in town to read.",
+      "set": "cafe",
+      "page": "home",
+      "biz": "cafe"
+    },
+    {
+      "text": "Open from 7am on weekdays and 8am at weekends.",
+      "set": "cafe",
+      "page": "visit",
+      "biz": "cafe"
+    },
+    {
+      "text": "Routine dental cleaning and polishing, about forty minutes.",
+      "set": "clinic",
+      "page": "offer",
+      "biz": "clinic"
+    },
+    {
+      "text": "Physiotherapy sessions for back and neck pain.",
+      "set": "clinic",
+      "page": "offer",
+      "biz": "clinic"
+    },
+    {
+      "text": "Travel vaccinations, including yellow fever and typhoid.",
+      "set": "clinic",
+      "page": "offer",
+      "biz": "clinic"
+    },
+    {
+      "text": "Do you accept Daman insurance? Yes, for most treatments.",
+      "set": "clinic",
+      "page": "faq",
+      "biz": "clinic"
+    },
+    {
+      "text": "Can I get my test results by email? Yes, within two working days.",
+      "set": "clinic",
+      "page": "faq",
+      "biz": "clinic"
+    },
+    {
+      "text": "Patients say the nurses make even blood tests feel easy.",
+      "set": "clinic",
+      "page": "home",
+      "biz": "clinic"
+    },
+    {
+      "text": "Free parking for patients in the basement, levels B1 and B2.",
+      "set": "clinic",
+      "page": "visit",
+      "biz": "clinic"
+    },
+    {
+      "text": "Slow-cooked lamb biryani with raita and a boiled egg.",
+      "set": "restaurant",
+      "page": "offer",
+      "biz": "restaurant"
+    },
+    {
+      "text": "Grilled sea bream, served with lemon rice and salad.",
+      "set": "restaurant",
+      "page": "offer",
+      "biz": "restaurant"
+    },
+    {
+      "text": "The restaurant was opened by three brothers from Lahore in 2004.",
+      "set": "restaurant",
+      "page": "about",
+      "biz": "restaurant"
+    },
+    {
+      "text": "Valet parking at the hotel entrance; take the lift to the rooftop.",
+      "set": "restaurant",
+      "page": "visit",
+      "biz": "restaurant"
+    },
+    {
+      "text": "Diners come back for the friendly service and the view of the creek.",
+      "set": "restaurant",
+      "page": "home",
+      "biz": "restaurant"
+    },
+    {
+      "text": "Our chef learned to cook in her grandmother's kitchen in Beirut.",
+      "set": "restaurant",
+      "page": "about",
+      "biz": "restaurant"
+    },
+    {
+      "text": "Ladies' haircut and blow-dry, with a head massage.",
+      "set": "salon",
+      "page": "offer",
+      "biz": "salon"
+    },
+    {
+      "text": "Gel manicure, pedicure and nail art.",
+      "set": "salon",
+      "page": "offer",
+      "biz": "salon"
+    },
+    {
+      "text": "Our senior stylist has worked at fashion shows in Milan.",
+      "set": "salon",
+      "page": "about",
+      "biz": "salon"
+    },
+    {
+      "text": "We are on the first floor, above the jewellery shop; use the lift by the escalator.",
+      "set": "salon",
+      "page": "visit",
+      "biz": "salon"
+    },
+    {
+      "text": "Clients love that we never rush an appointment.",
+      "set": "salon",
+      "page": "home",
+      "biz": "salon"
+    },
+    {
+      "text": "Bridal hair and make-up, with a trial session included.",
+      "set": "salon",
+      "page": "offer",
+      "biz": "salon"
+    },
+    {
+      "text": "Handmade leather wallets in four colours.",
+      "set": "shop",
+      "page": "offer",
+      "biz": "shop"
+    },
+    {
+      "text": "Ceramic mugs, plates and serving bowls glazed in our studio.",
+      "set": "shop",
+      "page": "offer",
+      "biz": "shop"
+    },
+    {
+      "text": "How long does delivery take? Two to four days inside the UAE.",
+      "set": "shop",
+      "page": "faq",
+      "biz": "shop"
+    },
+    {
+      "text": "Can I return a gift without a receipt? Only for store credit.",
+      "set": "shop",
+      "page": "faq",
+      "biz": "shop"
+    },
+    {
+      "text": "Our shop is at the end of the souk, next to the spice stalls.",
+      "set": "shop",
+      "page": "visit",
+      "biz": "shop"
+    },
+    {
+      "text": "Do you gift wrap? Yes, for free on every order.",
+      "set": "shop",
+      "page": "faq",
+      "biz": "shop"
+    },
+    {
+      "text": "Spin, HIIT and kettlebell classes every evening.",
+      "set": "gym",
+      "page": "offer",
+      "biz": "gym"
+    },
+    {
+      "text": "Personal training packages of 10 or 20 sessions.",
+      "set": "gym",
+      "page": "offer",
+      "biz": "gym"
+    },
+    {
+      "text": "The club was started by a former national swimmer in 2011.",
+      "set": "gym",
+      "page": "about",
+      "biz": "gym"
+    },
+    {
+      "text": "Members park free in the mall car park for three hours.",
+      "set": "gym",
+      "page": "visit",
+      "biz": "gym"
+    },
+    {
+      "text": "People stay because the coaches know them by name.",
+      "set": "gym",
+      "page": "home",
+      "biz": "gym"
+    },
+    {
+      "text": "Find us on the ground floor of the tower, beside the supermarket.",
+      "set": "gym",
+      "page": "visit",
+      "biz": "gym"
+    },
+    {
+      "text": "Maths and physics coaching for grades 9 to 12.",
+      "set": "tutor",
+      "page": "offer",
+      "biz": "tutor"
+    },
+    {
+      "text": "Preparation for the university entrance exam, in small groups.",
+      "set": "tutor",
+      "page": "offer",
+      "biz": "tutor"
+    },
+    {
+      "text": "IELTS speaking practice with one-to-one feedback.",
+      "set": "tutor",
+      "page": "offer",
+      "biz": "tutor"
+    },
+    {
+      "text": "Do you offer online lessons? Yes, over video, with the same teachers.",
+      "set": "tutor",
+      "page": "faq",
+      "biz": "tutor"
+    },
+    {
+      "text": "Our founder taught chemistry for twenty years before starting the centre.",
+      "set": "tutor",
+      "page": "about",
+      "biz": "tutor"
+    },
+    {
+      "text": "The entrance is through the school car park, gate B.",
+      "set": "tutor",
+      "page": "visit",
+      "biz": "tutor"
+    },
+    {
+      "text": "Wedding packages with catering, decoration and a DJ.",
+      "set": "event",
+      "page": "offer",
+      "biz": "event"
+    },
+    {
+      "text": "Corporate dinners for up to 300 guests.",
+      "set": "event",
+      "page": "offer",
+      "biz": "event"
+    },
+    {
+      "text": "Can we bring our own caterer? Only from our approved list.",
+      "set": "event",
+      "page": "faq",
+      "biz": "event"
+    },
+    {
+      "text": "Is there a bridal changing room? Yes, with its own bathroom.",
+      "set": "event",
+      "page": "faq",
+      "biz": "event"
+    },
+    {
+      "text": "The venue is on the beach road, ten minutes past the marina.",
+      "set": "event",
+      "page": "visit",
+      "biz": "event"
+    },
+    {
+      "text": "Couples tell us it felt like the day ran itself.",
+      "set": "event",
+      "page": "home",
+      "biz": "event"
+    },
+    {
+      "text": "Birthday parties for children with a bouncy castle and face painting.",
+      "set": "event",
+      "page": "offer",
+      "biz": "event"
+    },
+    {
+      "text": "Brand identity for a chain of juice bars in Doha.",
+      "set": "portfolio",
+      "page": "work",
+      "biz": "portfolio"
+    },
+    {
+      "text": "Photo series for a hotel's new website, shot over three days.",
+      "set": "portfolio",
+      "page": "work",
+      "biz": "portfolio"
+    },
+    {
+      "text": "I studied illustration in Lisbon and have freelanced since 2017.",
+      "set": "portfolio",
+      "page": "about",
+      "biz": "portfolio"
+    },
+    {
+      "text": "Send me an email or message me on WhatsApp to talk about your project.",
+      "set": "portfolio",
+      "page": "visit",
+      "biz": "portfolio"
+    },
+    {
+      "text": "Clients say I'm easy to work with and always on time.",
+      "set": "portfolio",
+      "page": "home",
+      "biz": "portfolio"
+    },
+    {
+      "text": "Starter is free for one user; Team is 49 dirhams per user per month.",
+      "set": "saas",
+      "page": "pricing",
+      "biz": "saas"
+    },
+    {
+      "text": "Business plan includes unlimited projects and priority support, billed yearly.",
+      "set": "saas",
+      "page": "pricing",
+      "biz": "saas"
+    },
+    {
+      "text": "Can I cancel anytime? Yes, and you keep access until the end of the month.",
+      "set": "saas",
+      "page": "faq",
+      "biz": "saas"
+    },
+    {
+      "text": "Does it work offline? Yes, changes sync when you reconnect.",
+      "set": "saas",
+      "page": "faq",
+      "biz": "saas"
+    },
+    {
+      "text": "Teams say they cut their weekly reporting time in half.",
+      "set": "saas",
+      "page": "home",
+      "biz": "saas"
+    },
+    {
+      "text": "Questions? Write to our support team through the contact form.",
+      "set": "saas",
+      "page": "visit",
+      "biz": "saas"
+    },
+    {
+      "text": "Website design, copywriting and search engine optimisation.",
+      "set": "agency",
+      "page": "offer",
+      "biz": "agency"
+    },
+    {
+      "text": "Social media management for restaurants and cafés.",
+      "set": "agency",
+      "page": "offer",
+      "biz": "agency"
+    },
+    {
+      "text": "A full rebrand for a regional bank, from logo to signage.",
+      "set": "agency",
+      "page": "work",
+      "biz": "agency"
+    },
+    {
+      "text": "Launch campaign for an electric scooter app, with 2 million views.",
+      "set": "agency",
+      "page": "work",
+      "biz": "agency"
+    },
+    {
+      "text": "We are a team of twelve, split between Dubai and Beirut.",
+      "set": "agency",
+      "page": "about",
+      "biz": "agency"
+    },
+    {
+      "text": "Our studio is in the design district, building 7, ground floor.",
+      "set": "agency",
+      "page": "visit",
+      "biz": "agency"
+    },
+    {
+      "text": "Free English classes for new arrivals, twice a week.",
+      "set": "nonprofit",
+      "page": "offer",
+      "biz": "nonprofit"
+    },
+    {
+      "text": "Weekly food parcels for families in need.",
+      "set": "nonprofit",
+      "page": "offer",
+      "biz": "nonprofit"
+    },
+    {
+      "text": "We were founded by a group of nurses after the 2010 earthquake.",
+      "set": "nonprofit",
+      "page": "about",
+      "biz": "nonprofit"
+    },
+    {
+      "text": "Drop off donations at our warehouse behind the community centre.",
+      "set": "nonprofit",
+      "page": "visit",
+      "biz": "nonprofit"
+    },
+    {
+      "text": "Volunteers say helping here is the best part of their week.",
+      "set": "nonprofit",
+      "page": "home",
+      "biz": "nonprofit"
+    }
+  ]
+}

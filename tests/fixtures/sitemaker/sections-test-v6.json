@@ -1,0 +1,410 @@
+{
+  "written": "2026-12-17, held-out v6 for the Website maker gate (Sebin, interim upgrade Part 3): hand-written, new, committed before its first run and never changed after. Training business types are cafe and clinic; 'biz' names each item's type. Never used for training, tuning or thresholds.",
+  "items": [
+    {
+      "text": "Book online, tell us the look you want, and your stylist checks it with you before the first cut.",
+      "type": "steps",
+      "biz": "salon"
+    },
+    {
+      "text": "You describe the leak on the phone, we arrive within two hours, fix it and leave the bill on the counter.",
+      "type": "steps",
+      "biz": "plumber"
+    },
+    {
+      "text": "Take the short placement test, we match you with a teacher, and lessons start the following Monday.",
+      "type": "steps",
+      "biz": "tutor"
+    },
+    {
+      "text": "Order the cake by Thursday, we bake it on Saturday morning, and you collect it after ten.",
+      "type": "steps",
+      "biz": "bakery"
+    },
+    {
+      "text": "Tell us your budget, we shortlist flats that fit, and we go to the viewings with you.",
+      "type": "steps",
+      "biz": "real estate"
+    },
+    {
+      "text": "Grab a free pass at the desk, try any class this week, then choose a membership if you like it.",
+      "type": "steps",
+      "biz": "gym"
+    },
+    {
+      "text": "Upload your file, approve the proof we email back, and the posters ship the next working day.",
+      "type": "steps",
+      "biz": "printing"
+    },
+    {
+      "text": "Call the front desk, bring your pet in its carrier, and the vet examines it while you wait.",
+      "type": "steps",
+      "biz": "vet"
+    },
+    {
+      "text": "Check in at the kiosk with your ID, the nurse takes your blood pressure, then the doctor sees you.",
+      "type": "steps",
+      "biz": "clinic"
+    },
+    {
+      "text": "Spotless shirts, careful folding and same-day pickup on most orders.",
+      "type": "reasons",
+      "biz": "laundry"
+    },
+    {
+      "text": "Patient instructors, modern cars with dual controls and a high first-time pass rate.",
+      "type": "reasons",
+      "biz": "driving school"
+    },
+    {
+      "text": "Generous plates, a cosy room and staff who remember your name.",
+      "type": "reasons",
+      "biz": "restaurant"
+    },
+    {
+      "text": "We answer emails the same day, stick to the budget and deliver on the date we promise.",
+      "type": "reasons",
+      "biz": "agency"
+    },
+    {
+      "text": "Flowers that last well over a week, wrapped by hand and delivered with care.",
+      "type": "reasons",
+      "biz": "florist"
+    },
+    {
+      "text": "Clean changing rooms, new equipment and trainers who actually watch your form.",
+      "type": "reasons",
+      "biz": "gym"
+    },
+    {
+      "text": "Short waits, clear explanations and a doctor who follows up after your visit.",
+      "type": "reasons",
+      "biz": "clinic"
+    },
+    {
+      "text": "Fast setup, a clean dashboard and support replies within the hour.",
+      "type": "reasons",
+      "biz": "saas"
+    },
+    {
+      "text": "Locals keep coming back for the strong coffee and the quiet corner seats.",
+      "type": "reasons",
+      "biz": "cafe"
+    },
+    {
+      "text": "Ideal for freelancers who need a desk, fast wifi and a quiet place to call clients.",
+      "type": "audience",
+      "biz": "coworking"
+    },
+    {
+      "text": "Gentle classes for older adults and anyone coming back from an injury.",
+      "type": "audience",
+      "biz": "yoga"
+    },
+    {
+      "text": "We teach secondary school students preparing for their final exams.",
+      "type": "audience",
+      "biz": "tutor"
+    },
+    {
+      "text": "Built for small shops that want to track stock without a spreadsheet.",
+      "type": "audience",
+      "biz": "saas"
+    },
+    {
+      "text": "Our volunteers support refugees, single parents and people living alone.",
+      "type": "audience",
+      "biz": "nonprofit"
+    },
+    {
+      "text": "Suitable for couples planning a small wedding of up to sixty guests.",
+      "type": "audience",
+      "biz": "event"
+    },
+    {
+      "text": "Great for anyone who needs gluten-free bread that still tastes like bread.",
+      "type": "audience",
+      "biz": "bakery"
+    },
+    {
+      "text": "Our patients range from toddlers getting their first check-up to grandparents with implants.",
+      "type": "audience",
+      "biz": "dentist"
+    },
+    {
+      "text": "Perfect for families who want relaxed outdoor portraits.",
+      "type": "audience",
+      "biz": "photographer"
+    },
+    {
+      "text": "We began fixing bikes in a garage in 2009 and moved to this corner shop four years later.",
+      "type": "story",
+      "biz": "bike shop"
+    },
+    {
+      "text": "The recipes come from our mother's village in Kerala, and we still grind the spices each morning.",
+      "type": "story",
+      "biz": "restaurant"
+    },
+    {
+      "text": "Founded in 1978 by two teachers who wanted the town to have a proper bookshop.",
+      "type": "story",
+      "biz": "bookshop"
+    },
+    {
+      "text": "It started as a boxing club for teenagers in a church hall.",
+      "type": "story",
+      "biz": "gym"
+    },
+    {
+      "text": "After ten years working in other salons, Lina opened her own place in 2016.",
+      "type": "story",
+      "biz": "salon"
+    },
+    {
+      "text": "Our food bank grew out of one family sharing groceries with neighbours during the floods.",
+      "type": "story",
+      "biz": "nonprofit"
+    },
+    {
+      "text": "Two designers left a big agency in 2018 to work directly with small businesses.",
+      "type": "story",
+      "biz": "agency"
+    },
+    {
+      "text": "We roasted our first batch of beans on a camping stove behind the market.",
+      "type": "story",
+      "biz": "cafe"
+    },
+    {
+      "text": "The practice was set up by Dr Haddad in 1995 and is now run by his daughter.",
+      "type": "story",
+      "biz": "clinic"
+    },
+    {
+      "text": "Our dentists are all registered specialists, supported by four hygienists.",
+      "type": "team",
+      "biz": "dentist"
+    },
+    {
+      "text": "Our head chef spent six years in kitchens in Tokyo before joining us.",
+      "type": "team",
+      "biz": "restaurant"
+    },
+    {
+      "text": "Every teacher holds a degree in their subject and at least five years of classroom experience.",
+      "type": "team",
+      "biz": "tutor"
+    },
+    {
+      "text": "A small crew of writers, designers and one very patient project manager.",
+      "type": "team",
+      "biz": "agency"
+    },
+    {
+      "text": "Meet our trainers: former athletes, physiotherapists and a certified nutrition coach.",
+      "type": "team",
+      "biz": "gym"
+    },
+    {
+      "text": "Our colourists trained with leading brands in Paris.",
+      "type": "team",
+      "biz": "salon"
+    },
+    {
+      "text": "Two vets and three nurses look after your animals, and one of them speaks Arabic.",
+      "type": "team",
+      "biz": "vet"
+    },
+    {
+      "text": "Our receptionists can help you in English, Hindi and Malayalam.",
+      "type": "team",
+      "biz": "clinic"
+    },
+    {
+      "text": "The product is built by eight engineers and a support team based in Lisbon.",
+      "type": "team",
+      "biz": "saas"
+    },
+    {
+      "text": "We are on the second floor above the pharmacy; take the stairs by the side door.",
+      "type": "visit",
+      "biz": "salon"
+    },
+    {
+      "text": "Street parking is free after 7pm, and the valet stand is at the main entrance.",
+      "type": "visit",
+      "biz": "restaurant"
+    },
+    {
+      "text": "Two minutes from the metro, use exit 3 and turn left at the bakery.",
+      "type": "visit",
+      "biz": "gym"
+    },
+    {
+      "text": "Look for the green awning between the bank and the post office.",
+      "type": "visit",
+      "biz": "bookshop"
+    },
+    {
+      "text": "The building has a ramp at the front and a lift to every floor.",
+      "type": "visit",
+      "biz": "clinic"
+    },
+    {
+      "text": "The hall is a short taxi ride from the airport, with a drop-off point by the gate.",
+      "type": "visit",
+      "biz": "event"
+    },
+    {
+      "text": "Bus lines 12 and 40 stop right outside our door.",
+      "type": "visit",
+      "biz": "cafe"
+    },
+    {
+      "text": "Our centre is in the mall's west wing, next to the cinema.",
+      "type": "visit",
+      "biz": "tutor"
+    },
+    {
+      "text": "There is a separate entrance for dogs and cats round the back of the building.",
+      "type": "visit",
+      "biz": "vet"
+    },
+    {
+      "text": "Appointments cancelled less than 12 hours ahead are charged at half price.",
+      "type": "policy",
+      "biz": "salon"
+    },
+    {
+      "text": "Towels must be used on all machines, and shoes are required on the gym floor.",
+      "type": "policy",
+      "biz": "gym"
+    },
+    {
+      "text": "Sale items can be exchanged but not refunded.",
+      "type": "policy",
+      "biz": "shop"
+    },
+    {
+      "text": "A 30% deposit secures your date and is not returned if you cancel.",
+      "type": "policy",
+      "biz": "event"
+    },
+    {
+      "text": "Fees are paid at the start of each term, and missed lessons are not carried over.",
+      "type": "policy",
+      "biz": "tutor"
+    },
+    {
+      "text": "Groups of eight or more pay a fixed service charge.",
+      "type": "policy",
+      "biz": "restaurant"
+    },
+    {
+      "text": "Please bring your insurance card and arrive fifteen minutes early for your first visit.",
+      "type": "policy",
+      "biz": "clinic"
+    },
+    {
+      "text": "All dogs must be on a lead in the waiting room.",
+      "type": "policy",
+      "biz": "vet"
+    },
+    {
+      "text": "Laptops are welcome until noon; after that the tables are kept for diners.",
+      "type": "policy",
+      "biz": "cafe"
+    },
+    {
+      "text": "Bring a friend and you both get 20% off your next colour.",
+      "type": "offer",
+      "biz": "salon"
+    },
+    {
+      "text": "Kids under ten eat free every Sunday lunchtime.",
+      "type": "offer",
+      "biz": "restaurant"
+    },
+    {
+      "text": "Sign up before the end of the month and your first four weeks cost nothing.",
+      "type": "offer",
+      "biz": "gym"
+    },
+    {
+      "text": "Buy any two loaves after 5pm and get a third one free.",
+      "type": "offer",
+      "biz": "bakery"
+    },
+    {
+      "text": "Annual plans come with two months free.",
+      "type": "offer",
+      "biz": "saas"
+    },
+    {
+      "text": "Free delivery on all orders over 200 dirhams this week.",
+      "type": "offer",
+      "biz": "shop"
+    },
+    {
+      "text": "Your first trial lesson is free, with no obligation to continue.",
+      "type": "offer",
+      "biz": "tutor"
+    },
+    {
+      "text": "Happy hour from 3 to 5: any pastry with a coffee for half price.",
+      "type": "offer",
+      "biz": "cafe"
+    },
+    {
+      "text": "Free blood sugar test for everyone over 40 during March.",
+      "type": "offer",
+      "biz": "clinic"
+    },
+    {
+      "text": "Do you colour hair for clients with sensitive scalps? Yes, we do a patch test first.",
+      "type": "faq",
+      "biz": "salon"
+    },
+    {
+      "text": "Can I freeze my membership while I travel? Yes, for up to two months a year.",
+      "type": "faq",
+      "biz": "gym"
+    },
+    {
+      "text": "Do you ship abroad? Only to GCC countries for now.",
+      "type": "faq",
+      "biz": "shop"
+    },
+    {
+      "text": "Will my child get homework after each lesson? Usually a short worksheet.",
+      "type": "faq",
+      "biz": "tutor"
+    },
+    {
+      "text": "Do you have vegetarian options? Several, marked with a leaf on the menu.",
+      "type": "faq",
+      "biz": "restaurant"
+    },
+    {
+      "text": "How far ahead should we book the venue? Most couples book six to nine months before.",
+      "type": "faq",
+      "biz": "event"
+    },
+    {
+      "text": "Do I need a referral to see the dermatologist? No, you can book directly.",
+      "type": "faq",
+      "biz": "clinic"
+    },
+    {
+      "text": "Can I stay with my cat during the treatment? Yes, unless it needs surgery.",
+      "type": "faq",
+      "biz": "vet"
+    },
+    {
+      "text": "Is my data backed up? Yes, every night to a second server.",
+      "type": "faq",
+      "biz": "saas"
+    }
+  ]
+}
