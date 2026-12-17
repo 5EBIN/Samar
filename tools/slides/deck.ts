@@ -130,7 +130,7 @@ export const MARKER_INDENT = 52;
 /** `card`: a panel in the second tint, drawn in the page colour on slides that sit on the tint (band()). */
 export type ShapeItem = { kind: 'rect' | 'ellipse'; x: number; y: number; w: number; h: number; fill: string; opacity?: number; radius?: number; deco?: boolean; card?: boolean };
 export type LineItem = { kind: 'line'; x1: number; y1: number; x2: number; y2: number; colour: string; width: number };
-export type PictureItem = { kind: 'picture'; x: number; y: number; w: number; h: number; radius: number; fill: string };
+export type PictureItem = { kind: 'picture'; x: number; y: number; w: number; h: number; radius: number; fill: string; /** what to put here, from an `image:` line */ note?: string };
 /** The landing page's generated artwork, as outlines already cropped to the box (tools/slides/art.ts). */
 /** `icon`: a card's icon (icons.ts), drawn like artwork but not the landing page's artwork. */
 export type ArtItem = { kind: 'art'; x: number; y: number; w: number; h: number; shapes: ArtShape[]; icon?: boolean };
@@ -289,7 +289,7 @@ function layoutSlide(c: Ctx, s: TypedSlide, index: number): SlideLayout[] {
       const items: Item[] = [];
       titleBlock(c, title, items, m, 110);
       const capt = s.blocks.flatMap(plain).map(strip);
-      const pic = { kind: 'picture' as const, x: m, y: m + 140, w: W - 2 * m, h: H - m - 140 - (capt.length ? 96 : m * 0.6), radius: st.radius, fill: pal.alt };
+      const pic = { kind: 'picture' as const, x: m, y: m + 140, w: W - 2 * m, h: H - m - 140 - (capt.length ? 96 : m * 0.6), radius: st.radius, fill: pal.alt, ...(s.imageNote ? { note: s.imageNote } : {}) };
       items.push(pic);
       if (capt.length) items.push(textItem('caption', capt, role(faces.body, 24, MIN.caption, 1.3), { x: m, y: pic.y + pic.h + 16, w: W - 2 * m, h: 64 }, pal.mute, st.align));
       return [base(items)];

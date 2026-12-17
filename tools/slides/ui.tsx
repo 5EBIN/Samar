@@ -13,6 +13,7 @@ import { brandColour, ENGINE_VERSION, FAMILIES, makeLook, type DeckLayout, type 
 import { PICKABLE, type SlideType } from './outline';
 import { printHtml } from './print-html';
 import { SlideSvg } from './render';
+import { applyMoves, clampMove, moveGroups, slideMoveKey, type Moves } from './move';
 import { buildDeck, deckKeys, fileBase, MAX_BYTES, SAMPLE } from './tool';
 import { cropTo, SLOT_TYPES, slotFileError } from '../slots';
 
@@ -61,12 +62,29 @@ async function croppedPictures(layout: DeckLayout, pics: Record<number, string>)
   return out;
 }
 
-export const aiPrompt = (topic: string, audience: string, n: number) =>
-  `Write an outline for a ${n}-slide presentation about: ${topic.trim() || '[topic]'}.\nAudience: ${audience.trim() || 'general'}.\n\n` +
-  'Use exactly this format and nothing else:\n# Deck title\nOne-line subtitle\n\n## Slide title\nShort lines, or a list with - for points or 1. for steps.\n\n' +
-  'You may use: a quote as ## "Quote" then a line — Name; one big number as ## 4,200 then a short label; a comparison as a Markdown table; ' +
-  'a chart as a line "chart: bar" followed by a two-column table of labels and numbers; a line --- before a new section. ' +
-  'Keep each slide short. Speaker notes go on lines starting with >.';
+/** The prompt for writing an outline with any chatbot (Sebin 12-17: his rules, matched to what the outline reader takes). */
+export const aiPrompt = (topic: string, audience: string, n: number, source = '') =>
+  `Write an outline for a ${n}-slide presentation about: ${topic.trim() || '[topic]'}.\nAudience: ${audience.trim() || 'general'}.\n` +
+  (source.trim() ? `Source material (use only facts and numbers from here; never invent any):\n${source.trim()}\n` : 'Use only facts you are sure of; never invent numbers.\n') +
+  `
+Output rules. Follow them exactly.
+- Output ONLY the outline as plain text. No introduction, no closing remarks, no code fences, no explanations.
+- Produce exactly ${n} slides after the title. Count the "## " headings before you answer.
+- Line 1 is "# " plus the deck title. Line 2 is a one-line subtitle.
+- Every slide starts with "## " plus a short title (at most 6 words).
+- Slide body is one of: short plain lines (each line shows as its own line); a "- " list (at most 4 items, at most 10 words each); a "1. " list for steps.
+- Every slide has 1 or 2 speaker note lines, each starting with "> ". Notes are for the presenter only and carry the detail, so keep slide text light.
+- Special slides, each only where it fits the story:
+  - Quote: "## " then the quote in double quotes on the heading line, then a line "— Name".
+  - Big number: "## 95.7%" as the heading, then one short label line.
+  - Comparison: a Markdown table with a header row and 2 or 3 columns.
+  - Chart: a line "chart: bar" (or "chart: line" or "chart: pie"), then a two-column Markdown table of labels and numbers. Numbers must come from the source.
+  - Picture: a line "image: short description of the picture to add".
+  - Section start: a line "---", then "## " plus the section name, with nothing under it.
+- Structure: hook or problem, core explanation, evidence (numbers, charts), method or solution, results, limits, takeaway. The last slide is a takeaway or a closing quote.
+- Vary slide types. Never use the same kind of slide more than twice in a row.
+- Use plain words for the audience. Explain any jargon on the slide or in the notes.
+- No bold, italics, emojis, nested lists or other Markdown.`;
 
 export default function SlideMaker({ name }: { name: string }) {
   const [text, setText] = useState(SAMPLE);
@@ -86,8 +104,10 @@ export default function SlideMaker({ name }: { name: string }) {
   const [framed, setFramed] = useState<Record<number, string>>({});
   const [refocus, setRefocus] = useState(0);
   const fileIn = useRef<HTMLInputElement>(null), pickFor = useRef(-1);
+  // Hand-moved text, cards, tables and charts (Sebin, 12-17), by slide part and group: user input, applied after layout.
+  const [moves, setMoves] = useState<Record<string, Moves>>({});
   const [msg, setMsg] = useState<MsgState>(null);
-  const [ai, setAi] = useState({ open: false, topic: '', audience: '', n: 8 });
+  const [ai, setAi] = useState({ open: false, topic: '', audience: '', n: 8, source: '' });
   const outline = useDeferredValue(text);
   const lookOpts = useMemo(() => ({ dark, variant, seed: family, ...(own ? brandColour(own) : {}) }), [dark, variant, family, own]);
 
@@ -112,6 +132,13 @@ export default function SlideMaker({ name }: { name: string }) {
     try { return buildDeck(outline, { format, look: makeLook(family, lookOpts), types: picks, cache: layoutCache() }); }
     catch (e) { return { error: errorText(e) } as const; }
   }, [ready, outline, format, family, lookOpts, picks]);
+  // Each slide's movable groups (from the laid-out slide) and the slide as shown, with the person's offsets.
+  const placed = useMemo(() => {
+    if (!built || 'error' in built) return null;
+    const parts = built.layout.slides.map(s => { const groups = moveGroups(s), key = slideMoveKey(s); return { key, groups, shown: applyMoves(s, moves[key], groups) }; });
+    return { parts, layout: { ...built.layout, slides: parts.map(p => p.shown) } };
+  }, [built, moves]);
+  const anyMoved = Object.values(moves).some(m => Object.keys(m).length);
 
   async function load(f: File) {
     if (f.size > MAX_BYTES) { setMsg({ kind: 'err', text: 'Over 2 MB: too large for an outline.' }); return; }
@@ -146,7 +173,7 @@ export default function SlideMaker({ name }: { name: string }) {
     if (!built || 'error' in built || busy) return;
     setBusy(kind); setMsg(null);
     try {
-      const { layout, deck } = built, base = fileBase(deck.title), pics = await croppedPictures(layout, framed);
+      const { deck } = built, layout = placed?.layout ?? built.layout, base = fileBase(deck.title), pics = await croppedPictures(layout, framed);
       // The printers and their libraries load only now, so the page itself stays small.
       const { facesUsed, fontFaceCss, toPdf, toPptxZip } = await import('./export');
       let blob: Blob, name: string;
@@ -165,7 +192,7 @@ export default function SlideMaker({ name }: { name: string }) {
     finally { setBusy(''); }
   }
 
-  const prompt = aiPrompt(ai.topic, ai.audience, ai.n);
+  const prompt = aiPrompt(ai.topic, ai.audience, ai.n, ai.source);
   return (
     <div className="page">
       <ToolHead name={name} sub="Write an outline, get a slide deck. Nothing leaves your device." badge="Preview" />
@@ -186,15 +213,21 @@ export default function SlideMaker({ name }: { name: string }) {
               <input ref={fileIn} type="file" accept={SLOT_TYPES.join(',')} hidden aria-hidden="true" tabIndex={-1}
                 onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (pickFor.current >= 0) dropPicture(pickFor.current, true, f); }} />
               {Object.keys(pictures).length || built.layout.slides.some(s => s.items.some(i => i.kind === 'picture')) ? <p className="note m0">Drop a photo on a picture box or click it (Enter works too). PNG, JPEG, WebP or GIF up to 4 MB, cropped to the box on this device. Drag the photo or use the arrow keys to choose the part shown.</p> : null}
+              <div className="spread"><p className="note m0">Drag any text, box, table or chart to move it, or focus it and use the arrow keys. Every download keeps the new places.</p>
+                {anyMoved ? <button type="button" className="btn sm" onClick={() => setMoves({})}>Put everything back</button> : null}</div>
               <ol className="slides" aria-label="Slides">
                 {built.layout.slides.map((s, k) => {
                   const pos = s.type === 'title' ? -1 : built.slides.slice(0, s.index).filter(x => x.type !== 'title').length;
                   const hasSlot = s.items.some(i => i.kind === 'picture');
                   return (
                     <li key={k} className="stack" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); dropPicture(s.index, hasSlot, e.dataTransfer.files[0]); }}>
-                      <SlideSvg s={s} acc={built.layout.palette.acc} label={`Slide ${k + 1}`} picture={framed[s.index] ?? pictures[s.index]}
+                      <SlideSvg s={placed?.parts[k]?.shown ?? s} acc={built.layout.palette.acc}
+                        move={placed?.parts[k] ? { groups: placed.parts[k].groups, moves: moves[placed.parts[k].key], onMove: (g, dx, dy) => setMoves(m => {
+                          const key = placed.parts[k]!.key, cur = m[key]?.[g.id] ?? { dx: 0, dy: 0 };
+                          return { ...m, [key]: { ...m[key], [g.id]: clampMove(g, { dx: cur.dx + dx, dy: cur.dy + dy }) } };
+                        }) } : undefined} label={`Slide ${k + 1}`} picture={framed[s.index] ?? pictures[s.index]}
                         slot={hasSlot ? {
-                          hint: 'Drop a photo, or click', label: `Slide ${k + 1} picture: ${pictures[s.index] ? 'drag or use the arrow keys to choose the part shown; click to replace' : 'click to choose a photo'}`,
+                          hint: (() => { const n = s.items.find(i => i.kind === 'picture')?.note; return n ? `Drop a photo: ${n.length > 48 ? n.slice(0, 47) + '…' : n}` : 'Drop a photo, or click'; })(), label: `Slide ${k + 1} picture: ${pictures[s.index] ? 'drag or use the arrow keys to choose the part shown; click to replace' : 'click to choose a photo'}`,
                           onPick: () => { pickFor.current = s.index; fileIn.current?.click(); },
                           onMove: (dx, dy) => setFocus(p => { const f = p[s.index] ?? { x: 0.5, y: 0.5 }; return { ...p, [s.index]: { x: Math.min(1, Math.max(0, f.x + dx)), y: Math.min(1, Math.max(0, f.y + dy)) } }; }),
                           onMoved: () => setRefocus(n => n + 1),
@@ -203,6 +236,7 @@ export default function SlideMaker({ name }: { name: string }) {
                         <label><span className="sub">Slide {k + 1} type</span> <select value={s.type} onChange={e => setPicks(p => ({ ...p, [String(pos)]: e.target.value as SlideType }))}>
                           {PICKABLE.map(t => <option key={t} value={t}>{TYPE_NAMES[t]}</option>)}</select></label>
                       ) : <span className="sub">Slide {k + 1}</span>}
+                      {s.part[0] === 1 && s.notes.length ? <p className="note m0 slnotes"><b>Speaker notes:</b> {s.notes.join(' ')}</p> : null}
                     </li>
                   );
                 })}
@@ -212,7 +246,8 @@ export default function SlideMaker({ name }: { name: string }) {
         </div>
         <div className="card stack ug2">
           <div><label htmlFor="slo">Outline <span className="note inl">a # line starts a slide</span></label>
-            <textarea id="slo" className="ta320" spellCheck value={text} onChange={e => setText(e.target.value)} />
+            <textarea id="slo" className="ta320" spellCheck value={text} onChange={e => setText(e.target.value)}
+              onPaste={e => { if (format !== 'markdown' && /^\s{0,3}##?\s/m.test(e.clipboardData.getData('text'))) setFormat('markdown'); }} />
             <div className="row mt6">
               <label htmlFor="slf" className="note m0">Format</label>
               <select id="slf" className="field slfmt" value={format} onChange={e => setFormat(e.target.value as typeof format)}>
@@ -227,6 +262,7 @@ export default function SlideMaker({ name }: { name: string }) {
               <div><label htmlFor="slat">Topic</label><input id="slat" className="field" value={ai.topic} onChange={e => setAi(a => ({ ...a, topic: e.target.value }))} /></div>
               <div><label htmlFor="slaa">Audience</label><input id="slaa" className="field" value={ai.audience} onChange={e => setAi(a => ({ ...a, audience: e.target.value }))} /></div>
               <div><label htmlFor="slan">Slides</label><input id="slan" className="field" type="number" min={3} max={30} value={ai.n} onChange={e => setAi(a => ({ ...a, n: Math.max(3, Math.min(30, Number(e.target.value) || 8)) }))} /></div>
+              <div><label htmlFor="slas">Source material <span className="note inl">optional: the chatbot uses only facts from it</span></label><textarea id="slas" className="ugta" maxLength={20000} value={ai.source} onChange={e => setAi(a => ({ ...a, source: e.target.value }))} /></div>
               <div><label htmlFor="slap">Prompt</label><textarea id="slap" readOnly className="ugta ugmono ta120" value={prompt} /></div>
               <div className="row">
                 <button type="button" className="btn sm" onClick={() => { void navigator.clipboard.writeText(prompt).then(() => setMsg({ kind: 'ok', text: 'Prompt copied.' })); }}>Copy prompt</button>

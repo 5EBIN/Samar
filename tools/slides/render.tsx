@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import type { Faces, Item, SlideLayout, TextItem } from './deck';
 import { H, textLines, W } from './deck';
 import { shapePath } from './art';
+import type { Group, Moves } from './move';
 
 const FAMILY: Record<string, string> = { 'DM Sans': "'DM Sans',system-ui,sans-serif", 'DM Serif Display': "'DM Serif Display',Georgia,serif",
   'Space Grotesk': "'Space Grotesk','DM Sans',sans-serif", 'IBM Plex Mono': "'IBM Plex Mono',ui-monospace,monospace" };
@@ -42,15 +43,19 @@ function ItemSvg({ i, acc }: { i: Item; acc: string }) {
  *  takes a click, Enter or Space (file picker), a drag or the arrow keys (the part of the photo shown). */
 export type SlotProps = { hint: string; label: string; onPick(): void; onMove(dx: number, dy: number): void; onMoved(): void };
 
-export function SlideSvg({ s, acc, label, picture, slot }: { s: SlideLayout; acc: string; faces?: Faces; label: string; picture?: string; slot?: SlotProps }) {
+/** Moving text, cards, tables and charts by hand (move.ts): `groups` come from the slide before any offset. */
+export type MoveProps = { groups: Group[]; moves: Moves | undefined; onMove(g: Group, dx: number, dy: number): void };
+
+export function SlideSvg({ s, acc, label, picture, slot, move }: { s: SlideLayout; acc: string; faces?: Faces; label: string; picture?: string; slot?: SlotProps; move?: MoveProps }) {
   const box = s.items.find(i => i.kind === 'picture');
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role={slot ? 'group' : 'img'} aria-label={label} className="slide-svg">
+    <svg viewBox={`0 0 ${W} ${H}`} role={slot || move ? 'group' : 'img'} aria-label={label} className="slide-svg">
       <rect width={W} height={H} fill={s.bg} />
       {s.items.map((i, k) => i.kind === 'picture' && picture
         ? <g key={k}><clipPath id={`pc${s.index}-${k}`}><rect x={i.x} y={i.y} width={i.w} height={i.h} rx={i.radius} /></clipPath>
             <image href={picture} x={i.x} y={i.y} width={i.w} height={i.h} preserveAspectRatio="xMidYMid slice" clipPath={`url(#pc${s.index}-${k})`} /></g>
         : <ItemSvg key={k} i={i} acc={acc} />)}
+      {move ? move.groups.map(g => <MoveBox key={g.id} g={g} o={move.moves?.[g.id]} onMove={move.onMove} />) : null}
       {box && box.kind === 'picture' && slot ? <SlotBox box={box} slot={slot} has={!!picture} /> : null}
     </svg>
   );
@@ -72,5 +77,26 @@ function SlotBox({ box, slot, has }: { box: { x: number; y: number; w: number; h
           if (d && has) { e.preventDefault(); slot.onMove(d[0], d[1]); slot.onMoved(); }
         }} />
     </g>
+  );
+}
+
+const KINDS = { text: 'text', box: 'box', table: 'table', chart: 'chart' } as const;
+
+function MoveBox({ g, o, onMove }: { g: Group; o?: { dx: number; dy: number }; onMove: MoveProps['onMove'] }) {
+  const ref = useRef<{ x: number; y: number; k: number } | null>(null);
+  const dx = o?.dx ?? 0, dy = o?.dy ?? 0;
+  return (
+    <rect data-move={g.kind} x={g.x + dx - 6} y={g.y + dy - 6} width={g.w + 12} height={g.h + 12} rx={8} role="button" tabIndex={0}
+      aria-label={`Move ${KINDS[g.kind]} "${g.label}": drag, or use the arrow keys (Shift for bigger steps)`}
+      onPointerDown={e => { const r = (e.currentTarget.ownerSVGElement ?? e.currentTarget).getBoundingClientRect(); ref.current = { x: e.clientX, y: e.clientY, k: W / Math.max(1, r.width) }; e.currentTarget.setPointerCapture(e.pointerId); }}
+      onPointerMove={e => { const st = ref.current; if (!st) return; const mx = (e.clientX - st.x) * st.k, my = (e.clientY - st.y) * st.k;
+        if (Math.abs(mx) < 1 && Math.abs(my) < 1) return; onMove(g, mx, my); st.x = e.clientX; st.y = e.clientY; }}
+      onPointerUp={() => { ref.current = null; }}
+      onPointerCancel={() => { ref.current = null; }}
+      onKeyDown={e => {
+        const step = e.shiftKey ? 40 : 8;
+        const d = ({ ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] } as Record<string, [number, number]>)[e.key];
+        if (d) { e.preventDefault(); onMove(g, d[0], d[1]); }
+      }} />
   );
 }

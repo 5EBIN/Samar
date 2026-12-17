@@ -76,7 +76,7 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .mt16{margin-top:16px}.mb8{margin-bottom:8px}
 .mt14{margin-top:14px}.faint{font-size:20px;color:var(--faint)}.dim.small{font-size:13px;color:var(--dim)}.rules{list-style:none;margin:0;padding:0}.rules li{padding:9px 0;border-bottom:1px solid var(--bd)}.rules b{font-size:14px}
 .ta320{min-height:320px}
-.slfmt{width:auto}.slide-svg [data-slot]{cursor:pointer;touch-action:none}.slide-svg [data-slot]:focus-visible{outline:3px dashed var(--acc);outline-offset:-3px}.slide-svg{display:block;text-rendering:geometricPrecision;width:100%;height:auto;border:1px solid var(--bd);border-radius:6px}.slides{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.slnotes{font-size:13px;color:var(--mute,inherit)}.slfmt{width:auto}.slide-svg [data-slot]{cursor:pointer;touch-action:none}.slide-svg [data-slot]:focus-visible{outline:3px dashed var(--acc);outline-offset:-3px}.slide-svg{display:block;text-rendering:geometricPrecision;width:100%;height:auto;border:1px solid var(--bd);border-radius:6px}.slides{list-style:none;margin:0;padding:0;display:grid;gap:18px}
 /* ATS and resume checker */
 .ta260{min-height:260px}.mt4{margin-top:4px}.m0b10{margin:0 0 10px}.w200{min-width:200px}
 .why{font-size:12px;color:var(--faint);margin:-4px 0 8px}
@@ -121,3 +121,4 @@ a.ni, a.head, a.mbrand { text-decoration: none; }
 .smrg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.smwide{grid-column:1/-1}.smra{margin-top:8px;gap:6px}.smx{border-top:1px solid var(--bd);padding-top:10px}
 @media(max-width:600px){.smrg{grid-template-columns:minmax(0,1fr)}}
 .updbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);padding:10px 12px 10px 16px;border:1px solid var(--bd);border-radius:12px;background:var(--raised);color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:14px}.updbar .btn{flex:none}
+.slide-svg [data-move]{fill:transparent;cursor:move;touch-action:none}.slide-svg [data-move]:hover{stroke:var(--acc);stroke-width:2;stroke-dasharray:8 6}.slide-svg [data-move]:focus-visible{outline:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:8 6}

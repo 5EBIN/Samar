@@ -104,3 +104,28 @@ test('exports: PowerPoint, PDF and HTML; same bytes twice; nothing off this orig
   expect(printed.match(/\/Type\s*\/Page[^s]/g)?.length).toBe(9);
   expect(deckOff).toEqual([]);
 });
+
+test('text, boxes and tables move by drag or arrow keys, the HTML deck keeps the new place, and Put everything back undoes it', async ({ page }) => {
+  await ready(page);
+  const html = async () => { const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'HTML deck' }).click()]); return fs.readFileSync((await d.path())!, 'utf8'); };
+  const before = await html();
+  const box = page.locator('svg.slide-svg [data-move="box"]').first();
+  await box.scrollIntoViewIfNeeded();
+  const b0 = (await box.boundingBox())!;
+  await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b0.x + b0.width / 2 + 40, b0.y + b0.height / 2 + 10, { steps: 5 });
+  await page.mouse.up();
+  const b1 = (await box.boundingBox())!;
+  expect(b1.x - b0.x).toBeGreaterThan(20);
+  const text = page.locator('svg.slide-svg [data-move="text"]').first();
+  const t0 = Number(await text.getAttribute('x'));
+  await text.focus();
+  await page.keyboard.press('Shift+ArrowRight');
+  expect(Number(await text.getAttribute('x'))).toBe(t0 + 40);
+  await page.screenshot({ path: 'test-results/slides-moved.png', fullPage: false });
+  expect(await html()).not.toBe(before);
+  await page.getByRole('button', { name: 'Put everything back' }).click();
+  expect(Number(await text.getAttribute('x'))).toBe(t0);
+  expect(await html()).toBe(before);
+});

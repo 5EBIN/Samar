@@ -24,8 +24,10 @@ export type Slide = {
   forced?: SlideType;
   /** `chart: bar|line|pie` line. */
   chart?: 'bar' | 'line' | 'pie';
-  /** `[image]` in the title. */
+  /** `[image]` in the title, or an `image: …` line. */
   image?: boolean;
+  /** What the picture should show, from an `image: …` line (the picture box's hint). */
+  imageNote?: string;
 };
 export type Deck = { title: string; subtitle: string; slides: Slide[] };
 
@@ -36,6 +38,8 @@ const OL = /^\s*\d+[.)]\s+(.*)$/;
 const ROW = /^\s*\|(.*)\|\s*$/;
 const RULE_ROW = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
 const IMAGE = /^\[image\]\s*/i;
+/** `image: what to show` or `[image: what to show]` on a line of its own (Sebin 12-17: the AI prompt's picture line). */
+const IMAGE_LINE = /^\[?image:\s*(.*?)\]?$/i;
 
 const cells = (line: string) => ROW.exec(line)![1]!.split('|').map(c => c.trim());
 
@@ -54,8 +58,9 @@ function blocksOf(lines: string[], slide: Slide): Block[] {
       if ((PICKABLE as readonly string[]).includes(t)) { slide.forced = t; continue; }
     }
     if ((m = CHART_LINE.exec(line.trim()))) { flush(); slide.chart = m[1]!.toLowerCase() as Slide['chart']; continue; }
-    if (/^>\s?/.test(line)) { flush(); slide.notes.push(line.replace(/^>\s?/, '')); continue; }
-    if (/^###\s+/.test(line)) { flush(); out.push({ kind: 'h3', text: line.replace(/^###\s+/, '').trim() }); continue; }
+    if ((m = IMAGE_LINE.exec(line.trim()))) { flush(); slide.image = true; if (m[1]!.trim()) slide.imageNote = m[1]!.trim(); continue; }
+    if (/^\s*>\s?/.test(line)) { flush(); slide.notes.push(line.replace(/^\s*>\s?/, '')); continue; }
+    if (/^\s*###\s+/.test(line)) { flush(); out.push({ kind: 'h3', text: line.replace(/^\s*###\s+/, '').trim() }); continue; }
     // A blank line ends a list or a table: the next one is a new block (two lists side by side make a comparison).
     const last = after ? undefined : out.at(-1);
     if ((m = UL.exec(line))) { flush(); if (last?.kind === 'ul') last.items.push(m[1]!.trim()); else out.push({ kind: 'ul', items: [m[1]!.trim()] }); continue; }
@@ -68,18 +73,35 @@ function blocksOf(lines: string[], slide: Slide): Block[] {
     }
     // An attribution line (— Name) is a paragraph of its own.
     if (ATTRIBUTION.test(line.trim())) { flush(); out.push({ kind: 'p', text: line.trim() }); continue; }
-    para.push(line.trim());
+    // Each line is its own line on the slide (Sebin 12-17: "plain short lines" from the AI prompt ran together).
+    flush(); para.push(line.trim());
   }
   flush();
   return out;
 }
 
+/** What a chatbot adds around an outline (Sebin 12-17): code fences, a byte-order mark, bold and italic markers, and
+ *  headings, notes or dividers indented by a space or two. Lists keep their indent rule (UL, OL). */
+function tidy(text: string): string[] {
+  return text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')
+    .filter(l => !/^\s*```/.test(l))
+    .map(l => (/^\s{1,3}(#{1,3}\s|>|---\s*$)/.test(l) ? l.trimStart() : l))
+    .map(l => l.replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, '$2').replace(/(^|[\s(])\*(?=\S)([^*]+?)(?<=\S)\*(?=[\s.,;:!?)]|$)/g, '$1$2'));
+}
+
 /** A Markdown outline: `#` deck title (next line subtitle), `##` slides, `---` section dividers. */
 export function parseMarkdown(text: string): Deck {
   const deck: Deck = { title: '', subtitle: '', slides: [] };
-  const lines = text.replace(/\r\n?/g, '\n').split('\n');
-  let cur: { slide: Slide; body: string[] } | null = null, pendingSection = false, inTitle = false;
-  const close = () => { if (cur) { cur.slide.blocks = blocksOf(cur.body, cur.slide); deck.slides.push(cur.slide); cur = null; } };
+  const lines = tidy(text);
+  let cur: { slide: Slide; body: string[]; divider?: boolean } | null = null, pendingSection = false, inTitle = false;
+  // After a --- line, a heading with nothing under it is the section's title slide; one with content under it is a
+  // content slide that starts the section (Sebin 12-17: "## 95.7%" right after --- came out as a section slide).
+  const close = () => {
+    if (!cur) return;
+    cur.slide.blocks = blocksOf(cur.body, cur.slide);
+    if (cur.divider && !cur.slide.forced && !cur.slide.blocks.length && !cur.slide.image && !cur.slide.chart) cur.slide.forced = 'section';
+    deck.slides.push(cur.slide); cur = null;
+  };
   for (const line of lines) {
     if (/^#\s+/.test(line) && !deck.title && !deck.slides.length && !cur) { deck.title = line.replace(/^#\s+/, '').trim(); inTitle = true; continue; }
     if (inTitle) { if (line.trim() && !/^(##|---)/.test(line.trim())) { if (!deck.subtitle) deck.subtitle = line.trim(); continue; } if (!line.trim()) continue; inTitle = false; }
@@ -89,7 +111,7 @@ export function parseMarkdown(text: string): Deck {
       let title = line.replace(/^##\s+/, '').trim();
       const image = IMAGE.test(title);
       if (image) title = title.replace(IMAGE, '').trim();
-      cur = { slide: { title, blocks: [], notes: [], ...(image ? { image: true } : {}), ...(pendingSection ? { forced: 'section' as const } : {}) }, body: [] };
+      cur = { slide: { title, blocks: [], notes: [], ...(image ? { image: true } : {}) }, body: [], divider: pendingSection };
       pendingSection = false;
       continue;
     }
