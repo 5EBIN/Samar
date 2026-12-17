@@ -13,14 +13,14 @@ import { rng } from '@/engines/sitegen/art';
 import { contentHash } from '@/engines/cache/sha256';
 import { buildTree, type Tree } from '@/engines/cache/merkle';
 import { FAMILY_SPECS, PAIRS, schemeTheme, secColour, DARK_SCHEMES, isViolet, type PairId, type SchemeId } from '@/engines/sitegen/look';
-import { artShapes, type ArtColours, type ArtShape } from './art';
+import { artShapes, heroShapes, type ArtColours, type ArtShape } from './art';
 import { FAMILY_IDS, type FamilyKey } from '@/engines/sitegen/recipes';
 import { balanceTitle, breakLines, fitToBox, lineMetrics, METRICS_VERSION, place, textWidth, type FaceId, type Line, type Role } from '@/engines/text-layout/layout';
 import type { Block, SlideType, TypedSlide } from './outline';
 
 export const W = 1280, H = 720;
 /** Bump when a change to this file would change any layout, so cached layouts are never read across versions. */
-export const ENGINE_VERSION = 2; // 2: landing-page artwork and headline letter spacing (12-17)
+export const ENGINE_VERSION = 3; // 2: landing-page artwork and headline letter spacing; 3: landing-page backgrounds (12-17)
 
 // ── Colour ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -87,6 +87,8 @@ const mixOklch = (a: string, b: string, p: number) => {
   let d = h2 - h1; if (d > 180) d -= 360; if (d < -180) d += 360;
   return oklchHex(l1 * p + l2 * (1 - p), c1 * p + c2 * (1 - p), (((h1 + d * (1 - p)) % 360) + 360) % 360);
 };
+/** sRGB mix of two hex colours, p of the first: the landing page's color-mix for white text on the dark band. */
+const mixHex = (a: string, b: string, p: number) => '#' + [1, 3, 5].map(k => Math.round(parseInt(a.slice(k, k + 2), 16) * p + parseInt(b.slice(k, k + 2), 16) * (1 - p)).toString(16).padStart(2, '0')).join('');
 /** The artwork's colours exactly as the landing page's style sheet paints them (engines/sitegen/art.ts artCss). */
 export function artColours(look: Look): ArtColours {
   const spec = FAMILY_SPECS[look.family], t = schemeTheme(look.scheme, look.hue, spec.chroma, spec.accL), sec = secColour(look.family, look.hue, look.dark);
@@ -209,19 +211,28 @@ function layoutSlide(c: Ctx, s: TypedSlide, index: number): SlideLayout[] {
     case 'title': case 'section': {
       // The landing page's artwork (its family's own kind, as on the landing page): a panel on the right for
       // left-aligned families, a band along the bottom for centred ones. Fixed per family, never chosen from content.
+      // Backgrounds as on the landing page (Sebin, 12-17: "Add backgrounds"): the title slide is the hero, on the
+      // soft tint with its family's glow, fade or stripes (organic's fade starts from the page colour, as there);
+      // section slides are the dark band, in the deep colour with white text.
       const items: Item[] = [];
-      if (s.type === 'section') items.push({ kind: 'rect', x: 0, y: 0, w: W, h: H, fill: pal.soft });
       const spec = FAMILY_SPECS[c.look.family], kind = spec.art[Math.max(0, spec.pairs.indexOf(c.look.pair))]!;
       const side = st.align === 'left', artBox = side ? { x: Math.round(W * 0.6), y: 0, w: W - Math.round(W * 0.6), h: H } : { x: 0, y: Math.round(H * 0.7), w: W, h: H - Math.round(H * 0.7) };
+      const section = s.type === 'section', bg = section ? pal.deep : c.look.family === 'organic' ? pal.bg : pal.soft;
+      const sc: Ctx = section ? { ...c, pal: { ...pal, ink: '#ffffff', mute: mixHex('#ffffff', pal.deep, 0.78), line: mixHex('#ffffff', pal.deep, 0.3) } } : c;
+      if (!section) {
+        const textBox = side ? { x: 0, y: 0, w: artBox.x, h: H } : { x: 0, y: 0, w: W, h: artBox.y };
+        const fx = heroShapes(c.look.family, textBox, { acc: c.art.a0, sec: c.art.a4, soft: c.art.a5 });
+        if (fx.length) items.push({ kind: 'art', ...textBox, shapes: fx });
+      }
       items.push({ kind: 'art', ...artBox, shapes: artShapes(kind, seed, artBox, c.art) });
       const right = side ? artBox.x - 56 : W - m, tw = right - m;
       const [ty, th, ry, cy, ch] = side ? [H * 0.26, H * 0.34, H * 0.62, H * 0.66, H * 0.2] : [H * 0.1, H * 0.34, H * 0.46, H * 0.5, H * 0.16];
       const t = faces.caps ? title.toUpperCase() : title;
-      items.push(textItem('title', [t], role(faces.head, s.type === 'title' ? 104 : 88, MIN.title + 8, 1.04, true, 0.5, faces.track), { x: m, y: ty, w: tw, h: th }, pal.ink, st.align));
-      ruleUnder(c, items, ry, right);
+      items.push(textItem('title', [t], role(faces.head, s.type === 'title' ? 104 : 88, MIN.title + 8, 1.04, true, 0.5, faces.track), { x: m, y: ty, w: tw, h: th }, sc.pal.ink, st.align));
+      ruleUnder(sc, items, ry, right);
       const sub = s.blocks.flatMap(plain).map(strip);
-      if (sub.length) items.push(textItem('caption', sub, role(faces.body, 32, MIN.caption + 4, 1.3), { x: m, y: cy, w: tw, h: ch }, pal.mute, st.align));
-      return [base(items)];
+      if (sub.length) items.push(textItem('caption', sub, role(faces.body, 32, MIN.caption + 4, 1.3), { x: m, y: cy, w: tw, h: ch }, sc.pal.mute, st.align));
+      return [{ ...base(items), bg }];
     }
     case 'number': {
       const items: Item[] = [], paras = s.blocks.flatMap(plain).map(strip);
@@ -353,6 +364,14 @@ export const slideKey = (s: TypedSlide, look: Look) => contentHash({ e: ENGINE_V
 /** Where laid-out slides are kept between edits; engines/cache's TwoLevelCache fits. */
 export type LayoutCache = { getSync(k: string): SlideLayout[] | undefined; setSync(k: string, v: SlideLayout[]): void };
 
+/** Content slides alternate between the page colour and the second tint, as the landing page's sections do (every
+ *  second one on --alt). Set by position after the cache, because a cached slide can move; parts of a split slide
+ *  keep their slide's colour. A picture slot on the tint is drawn in the page colour so it stays visible. */
+function band(pal: Palette, l: SlideLayout): SlideLayout {
+  if (l.type === 'title' || l.type === 'section' || l.index % 2 === 0) return l;
+  return { ...l, bg: pal.alt, items: l.items.map(i => i.kind === 'picture' && i.fill === pal.alt ? { ...i, fill: pal.bg } : i) };
+}
+
 /** Lay out a whole deck in one look. The same slides and look always give the same layout; with a cache, only slides
  *  whose content hash is new are laid out again. */
 export function layoutDeck(slides: readonly TypedSlide[], look: Look, cache?: LayoutCache): DeckLayout {
@@ -363,10 +382,10 @@ export function layoutDeck(slides: readonly TypedSlide[], look: Look, cache?: La
   const tree = buildTree(slides.map((s, i) => ({ hash: keys[i]!, group: s.type === 'section' ? ++group : group })));
   const out = slides.flatMap((s, i) => {
     const hit = cache?.getSync(keys[i]!);
-    if (hit) { reused++; return hit.map(l => ({ ...l, index: i })); }
+    if (hit) { reused++; return hit.map(l => band(pal, { ...l, index: i })); }
     const laid = layoutSlide(c, s, i);
     cache?.setSync(keys[i]!, laid);
-    return laid;
+    return laid.map(l => band(pal, l));
   });
   return { look, palette: pal, faces, slides: out, keys, tree, reused };
 }

@@ -130,3 +130,38 @@ export function artShapes(kind: ArtKind, seed: string, box: { x: number; y: numb
 
 /** An outline as an SVG / PDF path: M…L…Z for filled rings, M…L… for stroked runs. */
 export const shapePath = (sh: ArtShape) => sh.rings.map(r => 'M' + r.map(p => `${p[0]} ${p[1]}`).join('L') + (sh.fill ? 'Z' : '')).join('');
+
+/**
+ * The landing page's hero background effect for a family (engines/sitegen/look.ts, the ">.hero" background-image
+ * rules), as outlines in a box of the slide. CSS gradients are drawn as stacked translucent layers, because PDF and
+ * PowerPoint exports share one drawing: a radial glow is nested ellipses, a fade is stacked bands, and the stripes
+ * are 2 px lines 24 px apart. Families with no hero effect on the landing page get none here.
+ */
+export function heroShapes(family: string, box: { x: number; y: number; w: number; h: number }, col: { acc: string; sec: string; soft: string }): ArtShape[] {
+  const { x, y, w, h } = box, [x0, y0, x1, y1] = [x, y, x + w, y + h], N = 14;
+  const glow = (cx: number, cy: number, rx: number, ry: number, colour: string, peak: number): ArtShape[] => {
+    const a = 1 - Math.pow(1 - peak, 1 / N);
+    return Array.from({ length: N }, (_, k) => {
+      const f = (N - k) / N, ring = clipRing(Array.from({ length: 64 }, (_, j): Pt => [cx + Math.cos((j / 64) * 2 * Math.PI) * rx * f, cy + Math.sin((j / 64) * 2 * Math.PI) * ry * f]), x0, y0, x1, y1);
+      return { rings: [ring.map(p => [r1(p[0]), r1(p[1])] as Pt)], fill: colour, opacity: r1(a * 1000) / 1000 };
+    }).filter(s => s.rings[0]!.length >= 3);
+  };
+  switch (family) {
+    // radial-gradient(110% 80% at 100% 0, acc 20%, transparent 62%)
+    case 'bold': return glow(x1, y0, w * 1.1 * 0.62, h * 0.8 * 0.62, col.acc, 0.2);
+    // radial-gradient(60% 70% at 0 100%, sec 35%, transparent 70%)
+    case 'playful': return glow(x0, y1, w * 0.6 * 0.7, h * 0.7 * 0.7, col.sec, 0.35);
+    // linear-gradient(180deg, soft, transparent 80%)
+    case 'organic': {
+      const a = 1 - Math.pow(0.03, 1 / N);
+      return Array.from({ length: N }, (_, k) => ({ rings: [[[x0, y0], [x1, y0], [x1, r1(y0 + h * 0.8 * (N - k) / N)], [x0, r1(y0 + h * 0.8 * (N - k) / N)]] as Pt[]], fill: col.soft, opacity: r1(a * 1000) / 1000 }));
+    }
+    // repeating-linear-gradient(-45deg, transparent 0 22px, sec 20% 22px 24px)
+    case 'retro': {
+      const step = 24 * Math.SQRT2, runs: Pt[][] = [];
+      for (let c = x0 + y0 + step; c < x1 + y1; c += step) runs.push(...clipRun([[c - y0, y0], [c - y1, y1]], x0, y0, x1, y1));
+      return runs.length ? [{ rings: runs.map(r => r.map(p => [r1(p[0]), r1(p[1])] as Pt)), stroke: col.sec, strokeWidth: 2, opacity: 0.2 }] : [];
+    }
+    default: return [];
+  }
+}
