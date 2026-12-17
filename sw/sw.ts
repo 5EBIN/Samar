@@ -12,6 +12,7 @@ const BUILD = '__LK_BUILD__';
 const CACHES = cachesFor(BUILD);
 const origin = self.location.origin;
 const pages = new StaleWhileRevalidate({ cacheName: CACHES.pages });
+const statics = new CacheFirst({ cacheName: CACHES.static });
 
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
@@ -30,7 +31,20 @@ const serwist = new Serwist({
         }
       },
     },
-    { matcher: ({ request }) => routeFor(request, origin) === 'static', handler: new CacheFirst({ cacheName: CACHES.static }) },
+    {
+      matcher: ({ request }) => routeFor(request, origin) === 'static',
+      // A worker's script is handed over as a new Response (Sebin 12-17, reload banner that came back after Reload).
+      // A Response read from the cache keeps the URL it was first fetched with, fragment included, and a worker takes
+      // its self.location from the response. Turbopack's worker bootstrap (/vendor/localkit/…/worker-boot.js#params=…)
+      // reads its chunk list from that fragment, so a cached copy started the worker with an older build's chunks:
+      // the build check failed and every tool asked for a reload again. A new Response has no URL of its own, so the
+      // worker gets this request's URL, with this page's chunk list.
+      handler: async (o: RouteHandlerCallbackOptions) => {
+        const r = await statics.handle(o);
+        const d = o.request.destination;
+        return d === 'worker' || d === 'sharedworker' ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: r.headers }) : r;
+      },
+    },
     { matcher: ({ request }) => routeFor(request, origin) === 'models', handler: new NetworkOnly() },
   ],
 });

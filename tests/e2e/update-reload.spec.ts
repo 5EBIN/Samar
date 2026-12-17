@@ -84,3 +84,23 @@ test('a tab holding a file shows the banner, keeps the file, starts no new job, 
   await expect(page.locator('html')).toHaveAttribute('data-lk-build', b, { timeout: 20_000 });
   await expect(page.getByText(MSG)).toHaveCount(0);
 });
+
+// Sebin 12-17: after Reload the banner came back as soon as a tool ran. The service worker handed the engine worker
+// its script from the cache with the URL of its first fetch, whose #params named build A's chunks, so the worker
+// started on A's code and the build check failed on B every time.
+test('after the reload, a tool\'s worker runs on build B and the banner stays away', async ({ page }) => {
+  test.setTimeout(240_000);
+  const b = build(B!);
+  await open(page, '/pdf/ocr-image-or-scan-to-text');
+  const input = () => page.locator('input[type=file]').first();
+  await input().setInputFiles('tests/fixtures/ocr/english.png');
+  await expect(page.locator('.out')).toContainText('INVOICE 1042', { timeout: 120_000 });
+  deploy(B!);
+  await lookAgain(page);
+  await expect(page.getByRole('status').filter({ hasText: MSG })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Reload' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-lk-build', b, { timeout: 20_000 });
+  await input().setInputFiles('tests/fixtures/ocr/english.png');
+  await expect(page.locator('.out')).toContainText('INVOICE 1042', { timeout: 120_000 });
+  await expect(page.getByText(MSG)).toHaveCount(0);
+});

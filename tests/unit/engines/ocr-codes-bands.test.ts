@@ -40,6 +40,27 @@ describe('QR codes by finder patterns', () => {
     for (let y = 10; y < 190; y += 24) for (let x = 10; x < 390; x += 14) for (let yy = 0; yy < 12; yy++) for (let xx = 0; xx < 10; xx++) if (yy < 2 || yy > 9 || xx < 2 || xx > 7) t.d[(y + yy) * 400 + x + xx] = 20;
     expect(findQRs(t, 34)).toEqual([]);
   });
+
+  // Sebin 12-17: on a scanned page three finder-like letters far apart at a right angle made a "code" across the body
+  // text, and the text inside it was dropped. Three lone finder squares on white: none at 40 finder sizes apart (past a
+  // version-40 code) and none at 6 apart with nothing between them (a code is about half dark); a real code still is.
+  it('finds no code from three lone finder-like marks on a page', () => {
+    const finder = (g: Gray, x0: number, y0: number, m: number) => {
+      for (let y = 0; y < 7 * m; y++) for (let x = 0; x < 7 * m; x++) {
+        const a = Math.floor(y / m), b = Math.floor(x / m);
+        if (a === 0 || a === 6 || b === 0 || b === 6 || (a >= 2 && a <= 4 && b >= 2 && b <= 4)) g.d[(y0 + y) * g.w + x0 + x] = 10;
+      }
+    };
+    for (const gap of [40, 6]) {
+      const m = 3, s = 7 * m, side = gap * s + s + 20;
+      const g: Gray = { w: side, h: side, d: new Uint8Array(side * side).fill(245) };
+      finder(g, 10, 10, m); finder(g, 10 + gap * s, 10, m); finder(g, 10, 10 + gap * s, m);
+      expect(findQRs(g, 34)).toEqual([]);
+    }
+    const g: Gray = { w: 300, h: 220, d: new Uint8Array(300 * 220).fill(245) };
+    code(g, 60, 30, 120);
+    expect(findQRs(g, 34).length).toBe(1);
+  });
 });
 
 describe('Text on coloured bands', () => {

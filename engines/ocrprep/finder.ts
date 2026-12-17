@@ -58,6 +58,17 @@ export function finderHits(g: Gray, thr = 128): Hit[] {
   return out.filter(o => o.n >= 2).map(o => ({ x: o.x / o.n, y: o.y / o.n, s: o.s / o.n }));
 }
 
+/** Largest leg (finder centre to finder centre) in finder sizes: 170 modules over 7 for a version-40 code, rounded up. */
+export const MAX_LEG = 25;
+/** Least share of dark pixels in a code's box (QR codes run near half; body text on a page about a tenth to a fifth). */
+export const MIN_DARK = 0.28;
+function darkShare(g: Gray, b: Box, thr: number): number {
+  let dark = 0, n = 0;
+  const step = Math.max(1, Math.floor(Math.min(b.x1 - b.x0, b.y1 - b.y0) / 200));
+  for (let y = b.y0; y < b.y1; y += step) for (let x = b.x0; x < b.x1; x += step) { n++; if (g.d[y * g.w + x]! < thr) dark++; }
+  return n ? dark / n : 0;
+}
+
 /** Codes: three finders of about the same size at the corners of a right angle (two sides equal, the third √2 of them,
  *  the legs at least 1.7 patterns: a code has 21 modules or more, so its finders' centres are 14 or more modules apart
  *  and a finder is 7). Returns each code's box (the finders' outer edges), at least `minSide` a side. */
@@ -73,6 +84,9 @@ export function findQRs(g: Gray, minSide = 40, thr = 128): Box[] {
     const k = sides.indexOf(Math.max(...sides)), legs = sides.filter((_, i) => i !== k);
     const leg = (legs[0]! + legs[1]!) / 2, sm = (smax + smin) / 2;
     if (Math.abs(legs[0]! - legs[1]!) > 0.2 * leg || Math.abs(sides[k]! - Math.SQRT2 * leg) > 0.2 * leg || leg < 1.7 * sm) continue;
+    // At most a version-40 code: 177 modules, finders' centres 170 modules apart, a finder 7 (Sebin 12-17: three bold
+    // letters far apart on a scanned page made a "code" across the body text, and the text in it went unread).
+    if (leg > MAX_LEG * sm) continue;
     const half = sm / 2;
     const box = { x0: Math.min(...t.map(p => p.x)) - half, y0: Math.min(...t.map(p => p.y)) - half, x1: Math.max(...t.map(p => p.x)) + half + 1, y1: Math.max(...t.map(p => p.y)) + half + 1 };
     // The fourth corner: a code is square, so the box from three corners (axis-aligned codes) is the code. A turned code
@@ -82,6 +96,8 @@ export function findQRs(g: Gray, minSide = 40, thr = 128): Box[] {
     const bb = { x0: Math.floor(Math.min(box.x0, ...all.map(p => p.x - half))), y0: Math.floor(Math.min(box.y0, ...all.map(p => p.y - half))), x1: Math.ceil(Math.max(box.x1, ...all.map(p => p.x + half + 1))), y1: Math.ceil(Math.max(box.y1, ...all.map(p => p.y + half + 1))) };
     const cl = { x0: Math.max(0, bb.x0), y0: Math.max(0, bb.y0), x1: Math.min(g.w, bb.x1), y1: Math.min(g.h, bb.y1) };
     if (Math.min(cl.x1 - cl.x0, cl.y1 - cl.y0) < minSide) continue;
+    // A code is about half dark modules; a stretch of text is far lighter.
+    if (darkShare(g, cl, thr) < MIN_DARK) continue;
     out.push(cl);
     used.add(a); used.add(b); used.add(c);
   }
