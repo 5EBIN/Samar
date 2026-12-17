@@ -129,3 +129,18 @@ test('text, boxes and tables move by drag or arrow keys, the HTML deck keeps the
   expect(Number(await text.getAttribute('x'))).toBe(t0);
   expect(await html()).toBe(before);
 });
+
+test('a pasted plain report switches to Plain text, reads its headings into slides, and Edit as outline gives the Markdown', async ({ page }) => {
+  await ready(page);
+  const box = page.locator('#slo');
+  await box.focus();
+  await page.keyboard.press('ControlOrMeta+a');
+  const report = 'FIELD NOTES\n\nSUMMARY\n\n    Rain is uneven. A timer wastes water.\n\n1.  SETUP\n\n    Farms:      12\n    Sensors:    3\n    Radio:      LoRa\n';
+  await page.evaluate(t => { const dt = new DataTransfer(); dt.setData('text/plain', t); document.querySelector('#slo')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, report);
+  await box.fill(report); // the synthetic paste event only switches the format; fill puts the text in
+  await expect(page.locator('#slf')).toHaveValue('text');
+  await expect(page.locator('svg.slide-svg')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Edit as outline' }).click();
+  await expect(page.locator('#slf')).toHaveValue('markdown');
+  await expect(box).toHaveValue(/^# Field notes\n[\s\S]*## Summary\nRain is uneven\.[\s\S]*## Setup\n- Farms: 12/);
+});

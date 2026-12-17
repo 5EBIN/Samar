@@ -3,6 +3,7 @@
 // never how long the text is, how many items there are, a picture's size or the slide's position (design-around
 // rule 1, US11615233). A model may later *suggest* a type for a slide these rules leave as Text; it never sets one.
 import { parseCsv } from '@/lib/csv';
+import { plainToMarkdown } from './plain';
 
 export const SLIDE_TYPES = ['title', 'section', 'quote', 'number', 'steps', 'list', 'comparison', 'chart', 'image', 'text'] as const;
 export type SlideType = (typeof SLIDE_TYPES)[number];
@@ -123,12 +124,9 @@ export function parseMarkdown(text: string): Deck {
   return deck;
 }
 
-/** Plain text: blank-line-separated blocks, the first line of each is its title; the first block is the deck title. */
+/** Plain text: its headings, lists, tables and steps read by fixed rules (plain.ts), then as Markdown. */
 export function parsePlain(text: string): Deck {
-  const blocks = text.replace(/\r\n?/g, '\n').split(/\n\s*\n/).map(b => b.split('\n').filter(l => l.trim())).filter(b => b.length);
-  const [head, ...rest] = blocks;
-  const md = [`# ${head?.[0] ?? ''}`, ...(head?.slice(1, 2) ?? []), '', ...rest.flatMap(b => [`## ${b[0]}`, ...b.slice(1), ''])];
-  return parseMarkdown(md.join('\n'));
+  return parseMarkdown(plainToMarkdown(text));
 }
 
 /** CSV with columns slide,type,title,body (body lines joined by newlines inside the quoted cell). Row with slide 0,

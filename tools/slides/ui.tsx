@@ -13,6 +13,7 @@ import { brandColour, ENGINE_VERSION, FAMILIES, makeLook, type DeckLayout, type 
 import { PICKABLE, type SlideType } from './outline';
 import { printHtml } from './print-html';
 import { SlideSvg } from './render';
+import { plainToMarkdown } from './plain';
 import { applyMoves, clampMove, moveGroups, slideMoveKey, type Moves } from './move';
 import { buildDeck, deckKeys, fileBase, MAX_BYTES, SAMPLE } from './tool';
 import { cropTo, SLOT_TYPES, slotFileError } from '../slots';
@@ -247,11 +248,16 @@ export default function SlideMaker({ name }: { name: string }) {
         <div className="card stack ug2">
           <div><label htmlFor="slo">Outline <span className="note inl">a # line starts a slide</span></label>
             <textarea id="slo" className="ta320" spellCheck value={text} onChange={e => setText(e.target.value)}
-              onPaste={e => { if (format !== 'markdown' && /^\s{0,3}##?\s/m.test(e.clipboardData.getData('text'))) setFormat('markdown'); }} />
+              onPaste={e => {
+                const t = e.clipboardData.getData('text'), el = e.currentTarget, whole = el.selectionStart === 0 && el.selectionEnd === el.value.length;
+                if (/^\s{0,3}##?\s/m.test(t)) { if (format !== 'markdown') setFormat('markdown'); }
+                else if (whole && format === 'markdown' && /\n\s*\n/.test(t)) setFormat('text'); // a report or notes with no # headings
+              }} />
             <div className="row mt6">
               <label htmlFor="slf" className="note m0">Format</label>
               <select id="slf" className="field slfmt" value={format} onChange={e => setFormat(e.target.value as typeof format)}>
                 <option value="markdown">Markdown</option><option value="text">Plain text</option><option value="csv">CSV</option></select>
+              {format === 'text' ? <button type="button" className="btn sm" onClick={() => { setText(plainToMarkdown(text)); setFormat('markdown'); }}>Edit as outline</button> : null}
               <label className="btn sm">Open file<input type="file" accept=".md,.markdown,.txt,.csv,text/*" hidden onChange={e => { const f = e.target.files?.[0]; if (f) void load(f); e.target.value = ''; }} /></label>
             </div></div>
           <details className="ugd" open={ai.open || undefined} onToggle={e => { const o = (e.currentTarget as HTMLDetailsElement).open; setAi(a => a.open === o ? a : { ...a, open: o }); }}>
