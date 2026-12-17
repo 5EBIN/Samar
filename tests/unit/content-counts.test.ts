@@ -1,7 +1,7 @@
-// Decision 7 (2026-12-11): every count comes from the registry. 52 tools in the manifest, 50 shown (speech to text
+// Decision 7 (2026-12-11): every count comes from the registry. 53 tools in the manifest, 50 shown (speech to text
 // is switched off until the browser gate passes and Sebin enables it; the background remover went live in group 11,
 // 2026-12-15, with its own guide; the Website maker, added in group 11 part 6, is off behind its flag until it meets
-// its gates), 51 guides: the 26 from M1/M2, one per live tool that had none (M3), and the bgremove guide.
+// its gates; the Slide maker, added 2026-12-17, is off behind its flag until finished), 51 guides: the 26 from M1/M2, one per live tool that had none (M3), and the bgremove guide.
 // The demo (kit/demo) has the 51 tools that existed before the Website maker; its counts are checked against those.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -12,22 +12,22 @@ import { ROOT, read, readJson } from '../helpers';
 const manifest = readJson<{ tools: { id: string; route: string; guides: string[]; status: string }[] }>('manifest/tools.json');
 const shown = manifest.tools.filter(t => t.status !== 'off');
 /** Tools added after the demo: not in its counts. */
-const AFTER_DEMO = ['sitemaker'];
+const AFTER_DEMO = ['sitemaker', 'slides'];
 const inDemo = manifest.tools.filter(t => !AFTER_DEMO.includes(t.id));
 const routes = readJson<Record<string, string>>('manifest/routes.json');
 const content = readJson<{ guides: unknown[]; posts: unknown[]; legal: unknown[]; prompts: number }>('.generated/content.json');
 
 describe('registry counts', () => {
-  it('has 52 tools (51 from the demo and the Website maker), 51 guides, 3 posts, 2 legal pages and 15 prompts', () => {
-    expect(manifest.tools).toHaveLength(52);
+  it('has 53 tools (51 from the demo, the Website maker and the Slide maker), 51 guides, 3 posts, 2 legal pages and 15 prompts', () => {
+    expect(manifest.tools).toHaveLength(53);
     expect(inDemo).toHaveLength(51);
     expect(content.guides).toHaveLength(51);
     expect(content.posts).toHaveLength(3);
     expect(content.legal).toHaveLength(2);
     expect(content.prompts).toBe(15);
   });
-  it('shows 50 tools: speech to text and the Website maker are off (the background remover is on since group 11)', () => {
-    expect(manifest.tools.filter(t => t.status === 'off').map(t => t.id).sort()).toEqual(['sitemaker', 'stt']);
+  it('shows 50 tools: speech to text, the Website maker and the Slide maker are off (the background remover is on since group 11)', () => {
+    expect(manifest.tools.filter(t => t.status === 'off').map(t => t.id).sort()).toEqual(['sitemaker', 'slides', 'stt']);
     expect(shown).toHaveLength(50);
   });
   it('gives every shown tool exactly one route, an off tool none, and every route is unique', () => {

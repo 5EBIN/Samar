@@ -5,10 +5,13 @@
 import flagsJson from '@/manifest/flags.json';
 
 const preview = (process.env.NEXT_PUBLIC_LK_PREVIEW_FLAGS ?? '').split(',').map(s => s.trim()).filter(Boolean);
-export const flags = { sitemaker: flagsJson.sitemaker === true || preview.includes('sitemaker') } as const;
+export const flags = { sitemaker: flagsJson.sitemaker === true || preview.includes('sitemaker'), slides: flagsJson.slides === true || preview.includes('slides') } as const;
 /** Flags that only the manifest turns on (the gates re-arm with these, never with a preview build). */
-export const shippedFlags = { sitemaker: flagsJson.sitemaker === true } as const;
+export const shippedFlags = { sitemaker: flagsJson.sitemaker === true, slides: flagsJson.slides === true } as const;
 /** Tools behind a flag: off in the manifest, shown (as a preview) when their flag is on. */
-export const FLAG_TOOLS: Readonly<Record<string, keyof typeof flags>> = { sitemaker: 'sitemaker' };
+export const FLAG_TOOLS: Readonly<Record<string, keyof typeof flags>> = { sitemaker: 'sitemaker', slides: 'slides' };
+/** Ids and words that mark the Slide maker anywhere on the public site (Sebin, 2026-12-17: built before the Website maker,
+ * off until finished). */
+export const SLIDES_MARKS = [/slide[ -]?maker/i] as const;
 /** Ids and words that mark the Website maker anywhere on the public site. */
 export const SITEMAKER_MARKS = [/website[ -]?maker/i, /sitemaker/i] as const;

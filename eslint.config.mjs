@@ -15,7 +15,7 @@ const NO_DYNAMIC_CODE = {
 };
 
 // I2: a library is imported only by its engine adapter (engines/<id>/index.ts).
-const LIBRARIES = ['pdf-lib', 'pdfjs-dist', 'fflate', 'marked', 'dompurify', 'qrcode-generator', 'html-to-image', 'tesseract.js', 'tesseract.js-core'];
+const LIBRARIES = ['pdf-lib', 'pdfjs-dist', 'fflate', 'marked', 'dompurify', 'qrcode-generator', 'html-to-image', 'tesseract.js', 'tesseract.js-core', 'pptxgenjs', '@pdf-lib/fontkit'];
 const ONLY_IN_ENGINES = { 'no-restricted-imports': ['error', { paths: LIBRARIES.map(name => ({ name, message: 'Import libraries only in their engine adapter (engines/).' })),
   patterns: LIBRARIES.map(l => ({ group: [`${l}/*`], message: 'Import libraries only in their engine adapter (engines/).' })) }] };
 

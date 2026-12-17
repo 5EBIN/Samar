@@ -173,6 +173,31 @@ const exportRuntimes = {};
   exportRuntimes.vue = { file: `/vendor/vue/${vv}/vue.runtime.global.prod.js`, licence: `/vendor/vue/${vv}/LICENSE`, version: vv };
 }
 
+// Slide maker exports (2026-12-17): the WOFF (v1) files of the four hosted families, read as data when a deck is
+// exported to PDF or .pptx (fonts embedded in the PDF, installable TTFs beside the .pptx). Never loaded as page fonts.
+const slideFonts = { faces: {}, licences: {} };
+{
+  const FACES = { 'DM Sans': ['dm-sans', [400, 500, 700]], 'DM Serif Display': ['dm-serif-display', [400]],
+    'Space Grotesk': ['space-grotesk', [400, 500, 700]], 'IBM Plex Mono': ['ibm-plex-mono', [400, 500]] };
+  for (const [family, [pkg, weights]] of Object.entries(FACES)) {
+    const v = ver(`@fontsource/${pkg}`);
+    const lic = `fonts/${pkg}/${v}/LICENSE`;
+    fs.mkdirSync(path.join(outRoot, `fonts/${pkg}/${v}`), { recursive: true });
+    fs.copyFileSync(nm(`@fontsource/${pkg}/LICENSE`), path.join(outRoot, lic));
+    hashes['/vendor/' + lic] = sha(fs.readFileSync(path.join(outRoot, lic)));
+    slideFonts.licences[family] = '/vendor/' + lic;
+    for (const w of weights) {
+      slideFonts.faces[`${family}/${w}`] = ['latin', 'latin-ext'].map(sub => {
+        const f = `${pkg}-${sub}-${w}-normal.woff`, rel = `fonts/${pkg}/${v}/${f}`;
+        fs.copyFileSync(nm(`@fontsource/${pkg}/files/${f}`), path.join(outRoot, rel));
+        const h = sha(fs.readFileSync(path.join(outRoot, rel)));
+        hashes['/vendor/' + rel] = h;
+        return { subset: sub, file: '/vendor/' + rel, sha256: h };
+      });
+    }
+  }
+}
+
 const lockPath = path.join(root, 'vendor.lock.json');
 const sorted = Object.fromEntries(Object.entries(hashes).sort(([a], [b]) => a.localeCompare(b)));
 if (update || !fs.existsSync(lockPath)) {
@@ -186,5 +211,6 @@ if (update || !fs.existsSync(lockPath)) {
 fs.writeFileSync(path.join(root, 'lib/vendor-assets.json'), JSON.stringify(assets, null, 2) + '\n');
 fs.writeFileSync(path.join(root, 'lib/jsquash-assets.json'), JSON.stringify(jsquashAssets, null, 2) + '\n');
 fs.writeFileSync(path.join(root, 'lib/export-runtimes.json'), JSON.stringify(exportRuntimes, null, 2) + '\n');
+fs.writeFileSync(path.join(root, 'lib/slide-fonts.json'), JSON.stringify(slideFonts, null, 2) + '\n');
 fs.writeFileSync(path.join(root, 'lib/ort-assets.json'), JSON.stringify(ortAssets, null, 2) + '\n');
 console.log(`vendor: ${Object.keys(sorted).length} files verified for ${Object.keys(ENGINES).length} engines, ${Object.keys(gateHashes).length} gate-only`);

@@ -698,6 +698,12 @@
    "css": 54513,
    "fonts": 321966,
    "images": 0
+  },
+  "/design/slide-maker": {
+   "js": 1882489,
+   "css": 54882,
+   "fonts": 321966,
+   "images": 0
   }
  },
  "onUse": {
@@ -709,6 +715,12 @@
    "all-four": {
     "js": 1269725,
     "note": "JS fetched after all four React/Vue downloads: the above + Prettier HTML plugin (Vue only, 162 KB) + React runtime (220 KB) and Vue runtime (115 KB), which are read into the zip and not run. Measured 1,154,295 B on 2026-12-16; budget = measured + 10%."
+   }
+  },
+  "/design/slide-maker": {
+   "exports": {
+    "bytes": 1412522,
+      "note": "export libraries and fonts loaded on first PowerPoint, PDF and HTML export (uncompressed bodies); measured 1,284,111 B on 2026-12-17 + 10%; checked by tests/e2e/slides.spec.ts"
    }
   }
  }

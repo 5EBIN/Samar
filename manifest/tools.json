@@ -1225,6 +1225,23 @@
       "route": "/design/website-maker",
       "guides": [],
       "status": "off"
+    },
+    {
+      "id": "slides",
+      "category": "Design",
+      "name": "Slide maker",
+      "description": "Turn an outline into a slide deck, in your browser",
+      "keywords": "slide maker presentation deck ppt pptx powerpoint outline no upload",
+      "preview": true,
+      "engines": [],
+      "helpers": [
+        "save"
+      ],
+      "categorySlug": "design",
+      "slug": "slide-maker",
+      "route": "/design/slide-maker",
+      "guides": [],
+      "status": "off"
     }
   ]
 }
