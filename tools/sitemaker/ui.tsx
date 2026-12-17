@@ -185,7 +185,7 @@ export default function WebsiteMaker({ name }: { name: string }) {
   };
 
   // ---- Extra text: blink-8M suggests the page and section; the user sees and can change both.
-  const embed = async (texts: string[]) => (await browserCtx.run('static-embed', { op: 'embed', texts })).vectors as Float32Array[];
+  const embed = async (texts: string[]) => (await browserCtx.run('static-embed-lite', { op: 'embed', texts })).vectors as Float32Array[];
   const suggest = async () => {
     const todo = extras.filter(x => x.text.trim());
     if (!todo.length) return;

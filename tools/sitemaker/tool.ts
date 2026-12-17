@@ -32,7 +32,7 @@ export const build = (d: ReturnType<typeof designs>, pick: number): Built => ren
 
 export const sitemaker: ToolDef<SiteOptions> = {
   id: 'sitemaker',
-  engines: ['fflate', 'static-embed', 'html-to-image'],
+  engines: ['fflate', 'static-embed-lite', 'html-to-image'],
   accepts: ['.csv', 'text/csv'],
   limits: { maxBytes: 1048576, maxFiles: 1 },
   optionsSchema: SiteOptions as unknown as z.ZodType<SiteOptions>,

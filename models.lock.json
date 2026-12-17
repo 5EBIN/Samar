@@ -102,5 +102,18 @@
       "dict-latin.txt": "c60d46e9e01d500ed6388fe8681051eac9cf6692e0d57238315be171927a0a1b",
       "dict-deva.txt": "4bfb5fc511c24da3b1f3a582ae4e07ecd16601997b70b864bb34e111fc646cfe"
     }
+  },
+  "blink-8M-lite": {
+    "repo": "minishlab/blink-8M",
+    "revision": "ba7762055430a762ddaa820f27ce1595a8832783",
+    "license": "mit",
+    "derived": "scripts/sitegen/blink-lite.train.ts (pruned to 16,755 tokens, int8 with one scale per row)",
+    "path": "/models/v1/blink-8M-lite/",
+    "files": {
+      "config.json": "daa72b103b89a3fe0a5620710f518b5723347301a0142eef7b0413600382fa9a",
+      "model.safetensors": "e8baba3dbafe65ee325dd4535cc69bd371bce4481bb9c48fa45f8091b460af93",
+      "modules.json": "0858e4a5e4c99ece0f93eae7660195497a2667a7cfca3dc3223b68df19097056",
+      "tokenizer.json": "aad8170ab3f9901ebc1b2097a434a4ec6b8b28b196de3f7f3ab1f85be500eb83"
+    }
   }
 }

@@ -23,7 +23,8 @@ import { PAGE_SETS, type PageKind, type TextType } from '@/engines/sitegen/route
 import { CAFE, CLINIC } from '../../fixtures/uigen-full-briefs';
 import HEADS from '@/engines/sitegen/heads.json';
 
-const DIR = 'public/models/v1/blink-8M';
+// The Website maker reads text with blink-8M-lite since the interim upgrade (Part 2), so the gate measures that.
+const DIR = 'public/models/v1/blink-8M-lite';
 const w = fs.readFileSync(`${DIR}/model.safetensors`);
 const model = buildStaticModel(w.buffer.slice(w.byteOffset, w.byteOffset + w.length) as ArrayBuffer, JSON.parse(fs.readFileSync(`${DIR}/tokenizer.json`, 'utf8')));
 const heads: Heads = { section: loadTextHead(HEADS.section), page: loadTextHead(HEADS.page) };

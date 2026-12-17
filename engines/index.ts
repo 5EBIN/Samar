@@ -8,6 +8,7 @@ import { pdfLib } from './pdf-lib';
 import { ppocr } from './ppocr';
 import { qrcodeGenerator } from './qrcode-generator';
 import { staticEmbed } from './static-embed';
+import { staticEmbedLite } from './static-embed-lite';
 import { textcount } from './textcount';
 import { vader } from './vader';
 import type { Engine } from './types';
@@ -22,6 +23,7 @@ export const ENGINES = Object.freeze({
   ppocr,
   'qrcode-generator': qrcodeGenerator,
   'static-embed': staticEmbed,
+  'static-embed-lite': staticEmbedLite,
   textcount,
   vader,
 } satisfies Record<string, Engine<never, unknown, never>>);
