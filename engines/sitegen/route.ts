@@ -3,7 +3,7 @@
 // stays with hand-written rules, the energy score, fingerprint diversity and the gates.
 //
 // Website maker (group 11, part 6B and 6C). Two text-only matches with blink-8M, both against anchor sentences
-// written for Localkit:
+// written for Samar:
 // - section type: which kind of section a piece of the user's own text is ("How it works", "Who it's for", ...);
 //   below SURE the page's rule default is used;
 // - page: which page of the site a piece of extra text belongs on; below SURE the tool asks the user.

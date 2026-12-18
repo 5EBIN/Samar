@@ -76,7 +76,7 @@ describe('React and Vue exports: files', () => {
         expect(text(f, 'NOTICE.txt')).toContain('SIL Open Font License, Version 1.1');
         expect(text(f, 'LICENSE.txt')).toContain('CC0 1.0');
         expect(text(f, 'content.csv')).toBe(toCsv(s.content));
-        expect(text(f, 'README.md')).toContain('Localkit does not host your site and never uploads anything');
+        expect(text(f, 'README.md')).toContain('Samar does not host your site and never uploads anything');
       }
     });
     it(`${name}: no drop targets in any export`, async () => {

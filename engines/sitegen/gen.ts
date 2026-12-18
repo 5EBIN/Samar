@@ -477,7 +477,7 @@ export function page(c: Content, cand: Candidate, fam: FamilyId, hue: number, da
 
 export function tokens(p: Page) {
   const z = [0, 1, 2, 3, 4].map(i => Math.round(16 * p.sc ** i * 10) / 10);
-  return { name: 'Localkit page theme', mode: p.dark ? 'dark' : 'light', style: p.F.n, color: { ...p.t },
+  return { name: 'Samar page theme', mode: p.dark ? 'dark' : 'light', style: p.F.n, color: { ...p.t },
     font: { heading: p.F.hd, body: p.F.bd, headingWeight: p.F.hw, letterSpacing: p.F.ls }, type: { ratio: p.sc, sizesPx: z }, radius: { basePx: p.F.r }, spacing: { gridPx: 8 } };
 }
 export function cssVars(p: Page) {

@@ -16,8 +16,8 @@ const facesUsed = (d: DeckLayout) => [...new Set(d.slides.flatMap(s => s.items.f
 const hex = (c: string) => c.replace('#', '').toUpperCase();
 const rgb01 = (c: string) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255) as [number, number, number];
 
-export const LICENSE_TXT = `The slides in this file were made with Localkit from your own outline. Localkit claims no rights in them:
-to the extent Localkit's contribution could be protected, it is dedicated to the public domain under CC0 1.0
+export const LICENSE_TXT = `The slides in this file were made with Samar from your own outline. Samar claims no rights in them:
+to the extent Samar's contribution could be protected, it is dedicated to the public domain under CC0 1.0
 (https://creativecommons.org/publicdomain/zero/1.0/). Your words and pictures remain yours.
 The fonts are under the SIL Open Font License 1.1; see NOTICE.txt.
 `;
@@ -37,7 +37,7 @@ export async function toPdf(d: DeckLayout, o: ExportOpts): Promise<Uint8Array> {
   const [{ PDFDocument, rgb, setCharacterSpacing }, { default: fontkit }] = await loadPdf();
   const pdf = await PDFDocument.create({ updateMetadata: false });
   pdf.registerFontkit(fontkit);
-  pdf.setTitle(o.title || 'Slides'); pdf.setCreator('Localkit'); pdf.setProducer('Localkit');
+  pdf.setTitle(o.title || 'Slides'); pdf.setCreator('Samar'); pdf.setProducer('Samar');
   pdf.setCreationDate(FIXED_DATE); pdf.setModificationDate(FIXED_DATE);
   const fonts = new Map<string, { font: Awaited<ReturnType<typeof pdf.embedFont>>; chars: Set<number> }[]>();
   for (const face of facesUsed(d)) {

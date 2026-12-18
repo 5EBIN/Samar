@@ -286,7 +286,7 @@ describe('design exports', () => {
   const p = page(FULL, build('clean', FULL, 7)[0]!, 'clean', 250, false, null);
   it('tokens and CSS variables', () => {
     const t = tokens(p);
-    expect(t).toMatchObject({ name: 'Localkit page theme', mode: 'light', style: 'Clean', type: { ratio: 1.25, sizesPx: [16, 20, 25, 31.3, 39.1] }, radius: { basePx: 14 } });
+    expect(t).toMatchObject({ name: 'Samar page theme', mode: 'light', style: 'Clean', type: { ratio: 1.25, sizesPx: [16, 20, 25, 31.3, 39.1] }, radius: { basePx: 14 } });
     expect(t.color.acc).toBe('oklch(52% 0.16 250)');
     expect(cssVars(p)).toContain('  --color-acc: oklch(52% 0.16 250);\n');
     expect(cssVars(p)).toContain("  --font-heading: 'DM Sans',system-ui,sans-serif;");

@@ -2,7 +2,7 @@
 // write the old format. Kept until Sebin says it can be deleted. Do not run.
 // Trains the Website maker's two text heads (Sebin, item 1, 2026-12-15) and writes engines/sitegen/heads.json.
 //   npx vitest run -c scripts/sitegen/vitest.config.ts
-// Training data: Localkit's own labelled dev examples only, i.e. the anchor sentences in route.ts and the dev sets
+// Training data: Samar's own labelled dev examples only, i.e. the anchor sentences in route.ts and the dev sets
 // tests/fixtures/sitemaker/{sections,routing}-dev.json. The test sets (v1, v2, v3) are never read here.
 // Lambda and the sure threshold are chosen by 5-fold cross-validation on that data; the threshold is the lowest top
 // probability at which the out-of-fold precision on dev sentences not caught by a cue rule is at least TARGET.

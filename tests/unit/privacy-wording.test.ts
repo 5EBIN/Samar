@@ -14,7 +14,7 @@ describe('privacy policy wording', () => {
   });
   it('says forms in exported websites send messages to the owner\'s chosen email or form service, never to us', () => {
     expect(text).toContain('Forms on websites you export send messages to the email or form service the site owner chose, never to us.');
-    expect(text).toContain('Forms on websites you export with Localkit send messages to the email address or form service the site owner chose, never to us.');
+    expect(text).toContain('Forms on websites you export with Samar send messages to the email address or form service the site owner chose, never to us.');
   });
   it('promises that Global Privacy Control stops page views, and the code checks it first', () => {
     expect(text).toContain('If your browser sends Global Privacy Control, no page views are sent.');

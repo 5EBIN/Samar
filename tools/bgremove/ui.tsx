@@ -167,7 +167,7 @@ export default function BackgroundRemover({ name }: { name: string }) {
           <Msg m={msg} />
           <p className="note m0">The first cut-out in each mode downloads the cutting engine and its model (about {MB[subject]} MB) and keeps them for next time. Fine hair, glass and see-through edges can come out soft or missed.{subject === 'person' ? ' Person mode finds people only, and works best when one person fills much of the photo.' : ''}</p>
           <MakeOffline files={[{ ...RUNTIME }, { ...MODEL }, { ...PERSON_MODEL }]} what="The background remover" />
-          <p className="note m0">Models: U²-Net (u2netp), Apache-2.0, as converted to ONNX by rembg (MIT), for products and objects; Google's MediaPipe Selfie Segmentation, Apache-2.0, converted to ONNX by Localkit, for people. Notices are on the Licences page.</p>
+          <p className="note m0">Models: U²-Net (u2netp), Apache-2.0, as converted to ONNX by rembg (MIT), for products and objects; Google's MediaPipe Selfie Segmentation, Apache-2.0, converted to ONNX by Samar, for people. Notices are on the Licences page.</p>
         </div>
       </div>
     </div>

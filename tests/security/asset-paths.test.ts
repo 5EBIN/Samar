@@ -39,7 +39,7 @@ function loadWorkerBoot(href: string) {
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'scripts/vendor-shims/next-worker.js'), 'utf8'), sandbox);
   return st;
 }
-describe('Localkit worker entry (Turbopack bootstrap under Trusted Types)', () => {
+describe('Samar worker entry (Turbopack bootstrap under Trusted Types)', () => {
   const base = 'https://localkit.test/vendor/localkit/1.0.0/worker-boot.js';
   it('creates the default policy first, then imports the named bootstrap through it', () => {
     const st = loadWorkerBoot(`${base}?boot=turbopack-worker-1hrsqshz0gfey#params=x`);
@@ -67,7 +67,7 @@ describe('Turbopack worker bootstrap URL', () => {
   const boot = (p: unknown, file = '/_next/static/chunks/turbopack-worker-1hrsqshz0gfey.js') => `${file}#params=${encodeURIComponent(JSON.stringify(p))}`;
   const ok = [['/_next/static/chunks/turbopack-2lihmh2pdnr2x.js', '/_next/static/chunks/00eqoi3dku89i.js'], '', '/_next/', null, null];
   const sent = `/vendor/localkit/1.0.0/worker-boot.js?boot=turbopack-worker-1hrsqshz0gfey#params=${encodeURIComponent(JSON.stringify(ok))}`;
-  it('sends the bootstrap that lists only same-origin /_next/static chunks to Localkit\'s worker entry, with the same #params', () => {
+  it('sends the bootstrap that lists only same-origin /_next/static chunks to Samar\'s worker entry, with the same #params', () => {
     expect(rules.createScriptURL(boot(ok))).toBe(sent);
     expect(rules.createScriptURL('https://localkit.test' + boot(ok))).toBe(sent);
   });

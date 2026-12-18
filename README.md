@@ -1,16 +1,18 @@
-# Localkit
+# Samar
 
 Free browser tools that never upload your files. PDFs, images, spreadsheets, prompts, resumes and developer data are processed in the tab with WebAssembly, Web Workers and the browser's own engines. No account, no server-side processing.
 
-Live: https://localkit.orchideai.com · Licence: Apache-2.0 · Status: pre-release
+Live: https://samar.orchideai.com · Code: https://github.com/5EBIN/Samar · Licence: Apache-2.0 · Status: pre-release
 
-> "Generative AI without AI": Localkit helps people and AI agents work with AI, but runs **no generative language model**. Where meaning matters it uses small static embedding models (about 8 MB) on the device.
+Samar was called Localkit until 18 December 2026.
+
+> "Generative AI without AI": Samar helps people and AI agents work with AI, but runs **no generative language model**. Where meaning matters it uses small static embedding models (about 8 MB) on the device.
 
 ---
 
 ## Why
 
-| Problem with typical online tools | Localkit |
+| Problem with typical online tools | Samar |
 |---|---|
 | Files are uploaded to a server | Your files never leave your device: they are processed in the tab, and the page's Content Security Policy blocks requests to other sites (`connect-src 'self'`) |
 | Hundreds of thin tools | Fewer tools, each tested and documented, with a guide for every tool |
@@ -55,7 +57,7 @@ Stack: Next.js App Router (static export), TypeScript, Tailwind, next-intl, Serw
 
 ## Technical disclosure
 
-This section describes Localkit's methods in enough detail to reimplement them. It is published as prior art. First published: **[DATE OF FIRST PUBLIC COMMIT]**.
+This section describes Samar's methods in enough detail to reimplement them. It is published as prior art. First published: **[DATE OF FIRST PUBLIC COMMIT]**.
 
 ### 1. Landing page generator (brief → page, no language model)
 
@@ -138,8 +140,12 @@ Rules for contributors: one engine adapter per library; permissive licences only
 ## Licence and trademarks
 
 Code: Apache-2.0 (see `LICENSE`, including its patent grant). Third-party engines and models keep their own licences, listed on `/licenses`.
-The names "Localkit" and "Orchide" and their logos are not licensed under Apache-2.0; forks must use their own name and domain.
+The names "Samar" and "Orchide" and their logos are not licensed under Apache-2.0; forks must use their own name and domain.
 
 ## Privacy
 
-Files are processed on your device and are never received by us. We count anonymous page views with Vercel Web Analytics: no cookies, no cross-site tracking, and nothing you put into a tool is collected. The privacy policy (v1.3) and terms are on the site (source in `content/legal/`). Pages exported from the landing page generator and the Website maker carry their fonts inside them; the site serves its fonts from its own address.
+Files are processed on your device and are never received by us. We count anonymous page views with Vercel Web Analytics: no cookies, no cross-site tracking, and nothing you put into a tool is collected. The privacy policy (v1.5) and terms (v1.2) are on the site (source in `content/legal/`). Pages exported from the landing page generator and the Website maker carry their fonts inside them; the site serves its fonts from its own address.
+
+## Contact
+
+Samar is run by Sebin Shaiju, who is the controller under the privacy policy. Questions, privacy requests and bug reports: orchideai.team@gmail.com.

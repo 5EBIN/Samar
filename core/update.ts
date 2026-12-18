@@ -11,7 +11,7 @@ import { VERSION_URL } from '@/sw/rules';
 
 export const BUILD = process.env.NEXT_PUBLIC_LK_BUILD ?? 'dev';
 /** Sebin's wording (12-16). */
-export const UPDATED = 'Localkit was updated — reload to keep using it';
+export const UPDATED = 'Samar was updated — reload to keep using it';
 export const UPDATE_EVENT = 'lk-update';
 /** sessionStorage: the build this tab last reloaded itself for. */
 const GUARD = 'lk-auto-reload';

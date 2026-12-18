@@ -104,6 +104,6 @@ describe('reload or banner', () => {
   });
 
   it('the message is Sebin’s wording', async () => {
-    expect((await load()).UPDATED).toBe('Localkit was updated — reload to keep using it');
+    expect((await load()).UPDATED).toBe('Samar was updated — reload to keep using it');
   });
 });

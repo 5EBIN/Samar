@@ -33,7 +33,7 @@ Questions for the lawyer:
 | pdf-lib 1.17.1, @pdf-lib/fontkit 1.1.1 | MIT | browser, on first PDF export; fontkit also at build time for font metrics |
 | fflate | MIT | browser, re-zips the .pptx deterministically |
 | DM Sans, DM Serif Display, Space Grotesk, IBM Plex Mono (via @fontsource 5.3.0) | SIL OFL 1.1 | self-hosted WOFF; embedded in PDF and HTML exports; TTF copies in the PowerPoint zip with NOTICE.txt carrying each OFL text |
-| Output decks | CC0 for Localkit's part (LICENSE.txt in every PowerPoint zip); the user's words and pictures stay theirs | — |
+| Output decks | CC0 for Samar's part (LICENSE.txt in every PowerPoint zip); the user's words and pictures stay theirs | — |
 
 OFL notes for review: the fonts are converted WOFF → TTF unmodified (no glyph changes, no renaming) and are bundled
 with documents, which OFL allows; PDF embedding subsets them, which OFL allows.

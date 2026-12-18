@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Localkit pre-launch gate (docs/DECISIONS.md, 2026-12-11). Run on a laptop with network access:
+# Samar pre-launch gate (docs/DECISIONS.md, 2026-12-11). Run on a laptop with network access:
 #   bash scripts/run-browser-checks.sh
 # It installs Chromium for Playwright 1.65.2, builds the site, serves it with vercel.json's headers, and runs every
 # check that needs a real browser. The project is not done until this script ends with "GATE PASSED".

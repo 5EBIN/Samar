@@ -7,7 +7,7 @@ import { posts } from '@/lib/registry';
 
 export const metadata: Metadata = {
   title: 'Blog',
-  description: 'News, benchmarks and changelogs from Localkit, the free tools that never upload your files.',
+  description: 'News, benchmarks and changelogs from Samar, the free tools that never upload your files.',
   alternates: alternatesFor('/blog'),
 };
 

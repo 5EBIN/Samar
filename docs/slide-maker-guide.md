@@ -3,7 +3,7 @@
 Draft for content/guides/ once the slide maker's flag is turned on; until then it stays here so the tool stays off
 the public catalogue.
 
-Write your talk as an outline and Localkit lays out the slides in your browser. Nothing is uploaded.
+Write your talk as an outline and Samar lays out the slides in your browser. Nothing is uploaded.
 
 ## Write the outline
 
@@ -33,4 +33,4 @@ You can also paste plain text or a CSV, and choose its format above the outline.
 
 The first PowerPoint or PDF save loads about 1.3 MB of export code and fonts; later saves are instant.
 
-The slides are yours. Localkit claims no rights in them.
+The slides are yours. Samar claims no rights in them.

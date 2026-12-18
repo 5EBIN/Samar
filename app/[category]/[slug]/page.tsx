@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { category, slug } = await params;
   const t = toolByRoute(category, slug);
   if (!t) return {};
-  return { title: { absolute: `${t.name}: free, no upload | Localkit` }, description: t.description, alternates: alternatesFor(t.route) };
+  return { title: { absolute: `${t.name}: free, no upload | Samar` }, description: t.description, alternates: alternatesFor(t.route) };
 }
 
 export default async function ToolPage({ params }: Params) {

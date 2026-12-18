@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Localkit model files: verify what ships, fetch what is pinned, and pin new models on purpose.
+// Samar model files: verify what ships, fetch what is pinned, and pin new models on purpose.
 // Based on Sebin's fetch-models.mjs (M0 upload); rewritten for the /models/v1 layout and the Phase 4 flag.
 //
 //   node models/fetch-models.mjs                  verify every shipped model file against models.lock.json (no network)

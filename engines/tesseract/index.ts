@@ -32,7 +32,7 @@ export type OcrWord = { text: string; conf: number; x0: number; y0: number; x1: 
 export type OcrLine = { block: number; para: number; words: OcrWord[] };
 
 export type TesseractConfig = {
-  /** Script the worker starts with. In the browser, Localkit's worker entry (Trusted Types policy, then the patched worker). */
+  /** Script the worker starts with. In the browser, Samar's worker entry (Trusted Types policy, then the patched worker). */
   workerPath: string;
   /** Folder of the self-hosted cores; the worker picks plain, SIMD or relaxed SIMD. Unused in Node. */
   corePath?: string;

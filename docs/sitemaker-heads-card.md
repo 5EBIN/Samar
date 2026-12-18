@@ -11,7 +11,7 @@ section type and which page it fits. They never score, rank or compare layouts o
   1,500 (page) columns. Limit: 100 KB.
 - **Training:** `scripts/sitegen/rows.train.ts` (rows plus blink vectors), then `scripts/sitegen/heads_train.py`
   (scikit-learn 1.10, BSD-3; L2 lbfgs, top-weight columns kept, refitted). C and the column count are picked by
-  5-fold cross-validation. Data: Localkit's own hand-written anchors (route.ts) and dev sets
+  5-fold cross-validation. Data: Samar's own hand-written anchors (route.ts) and dev sets
   (`tests/fixtures/sitemaker/sections-dev.json`, `routing-dev.json`, including 42 clinic service and 16 clinic FAQ
   lines added 2026-12-17). No test set (v1 to v6) is read.
 - **Taught rows (2026-12-18, Sebin: "train the blink and ngram with the student a"):** 957 lines in

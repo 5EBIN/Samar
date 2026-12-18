@@ -46,7 +46,7 @@ for (const [id, e] of Object.entries(ENGINES)) {
 }
 assets.pdfjsWorker = `/vendor/pdfjs-dist/${pdfjsV}/pdf.worker.min.mjs`;
 
-// OCR (tesseract.js): the patched library and worker (see scripts/tesseract-patch.mjs), Localkit's worker entry and the three
+// OCR (tesseract.js): the patched library and worker (see scripts/tesseract-patch.mjs), Samar's worker entry and the three
 // LSTM cores (plain, SIMD, relaxed SIMD; the worker picks one). They load by path from the engine, so they stay out of lib/vendor-assets.json.
 {
   const { patchTesseract } = await import('./tesseract-patch.mjs');
@@ -67,7 +67,7 @@ assets.pdfjsWorker = `/vendor/pdfjs-dist/${pdfjsV}/pdf.worker.min.mjs`;
   }
 }
 
-// Localkit's entry for Next's bundled workers: creates the worker's Trusted Types policy, then runs Turbopack's bootstrap
+// Samar's entry for Next's bundled workers: creates the worker's Trusted Types policy, then runs Turbopack's bootstrap
 // (scripts/vendor-shims/next-worker.js; public/tt-policy.js sends the worker here). Versioned by hand: bump 1.0.0 on change.
 {
   const rel = 'localkit/1.0.0/worker-boot.js';

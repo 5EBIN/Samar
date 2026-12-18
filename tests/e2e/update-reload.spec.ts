@@ -10,7 +10,7 @@ import path from 'node:path';
 // Needs the two builds, made with scripts/update-e2e-builds.sh: LK_UPDATE_A and LK_UPDATE_B name their out/ folders.
 const A = process.env.LK_UPDATE_A, B = process.env.LK_UPDATE_B;
 const PORT = 4191, BASE = `http://127.0.0.1:${PORT}`, LINK = path.resolve('test-results/update-serve');
-const MSG = 'Localkit was updated — reload to keep using it';
+const MSG = 'Samar was updated — reload to keep using it';
 
 test.describe.configure({ mode: 'serial' });
 test.skip(!A || !B, 'needs two builds: run scripts/update-e2e-builds.sh');

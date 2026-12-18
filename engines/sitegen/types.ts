@@ -15,7 +15,7 @@ export const TYPE_NAMES: Record<TypeId, string> = {
   event: 'Event', portfolio: 'Portfolio', saas: 'Software (SaaS)', agency: 'Agency', nonprofit: 'Nonprofit',
 };
 
-/** One made-up sample per type, written for Localkit. Names are invented; none is a real business. */
+/** One made-up sample per type, written for Samar. Names are invented; none is a real business. */
 export const SAMPLES: Record<TypeId, SampleBrief> = {
   cafe: { name: 'Corner Bean', tag: 'Coffee, fresh bakes and a quiet table', sub: 'A neighbourhood café with single-origin coffee, pastries baked each morning and space to read or work.', goal: 'visit',
     area: 'Old Town', hours: 'Mon–Fri: 7 am – 6 pm\nSat–Sun: 8 am – 4 pm', audience: 'Neighbours, students and anyone who works from a laptop.',

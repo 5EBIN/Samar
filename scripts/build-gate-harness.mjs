@@ -32,7 +32,7 @@ export async function buildOne(device) {
   return path.join(OUT, file);
 }
 
-export const HTML = (file) => `<!doctype html><meta charset="utf-8"><title>Localkit gate</title><script type="module" src="/gate/${file}"></script>`;
+export const HTML = (file) => `<!doctype html><meta charset="utf-8"><title>Samar gate</title><script type="module" src="/gate/${file}"></script>`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   fs.mkdirSync(OUT, { recursive: true });

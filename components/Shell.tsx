@@ -101,14 +101,14 @@ export default function Shell({ tools, categories, guideCount, postCount, childr
       <a className="skip" href="#main">{t('skip')}</a>
       <div className="shell">
         <aside className="rail">
-          <Link className="head" href="/" aria-label={`Localkit, ${t('allTools').toLowerCase()}`}><Brand /></Link>
+          <Link className="head" href="/" aria-label={`Samar, ${t('allTools').toLowerCase()}`}><Brand /></Link>
           <nav id="nav" aria-label={t('tools')}><NavList {...nav} /></nav>
           <div className="foot"><b id="upl">{uploads} uploads</b> {t('uploadsNote')}</div>
         </aside>
         <div>
           <header className="top">
             <button className="ib menu" id="menuBtn" aria-label={t('openList')} aria-expanded={sheet} onClick={() => setSheet(true)}><MenuIcon /></button>
-            <Link className="mbrand" href="/" aria-label={`Localkit, ${t('allTools').toLowerCase()}`}><Brand /></Link>
+            <Link className="mbrand" href="/" aria-label={`Samar, ${t('allTools').toLowerCase()}`}><Brand /></Link>
             <div className="crumb"><Link href="/">{t('tools')}</Link> / <b id="crumb">{crumb}</b></div>
               <label className="search" htmlFor="q">
                 <SearchIcon />

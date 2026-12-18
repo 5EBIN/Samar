@@ -46,6 +46,6 @@ describe('switched-off tools', () => {
   it('the launch post takes its tool count from the registry', () => {
     expect(read('content/blog/introducing-localkit.mdx')).toContain('{{toolCount}} tools that never upload your files');
     const post = readJson<{ posts: { slug: string; title: string }[] }>('.generated/content.json').posts.find(p => p.slug === 'introducing-localkit');
-    expect(post?.title).toBe(`Introducing Localkit: ${tools.length} tools that never upload your files`);
+    expect(post?.title).toBe(`Introducing Samar: ${tools.length} tools that never upload your files`);
   });
 });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The id of this build (Sebin 12-16, update reload). Pages, the service worker and /version.json all carry it, so an open
-// tab can tell when a new Localkit was deployed. Written once per build to .generated/build-id.json, before next build,
+// tab can tell when a new Samar was deployed. Written once per build to .generated/build-id.json, before next build,
 // so every later step reads the same id.
 //   LK_BUILD_ID          set by hand (the update-reload browser test builds twice with two ids)
 //   VERCEL_GIT_COMMIT_SHA on Vercel

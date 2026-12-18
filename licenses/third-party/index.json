@@ -138,7 +138,7 @@
    "version": "2021-05-06 model card; licence text from google-ai-edge/mediapipe v0.10.35 (commit f8ef212d5c962c0e853db7e59d217056b187084b)",
    "license": "Apache-2.0",
    "bundledIn": "/models/v1/selfie/selfie_segmenter.onnx",
-   "use": "The background remover's Person mode: Google's Selfie Segmentation weights, converted from TFLite to ONNX by Localkit. No MediaPipe code is used",
+   "use": "The background remover's Person mode: Google's Selfie Segmentation weights, converted from TFLite to ONNX by Samar. No MediaPipe code is used",
    "files": [
     "mediapipe-f8ef212-LICENSE.txt"
    ],
@@ -161,7 +161,7 @@
    "version": "commit 1d8b82b07408, as pinned by onnxruntime 1.31.1 (cmake/deps.txt)",
    "license": "MPL-2.0",
    "bundledIn": "onnxruntime-web",
-   "use": "Thread pool inside onnxruntime. Localkit never changes Eigen files. The onnxruntime 1.31.1 build applies two public Microsoft patches to Eigen (accepted by Sebin on 2026-12-11), linked below",
+   "use": "Thread pool inside onnxruntime. Samar never changes Eigen files. The onnxruntime 1.31.1 build applies two public Microsoft patches to Eigen (accepted by Sebin on 2026-12-11), linked below",
    "files": [
     "eigen-COPYING.MPL2.txt",
     "eigen-COPYING.README.txt"

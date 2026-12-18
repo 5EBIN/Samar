@@ -7,7 +7,7 @@ the answers in section 13.
 ## 1. What it is
 
 A tool that turns an outline into a slide deck in the browser and exports it as PowerPoint (.pptx), PDF and a
-single-file HTML deck. Like every Localkit tool, nothing leaves the device: no upload, no server, no model judging
+single-file HTML deck. Like every Samar tool, nothing leaves the device: no upload, no server, no model judging
 layouts. The deck is regenerated from the outline on every change; slides whose content did not change come out
 identical.
 
@@ -99,7 +99,7 @@ chart: bar
 - `---` on its own line is a section divider slide; the next `##` title is its name.
 - Plain text: blank-line-separated blocks; the first line of each block is its title.
 - CSV: columns `slide,type,title,body` (body lines joined with `\n` inside the quoted cell), with the same formula-
-  injection guard as every Localkit CSV.
+  injection guard as every Samar CSV.
 
 ## 5. Slide types, and how a slide gets one
 

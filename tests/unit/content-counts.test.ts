@@ -69,7 +69,7 @@ const catalogueCounts = (text: string) => [...text.matchAll(CATALOGUE)].map(m =>
 
 describe('catalogue-count matcher', () => {
   it('flags a wrong catalogue size and skips coverage facts', () => {
-    expect(catalogueCounts('Localkit has 50 tools.')).toEqual([50]);
+    expect(catalogueCounts('Samar has 50 tools.')).toEqual([50]);
     expect(catalogueCounts('51 free browser tools · 26 guides')).toEqual([51]);
     expect(catalogueCounts('26 tools have no guide yet')).toEqual([]);
     expect(catalogueCounts('12 tools without a guide')).toEqual([]);

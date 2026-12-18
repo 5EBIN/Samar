@@ -6,7 +6,7 @@ export const dynamic = 'force-static';
 
 export function GET() {
   const lines = [
-    '# Localkit',
+    '# Samar',
     '',
     `> ${tools.length} free browser tools for PDFs, images, spreadsheets, prompts and developer data. Files are processed on the visitor's device and never uploaded. Open source (Apache-2.0).`,
     '',

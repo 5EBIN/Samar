@@ -1,5 +1,5 @@
 // Text counting for the word counter, run in the worker so a large paste never blocks the page (Sebin, 2026-12-13).
-// Localkit's own code (tools/words/count.ts) over the browser's Intl.Segmenter; no library.
+// Samar's own code (tools/words/count.ts) over the browser's Intl.Segmenter; no library.
 import { countText, type Counts } from '@/tools/words/count';
 import { checkAbort, EngineError, type Engine } from '../types';
 

@@ -9,7 +9,7 @@ import { routeFor } from '@/sw/rules';
 import { ROOT } from '../helpers';
 
 type Ev = { type: string; url: string; name?: string };
-function loadInit(origin = 'https://localkit.orchideai.com', gpc?: boolean) {
+function loadInit(origin = 'https://samar.orchideai.com', gpc?: boolean) {
   const win: { va?: (...a: unknown[]) => void; vaq?: unknown[][] } = {};
   const ctx = vm.createContext({ window: win, location: { origin, href: origin + '/' }, navigator: gpc === undefined ? {} : { globalPrivacyControl: gpc }, URL });
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'public/va-init.js'), 'utf8'), ctx);
@@ -26,27 +26,27 @@ describe('va-init.js', () => {
   });
   it('cuts query strings and hashes from page views', () => {
     const { bs } = loadInit();
-    const o = 'https://localkit.orchideai.com';
+    const o = 'https://samar.orchideai.com';
     expect(bs({ type: 'pageview', url: `${o}/pdf/merge-pdf?file=secret.pdf&q=hello#page=3` })).toEqual({ type: 'pageview', url: `${o}/pdf/merge-pdf` });
     expect(bs({ type: 'pageview', url: `${o}/#x` })).toEqual({ type: 'pageview', url: `${o}/` });
     expect(bs({ type: 'pageview', url: `${o}/guides?utm_source=x` })).toEqual({ type: 'pageview', url: `${o}/guides` });
   });
   it('drops custom events, other origins, bad addresses and junk', () => {
     const { bs } = loadInit();
-    expect(bs({ type: 'event', url: 'https://localkit.orchideai.com/', name: 'x' })).toBeNull();
+    expect(bs({ type: 'event', url: 'https://samar.orchideai.com/', name: 'x' })).toBeNull();
     expect(bs({ type: 'pageview', url: 'https://evil.example/pdf' })).toBeNull();
     expect(bs({ type: 'pageview', url: 'http://[bad' })).toBeNull();
     expect(bs(null as unknown as Ev)).toBeNull();
     expect(bs({ type: 'pageview' } as unknown as Ev)).toBeNull();
   });
   it('sends nothing when the browser sends Global Privacy Control', () => {
-    const o = 'https://localkit.orchideai.com';
+    const o = 'https://samar.orchideai.com';
     expect(loadInit(o, true).bs({ type: 'pageview', url: `${o}/` })).toBeNull();
     expect(loadInit(o, false).bs({ type: 'pageview', url: `${o}/` })).toEqual({ type: 'pageview', url: `${o}/` });
   });
   it('keeps only type and url, whatever else the event carries', () => {
     const { bs } = loadInit();
-    expect(Object.keys(bs({ type: 'pageview', url: 'https://localkit.orchideai.com/a', name: 'n', data: { t: 1 } } as Ev) ?? {})).toEqual(['type', 'url']);
+    expect(Object.keys(bs({ type: 'pageview', url: 'https://samar.orchideai.com/a', name: 'n', data: { t: 1 } } as Ev) ?? {})).toEqual(['type', 'url']);
   });
   it('is plain same-origin script: no network, storage, cookies or DOM writes of its own', () => {
     const src = fs.readFileSync(path.join(ROOT, 'public/va-init.js'), 'utf8').replace(/^\s*\/\/.*$/gm, '');
@@ -65,7 +65,7 @@ describe('root layout', () => {
 
 describe('service worker and analytics', () => {
   it('never caches or answers /_vercel/* requests', () => {
-    const O = 'https://localkit.orchideai.com';
+    const O = 'https://samar.orchideai.com';
     const req = (p: string, method = 'GET') => ({ url: O + p, method, headers: { get: () => null } });
     expect(routeFor(req('/_vercel/insights/script.js'), O)).toBe('none');
     expect(routeFor(req('/_vercel/insights/view', 'POST'), O)).toBe('none');

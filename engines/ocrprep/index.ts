@@ -1,4 +1,4 @@
-// OCR clean-up (Localkit's own code, no library): deskew, Sauvola binarisation, upscale small text, contrast
+// OCR clean-up (Samar's own code, no library): deskew, Sauvola binarisation, upscale small text, contrast
 // normalise, noise and border removal, crop to the text, and table ruling-line detection. Runs in the worker.
 // See engines/ocrprep/prep.ts for each step and docs/DECISIONS.md (2026-12-14, group 10 part 2) for the measurements.
 import { checkAbort, EngineError, type Engine } from '../types';

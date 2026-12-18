@@ -21,7 +21,7 @@ export default function Article({ doc, kind }: Props) {
           <h1 className="mt6">{doc.title}</h1>
           <p className="gmeta mt12m">
             {isLegal ? `Effective ${fmtDate(doc.updated)} · Version ${(doc as Legal).version}`
-              : `By the Localkit team · ${kind === 'post' ? 'Published' : 'Tested'} ${fmtDate(doc.updated)} · ${g.mins} min read`}
+              : `By the Samar team · ${kind === 'post' ? 'Published' : 'Tested'} ${fmtDate(doc.updated)} · ${g.mins} min read`}
           </p>
           {isLegal ? <div className="msg warn mt14">Draft for legal review before launch. Fields in [brackets] must be filled in. This is not legal advice.</div> : null}
           {!isLegal ? (

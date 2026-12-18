@@ -21,7 +21,7 @@ export default function StorageSettings() {
   return (
     <>
       <dl className="kv" data-storage>
-        <dt>Storage used by Localkit</dt><dd>{info.usage === undefined ? 'Not reported by this browser' : `${mb(info.usage)}${info.quota ? ` of ${mb(info.quota)} available` : ''}`}</dd>
+        <dt>Storage used by Samar</dt><dd>{info.usage === undefined ? 'Not reported by this browser' : `${mb(info.usage)}${info.quota ? ` of ${mb(info.quota)} available` : ''}`}</dd>
         <dt>Kept when space runs low</dt><dd>{info.persisted ? 'Yes' : 'No, the browser may clear it'}</dd>
         <dt>Downloaded models</dt><dd>{info.models.length ? `${info.models.length} files, ${mb(modelBytes)}` : 'None'}</dd>
       </dl>

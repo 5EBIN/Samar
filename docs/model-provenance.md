@@ -1,6 +1,6 @@
 # Model provenance (round 12 part 7, for the Part 8 audit)
 
-Every model, model head and lexicon that Localkit serves, where the exact bytes came from, and under what licence.
+Every model, model head and lexicon that Samar serves, where the exact bytes came from, and under what licence.
 Hashes are pinned in `models.lock.json`; `node models/fetch-models.mjs` checks every served file against them offline,
 and each engine refuses a file whose sha256 does not match when it loads. `tests/unit/model-provenance.test.ts` fails
 if a model file is served that this list and the lock file do not cover.

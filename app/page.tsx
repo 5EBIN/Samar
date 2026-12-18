@@ -39,11 +39,11 @@ export default function Home() {
           <span className="row"><Link className="btn sm" href="/guides">All {guides.length} guides</Link><Link className="btn sm" href="/blog">Blog</Link></span></div>
         <div className="cards gcards mt10">{guides.slice(0, 3).map(g => <GuideCard key={g.slug} g={g} href={`/guides/${g.slug}`} />)}</div>
       </section>
-      {/* Sebin's note (2026-12-18): why Localkit is free. Words approved by him before release. */}
+      {/* Sebin's note (2026-12-18): why Samar is free. Words approved by him before release. */}
       <section className="sec" aria-labelledby="why-free">
         <div className="card">
-          <h2 className="m0" id="why-free">Why Localkit is free</h2>
-          <p className="sub">I made Localkit as a personal project with one rule: your files should never leave your device. Every tool runs in your browser, so your own computer does the work. That is also why it can stay free. There is no server bill for each file, and nothing to make up by selling your data.</p>
+          <h2 className="m0" id="why-free">Why Samar is free</h2>
+          <p className="sub">I made Samar as a personal project with one rule: your files should never leave your device. Every tool runs in your browser, so your own computer does the work. That is also why it can stay free. There is no server bill for each file, and nothing to make up by selling your data.</p>
           <p className="sub">There is no catch: no account and no trial that runs out. The code is open source under Apache-2.0. If a tool saves you time, the best thanks is to share it with someone who needs it.</p>
           <p className="sub">Sebin</p>
         </div>

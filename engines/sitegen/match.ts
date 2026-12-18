@@ -1,5 +1,5 @@
 // Free-text brief → business type and family, with blink-8M (Sebin, 2026-12-13, group 3). Each type and each family
-// has a few anchor sentences written for Localkit; the brief's vector is compared with every anchor by cosine, and
+// has a few anchor sentences written for Samar; the brief's vector is compared with every anchor by cosine, and
 // the class of the nearest anchor wins. Below 0.35 the tool asks the user to pick instead of guessing.
 // Blink is used only for this matching: it never scores, ranks or compares layouts (patent watch, handoff §21).
 import { RECIPES, type FamilyKey } from './recipes';

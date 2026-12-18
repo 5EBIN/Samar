@@ -1,5 +1,5 @@
 // Generated artwork (Sebin, 2026-12-13, group 7): seeded SVG drawn from the page's own colours, for pages without a
-// photo. Our own code, written for Localkit; no library (and not Trianglify, which is GPL-3.0). Shapes carry classes
+// photo. Our own code, written for Samar; no library (and not Trianglify, which is GPL-3.0). Shapes carry classes
 // (a0–a8, sk, o1–o3), never colours, so the page's style sheet paints them from the brand colour, light or dark.
 // The same seed always draws the same picture.
 import { h, type VNode } from './vdom';

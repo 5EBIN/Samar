@@ -300,7 +300,7 @@ test('update later: the zip has README, content.csv and NOTICE; an edited conten
   const z = await zipOf();
   expect(Object.keys(z)).toEqual(expect.arrayContaining(['README.md', 'content.csv', 'NOTICE.txt', 'LICENSE.txt']));
   const readme = txt(z['README.md']);
-  for (const s of ['index.html', 'https://app.netlify.com/drop', 'Cloudflare Pages', 'GitHub Pages', 'Vercel', 'Use your own domain', 'Import content CSV', 'Localkit does not host your site'])
+  for (const s of ['index.html', 'https://app.netlify.com/drop', 'Cloudflare Pages', 'GitHub Pages', 'Vercel', 'Use your own domain', 'Import content CSV', 'Samar does not host your site'])
     expect(readme).toContain(s);
   expect(txt(z['NOTICE.txt'])).toMatch(/Font: .+\n\nCopyright .+\n[\s\S]*SIL OPEN FONT LICENSE/);
   const csv = txt(z['content.csv']);

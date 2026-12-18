@@ -1,12 +1,12 @@
 // The "Put it online for free" section of every Website maker export's README (round 12, part 3): HTML, React and Vue.
-// Localkit hosts nothing and uploads nothing: the steps are for the person to do with a host they choose.
+// Samar hosts nothing and uploads nothing: the steps are for the person to do with a host they choose.
 // `folder` names what they upload, as words: the unzipped folder for HTML and "Ready to deploy", dist/ for a source project.
 
 export function hostingReadme(folder: string, build: string | null): string {
   const first = build ? `First build the site with \`${build}\`; the finished site is ${folder}.\n\n` : '';
   return `## Put it online for free
 
-Localkit does not host your site and never uploads anything: the files are on your computer, and you choose where they
+Samar does not host your site and never uploads anything: the files are on your computer, and you choose where they
 go. Any host that serves plain files works. Four free options:
 
 ${first}### Netlify Drop (no account needed to try)
@@ -43,7 +43,7 @@ the DNS records to add at your registrar. HTTPS is set up for you by all four.
 ### Update the site later
 
 1. Change the words in \`content.csv\` (in a spreadsheet or text editor).
-2. In Localkit's Website maker, use **Import content CSV** to load it, check the preview and export again.
+2. In Samar's Website maker, use **Import content CSV** to load it, check the preview and export again.
 3. Replace the old files at your host with the new ones (drag the new folder onto Netlify Drop for the same site,
    upload a new version on Cloudflare Pages, replace the files in the GitHub repository, or run \`vercel --prod\` again).
 `;
@@ -54,7 +54,7 @@ export function htmlReadme(name: string, pages: { slug: string; title: string }[
   const list = pages.map(p => `- \`${p.slug}.html\`: ${p.title.replace(/[\r\n`]/g, ' ')}`).join('\n');
   return `# ${name.replace(/[\r\n]/g, ' ')}: website
 
-Made with Localkit's Website maker. This folder is the finished site: plain HTML and CSS, no install and no build step.
+Made with Samar's Website maker. This folder is the finished site: plain HTML and CSS, no install and no build step.
 Open \`index.html\` in a browser to see it.
 
 Pages:
@@ -67,6 +67,6 @@ back into the Website maker to change them (see "Update the site later").
 ${hostingReadme('this folder (the one with `index.html`)', null)}
 ## Licence
 
-The pages and styles Localkit generated are CC0 1.0 (see \`LICENSE.txt\`). Fonts and icons keep their own licences${notice ? '\n(see \`NOTICE.txt\`)' : ''}. Your own words and pictures stay yours.
+The pages and styles Samar generated are CC0 1.0 (see \`LICENSE.txt\`). Fonts and icons keep their own licences${notice ? '\n(see \`NOTICE.txt\`)' : ''}. Your own words and pictures stay yours.
 `;
 }

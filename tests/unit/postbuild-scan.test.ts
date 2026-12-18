@@ -50,9 +50,9 @@ describe('build-output scan', () => {
 
 describe('preview flags (Website maker flag, 2026-12-15)', () => {
   it('a production build with preview flags fails; a test build or a build without them passes', () => {
-    expect(previewProblems({ NEXT_PUBLIC_LK_PREVIEW_FLAGS: 'sitemaker', NEXT_PUBLIC_SITE_URL: 'https://localkit.orchideai.com' })).toHaveLength(1);
+    expect(previewProblems({ NEXT_PUBLIC_LK_PREVIEW_FLAGS: 'sitemaker', NEXT_PUBLIC_SITE_URL: 'https://samar.orchideai.com' })).toHaveLength(1);
     expect(previewProblems({ NEXT_PUBLIC_LK_PREVIEW_FLAGS: 'sitemaker', VERCEL_ENV: 'production' })).toHaveLength(1);
     expect(previewProblems({ NEXT_PUBLIC_LK_PREVIEW_FLAGS: 'sitemaker', NEXT_PUBLIC_SITE_URL: 'http://127.0.0.1:4173' })).toEqual([]);
-    expect(previewProblems({ NEXT_PUBLIC_SITE_URL: 'https://localkit.orchideai.com' })).toEqual([]);
+    expect(previewProblems({ NEXT_PUBLIC_SITE_URL: 'https://samar.orchideai.com' })).toEqual([]);
   });
 });

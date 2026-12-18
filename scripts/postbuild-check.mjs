@@ -78,7 +78,7 @@ export function unsafePdfCalls(r, text) {
 export function previewProblems(env) {
   const on = (env.NEXT_PUBLIC_LK_PREVIEW_FLAGS ?? '').trim();
   if (!on) return [];
-  const prod = env.VERCEL_ENV === 'production' || /^https:\/\/localkit\.orchideai\.com\/?$/.test(env.NEXT_PUBLIC_SITE_URL ?? '');
+  const prod = env.VERCEL_ENV === 'production' || /^https:\/\/(samar|localkit)\.orchideai\.com\/?$/.test(env.NEXT_PUBLIC_SITE_URL ?? '');
   return prod ? [`preview flags on in a production build (NEXT_PUBLIC_LK_PREVIEW_FLAGS=${on}): hidden features would be public`] : [];
 }
 

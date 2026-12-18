@@ -168,7 +168,7 @@ describe('README, content.csv and NOTICE in the HTML export (part 3)', () => {
     for (const p of s.pages) expect(r).toContain(`\`${p.slug}.html\``);
     for (const h of ['https://app.netlify.com/drop', 'Cloudflare Pages', 'GitHub Pages', 'Vercel', 'Use your own domain', 'Update the site later', 'Import content CSV'])
       expect(r).toContain(h);
-    expect(r).toMatch(/Localkit does not host your site and never uploads anything/);
+    expect(r).toMatch(/Samar does not host your site and never uploads anything/);
     expect(r).not.toContain('NOTICE.txt'); // none given, so none promised
   });
   it('content.csv is the Content CSV the tool exports, and NOTICE.txt comes only with notices', () => {

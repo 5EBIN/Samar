@@ -125,7 +125,7 @@ export function packSite(b: Built, base: string, o: PackOpts = {}): Packed {
 }
 
 /** What the user made is theirs (part 6I): the generated output is CC0 1.0. */
-export const OUTPUT_LICENCE = `This website was made with Localkit's Website maker.
+export const OUTPUT_LICENCE = `This website was made with Samar's Website maker.
 
 The pages, styles and code that the Website maker generated are dedicated to the public domain under
 CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). You may use, change and share them
