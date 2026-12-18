@@ -1,0 +1,251 @@
+{
+ "note": "Answer box (Part 4 of Sebin's 12-16 plan) eval: 40 hand-written questions over the Search your files sample (help-centre.md, products.csv from tools/rag/search.ts SAMPLE) plus store-info.md below, which is invented text with a made-up address, number and example.com email. 30 answerable, 10 unanswerable. 'answer' is the span a person would copy from the source (null = the files do not say). Committed before its first run; not to be changed after seeing results.",
+ "files": [
+  [
+   "store-info.md",
+   "# Visiting our shop\n\nOur showroom is at Unit 14, Harbour Lane Business Park, Abu Dhabi. Opening hours are Mon–Fri 9am–6pm and Sat 10am–4pm; we are closed on Sundays. Parking is free for the first two hours.\n\n# Contact\n\nCall us on +971 2 000 0000 or email help@example.com. Live chat replies within 10 minutes during opening hours.\n\n# Repairs\n\nA standard keyboard repair takes 3 to 5 business days. Screen calibration costs AED 75 and is done while you wait."
+  ]
+ ],
+ "items": [
+  {
+   "q": "What time do you open on weekdays?",
+   "type": "hours",
+   "answer": "Mon–Fri 9am–6pm",
+   "src": "store-info.md"
+  },
+  {
+   "q": "When is the shop open on Saturday?",
+   "type": "hours",
+   "answer": "Sat 10am–4pm",
+   "src": "store-info.md"
+  },
+  {
+   "q": "What are your opening hours?",
+   "type": "hours",
+   "answer": "Mon–Fri 9am–6pm and Sat 10am–4pm",
+   "src": "store-info.md"
+  },
+  {
+   "q": "Are you open on Sundays?",
+   "type": "yesno",
+   "answer": "we are closed on Sundays",
+   "src": "store-info.md"
+  },
+  {
+   "q": "What is the cut-off time for express shipping?",
+   "type": "hours",
+   "answer": "before 2 pm",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "How much is the wireless mouse?",
+   "type": "price",
+   "answer": "129",
+   "src": "products.csv"
+  },
+  {
+   "q": "What does the standing desk frame cost?",
+   "type": "price",
+   "answer": "1290",
+   "src": "products.csv"
+  },
+  {
+   "q": "What is the price of the noise-cancelling headphones?",
+   "type": "price",
+   "answer": "899",
+   "src": "products.csv"
+  },
+  {
+   "q": "How much does screen calibration cost?",
+   "type": "price",
+   "answer": "AED 75",
+   "src": "store-info.md"
+  },
+  {
+   "q": "How much do I need to spend for free shipping?",
+   "type": "price",
+   "answer": "AED 200",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "How much is the laptop backpack?",
+   "type": "price",
+   "answer": "189",
+   "src": "products.csv"
+  },
+  {
+   "q": "Where is your showroom?",
+   "type": "place",
+   "answer": "Unit 14, Harbour Lane Business Park, Abu Dhabi",
+   "src": "store-info.md"
+  },
+  {
+   "q": "Which countries do you ship to?",
+   "type": "place",
+   "answer": "India and the GCC",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "Where do I reset my password?",
+   "type": "place",
+   "answer": "from the sign-in page",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "Where can I turn on two-step verification?",
+   "type": "place",
+   "answer": "under Settings, Security",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "What is your phone number?",
+   "type": "contact",
+   "answer": "+971 2 000 0000",
+   "src": "store-info.md"
+  },
+  {
+   "q": "What email address can I write to?",
+   "type": "contact",
+   "answer": "help@example.com",
+   "src": "store-info.md"
+  },
+  {
+   "q": "How do I make a warranty claim?",
+   "type": "other",
+   "answer": "send your order number and a photo of the fault to support",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "How long does standard shipping take?",
+   "type": "duration",
+   "answer": "2 to 4 business days",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "How long do refunds take?",
+   "type": "duration",
+   "answer": "5 to 7 business days",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "How long do international orders take?",
+   "type": "duration",
+   "answer": "5 to 9 business days",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "How long is the warranty on electronics?",
+   "type": "duration",
+   "answer": "12-month",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "How many days do I have to return an item?",
+   "type": "duration",
+   "answer": "30 days",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "How long does a keyboard repair take?",
+   "type": "duration",
+   "answer": "3 to 5 business days",
+   "src": "store-info.md"
+  },
+  {
+   "q": "How quickly does live chat reply?",
+   "type": "duration",
+   "answer": "within 10 minutes",
+   "src": "store-info.md"
+  },
+  {
+   "q": "Can I return a gift card?",
+   "type": "yesno",
+   "answer": "Opened software, gift cards and personalised items cannot be returned",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "Is water damage covered by the warranty?",
+   "type": "yesno",
+   "answer": "Accidental damage, water damage and normal wear are not covered",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "Are the noise-cancelling headphones in stock?",
+   "type": "yesno",
+   "answer": "in_stock: no",
+   "src": "products.csv"
+  },
+  {
+   "q": "Do you ask for my password by email?",
+   "type": "yesno",
+   "answer": "We never ask for your password by email or phone",
+   "src": "help-centre.md"
+  },
+  {
+   "q": "Is the mechanical keyboard in stock?",
+   "type": "yesno",
+   "answer": "in_stock: yes",
+   "src": "products.csv"
+  },
+  {
+   "q": "How much is the printer?",
+   "type": "none",
+   "answer": null,
+   "src": null
+  },
+  {
+   "q": "What are your opening hours on public holidays?",
+   "type": "none",
+   "answer": null,
+   "src": null
+  },
+  {
+   "q": "What is the address of your Dubai branch?",
+   "type": "none",
+   "answer": null,
+   "src": null
+  },
+  {
+   "q": "What is your WhatsApp number?",
+   "type": "none",
+   "answer": null,
+   "src": null
+  },
+  {
+   "q": "How long does a laptop screen replacement take?",
+   "type": "none",
+   "answer": null,
+   "src": null
+  },
+  {
+   "q": "Who is the store manager?",
+   "type": "none",
+   "answer": null,
+   "src": null
+  },
+  {
+   "q": "Do you offer student discounts?",
+   "type": "none",
+   "answer": null,
+   "src": null
+  },
+  {
+   "q": "Can I pay in instalments?",
+   "type": "none",
+   "answer": null,
+   "src": null
+  },
+  {
+   "q": "How much does gift wrapping cost?",
+   "type": "none",
+   "answer": null,
+   "src": null
+  },
+  {
+   "q": "What is your fax number?",
+   "type": "none",
+   "answer": null,
+   "src": null
+  }
+ ]
+}
