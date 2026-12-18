@@ -10,7 +10,7 @@ import { CloseIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from './icons';
 export type NavTool = { id: string; name: string; route: string; category: string; preview: boolean; keywords: string; description: string; featured?: boolean };
 type Props = { tools: NavTool[]; categories: string[]; guideCount: number; postCount: number; children: React.ReactNode };
 
-function Brand() { return <><span className="mark" /><span className="brand">Samar</span></>; }
+function Brand() { return <><span className="mark" /><span className="brand"><b>S</b>amar</span></>; }
 
 function NavList({ tools, categories, guideCount, postCount, path, onGo }: Omit<Props, 'children'> & { path: string; onGo?: () => void }) {
   const t = useTranslations('Shell');
@@ -139,7 +139,7 @@ export default function Shell({ tools, categories, guideCount, postCount, childr
       </div>
       <div className="sheet" id="sheet" hidden={!sheet} onClick={e => { if (e.target === e.currentTarget) setSheet(false); }}>
         <div>
-          <div className="spread lk-sheet-head"><span className="brand">Samar</span>
+          <div className="spread lk-sheet-head"><span className="brand"><b>S</b>amar</span>
             <button className="ib" id="sheetX" aria-label={t('closeList')} onClick={() => setSheet(false)}><CloseIcon /></button></div>
           <nav id="nav2" aria-label={t('tools')}><NavList {...nav} onGo={() => setSheet(false)} /></nav>
         </div>
