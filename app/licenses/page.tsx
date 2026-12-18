@@ -15,7 +15,7 @@ export default function Licenses() {
     <div className="page">
       <nav className="bc" aria-label="Breadcrumb"><Link href="/">Tools</Link> › <span>Licences</span></nav>
       <h1>Open-source licences</h1>
-      <p className="sub">Samar’s code is licensed under Apache-2.0 and is being prepared for public release on GitHub. Everything below runs in your browser and is served from this site.</p>
+      <p className="sub">Samar is open source under Apache-2.0, and its code is at github.com/5EBIN/Samar. Everything below runs in your browser and is served from this site.</p>
       <div className="prose ovx" tabIndex={0} role="region" aria-label="Licences table"><table>
         <thead><tr><th>Component</th><th>Version</th><th>Licence</th><th>Used for</th></tr></thead>
         <tbody>{licenses.map(l => <tr key={l.name}><td>{l.name}</td><td>{l.version}</td><td>{l.license}</td><td>{l.use}{'bundledIn' in l && l.bundledIn ? ` (inside ${l.bundledIn})` : ''}</td></tr>)}</tbody>

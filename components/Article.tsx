@@ -23,7 +23,6 @@ export default function Article({ doc, kind }: Props) {
             {isLegal ? `Effective ${fmtDate(doc.updated)} · Version ${(doc as Legal).version}`
               : `By the Samar team · ${kind === 'post' ? 'Published' : 'Tested'} ${fmtDate(doc.updated)} · ${g.mins} min read`}
           </p>
-          {isLegal ? <div className="msg warn mt14">Draft for legal review before launch. Fields in [brackets] must be filled in. This is not legal advice.</div> : null}
           {!isLegal ? (
             <div className="trycard">
               <div><span className="gtype">Do it now</span><b>{tool ? tool.name : `All ${tools.length} tools`}</b><span>{tool ? `${tool.description}. Runs in your browser.` : 'Every tool runs in your browser.'}</span></div>
