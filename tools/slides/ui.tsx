@@ -313,7 +313,7 @@ export default function SlideMaker({ name }: { name: string }) {
             <label className="ck"><input type="checkbox" checked={dark} onChange={e => setDark(e.target.checked)} /> Dark version</label>
             <button type="button" className="btn" onClick={() => setVariant(v => v + 1)}>Try another look</button>
           </div>
-          <p className="note m0">Slides are laid out by rules, not by an AI model; the same outline and look always give the same slides.</p>
+          <p className="note m0">Slides are laid out by rules, not by a generative AI model; the same outline and look always give the same slides.</p>
           <Msg m={msg} />
         </div>
       </div>

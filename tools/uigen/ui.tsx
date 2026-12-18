@@ -250,7 +250,7 @@ export default function LandingPageGenerator({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub={`Describe the product. The generator assembles up to six different pages from a library of ${sectionCount()} hand-designed sections, checks them against layout rules, ranks them and keeps the most distinct. Pages are built by rules, not by an AI model, and the same brief always gives the same pages. The optional “Suggest type and style” uses a small model on your device only to match your description to a business type and style.`} />
+      <ToolHead name={name} sub={`Describe the product. The generator assembles up to six different pages from a library of ${sectionCount()} hand-designed sections, checks them against layout rules, ranks them and keeps the most distinct. Pages are built by rules, not by a generative AI model, and the same brief always gives the same pages. The optional “Suggest type and style” uses a small model on your device only to match your description to a business type and style.`} />
       <div className="work ugw">
         {/* The preview comes first in the page as well as on screen (.ug1 order 1): while a slow connection is still
             delivering the page, the browser may draw what it has, and a form drawn alone in the left column would then

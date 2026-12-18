@@ -126,7 +126,7 @@ export default function RedactPdf({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} hook="Private details in a PDF you need to share?" sub="Many editors only draw a black box over text that can still be copied. Here, redacted pages are rebuilt as images, so the text underneath is gone." />
+      <ToolHead name={name} hook="Private details in a PDF you need to share?" sub="Many editors only draw a black box over text that can still be copied. Here, marked pages become pictures, so the text underneath is gone and those pages have no selectable text. Other pages stay unchanged. Automated detection can miss items. Review the output before sharing." />
       <div className="work">
         <div className="card">
           <div className="spread mb10">

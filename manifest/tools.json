@@ -555,7 +555,7 @@
       "id": "tokens",
       "category": "AI & prompts",
       "name": "Token counter",
-      "description": "Exact counts for open models, a generic estimate for the rest",
+      "description": "Estimated token counts",
       "keywords": "token count tokens llm context open models qwen mistral deepseek",
       "preview": false,
       "engines": [],

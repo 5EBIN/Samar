@@ -37,7 +37,7 @@ export default function CsvAnon({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub="Before you share a dataset with a vendor, a colleague or an AI tool, choose what happens to each column." />
+      <ToolHead name={name} sub="Before you share a dataset with a vendor, a colleague or an AI tool, choose what happens to each column. Automated detection can miss items. Review the output before sharing." />
       <div className="work">
         <div className="card">
           <div className="spread">

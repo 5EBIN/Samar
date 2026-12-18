@@ -20,7 +20,7 @@ export default function PiiRedactor({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub="Replace personal data and secrets with placeholders like [EMAIL_1] before sending text to an AI model. Hidden characters are removed too." />
+      <ToolHead name={name} sub="Replace personal data and secrets with placeholders like [EMAIL_1] before sending text to an AI model. Hidden characters are removed too. Automated detection can miss items. Review the output before sharing." />
       <div className="two">
         <div className="card">
           <label htmlFor="pt">Your text</label>

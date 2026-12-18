@@ -296,7 +296,7 @@ export default function WebsiteMaker({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub="Fill in your business, add products with photos and prices, pick a design and export the whole site. Pages are built by hand-written rules, not by an AI model, and the same input always gives the same site. A small model on your device only suggests where extra paragraphs of your own text go, and you see every suggestion. Nothing you add leaves this device." />
+      <ToolHead name={name} sub="Fill in your business, add products with photos and prices, pick a design and export the whole site. Pages are built by hand-written rules, not by a generative AI model, and the same input always gives the same site. A small model on your device only suggests where extra paragraphs of your own text go, and you see every suggestion. Nothing you add leaves this device." />
       <div className="work ugw">
         <div className="card stack ug2">
           <div><label htmlFor="smty">Business type</label><select id="smty" className="field" value={form.type} onChange={e => pickType(e.target.value as TypeId)}>{TYPE_IDS.map(x => <option key={x} value={x}>{TYPE_NAMES[x]}</option>)}</select></div>
