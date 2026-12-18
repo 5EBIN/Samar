@@ -126,7 +126,7 @@ export default function RedactPdf({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} hook="Sharing a PDF in a hurry with private details in it? Redact them here first, without uploading the original." sub="Many editors only draw a black box over text that can still be copied. Here, redacted pages are rebuilt as images, so the text underneath is gone." />
+      <ToolHead name={name} hook="Private details in a PDF you need to share?" sub="Many editors only draw a black box over text that can still be copied. Here, redacted pages are rebuilt as images, so the text underneath is gone." />
       <div className="work">
         <div className="card">
           <div className="spread mb10">

@@ -13,8 +13,8 @@ export default function Home() {
     <div className="page">
       <div className="hero">
         <div>
-          <h1>{tools.length} tools that never upload your files</h1>
-          <p className="sub">Compress, merge and sign PDFs, turn scans into text with OCR, resize images and remove backgrounds, clean CSV and Excel files, check a resume against a job, make slides and small-business websites, and search your own documents to build an AI prompt. Everything runs in this tab, so your files are never uploaded.</p>          <div className="facts"><div><b>{tools.length}</b>tools</div><div><b>0</b>uploads</div><div><b>{promptCount}</b>prompt templates</div><div><b>Free</b>no sign-up</div></div>
+          <h1>Work on your files without handing them over.</h1>
+          <p className="sub">Compress, merge and sign PDFs, clean CSV and Excel files, read scans with OCR, and make slides and small-business websites. It all happens in this tab, so your files stay on your computer.</p>          <div className="facts"><div><b>{tools.length}</b>tools</div><div><b>0</b>uploads</div><div><b>{promptCount}</b>prompt templates</div><div><b>Free</b>no sign-up</div></div>
         </div>
         <div id="hd"><HomeDrop tools={tools.map(t => ({ id: t.id, name: t.name, route: t.route }))} /></div>
       </div>

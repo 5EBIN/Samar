@@ -43,7 +43,7 @@ export default function PdfToText({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} hook="Need the text out of a PDF before a deadline? Extract it here, with no upload queue." sub="Extract the text layer page by page, then copy it, save it as Markdown or send it to the token counter." />
+      <ToolHead name={name} hook="Need the text out of a PDF?" sub="Extract the text layer page by page, then copy it, save it as Markdown or send it to the token counter." />
       <div className="work">
         <div className="card">
           <div className="spread">

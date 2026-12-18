@@ -44,7 +44,7 @@ export default function ImagesToPdf({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} hook="Photos of a form due today? Turn them into one PDF on your own device, without uploading them." sub="Drop photos, set the order and page size, save one PDF." />
+      <ToolHead name={name} hook="Photos of a form due today?" sub="Drop photos, set the order and page size, save one PDF." />
       <div className="work">
         <div className="card">
           <Dropzone accept="image/*" multiple title="Drop images here" hint="JPG, PNG or WebP" onFiles={fs => { const r = leftOut(fs, isImage, 'an image'); setFiles(cur => [...cur, ...r.keep]); setLeft(r.message ? { kind: 'warn', text: r.message } : null); }} />

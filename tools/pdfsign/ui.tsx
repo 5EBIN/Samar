@@ -96,7 +96,7 @@ export default function SignPdf({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} hook="A form to sign and send back today? Sign the PDF here, and it never goes to a server." sub="Draw or type your signature, choose the page and corner, save. The signature never leaves this tab." />
+      <ToolHead name={name} hook="A form to sign and send back today?" sub="Draw or type your signature, choose the page and corner, save. The signature never leaves this tab." />
       <div className="work">
         <div className="card">
           <Dropzone accept=".pdf,application/pdf" title={file ? file.name : 'Drop a PDF to sign'} hint={file ? `${pages} pages · drop another to replace` : 'or tap to choose'} onFiles={fs => fs[0] && void load(fs[0])} />
