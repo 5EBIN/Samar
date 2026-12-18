@@ -1,0 +1,27 @@
+---
+slug: "website-maker-text-placement"
+kind: "blog"
+title: "Website maker: how well it puts your text in the right place"
+description: "We tested the Website maker's text reader on business text it had never seen. Here is how often it placed a line, and how often it was right."
+type: "Benchmarks"
+pillar: "Benchmarks"
+tool: "sitemaker"
+updated: "2026-12-18"
+mins: 3
+related: ["make-small-business-website", "introducing-localkit"]
+---
+<div class="answer"><b>Quick answer</b><p>On business text it had never seen, the <a href="/design/website-maker">Website maker</a> placed 63% of lines into a section by itself and got 96% of those right (49 of 51). For pages it placed 81% of lines and got 98% right (57 of 58). Every line it was not sure about was left for you to choose, instead of guessed.</p></div>
+
+## What it does
+
+<p>When you paste your own paragraphs, the Website maker suggests a section (such as visit details, offers, questions or your story) and a page for each one. A small text reader does this in your browser: a compact language model already used elsewhere on the site, plus word patterns, about 41 KB on top of the model. It reads text only. It never chooses, ranks or scores designs; those come from fixed design rules.</p>
+
+
+## The test
+
+<p>We wrote two test sets of realistic text for many kinds of small business, kept them out of training, and counted every line.</p><div class="scroll"><table><thead><tr><th>Test</th><th>Placed by itself</th><th>Right when placed</th></tr></thead><tbody><tr><td>Sections, newest set</td><td>51 of 81 lines</td><td>49 of 51 (96%)</td></tr><tr><td>Pages, newest set</td><td>58 of 72 lines</td><td>57 of 58 (98%)</td></tr><tr><td>Sections, earlier set</td><td>48 of 63 lines</td><td>46 of 48 (96%)</td></tr><tr><td>Pages, earlier set</td><td>51 of 60 lines</td><td>50 of 51 (98%)</td></tr></tbody></table></div><p>Our bar is 95 in 100 right on the newest set. With sets this size the true rate could be a few points either side, so we keep a person in charge: any line it places can be moved, and any it is unsure of shows as Choose.</p>
+
+
+## How we trained it
+
+<p>It learned from sentences we wrote by hand and from extra lines labelled by a larger reader we ran once, offline. We kept only lines where that reader was very sure, agreed with a second labeller and did not contradict our fixed rules. The larger reader is not part of the site and never runs on your device.</p>

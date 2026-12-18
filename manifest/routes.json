@@ -107,5 +107,9 @@
   "guide-markdown-to-clean-html": "/guides/markdown-to-clean-html",
   "guide-word-count-and-reading-time": "/guides/word-count-and-reading-time",
   "guide-wifi-qr-code": "/guides/wifi-qr-code",
-  "guide-strong-password-or-passphrase": "/guides/strong-password-or-passphrase"
+  "guide-strong-password-or-passphrase": "/guides/strong-password-or-passphrase",
+  "guide-make-small-business-website": "/guides/make-small-business-website",
+  "guide-make-slides-from-outline": "/guides/make-slides-from-outline",
+  "post-website-maker-text-placement": "/blog/website-maker-text-placement",
+  "post-slide-maker-without-ai": "/blog/slide-maker-without-ai"
 }

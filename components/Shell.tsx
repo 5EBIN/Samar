@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { CloseIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from './icons';
 
-export type NavTool = { id: string; name: string; route: string; category: string; preview: boolean; keywords: string; description: string };
+export type NavTool = { id: string; name: string; route: string; category: string; preview: boolean; keywords: string; description: string; featured?: boolean };
 type Props = { tools: NavTool[]; categories: string[]; guideCount: number; postCount: number; children: React.ReactNode };
 
 function Brand() { return <><span className="mark" /><span className="brand">Local<b>kit</b></span></>; }
@@ -21,7 +21,8 @@ function NavList({ tools, categories, guideCount, postCount, path, onGo }: Omit<
       {categories.map(c => (
         <details open key={c}>
           <summary>{c}</summary>
-          {tools.filter(x => x.category === c).map(x => (
+          {/* Featured also lists the tools marked featured, as the home page's Featured row does; they keep their own category too. */}
+          {tools.filter(x => x.category === c || (c === 'Featured' && x.featured)).map(x => (
             <Link key={x.id} className={cls(path === x.route)} href={x.route} onClick={onGo} aria-current={path === x.route ? 'page' : undefined}>
               {x.name}{x.preview ? <small>{t('preview')}</small> : null}
             </Link>

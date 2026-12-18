@@ -202,7 +202,7 @@
    "images": 0
   },
   "/featured/search-your-files": {
-   "js": 1629692,
+   "js": 1631740,
    "css": 53158,
    "fonts": 321966,
    "images": 0
@@ -592,7 +592,7 @@
    "images": 0
   },
   "/pdf/ocr-image-or-scan-to-text": {
-   "js": 1613107,
+   "js": 1615155,
    "css": 53158,
    "fonts": 321966,
    "images": 0
@@ -704,6 +704,30 @@
    "css": 54882,
    "fonts": 321966,
    "images": 0
+  },
+  "/blog/slide-maker-without-ai": {
+   "js": 776172,
+   "css": 55955,
+   "fonts": 321966,
+   "images": 0
+  },
+  "/blog/website-maker-text-placement": {
+   "js": 777023,
+   "css": 55955,
+   "fonts": 321966,
+   "images": 0
+  },
+  "/guides/make-slides-from-outline": {
+   "js": 777262,
+   "css": 55955,
+   "fonts": 321966,
+   "images": 0
+  },
+  "/guides/make-small-business-website": {
+   "js": 777628,
+   "css": 55955,
+   "fonts": 321966,
+   "images": 0
   }
  },
  "onUse": {
@@ -720,7 +744,7 @@
   "/design/slide-maker": {
    "exports": {
     "bytes": 1412522,
-      "note": "export libraries and fonts loaded on first PowerPoint, PDF and HTML export (uncompressed bodies); measured 1,284,111 B on 2026-12-17 + 10%; checked by tests/e2e/slides.spec.ts"
+    "note": "export libraries and fonts loaded on first PowerPoint, PDF and HTML export (uncompressed bodies); measured 1,284,111 B on 2026-12-17 + 10%; checked by tests/e2e/slides.spec.ts"
    }
   }
  }

@@ -1223,7 +1223,10 @@
       "categorySlug": "design",
       "slug": "website-maker",
       "route": "/design/website-maker",
-      "guides": [],
+      "guides": [
+        "make-small-business-website"
+      ],
+      "featured": true,
       "status": "off"
     },
     {
@@ -1240,7 +1243,10 @@
       "categorySlug": "design",
       "slug": "slide-maker",
       "route": "/design/slide-maker",
-      "guides": [],
+      "guides": [
+        "make-slides-from-outline"
+      ],
+      "featured": true,
       "status": "off"
     }
   ]

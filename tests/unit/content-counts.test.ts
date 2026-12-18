@@ -2,6 +2,8 @@
 // is switched off until the browser gate passes and Sebin enables it; the background remover went live in group 11,
 // 2026-12-15, with its own guide; the Website maker, added in group 11 part 6, is off behind its flag until it meets
 // its gates; the Slide maker, added 2026-12-17, is off behind its flag until finished), 51 guides: the 26 from M1/M2, one per live tool that had none (M3), and the bgremove guide.
+// 2026-12-18 (Sebin: "there is no blog and guide for these 2"): a guide and a post each for the Website maker and the
+// Slide maker, so 53 guides, 5 posts and 4 more routes.
 // The demo (kit/demo) has the 51 tools that existed before the Website maker; its counts are checked against those.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -18,11 +20,11 @@ const routes = readJson<Record<string, string>>('manifest/routes.json');
 const content = readJson<{ guides: unknown[]; posts: unknown[]; legal: unknown[]; prompts: number }>('.generated/content.json');
 
 describe('registry counts', () => {
-  it('has 53 tools (51 from the demo, the Website maker and the Slide maker), 51 guides, 3 posts, 2 legal pages and 15 prompts', () => {
+  it('has 53 tools (51 from the demo, the Website maker and the Slide maker), 53 guides, 5 posts, 2 legal pages and 15 prompts', () => {
     expect(manifest.tools).toHaveLength(53);
     expect(inDemo).toHaveLength(51);
-    expect(content.guides).toHaveLength(51);
-    expect(content.posts).toHaveLength(3);
+    expect(content.guides).toHaveLength(53);
+    expect(content.posts).toHaveLength(5);
     expect(content.legal).toHaveLength(2);
     expect(content.prompts).toBe(15);
   });
@@ -38,7 +40,7 @@ describe('registry counts', () => {
     }
     const values = Object.values(routes);
     expect(new Set(values).size).toBe(values.length);
-    expect(values).toHaveLength(109);
+    expect(values).toHaveLength(113);
   });
 });
 

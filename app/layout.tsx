@@ -22,7 +22,7 @@ export const viewport: Viewport = {
   themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ffffff' }, { media: '(prefers-color-scheme: dark)', color: '#0d0d0b' }],
 };
 
-const navTools: NavTool[] = tools.map(t => ({ id: t.id, name: t.name, route: t.route, category: t.category, preview: t.preview, keywords: t.keywords, description: t.description }));
+const navTools: NavTool[] = tools.map(t => ({ id: t.id, name: t.name, route: t.route, category: t.category, preview: t.preview, keywords: t.keywords, description: t.description, ...(t.featured ? { featured: true } : {}) }));
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const messages = await getMessages();

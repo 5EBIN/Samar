@@ -1132,3 +1132,11 @@ No new runtime dependency: the clean-up is our own code in the worker (`engines/
 - Icons are Lucide (ISC, already shipped) turned into stroked outlines (tools/slides/icons.ts), so every export draws them.
 - Picture boxes take a drop, a click, Enter or Space; PNG, JPEG, WebP or GIF up to 4 MB (tools/slots.ts checks); cropped to the box around a focus point moved by drag or arrow keys; the cropped picture is what the exports carry. A picture still fills only a picture box.
 - Update reload merged with it (Sebin: "yes"); it adds about 3 KB of page code. Sebin chose "Raise by 4 KB": the landing page generator's JS limit 1,759,927 → 1,764,023 B and search your files' 1,623,548 → 1,627,644 B. Other limits unchanged.
+
+## 2026-12-18: Website maker and Slide maker in Featured, with a guide and a post each
+
+- **Ask (Sebin):** "put website maker and slide maker in featured also in featured of left sidebar. also there is no blog and guide for these 2".
+- **Featured:** both tools are marked `featured` in `manifest/tools.json` and keep their Design category and addresses. The sidebar's Featured group now lists every tool marked featured, as the home page's Featured row does, so OCR shows there too (it was on the home row only).
+- **Content:** guides `make-small-business-website` and `make-slides-from-outline`; posts `website-maker-text-placement` (the v5/v6 placement numbers) and `slide-maker-without-ai`. 53 guides, 5 posts, 113 routes.
+- **Byte budgets:** the sidebar data grew a little on every page. `/featured/search-your-files` and `/pdf/ocr-image-or-scan-to-text` JS limits +2,048 B each (Sebin 12-18: small raises are mine to make, reported); the four new pages got limits with `--add-new`.
+- **Changed tests:** content counts 51 → 53 guides, 3 → 5 posts, 109 → 113 routes (content added); off-tools "no content links to them" now checks the routes of tools still off rather than every manifest entry with status off, so a guide may link to a tool whose flag is on (speech to text is still checked); Featured tests add the two tools and the sidebar.

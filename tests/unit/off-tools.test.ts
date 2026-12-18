@@ -34,7 +34,7 @@ describe('switched-off tools', () => {
   it('get no guide or "Do it now" card, and no content links to them', () => {
     const c = readJson<{ guides: { tool: string; html: string }[]; posts: { tool: string; html: string }[] }>('.generated/content.json');
     for (const g of [...c.guides, ...c.posts]) expect(OFF).not.toContain(g.tool);
-    const offRoutes = allTools.filter(t => t.status === 'off').map(t => t.route);
+    const offRoutes = allTools.filter(t => OFF.includes(t.id)).map(t => t.route); // a tool whose flag is on may have guides
     for (const g of [...c.guides, ...c.posts]) for (const r of offRoutes) expect(g.html).not.toContain(`href="${r}"`);
   });
   it('cannot be a hand-off target: tools link to other tools only through the public routes', () => {
