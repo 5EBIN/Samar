@@ -136,7 +136,7 @@ export default function SearchYourFiles({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub="Drop documents or spreadsheets. They are split into passages and indexed in this tab. Search them, then press Copy prompt in the Prompt with sources box below. That prompt gives an AI model only the matching passages, numbered, so it answers with citations instead of guessing." />
+      <ToolHead name={name} sub="Drop documents or spreadsheets. They are split into passages and indexed in this tab. Search them, and the prompt at the bottom of the page fills with only the matching passages, numbered. Copy it into any AI chat so the answer cites your files instead of guessing." />
       <div className="work">
         <div className="card stack">
           <div className="row nowrap">
