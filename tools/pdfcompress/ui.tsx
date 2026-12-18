@@ -50,7 +50,7 @@ export default function CompressPdf({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub="Shrinks the photos and scans inside a PDF to 150 dpi (Strong: 100 dpi). Text, fonts and drawings stay as they are, so text stays selectable." />
+      <ToolHead name={name} hook="PDF too big for the upload limit and the deadline close? Compress it here, with no upload to wait for." sub="Shrinks the photos and scans inside a PDF to 150 dpi (Strong: 100 dpi). Text, fonts and drawings stay as they are, so text stays selectable." />
       <div className="work">
         <div className="card">
           <Dropzone accept=".pdf,application/pdf" title={file ? file.name : 'Drop a PDF here'} hint={file ? `${kb(file.size)} · drop another to replace` : 'or tap to choose'} onFiles={fs => load(fs[0]!)} />

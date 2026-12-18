@@ -1143,3 +1143,5 @@ No new runtime dependency: the clean-up is our own code in the worker (`engines/
 
 ## 2026-12-18: landing page generator JS limit +2 KB (1,766,071 -> 1,768,119 B)
 The Samar logo mark is an inline SVG in the shared header, which put this route 136 B over. Small raise under Sebin's 12-18 rule ("For these small, raise it yourself").
+
+- 2026-12-18: New route /blog/pdf-deadline-no-upload (Sebin: "Do both") got its byte limit from this build with --add-new (size + 10%), like the other posts. No other limit changed.

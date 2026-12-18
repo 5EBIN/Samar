@@ -61,7 +61,7 @@ export default function Ocr({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub="Photos of pages, screenshots and scanned PDFs become text you can copy. Columns are read in order and tables keep their rows. The reading happens in this tab, and nothing is uploaded." />
+      <ToolHead name={name} hook="Need the text from a scan before time runs out? Read it here, with no upload and no queue." sub="Photos of pages, screenshots and scanned PDFs become text you can copy. Columns are read in order and tables keep their rows. The reading happens in this tab, and nothing is uploaded." />
       <div className="work">
         <div className="card">
           <div className="spread">

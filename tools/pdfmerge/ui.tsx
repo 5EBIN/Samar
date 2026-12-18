@@ -44,7 +44,7 @@ export default function MergePdf({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub="Drop two or more PDFs, put them in order, merge. Nothing is uploaded." />
+      <ToolHead name={name} hook="Merging PDFs before a deadline? Combine them right here, with no upload and download in between." sub="Drop two or more PDFs, put them in order, merge. Nothing is uploaded." />
       <div className="work">
         <div className="card">
           <Dropzone accept=".pdf,application/pdf" multiple title="Drop PDFs here" hint="or tap to choose several" onFiles={fs => { const r = leftOut(fs, isPdf, 'a PDF'); setFiles(cur => [...cur, ...r.keep]); setLeft(r.message ? { kind: 'warn', text: r.message } : null); }} />

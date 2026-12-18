@@ -67,7 +67,7 @@ export default function OrganizePdf({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub="Delete, move and rotate pages, then save. Optional: several pages per sheet for printing handouts." />
+      <ToolHead name={name} hook="Pages in the wrong order and time running out? Reorder, rotate or delete them here, without uploading the file." sub="Delete, move and rotate pages, then save. Optional: several pages per sheet for printing handouts." />
       <div className="work">
         <div className="card">
           <div className="spread"><h2 className="h3 m0">{pages.length} pages</h2><span className="note m0">Use the buttons under each page.</span></div>

@@ -728,6 +728,12 @@
    "css": 55955,
    "fonts": 321966,
    "images": 0
+  },
+  "/blog/pdf-deadline-no-upload": {
+   "js": 777176,
+   "css": 56152,
+   "fonts": 321966,
+   "images": 0
   }
  },
  "onUse": {

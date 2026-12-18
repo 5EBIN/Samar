@@ -48,7 +48,7 @@ export default function SplitPdf({ name }: { name: string }) {
 
   return (
     <div className="page">
-      <ToolHead name={name} sub="Choose pages like 1-3, 5 and save them as a new PDF." />
+      <ToolHead name={name} hook="Only need a few pages before the cut-off? Split them out of the PDF here, with nothing to upload first." sub="Choose pages like 1-3, 5 and save them as a new PDF." />
       <div className="work">
         <div className="card">
           <Dropzone accept=".pdf,application/pdf" title={file ? file.name : 'Drop a PDF here'}

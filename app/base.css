@@ -39,6 +39,8 @@ h1{font-family:var(--d);font-weight:400;font-size:clamp(32px,4vw,46px);line-heig
 h2{font-family:var(--d);font-weight:400;font-size:24px;line-height:1.15;margin:0 0 10px}
 h3{font-size:15px;margin:0 0 8px}
 .sub{color:var(--dim);margin:8px 0 0;max-width:66ch}
+.hook{margin:8px 0 0;max-width:66ch;font-weight:600}
+.hook+.sub{margin-top:4px}
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 .card{background:var(--raised);border:1px solid var(--bd);border-radius:14px;padding:18px}
 .work{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
