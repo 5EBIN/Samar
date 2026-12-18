@@ -13,7 +13,7 @@ import assets from '@/lib/vendor-assets.json';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME}: ${tools.length} free tools that never upload your files`, template: `%s | ${SITE_NAME}` },
-  description: `${tools.length} free browser tools for PDFs, images, spreadsheets, prompts and developer data. Files are processed on your device and never uploaded.`,
+  description: `${tools.length} free browser tools: compress PDFs, OCR scans, remove backgrounds, clean CSV and Excel, make slides and websites. Files never leave your device.`,
   manifest: '/manifest.webmanifest',
   referrer: 'no-referrer',
 };
