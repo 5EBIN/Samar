@@ -18,6 +18,6 @@ const config: NextConfig = {
   // Build-time switch for a flagged tool's UI: when the Slide maker is off, its entry is left out of tools/ported.tsx
   // entirely, so its chunks do not change how other pages' JavaScript is split (12-17: it added 14 KB to them).
   // The build id (scripts/build-id.mjs), so a tab can tell that a newer Localkit was deployed (core/update.ts).
-  env: { LK_BUILD_SLIDES: flagsJson.slides === true || preview.includes('slides') ? '1' : '0', NEXT_PUBLIC_LK_BUILD: readBuildId() },
+  env: { LK_BUILD_RAG_ANSWER: flagsJson['rag-answer'] === true || preview.includes('rag-answer') ? '1' : '0', LK_BUILD_SLIDES: flagsJson.slides === true || preview.includes('slides') ? '1' : '0', NEXT_PUBLIC_LK_BUILD: readBuildId() },
 };
 export default withNextIntl(config);

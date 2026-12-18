@@ -16,8 +16,11 @@ import { LANGS, type Lang } from '@/engines/tesseract';
 import { LANG_NAMES } from '../ocr/tool';
 import { buildIndex, buildPrompt, isLow, markParts, SAMPLE, SAMPLE_QUESTION, search, type Chunk, type Dense, type Hit, type Index } from './search';
 import { chunkAll, embedChunks, find, rag, readSources } from './tool';
+import type { Answer } from './answer';
 
 const MODEL_MB = 31;
+/** The answer box (flag `rag-answer`), fixed at build time so a build with the flag off carries none of it. */
+const RAG_ANSWER = process.env.LK_BUILD_RAG_ANSWER === '1';
 
 /** A PNG's size from its header (IHDR width and height). */
 const pngSize = (b: Uint8Array) => { const v = new DataView(b.buffer, b.byteOffset, b.byteLength); return { w: v.getUint32(16), h: v.getUint32(20) }; };
@@ -57,6 +60,7 @@ export default function SearchYourFiles({ name }: { name: string }) {
   const [busy, setBusy] = useState('');
   const [progress, setProgress] = useState(0);
   const [msg, setMsg] = useState<MsgState>(null);
+  const [ans, setAns] = useState<Answer | null>(null);
   const seq = useRef(0);
   const [pages, setPages] = useState<Map<string, { url: string; size: { w: number; h: number } }>>(new Map());
   useEffect(() => () => { for (const p of pages.values()) URL.revokeObjectURL(p.url); }, [pages]);
@@ -70,6 +74,14 @@ export default function SearchYourFiles({ name }: { name: string }) {
       const h = await find(browserCtx, index, d, question.trim().slice(0, 2000), count);
       if (my !== seq.current) return;
       setHits(h); setTook((performance.now() - t0).toFixed(1));
+      setAns(null);
+      if (RAG_ANSWER && d) {
+        // Loaded only when the flag is on and meaning search already loaded blink (same model, same worker).
+        const { answer } = await import('./answer');
+        const embed = async (texts: string[]) => (await browserCtx.run('static-embed', { op: 'embed', texts })).vectors as Float32Array[];
+        const a = await answer(question.trim().slice(0, 2000), h, embed);
+        if (my === seq.current) setAns(a);
+      }
     } catch (e) { if (my === seq.current) setMsg({ kind: 'err', text: errorText(e) }); }
   };
 
@@ -131,6 +143,15 @@ export default function SearchYourFiles({ name }: { name: string }) {
             <input className="field grow" value={q} aria-label="Question" maxLength={2000} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') void run(); }} />
             <button className="btn p" disabled={!ix || !!busy} onClick={() => void run()}>Search</button>
           </div>
+          {RAG_ANSWER && hits ? (ans ? (
+            <div className="answer m0" aria-live="polite">
+              <b>{ans.shown}</b>
+              {ans.found ? <>
+                {ans.quotes.map((s, i) => <p className="sub" key={i}>“{s.text}” <em>{s.src} · {s.loc}</em></p>)}
+                <p className="note">Copied word for word from your files. For a written answer, use the prompt below.</p>
+              </> : <p className="note">Nothing in the passages answers this directly. The passages and the prompt below may still help.</p>}
+            </div>
+          ) : !dense ? <p className="note m0">Turn on meaning-based search to get a short answer copied from your files.</p> : null) : null}
           {hits == null ? null : hits.length ? <>
             <p className="note m0">{hits.length} passages · {took} ms</p>
             {hits.map((h, i) => (
