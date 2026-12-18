@@ -1904,8 +1904,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-== blink-8M embedding model (MinishLab) ba77620554 (MIT)
-Used for: Meaning-based search in Search your files and the meaning check in the feedback analyser (served from /models/v1, loaded only when turned on)
+== blink-8M embedding model (MinishLab), and blink-8M-lite (pruned, int8, made from it for this project) ba77620554 (MIT)
+Used for: Meaning-based search in Search your files and the meaning check in the feedback analyser; the lite file reads pasted text in the Website maker (served from /models/v1, loaded only when turned on)
 
 MIT License
 
