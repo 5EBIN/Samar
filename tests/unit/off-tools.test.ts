@@ -8,9 +8,10 @@ import { suggestFor } from '@/lib/suggest';
 import { flags } from '@/lib/flags';
 import { read, readJson } from '../helpers';
 
-// The Website maker (group 11 part 6) is off behind its flag (lib/flags.ts). The Slide maker was too until Sebin switched
-// it on (2026-12-17); with its flag on it is public and every rule here applies to the other off tools only.
-const OFF = ['sitemaker', ...(flags.slides ? [] : ['slides']), 'stt'];
+// The Website maker (group 11 part 6) and the Slide maker sit behind their flags (lib/flags.ts). Sebin switched the Slide
+// maker on 2026-12-17 and the Website maker on 2026-12-18 ("turn them on"); a tool whose flag is on is public and every
+// rule here applies to the other off tools only.
+const OFF = [...(flags.sitemaker ? [] : ['sitemaker']), ...(flags.slides ? [] : ['slides']), 'stt'];
 const publicIds = new Set(tools.map(t => t.id));
 
 describe('switched-off tools', () => {

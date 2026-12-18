@@ -24,7 +24,7 @@ Listed in the lock file but **not shipped** (Phase 4, off, no files served): ISN
 
 | Item | Used by | Made from | Licence |
 |---|---|---|---|
-| `engines/sitegen/heads.json` (two small logistic heads over blink-8M plus hashed n-grams and flags: section type, page; card in `docs/sitemaker-heads-card.md`) | Website maker text routing (reads text only; never scores layouts) | `scripts/sitegen/heads_train.py` (rows from `scripts/sitegen/rows.train.ts`) on the anchor sentences in `engines/sitegen/route.ts` and the dev sets, written for this project | Same as the project |
+| `engines/sitegen/heads.json` (two small logistic heads over blink-8M plus hashed n-grams and flags: section type, page; card in `docs/sitemaker-heads-card.md`) | Website maker text routing (reads text only; never scores layouts) | `scripts/sitegen/heads_train.py` (rows from `scripts/sitegen/rows.train.ts`) on the anchor sentences in `engines/sitegen/route.ts` and the dev sets, written for this project, plus 957 lines in `scripts/sitegen/taught-rows.json` (Sebin's Qwen3-4B teacher lines, Apache-2.0, labelled offline by his Student A, BERT-mini, Apache-2.0; Student A is not shipped) | Same as the project |
 | `tools/survtext/head.json` (softmax head over blink-8M: Positive / Negative / Unsure) | Feedback analyser meaning check | `scripts/survtext/head.train.ts` on the 100 hand-labelled reviews in `tests/correctness/fixtures/reviews.ts` and the anchors in `tools/survtext/anchors.ts`, all written for this project | Same as the project |
 | VADER lexicon and rules (`engines/vader/`) | Feedback analyser, survey comments | The MIT port of VADER (Hutto and Gilbert, 2014), golden-tested against the Python original | MIT (`engines/vader/LICENSE`) |
 

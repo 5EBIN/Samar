@@ -1,6 +1,6 @@
 {
   "note": "Feature flags (Sebin, 2026-12-15). A flag that is off keeps its feature out of the catalogue, sitemap, Featured and llms.txt, and makes its accuracy gates report-only. See docs/DECISIONS.md.",
-  "sitemaker": false,
+  "sitemaker": true,
   "slides": true,
-  "rag-answer": false
+  "rag-answer": true
 }

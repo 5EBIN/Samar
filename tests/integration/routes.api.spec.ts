@@ -11,8 +11,9 @@ const routes = JSON.parse(fs.readFileSync('manifest/routes.json', 'utf8')) as Re
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 
 // 52 since the Website maker was added behind its flag (7421976); 53 since the slide maker (bf5d3fd). The slide maker's
-// flag went on 2026-12-17 (Sebin), so 51 shown; each tool still off must 404 (test below).
-test('the registry has 53 tools and shows 51', () => { expect(all.length).toBe(53); expect(tools.length).toBe(51); });
+// flag went on 2026-12-17 (Sebin), so 51 shown; the Website maker's on 2026-12-18 ("turn them on"), so 52 shown. Each tool
+// still off must 404 (test below).
+test('the registry has 53 tools and shows 52', () => { expect(all.length).toBe(53); expect(tools.length).toBe(52); });
 
 for (const t of off) {
   test(`switched-off tool ${t.route} has no page`, async ({ request }) => {
