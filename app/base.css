@@ -100,6 +100,9 @@ td{padding:8px;border-bottom:1px solid var(--bd);vertical-align:top}
 .hero .drop{min-height:100%}
 .facts{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:var(--dim)}
 .facts b{display:block;font-family:var(--d);font-weight:400;font-size:30px;color:var(--ink);line-height:1}
+.facts a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#why-free{scroll-margin-top:80px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .sec{margin-top:26px}.sec>.spread{margin-bottom:10px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .tc{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--raised);border:1px solid var(--bd);border-radius:12px;padding:14px;cursor:pointer;min-height:92px}
