@@ -10,7 +10,11 @@ import { CloseIcon, MenuIcon, MoonIcon, SearchIcon, SunIcon } from './icons';
 export type NavTool = { id: string; name: string; route: string; category: string; preview: boolean; keywords: string; description: string; featured?: boolean };
 type Props = { tools: NavTool[]; categories: string[]; guideCount: number; postCount: number; children: React.ReactNode };
 
-function Brand() { return <><span className="mark" /><span className="brand"><b>S</b>amar</span></>; }
+// The Samar mark (Sebin, 2026-12-18): a samar tree in a cream circle on a gold square. Same drawing as public/icon.svg.
+function Mark() {
+  return <svg className="mark" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="24" fill="#DFBF60" /><circle cx="50" cy="50" r="32" fill="#FEF5DB" /><path fill="#4A2E1A" d="M27 45C29 38 39 35 50 35S71 38 73 45ZM37 46h8l4 5h2l4-5h8l-10 8.5V66h-6V54.5Z" /></svg>;
+}
+function Brand() { return <><Mark /><span className="brand">samar</span></>; }
 
 function NavList({ tools, categories, guideCount, postCount, path, onGo }: Omit<Props, 'children'> & { path: string; onGo?: () => void }) {
   const t = useTranslations('Shell');
@@ -139,7 +143,7 @@ export default function Shell({ tools, categories, guideCount, postCount, childr
       </div>
       <div className="sheet" id="sheet" hidden={!sheet} onClick={e => { if (e.target === e.currentTarget) setSheet(false); }}>
         <div>
-          <div className="spread lk-sheet-head"><span className="brand"><b>S</b>amar</span>
+          <div className="spread lk-sheet-head"><span className="brand">samar</span>
             <button className="ib" id="sheetX" aria-label={t('closeList')} onClick={() => setSheet(false)}><CloseIcon /></button></div>
           <nav id="nav2" aria-label={t('tools')}><NavList {...nav} onGo={() => setSheet(false)} /></nav>
         </div>

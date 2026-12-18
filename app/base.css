@@ -1,7 +1,7 @@
 /* Base styles, taken from the demo (kit/demo/tools-demo.html) when it was extracted; now edited by hand. The shell, cards and forms use these classes; app/globals.css adds the rest. */
-:root{color-scheme:light;--bg:#FFFFFF;--raised:#FFFFFF;--sunk:#F5F8FC;--s2:#F1F5F9;--bd:#E2E8F0;--bd2:#CBD5E1;--ink:#0B1220;--dim:#475569;--faint:#5F6B7D;--g:#2563EB;--gs:#EAF1FE;--gl:#BFD4FB;--on:#FFFFFF;--rd:#B42318;--rds:#FDECEA;--am:#B45309;--ams:#FEF3C7;--ok:#147A3A;--oks:#E7F6EC;
+:root{color-scheme:light;--bg:#FFFFFF;--raised:#FFFFFF;--sunk:#F5F8FC;--s2:#F1F5F9;--bd:#E2E8F0;--bd2:#CBD5E1;--ink:#0B1220;--dim:#475569;--faint:#5F6B7D;--g:#2563EB;--gs:#EAF1FE;--gl:#BFD4FB;--on:#FFFFFF;--rd:#B42318;--rds:#FDECEA;--am:#B45309;--ams:#FEF3C7;--ok:#147A3A;--oks:#E7F6EC;--brand1:#705335;--brand2:#331F0F;
 --d:'DM Serif Display',Georgia,serif;--b:'DM Sans',system-ui,sans-serif;--m:'IBM Plex Mono',ui-monospace,monospace}
-:root[data-mode=night]{color-scheme:dark;--bg:#0D0D0B;--raised:#17170F;--sunk:#0A0A08;--s2:#1D1D14;--bd:#2A2A20;--bd2:#38382A;--ink:#F4F1E8;--dim:#A8A58F;--faint:#9E9B84;--g:#4ADE80;--gs:#16321F;--gl:#2C5A3B;--on:#06210F;--rd:#F08A7E;--rds:#341B17;--am:#E3B152;--ams:#332612;--ok:#4ADE80;--oks:#16321F}
+:root[data-mode=night]{color-scheme:dark;--bg:#0D0D0B;--raised:#17170F;--sunk:#0A0A08;--s2:#1D1D14;--bd:#2A2A20;--bd2:#38382A;--ink:#F4F1E8;--dim:#A8A58F;--faint:#9E9B84;--g:#4ADE80;--gs:#16321F;--gl:#2C5A3B;--on:#06210F;--rd:#F08A7E;--rds:#341B17;--am:#E3B152;--ams:#332612;--ok:#4ADE80;--oks:#16321F;--brand1:#F3DC8E;--brand2:#DFBF60}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{background:var(--bg)}
@@ -11,9 +11,8 @@ a{color:var(--g)}
 .shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
 .rail{background:var(--raised);border-right:1px solid var(--bd);position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
 .head{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;border-bottom:1px solid var(--bd);cursor:pointer;background:none;border-top:0;border-left:0;border-right:0;width:100%;text-align:left}
-.mark{width:26px;height:26px;border-radius:8px;background:var(--g);position:relative;flex:none}
-.mark::after{content:'';position:absolute;inset:7px;border-radius:4px;background:var(--raised)}
-.brand{font-family:var(--d);font-size:21px;letter-spacing:-.01em;color:var(--ink)}.brand b{font-family:'Samar Mark',var(--d);font-weight:400;font-style:italic;font-size:1.2em;line-height:1;padding-right:.04em;color:var(--g)}
+.mark{width:28px;height:28px;flex:none;display:block}
+.brand{font-family:var(--d);font-size:24px;line-height:1;letter-spacing:-.01em;color:var(--brand2);background:linear-gradient(180deg,var(--brand1),var(--brand2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-bottom:.08em}
 nav{padding:8px 10px 16px;overflow-y:auto;flex:1}
 nav details{margin-top:4px}
 nav summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:10px 10px 6px;font-size:12px;color:var(--faint);font-weight:700;cursor:pointer}

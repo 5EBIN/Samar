@@ -1140,3 +1140,6 @@ No new runtime dependency: the clean-up is our own code in the worker (`engines/
 - **Content:** guides `make-small-business-website` and `make-slides-from-outline`; posts `website-maker-text-placement` (the v5/v6 placement numbers) and `slide-maker-without-ai`. 53 guides, 5 posts, 113 routes.
 - **Byte budgets:** the sidebar data grew a little on every page. `/featured/search-your-files` and `/pdf/ocr-image-or-scan-to-text` JS limits +2,048 B each (Sebin 12-18: small raises are mine to make, reported); the four new pages got limits with `--add-new`.
 - **Changed tests:** content counts 51 → 53 guides, 3 → 5 posts, 109 → 113 routes (content added); off-tools "no content links to them" now checks the routes of tools still off rather than every manifest entry with status off, so a guide may link to a tool whose flag is on (speech to text is still checked); Featured tests add the two tools and the sidebar.
+
+## 2026-12-18: landing page generator JS limit +2 KB (1,766,071 -> 1,768,119 B)
+The Samar logo mark is an inline SVG in the shared header, which put this route 136 B over. Small raise under Sebin's 12-18 rule ("For these small, raise it yourself").
