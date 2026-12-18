@@ -8,16 +8,16 @@ const page = fs.readFileSync(path.join(ROOT, 'content/legal/privacy.mdx'), 'utf8
 const text = page.replace(/<[^>]+>/g, '');
 
 describe('privacy policy wording', () => {
-  it('says no third-party or cross-site tracking scripts, not "no tracking scripts"', () => {
-    expect(text).toContain('No cookies, session recording, or third-party or cross-site tracking scripts');
+  // 1.6 (Sebin's rewrite, 2026-12-18): the summary now says "no cookies or ad trackers" and still never "no tracking scripts".
+  it('says no cookies or ad trackers, not "no tracking scripts"', () => {
+    expect(text).toContain('we use no cookies or ad trackers');
     expect(text).not.toMatch(/No cookies, session recording or tracking scripts/);
   });
   it('says forms in exported websites send messages to the owner\'s chosen email or form service, never to us', () => {
-    expect(text).toContain('Forms on websites you export send messages to the email or form service the site owner chose, never to us.');
-    expect(text).toContain('Forms on websites you export with Samar send messages to the email address or form service the site owner chose, never to us.');
+    expect(text).toContain('Forms on websites you export with Samar send messages to the service the site owner chose, never to us.');
   });
   it('promises that Global Privacy Control stops page views, and the code checks it first', () => {
-    expect(text).toContain('If your browser sends Global Privacy Control, no page views are sent.');
+    expect(text).toContain('If your browser sends Global Privacy Control (GPC), no page views are sent.');
     const src = fs.readFileSync(path.join(ROOT, 'public/va-init.js'), 'utf8');
     const body = src.slice(src.indexOf("window.va('beforeSend'"));
     expect(body.split('\n')[1]).toContain('if (navigator.globalPrivacyControl === true) return null;');
