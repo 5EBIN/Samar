@@ -210,7 +210,7 @@ test.describe('real-world chains', () => {
       await page.getByRole('button', { name: 'Search', exact: true }).click();
       await expect(page.locator('.fl.hit').first()).toContainText('900 dirhams');
       await expect(page.locator('.fl.hit').first()).toContainText(`[1] ${md.name}`);
-      await page.getByRole('button', { name: 'Copy prompt' }).click();
+      await page.getByRole('button', { name: 'Copy prompt' }).first().click(); // two since 12-18: the one by the passage count
     });
     const prompt = await page.evaluate(() => navigator.clipboard.readText());
     expect(prompt).toContain('What is the hotel nightly cap in Dubai?');
@@ -547,7 +547,7 @@ test.describe('real-world chains', () => {
       await page.getByRole('textbox', { name: 'Question' }).fill(q);
       await page.getByRole('button', { name: 'Search', exact: true }).click();
       await expect(page.locator('.fl.hit').first()).toContainText('[1] survey-comments.csv');
-      await page.getByRole('button', { name: 'Copy prompt' }).click();
+      await page.getByRole('button', { name: 'Copy prompt' }).last().click(); // two since 12-18: the one in the prompt box
     });
     const prompt = await page.evaluate(() => navigator.clipboard.readText());
     expect(prompt).toContain(q);

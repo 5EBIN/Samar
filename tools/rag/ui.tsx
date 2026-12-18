@@ -153,7 +153,9 @@ export default function SearchYourFiles({ name }: { name: string }) {
             </div>
           ) : !dense ? <p className="note m0">Turn on meaning-based search to get a short answer copied from your files.</p> : null) : null}
           {hits == null ? null : hits.length ? <>
-            <p className="note m0">{hits.length} passages · {took} ms</p>
+            {/* A second Copy prompt beside the count (Sebin 12-18), so the prompt can be copied without scrolling to the box below. */}
+            <div className="spread"><p className="note m0">{hits.length} passages · {took} ms</p>
+              <button className="btn sm p" disabled={!prompt} onClick={() => void copyText(prompt)}>Copy prompt</button></div>
             {hits.map((h, i) => (
               <div className="fl hit" key={i}>
                 <div className="spread"><b>[{i + 1}] {h.src} · {h.loc}</b><span className="row g6">{isLow(h) ? <span className="tag warn" title={`Read with OCR at ${h.conf}% confidence: check the words before you rely on them.`}>low confidence</span> : null}<span className="tag">{h.via === 'keywords' && !dense ? `score ${h.score.toFixed(2)}` : h.via === 'both' ? 'words + meaning' : h.via === 'meaning' ? 'meaning' : 'words'}</span></span></div>
