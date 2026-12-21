@@ -3,41 +3,70 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROOT } from '../helpers';
-import { breadcrumbLd, OG_IMAGE, organizationLd, social, webAppLd, websiteLd } from '@/lib/seo';
-import { tools } from '@/lib/registry';
+import { OG_IMAGE, social } from '@/lib/seo';
+import { builders, inject, plan } from '../../lib/jsonld.mjs';
+import { guides, posts, tools } from '@/lib/registry';
 
 const png = (f: string) => { const b = fs.readFileSync(path.join(ROOT, 'public', f)); return { sig: b.subarray(1, 4).toString(), w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };
 
-describe('JSON-LD', () => {
+describe('JSON-LD (written into the HTML at build time)', () => {
+  const S = 'https://samar.orchideai.com';
+  const b = builders(S);
   it('home: WebSite and Organization with name, absolute url and logo', () => {
-    const w = websiteLd(), o = organizationLd();
-    expect(w).toMatchObject({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Samar' });
-    expect(o).toMatchObject({ '@context': 'https://schema.org', '@type': 'Organization', name: 'Samar' });
-    for (const u of [w.url, o.url, o.logo]) expect(u).toMatch(/^https?:\/\/[^/]+\//);
-    expect(o.logo.endsWith('/icon-512.png')).toBe(true);
+    expect(b.website()).toEqual({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Samar', url: `${S}/` });
+    expect(b.organization()).toEqual({ '@context': 'https://schema.org', '@type': 'Organization', name: 'Samar', url: `${S}/`, logo: `${S}/icon-512.png` });
   });
   it('every tool: WebApplication with name, description, absolute url, category, browser OS and a free offer', () => {
     expect(tools.length).toBeGreaterThan(40);
     for (const t of tools) {
-      const a = webAppLd(t);
+      const a = b.webApp(t);
       expect(a['@type']).toBe('WebApplication');
       expect(a.name).toBe(t.name);
       expect(a.description.length).toBeGreaterThan(10);
-      expect(a.url.endsWith(t.route)).toBe(true);
+      expect(a.url).toBe(S + t.route);
       expect(['UtilitiesApplication', 'DesignApplication', 'DeveloperApplication']).toContain(a.applicationCategory);
       expect(a.operatingSystem).toBe('Any (web browser)');
       expect(a.offers).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'USD' });
     }
   });
   it('breadcrumbs: ListItems numbered from 1, each with a name and an absolute item', () => {
-    const b = breadcrumbLd([{ name: 'Tools', path: '/' }, { name: 'Guides', path: '/guides' }, { name: 'Merge PDF', path: '/guides/merge-pdf-files' }]);
-    expect(b['@type']).toBe('BreadcrumbList');
-    expect(b.itemListElement.map(i => i.position)).toEqual([1, 2, 3]);
-    for (const i of b.itemListElement) { expect(i['@type']).toBe('ListItem'); expect(i.name).toBeTruthy(); expect(i.item).toMatch(/^https?:\/\//); }
+    const c = b.breadcrumbs([{ name: 'Tools', path: '/' }, { name: 'Guides', path: '/guides' }, { name: 'Merge PDF', path: '/guides/merge-pdf-files' }]);
+    expect(c['@type']).toBe('BreadcrumbList');
+    expect(c.itemListElement.map((i: { position: number }) => i.position)).toEqual([1, 2, 3]);
+    expect(c.itemListElement[2].item).toBe(`${S}/guides/merge-pdf-files`);
   });
-  it('has no FAQPage or HowTo markup anywhere in the app', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'lib/seo.ts'), 'utf8');
-    expect(src).not.toMatch(/['"](?:FAQPage|HowTo)['"]/);
+  it('guides are Article and posts BlogPosting, with dates, author, publisher logo and image', () => {
+    const date = /^\d{4}-\d{2}-\d{2}$/;
+    for (const [kind, list, type, base] of [['guide', guides, 'Article', '/guides/'], ['post', posts, 'BlogPosting', '/blog/']] as const) {
+      expect(list.length).toBeGreaterThan(0);
+      for (const d of list) {
+        const a = b.article(kind, d, base + d.slug);
+        expect(a['@type']).toBe(type);
+        expect(a.headline).toBe(d.title);
+        expect(a.url).toBe(S + base + d.slug);
+        expect(a.mainEntityOfPage).toBe(a.url);
+        expect(a.datePublished).toMatch(date);
+        expect(a.datePublished <= a.dateModified).toBe(true);
+        expect(a.author).toEqual({ '@type': 'Person', name: 'Sebin Shaiju' });
+        expect(a.publisher.logo).toEqual({ '@type': 'ImageObject', url: `${S}/icon-512.png` });
+        expect(a.image).toBe(`${S}/og.png`);
+      }
+    }
+  });
+  it('plan covers home, every tool, guide and post, and only uses WebSite, Organization, WebApplication, Article, BlogPosting and BreadcrumbList', () => {
+    const p = plan(S, { tools, guides, posts });
+    expect(p.size).toBe(1 + tools.length + guides.length + posts.length);
+    const types = new Set([...p.values()].flat().map(x => x['@type']));
+    expect([...types].sort()).toEqual(['Article', 'BlogPosting', 'BreadcrumbList', 'Organization', 'WebApplication', 'WebSite']);
+  });
+  it('serialised data stays inert: a "</script><img onerror>" string cannot close the block, and the JSON parses back the same', () => {
+    const evil = { name: '</script><img src=x onerror=alert(1)>&\u2028\u2029' };
+    const html = inject('<html><head><title>t</title></head><body></body></html>', evil);
+    const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)!;
+    expect(block[1]).not.toMatch(/[<>&\u2028\u2029]/);
+    expect(JSON.parse(block[1])).toEqual(evil);
+    expect(html.indexOf(block[0])).toBeLessThan(html.indexOf('</head>'));
+    expect(() => inject(html, evil)).toThrow(/already/);
   });
 });
 

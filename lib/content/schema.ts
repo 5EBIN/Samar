@@ -57,7 +57,7 @@ export const RoutesSchema = z.record(z.string().regex(/^[a-z0-9-]+$/), z.string(
 
 export const GuideFrontmatter = z.strictObject({
   slug, title: text(140), description: text(300), type: text(40), pillar: text(40),
-  tool: z.string().regex(/^[a-z0-9]+$/), updated: isoDate, mins: z.number().int().min(1).max(60),
+  tool: z.string().regex(/^[a-z0-9]+$/), published: isoDate, updated: isoDate, mins: z.number().int().min(1).max(60),
   related: z.array(slug).max(10),
 });
 export const BlogFrontmatter = GuideFrontmatter.extend({ kind: z.literal('blog') });
