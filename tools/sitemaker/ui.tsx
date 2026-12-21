@@ -11,7 +11,7 @@ import { browserCtx, errorText } from '@/core/run';
 import { saveFile, toast } from '@/core/save';
 import { embeddedFonts, familiesOf } from '@/engines/sitegen/fonts';
 import { content, cssVars, fileBase, toCsv, tokens, type Img, type Page } from '@/engines/sitegen/gen';
-import { DEFAULTS, EMPTY, isSample, nextSeed, sampleFields, seenWith, type Generated, type Options } from '@/engines/sitegen/landing';
+import { DEFAULTS, EMPTY, nextSeed, sampleFields, seenWith, type Generated, type Options } from '@/engines/sitegen/landing';
 import { OPTION_SLOT, packSite, productsCsv, readContentCsv, readProductsCsv, tailwindTheme, withPictures, type SlotPic } from '@/engines/sitegen/pack';
 import { pageChoices, placeBlocks, type Heads, type Placed } from '@/engines/sitegen/place';
 import { PAGE_SETS, pageName, TEXT_TYPES, type PageKind, type TextType } from '@/engines/sitegen/route';
@@ -23,6 +23,7 @@ import { STILL } from '@/engines/sitegen/motion';
 import { PAGE_HREF, toDom } from '@/engines/sitegen/vdom';
 import { build, designs } from './tool';
 import { IMG_TYPES, readPicture } from './images';
+import { CAFE_BRIEF, CAFE_EXTRAS, CAFE_HOME, CAFE_PRODUCTS, type SamplePic } from './cafe-sample';
 import { armSlots, readSlotPicture, SLOT_CSS, slotFileError, slotName, SLOT_TYPES, type SlotHooks } from '../slots';
 
 const DESK = 1280;
@@ -36,9 +37,34 @@ const TYPE_LABEL: Record<TextType, string> = {
 type Extra = { id: number; head: string; text: string; type: TextType | null; page: PageKind | null; by: Placed['typeBy'] | 'you'; pageBy: Placed['pageBy'] | 'you' };
 type Row = ProductIn & { key: number };
 
+// ---- The café sample is the Website maker's own (Larkspur & Ash, cafe-sample.ts); other types use the shared samples.
+const sampleOf = (t: TypeId) => (t === 'cafe' ? { ...sampleFields(t), ...CAFE_BRIEF } : sampleFields(t));
+const MAKER_DEFAULTS: Options = { ...DEFAULTS, ...CAFE_BRIEF };
+const SAMPLE_KEYS = ['name', 'tag', 'sub', 'features', 'area', 'hours', 'items', 'audience', 'langs'] as const;
+const CONTACT_KEYS = ['phone', 'email', 'address'] as const;
+/** True while the form still holds the sample of its type. */
+const isSample = (o: Options) => { const s = sampleOf(o.type as TypeId); return [...SAMPLE_KEYS, ...CONTACT_KEYS].every(k => o[k] === s[k]); };
+/** A sample picture: its placeholder until the file has been fetched, then the file itself. */
+const pic = (p: SamplePic, got: ReadonlyMap<string, Img>): Img => got.get(p.file) ?? { src: p.lqip, w: p.w, h: p.h, alt: '' };
+const SAMPLE_SRCS = new Set([CAFE_HOME, ...CAFE_PRODUCTS.map(x => x.pic)].map(p => p.lqip));
 /** The sample's menu or services as product rows, so a new visitor sees the editor filled. */
-const rowsFrom = (o: Options, next: () => number): Row[] => content({ ...o, photos: [], logo: null }).items
-  .map(x => ({ key: next(), name: x.name, price: x.price, note: x.note, img: null, tag: '', order: '' }));
+const rowsFrom = (o: Options, next: () => number, got: ReadonlyMap<string, Img> = new Map()): Row[] => (o.type === 'cafe'
+  ? CAFE_PRODUCTS.map(x => ({ key: next(), name: x.name, price: x.price, note: x.note, img: pic(x.pic, got), tag: x.tag, order: '' }))
+  : content({ ...o, photos: [], logo: null }).items.map(x => ({ key: next(), name: x.name, price: x.price, note: x.note, img: null, tag: '', order: '' })));
+const extrasFrom = (t: TypeId, next: () => number): Extra[] => (t === 'cafe'
+  ? CAFE_EXTRAS.map(x => ({ id: next(), head: x.head, text: x.text, type: x.type, page: x.page, by: 'you' as const, pageBy: 'you' as const }))
+  : []);
+const photosFrom = (t: TypeId, got: ReadonlyMap<string, Img>): Img[] => (t === 'cafe' ? [pic(CAFE_HOME, got)] : []);
+/** Fetches the sample's photos from this site (home photo first) as data URLs, the form the pages and exports use. */
+async function fetchPic(p: SamplePic): Promise<Img | null> {
+  try {
+    const r = await fetch(`/samples/cafe/${p.file}`);
+    if (!r.ok) return null;
+    const b = await r.blob();
+    const src = await new Promise<string>((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = () => no(fr.error); fr.readAsDataURL(b); });
+    return /^data:image\/webp;base64,/.test(src) ? { src, w: p.w, h: p.h, alt: '' } : null;
+  } catch { return null; }
+}
 const NO_PICS: Readonly<Record<string, SlotPic>> = Object.freeze({});
 const blank = (key: number): Row => ({ key, name: '', price: '', note: '', img: null, tag: '', order: '' });
 
@@ -79,16 +105,17 @@ function Shadow({ p, width, className, still = false, go, slots, owned }: { p: P
 export default function WebsiteMaker({ name }: { name: string }) {
   const keyRef = useRef(1);
   const next = () => keyRef.current++;
-  const [form, setForm] = useState<Options>(DEFAULTS);
-  const [opts, setOpts] = useState<Options>(DEFAULTS);
-  const [rows, setRows] = useState<Row[]>(() => rowsFrom(DEFAULTS, () => keyRef.current++));
-  const [extras, setExtras] = useState<Extra[]>([]);
+  const [form, setForm] = useState<Options>(MAKER_DEFAULTS);
+  const [opts, setOpts] = useState<Options>(MAKER_DEFAULTS);
+  const [rows, setRows] = useState<Row[]>(() => rowsFrom(MAKER_DEFAULTS, () => keyRef.current++));
+  const [extras, setExtras] = useState<Extra[]>(() => extrasFrom('cafe', () => keyRef.current++));
   const [off, setOff] = useState<PageKind[]>([]);
   const [formMode, setFormMode] = useState<'email' | 'url' | 'none'>('email');
   const [formUrl, setFormUrl] = useState('');
   const [privacy, setPrivacy] = useState(false);
   const [siteUrl, setSiteUrl] = useState('');
-  const [photos, setPhotos] = useState<Img[]>([]);
+  const [photos, setPhotos] = useState<Img[]>(() => photosFrom('cafe', new Map()));
+  const got = useRef(new Map<string, Img>());
   const [logo, setLogo] = useState<Img | null>(null);
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
   const [sel, setSel] = useState(0);
@@ -138,15 +165,38 @@ export default function WebsiteMaker({ name }: { name: string }) {
   };
   const setF = <K extends keyof Options>(k: K, v: Options[K]) => setForm(f => {
     const own = isSample(f) && ['name', 'tag', 'sub', 'features'].includes(k);
-    return { ...f, ...(own ? { area: '', hours: '', items: '', audience: '', langs: '' } : {}), [k]: v };
+    return { ...f, ...(own ? { area: '', hours: '', items: '', audience: '', langs: '', ...(f.type === 'cafe' ? { phone: '', email: '', address: '' } : {}) } : {}), [k]: v };
   });
   const pickType = (ty: TypeId) => {
     const empty = !form.name && !form.tag && !form.sub && !form.features;
-    if (isSample(form) || empty) { const o = { ...form, ...sampleFields(ty) }; setRows(rowsFrom(o, next)); regenerate(o); }
+    if (isSample(form) || empty) {
+      const o = { ...form, ...sampleOf(ty) };
+      setRows(rowsFrom(o, next, got.current)); setExtras(extrasFrom(ty, next));
+      setPhotos(ps => [...ps.filter(x => !isSamplePic(x)), ...photosFrom(ty, got.current)].slice(0, MAX_PHOTOS));
+      regenerate(o);
+    }
     else regenerate({ type: ty });
     setOff([]); setPageAt('index');
   };
   const sample = isSample(opts);
+  /** A photo that came with the sample (its placeholder or the fetched file). */
+  const isSamplePic = (x: Img) => SAMPLE_SRCS.has(x.src) || [...got.current.values()].some(g => g.src === x.src);
+  // The café sample's photos load once the tool has opened, home photo first; each replaces its placeholder only where
+  // the placeholder is still in use, so a picture the user changed stays theirs.
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      for (const p of [CAFE_HOME, ...CAFE_PRODUCTS.map(x => x.pic)]) {
+        const img = await fetchPic(p);
+        if (!live) return;
+        if (!img) continue;
+        got.current.set(p.file, img);
+        setPhotos(ps => ps.map(x => (x.src === p.lqip ? img : x)));
+        setRows(rs => rs.map(r => (r.img?.src === p.lqip ? { ...r, img } : r)));
+      }
+    })();
+    return () => { live = false; };
+  }, []);
 
   // ---- Products.
   const patchRow = (key: number, p: Partial<ProductIn>) => setRows(rs => rs.map(r => (r.key === key ? { ...r, ...p } : r)));
@@ -300,7 +350,7 @@ export default function WebsiteMaker({ name }: { name: string }) {
       <div className="work ugw">
         <div className="card stack ug2">
           <div><label htmlFor="smty">Business type</label><select id="smty" className="field" value={form.type} onChange={e => pickType(e.target.value as TypeId)}>{TYPE_IDS.map(x => <option key={x} value={x}>{TYPE_NAMES[x]}</option>)}</select></div>
-          {sample ? <div className="spread ugsam"><p className="note m0">Sample ({TYPE_NAMES[opts.type]}): {opts.name} and its products are made up. Replace them with your own.</p><button className="btn sm" onClick={() => { const e = { ...EMPTY, type: form.type, goal: form.goal }; setRows([]); setForm(e); setOpts(e); setSel(0); setMsg(null); }}>Clear sample</button></div> : null}
+          {sample ? <div className="spread ugsam"><p className="note m0">Sample ({TYPE_NAMES[opts.type]}): {opts.name} and its products are made up. Replace them with your own.{opts.type === 'cafe' ? <> The photos are public domain (CC0); <a href="/licenses#sample-photos">see the credits</a>.</> : null}</p><button className="btn sm" onClick={() => { const e = { ...EMPTY, type: form.type, goal: form.goal }; setRows([]); setExtras([]); setPhotos(ps => ps.filter(x => !isSamplePic(x))); setForm(e); setOpts(e); setSel(0); setMsg(null); }}>Clear sample</button></div> : null}
           <div className="note m0">Every field is optional. A field you leave empty adds nothing to the site.</div>
           <div><label htmlFor="smn">Business name</label><input id="smn" className="field" maxLength={300} value={form.name} onChange={e => setF('name', e.target.value)} /></div>
           <div><label htmlFor="smt">Headline</label><input id="smt" className="field" maxLength={300} value={form.tag} onChange={e => setF('tag', e.target.value)} /></div>

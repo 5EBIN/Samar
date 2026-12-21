@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
 import licenses from '@/.generated/licenses.json';
+import { SAMPLE_PHOTO_CREDITS } from '@/tools/sitemaker/cafe-credits';
 
 export const metadata: Metadata = {
   title: 'Open-source licences',
@@ -26,6 +27,12 @@ export default function Licenses() {
       <div className="prose"><ul>
         <li>ATS and resume checker: the idea of weighting keywords, requirement coverage, sections, bullet quality and job title follows the open-source Resume Matcher (Apache-2.0). No code was copied; the scorer is written here.</li>
       </ul></div>
+      <h2 id="sample-photos">Sample café photos</h2>
+      <p>The Website maker's café sample uses these photos from Wikimedia Commons. Each is CC0 1.0 (public domain) on Wikimedia Commons, under the file name below, so no credit is required; we list them anyway. They were resized, cropped and saved as WebP.</p>
+      <div className="prose ovx" tabIndex={0} role="region" aria-label="Sample photo credits"><table>
+        <thead><tr><th>Shown as</th><th>Commons file</th><th>Author</th></tr></thead>
+        <tbody>{SAMPLE_PHOTO_CREDITS.map(c => <tr key={c.title}><td>{c.photo}</td><td>{c.title}</td><td>{c.author}</td></tr>)}</tbody>
+      </table></div>
       <h2>Licence texts</h2>
       <div className="prose">{licenses.map(l => (
         <details key={l.name}><summary>{l.name} {l.version} ({l.license})</summary>{'href' in l && l.href
