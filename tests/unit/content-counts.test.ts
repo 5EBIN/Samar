@@ -5,6 +5,7 @@
 // 2026-12-18 (Sebin: "there is no blog and guide for these 2"): a guide and a post each for the Website maker and the
 // Slide maker, so 53 guides, 5 posts and 4 more routes.
 // 2026-12-18 (Sebin: "Do both"): a post on PDF work on a deadline, so 6 posts.
+// 2026-12-21: the deadline post got its route, so 114 routes.
 // The demo (kit/demo) has the 51 tools that existed before the Website maker; its counts are checked against those.
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -41,7 +42,7 @@ describe('registry counts', () => {
     }
     const values = Object.values(routes);
     expect(new Set(values).size).toBe(values.length);
-    expect(values).toHaveLength(113);
+    expect(values).toHaveLength(114);
   });
 });
 
@@ -100,4 +101,11 @@ describe('no stale counts in text', () => {
     expect(counts.length).toBeGreaterThan(0);
     for (const n of counts) expect(n).toBe(inDemo.length);
   });
+});
+
+// 2026-12-21: /blog/pdf-deadline-no-upload shipped without a routes.json entry, so the sitemap left it out.
+it('every guide and post has its route in manifest/routes.json (the sitemap reads it)', () => {
+  const listed = new Set(Object.values(routes));
+  const missing = [...content.guides.map(g => `/guides/${(g as { slug: string }).slug}`), ...content.posts.map(p => `/blog/${(p as { slug: string }).slug}`)].filter(r => !listed.has(r));
+  expect(missing).toEqual([]);
 });

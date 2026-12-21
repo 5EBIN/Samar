@@ -1,4 +1,7 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = { title: 'Page not found', description: 'This page does not exist. Every Samar tool is listed on the home page.' };
 
 export default function NotFound() {
   return (
