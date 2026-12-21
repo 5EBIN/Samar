@@ -13,727 +13,727 @@
    "js": 909388,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/404": {
    "js": 751764,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/_not-found": {
    "js": 751764,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/ai/json-schema-to-prompt": {
    "js": 1610676,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/ai/llm-cost-calculator": {
    "js": 912283,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/ai/pii-and-secret-redactor": {
    "js": 1614330,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/ai/prompt-library": {
    "js": 935700,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/ai/prompt-linter": {
    "js": 1613076,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/ai/token-counter": {
    "js": 1601693,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/blog": {
    "js": 755737,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/blog/changelog-december-2026": {
    "js": 761579,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/blog/introducing-localkit": {
    "js": 763255,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/blog/pdf-compression-benchmark": {
    "js": 762732,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/career/ats-and-resume-checker": {
    "js": 1612824,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/data/anonymise-a-csv": {
    "js": 1618226,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/data/csv-viewer-and-cleaner": {
    "js": 1618564,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/data/excel-csv": {
    "js": 1620676,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/data/join-two-csvs": {
    "js": 1617382,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/data/json-csv": {
    "js": 1619714,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/data/merge-csv-files": {
    "js": 1619568,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/data/split-a-large-csv": {
    "js": 1621687,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/design/portfolio-pdf-maker": {
    "js": 1610842,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/design/sketch-to-clean-line-art": {
    "js": 1609710,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/design/sun-path-and-climate": {
    "js": 1615814,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/dev/diff-checker": {
    "js": 1602366,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/dev/json-formatter": {
    "js": 1618762,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/dev/json-to-typescript": {
    "js": 1622167,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/dev/jwt-base64-and-url-decoder": {
    "js": 1604822,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/dev/markdown-to-html": {
    "js": 1604145,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/dev/regex-tester": {
    "js": 912798,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/dev/timestamp-and-time-zones": {
    "js": 911628,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/featured/landing-page-generator": {
-   "js": 1768119,
+   "js": 1770167,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/featured/search-your-files": {
-   "js": 1631740,
+   "js": 1633788,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/files/encrypt-a-file-or-text": {
    "js": 1608115,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/files/zip-create-and-extract": {
    "js": 1612211,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides": {
    "js": 790804,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/analyse-survey-comments": {
    "js": 762262,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/anonymise-csv-before-sharing": {
    "js": 763783,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/blur-image-safely": {
    "js": 762810,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/calculate-nps-from-survey-csv": {
    "js": 762154,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/check-prompt-before-sending": {
    "js": 763419,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/clean-messy-csv": {
    "js": 761830,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/compare-llm-api-costs": {
    "js": 762034,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/compare-two-texts": {
    "js": 761867,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/compress-pdf-for-upload": {
    "js": 764447,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/copy-text-from-pdf": {
    "js": 762072,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/csv-too-large-split": {
    "js": 762731,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/decode-jwt-token": {
    "js": 762071,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/encrypt-file-before-email": {
    "js": 762888,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/estimate-prompt-tokens": {
    "js": 762838,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/excel-to-csv-without-uploading": {
    "js": 763566,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/extract-pages-from-pdf": {
    "js": 762669,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/format-or-minify-json": {
    "js": 761712,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/how-ats-reads-your-resume": {
    "js": 764673,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/how-many-survey-responses": {
    "js": 761203,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/how-to-read-a-sun-path-diagram": {
    "js": 763736,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/images-to-one-pdf": {
    "js": 762005,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/json-schema-prompt": {
    "js": 762144,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/json-to-typescript-types": {
    "js": 762715,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/local-vs-upload-tools": {
    "js": 763242,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/make-landing-page-without-ai": {
    "js": 763718,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/markdown-to-clean-html": {
    "js": 761833,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/merge-csv-files": {
    "js": 761931,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/merge-pdf-files": {
    "js": 762068,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/nested-json-to-csv": {
    "js": 762967,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/organize-pdf-pages": {
    "js": 762054,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/photo-under-50kb": {
    "js": 762609,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/portfolio-under-10mb": {
    "js": 762724,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/prompt-structure-that-works": {
    "js": 763629,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/rag-prompt-with-sources": {
    "js": 762643,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/redact-pdf-properly": {
    "js": 763254,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/remove-photo-location": {
    "js": 762129,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/remove-secrets-before-ai": {
    "js": 763308,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/resize-photo-for-instagram": {
    "js": 762998,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/scan-to-text-ocr": {
    "js": 763101,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/shrink-image-file-size": {
    "js": 762842,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/sign-pdf-without-printing": {
    "js": 762222,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/sketch-to-svg": {
    "js": 762800,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/strong-password-or-passphrase": {
    "js": 762239,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/test-regex-safely": {
    "js": 761975,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/unix-timestamp-to-date": {
    "js": 762265,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/vlookup-without-excel": {
    "js": 763237,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/webp-to-jpg-or-png": {
    "js": 762604,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/wifi-qr-code": {
    "js": 762880,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/word-count-and-reading-time": {
    "js": 762558,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/zip-files-in-browser": {
    "js": 761942,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/image/blur-and-redact-an-image": {
    "js": 1608309,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/image/compress-image-to-kb": {
    "js": 1606501,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/image/image-compressor": {
    "js": 1605829,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/image/image-converter": {
    "js": 1605852,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/image/remove-exif-and-location": {
    "js": 1609105,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/image/resize-and-crop": {
    "js": 1606722,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/licenses": {
-   "js": 970576,
+   "js": 972624,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/offline": {
    "js": 761437,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/pdf/compress-pdf": {
    "js": 1607249,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/pdf/images-to-pdf": {
    "js": 1605767,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/pdf/merge-pdf": {
    "js": 1604428,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/pdf/ocr-image-or-scan-to-text": {
-   "js": 1615155,
+   "js": 1617203,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/pdf/organize-pdf-pages": {
    "js": 1606648,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/pdf/pdf-to-text-or-markdown": {
    "js": 1609957,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/pdf/redact-pdf": {
    "js": 1608911,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/pdf/sign-pdf": {
    "js": 1607414,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/pdf/split-or-extract-pages": {
    "js": 1603827,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/privacy": {
    "js": 774348,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/research/feedback-and-review-analyser": {
    "js": 1643166,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/research/nps-csat-and-ces-calculator": {
    "js": 1620748,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/research/sample-size-calculator": {
    "js": 910641,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/settings": {
    "js": 760275,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/terms": {
    "js": 769002,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/text/word-and-character-counter": {
    "js": 1607429,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/utility/password-generator": {
    "js": 1605864,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/utility/qr-code-generator": {
    "js": 1604986,
    "css": 53158,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/remove-photo-background": {
    "js": 762662,
    "css": 53805,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/image/background-remover": {
    "js": 1655127,
    "css": 53805,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/design/website-maker": {
    "js": 1874097,
    "css": 54513,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/design/slide-maker": {
    "js": 1882489,
    "css": 54882,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/blog/slide-maker-without-ai": {
    "js": 776172,
    "css": 55955,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/blog/website-maker-text-placement": {
    "js": 777023,
    "css": 55955,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/make-slides-from-outline": {
    "js": 777262,
    "css": 55955,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/guides/make-small-business-website": {
    "js": 777628,
    "css": 55955,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   },
   "/blog/pdf-deadline-no-upload": {
    "js": 777176,
    "css": 56152,
    "fonts": 321966,
-   "images": 0
+   "images": 6144
   }
  },
  "onUse": {

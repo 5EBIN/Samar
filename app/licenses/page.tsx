@@ -1,4 +1,5 @@
 import { alternatesFor } from '@/lib/site';
+import { social } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: 'Open-source licences',
   description: 'The open-source libraries, fonts and data that Samar ships, with their licences.',
   alternates: alternatesFor('/licenses'),
+  ...social('/licenses', 'Open-source licences', 'The open-source libraries, fonts and data that Samar ships, with their licences.'),
 };
 
 export default function Licenses() {

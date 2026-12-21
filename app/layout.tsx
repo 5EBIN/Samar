@@ -8,12 +8,18 @@ import SwRegister from '@/components/SwRegister';
 import UpdateBanner from '@/components/UpdateBanner';
 import { categories, guides, posts, tools } from '@/lib/registry';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { homeDescription, homeTitle, social } from '@/lib/seo';
 import assets from '@/lib/vendor-assets.json';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${SITE_NAME}: ${tools.length} free tools that never upload your files`, template: `%s | ${SITE_NAME}` },
-  description: `${tools.length} free browser tools: compress PDFs, OCR scans, remove backgrounds, clean CSV and Excel, make slides and websites. Files never leave your device.`,
+  title: { default: homeTitle(tools.length), template: `%s | ${SITE_NAME}` },
+  description: homeDescription(tools.length),
+  ...social('/', homeTitle(tools.length), homeDescription(tools.length)),
+  // Sebin's logo (2026-12-21): one linked favicon.ico holding 16, 32 and 48 px (48 is what search results need).
+  // Browsers fetch every linked icon size, so the PNGs (48-512) are only in the app manifest, and iOS finds
+  // /apple-touch-icon.png by its fixed name without a link.
+  icons: { icon: [{ url: '/favicon.ico', sizes: '16x16 32x32 48x48' }] },
   manifest: '/manifest.webmanifest',
   referrer: 'no-referrer',
 };

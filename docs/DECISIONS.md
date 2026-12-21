@@ -1145,3 +1145,6 @@ No new runtime dependency: the clean-up is our own code in the worker (`engines/
 The Samar logo mark is an inline SVG in the shared header, which put this route 136 B over. Small raise under Sebin's 12-18 rule ("For these small, raise it yourself").
 
 - 2026-12-18: New route /blog/pdf-deadline-no-upload (Sebin: "Do both") got its byte limit from this build with --add-new (size + 10%), like the other posts. No other limit changed.
+
+- 2026-12-21: Favicon (Sebin's logo, for search results). Every page links one /favicon.ico (16, 32, 48 px; 5,224 bytes), which byte-budget counts as an image, so every route's images limit went from 0 to 6,144 bytes (small raise under Sebin's "raise it yourself" rule). The 48-512 px PNGs are only in the app manifest and apple-touch-icon.png is found by name, so they add nothing to any page.
+- 2026-12-21: Same change: the page metadata (Open Graph tags) made the JS of four routes that sat at 100% grow by 0.8-1.5 KB, so their JS limits went up 2 KB each: /featured/landing-page-generator, /featured/search-your-files, /licenses, /pdf/ocr-image-or-scan-to-text.

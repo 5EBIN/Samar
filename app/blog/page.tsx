@@ -1,4 +1,5 @@
 import { alternatesFor } from '@/lib/site';
+import { social } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   title: 'Blog',
   description: 'News, benchmarks and changelogs from Samar, the free tools that never upload your files.',
   alternates: alternatesFor('/blog'),
+  ...social('/blog', 'Blog', 'News, benchmarks and changelogs from Samar, the free tools that never upload your files.'),
 };
 
 export default function BlogHub() {

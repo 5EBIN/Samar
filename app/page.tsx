@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { alternatesFor } from '@/lib/site';
+import JsonLd from '@/components/JsonLd';
+import { homeDescription, homeTitle, organizationLd, social, websiteLd } from '@/lib/seo';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
 import { FeatureCard, GuideCard, ToolCard } from '@/components/Cards';
 import HomeDrop from '@/components/HomeDrop';
 import { categories, featuredTools, guides, promptCount, toolsIn, tools } from '@/lib/registry';
 
-export const metadata: Metadata = { alternates: alternatesFor('/') };
+export const metadata: Metadata = { alternates: alternatesFor('/'), ...social('/', homeTitle(tools.length), homeDescription(tools.length)) };
 
 export default function Home() {
   return (
@@ -49,6 +51,7 @@ export default function Home() {
         </div>
       </section>
       <Footer />
+      <JsonLd data={[websiteLd(), organizationLd()]} />
     </div>
   );
 }
