@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Footer from '@/components/Footer';
 import { FeatureCard, GuideCard, ToolCard } from '@/components/Cards';
 import HomeDrop from '@/components/HomeDrop';
-import { categories, featuredTools, guides, promptCount, toolsIn, tools } from '@/lib/registry';
+import { categories, featuredTools, guides, promptCount, routes, toolsIn, tools } from '@/lib/registry';
 
 export const metadata: Metadata = { alternates: alternatesFor('/'), ...social('/', homeTitle(tools.length), homeDescription(tools.length)) };
 
@@ -26,6 +26,7 @@ export default function Home() {
           <section className="sec" key={slug}>
             <div className="spread"><h2 className="m0">Featured</h2><span className="tag">New</span></div>
             <div className="fgrid">{featuredTools.map(t => <FeatureCard key={t.id} t={t} />)}</div>
+            {routes.sitemaker ? <p className="note mt10">Run a café or shop? <Link href={routes.sitemaker}>Make its website</Link> and get the files to host on your own domain.</p> : null}
           </section>
         );
         return (

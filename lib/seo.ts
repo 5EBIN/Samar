@@ -13,5 +13,13 @@ export function social(path: string, title: string, description: string): Pick<M
   };
 }
 
+/** Search wording for a tool page where it differs from the tool's name and one-line description (Sebin, 2026-12-21). */
+export const TOOL_SEO: Record<string, { title: string; description: string }> = {
+  sitemaker: {
+    title: 'Free cafe website builder for small businesses | Samar',
+    description: 'Add your menu, hours and address and get a finished café or shop website as HTML files. Free, no sign-up. Host it anywhere, on your own domain.',
+  },
+};
+
 export const homeTitle = (n: number) => `${SITE_NAME}: ${n} free tools that never upload your files`;
 export const homeDescription = (n: number) => `${n} free browser tools: compress PDFs, OCR scans, remove backgrounds, clean CSV and Excel, make slides and websites. Files never leave your device.`;

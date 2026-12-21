@@ -1,5 +1,5 @@
 import { alternatesFor } from '@/lib/site';
-import { social } from '@/lib/seo';
+import { social, TOOL_SEO } from '@/lib/seo';
 // One static page per tool, generated from manifest/tools.json. Every tool renders its own React UI.
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -20,8 +20,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { category, slug } = await params;
   const t = toolByRoute(category, slug);
   if (!t) return {};
-  const title = `${t.name}: free, no upload | Samar`;
-  return { title: { absolute: title }, description: t.description, alternates: alternatesFor(t.route), ...social(t.route, title, t.description) };
+  const seo = TOOL_SEO[t.id];
+  const title = seo?.title ?? `${t.name}: free, no upload | Samar`, description = seo?.description ?? t.description;
+  return { title: { absolute: title }, description, alternates: alternatesFor(t.route), ...social(t.route, title, description) };
 }
 
 export default async function ToolPage({ params }: Params) {
