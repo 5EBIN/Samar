@@ -1,4 +1,4 @@
-// The Website maker's café sample (Sebin, 2026-12-21): Larkspur & Ash, the demo café, with its 17 products, five text
+// The Website maker's café sample (Sebin, 2026-12-21): Samar, the demo café, with its 17 products, five text
 // blocks and its photos. Everything is made up; the phone number is not in use and the email domain is .example.
 // Photos: CC0 1.0 from Wikimedia Commons (credits on /licenses), served from /samples/cafe/ and fetched only after the
 // tool has opened. Until each arrives, a 16 px placeholder of the same shape stands in, so the six designs never change
@@ -7,7 +7,7 @@ import type { PageKind, TextType } from '@/engines/sitegen/route';
 
 export type SamplePic = { file: string; w: number; h: number; lqip: string };
 export const CAFE_BRIEF = {
-  name: "Larkspur & Ash",
+  name: "Samar",
   tag: "Slow coffee, warm bakes and a table by the window",
   sub: "A small neighbourhood café that roasts its own beans, bakes from 6 am and serves breakfast until 3 pm.",
   features: "Roasted here: Espresso and filter from beans we roast every Tuesday.\nBaked here: Croissants, buns and cakes from our own oven, from 6 am.\nBreakfast till 3: Avocado toast, shakshuka and yogurt pots, every day.\nRoom to stay: 40 seats, quiet corners, fast Wi-Fi and sockets at the long table.",
@@ -17,7 +17,7 @@ export const CAFE_BRIEF = {
   items: "",
   audience: "Neighbours, remote workers, students and anyone who wants a slow breakfast.",
   phone: "+971 4 000 0142",
-  email: "hello@larkspur-and-ash.example",
+  email: "hello@samar.example",
   address: "14 Lantern Row, Harbour Quarter, Port Linden",
   social: "",
   langs: "",
@@ -43,7 +43,7 @@ export const CAFE_PRODUCTS: { name: string; price: string; note: string; tag: st
   { name: "House espresso beans, 250 g", price: "AED 55", note: "Roasted here every Tuesday. We grind them for you on request.", tag: "Take home", pic: { file: 'house-espresso-beans-250-g.webp', w: 480, h: 320, lqip: "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQAQCdASoQAAsAA4BaJYwCdAD0Ofhk2AD+sedqr3g/e1qO0bNPN7Idlx3jBK1AU6Hv1EujEdQumAaHlbZqh9bFhE2GMKlL1g9xVPT5O20wKsAA" } },
 ];
 export const CAFE_EXTRAS: { head: string; text: string; page: PageKind; type: TextType }[] = [
-  { head: "Our story", text: "Larkspur & Ash opened in 2019 in an old ship chandler's shop on Lantern Row. We roast our own beans every Tuesday in a small drum roaster behind the counter. Everything in the pastry case is baked here, starting at 6 am.", page: "about", type: "story" },
+  { head: "Our story", text: "Samar opened in 2019 in an old ship chandler's shop on Lantern Row. We roast our own beans every Tuesday in a small drum roaster behind the counter. Everything in the pastry case is baked here, starting at 6 am.", page: "about", type: "story" },
   { head: "Who we are", text: "Mira runs the bar and the roaster. Tomás bakes the croissants, buns and cakes. A team of six keeps the floor running, seven days a week.", page: "about", type: "team" },
   { head: "Catering and events", text: "Pastry boxes for 10 to 60 people, ordered two days ahead. Coffee for meetings: one urn of filter coffee pours 20 cups. The back room seats 16 for workshops and birthdays. Ask us by email.", page: "home", type: "offer" },
   { head: "Getting here", text: "Two minutes' walk from the Harbour Quarter tram stop. Bike racks out front; paid parking on Quay Street. Step-free entrance and an accessible toilet.", page: "visit", type: "visit" },

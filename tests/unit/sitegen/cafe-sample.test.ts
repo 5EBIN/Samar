@@ -1,4 +1,4 @@
-// The Website maker's café sample (Larkspur & Ash, Sebin 2026-12-21): its default six designs are the demo café's
+// The Website maker's café sample (Samar, Sebin 2026-12-21): its default six designs are the demo café's
 // (A, C, D, E and F) plus one more, and its photo files match the shapes the placeholders promise.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';

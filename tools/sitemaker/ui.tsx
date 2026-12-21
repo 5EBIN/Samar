@@ -37,7 +37,7 @@ const TYPE_LABEL: Record<TextType, string> = {
 type Extra = { id: number; head: string; text: string; type: TextType | null; page: PageKind | null; by: Placed['typeBy'] | 'you'; pageBy: Placed['pageBy'] | 'you' };
 type Row = ProductIn & { key: number };
 
-// ---- The café sample is the Website maker's own (Larkspur & Ash, cafe-sample.ts); other types use the shared samples.
+// ---- The café sample is the Website maker's own (Samar, cafe-sample.ts); other types use the shared samples.
 const sampleOf = (t: TypeId) => (t === 'cafe' ? { ...sampleFields(t), ...CAFE_BRIEF } : sampleFields(t));
 const MAKER_DEFAULTS: Options = { ...DEFAULTS, ...CAFE_BRIEF };
 const SAMPLE_KEYS = ['name', 'tag', 'sub', 'features', 'area', 'hours', 'items', 'audience', 'langs'] as const;
