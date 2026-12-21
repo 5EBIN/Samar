@@ -3,10 +3,11 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
-import { designs } from '@/tools/sitemaker/tool';
+import { build, designs } from '@/tools/sitemaker/tool';
+import { hasSamplePhotos, siteNotices } from '@/tools/sitemaker/notices';
 import { fpText } from '@/engines/sitegen/compose';
 import { DEFAULTS } from '@/engines/sitegen/landing';
-import { CAFE_BRIEF, CAFE_EXTRAS, CAFE_HOME, CAFE_PRODUCTS, type SamplePic } from '@/tools/sitemaker/cafe-sample';
+import { CAFE_BRIEF, CAFE_EXTRAS, CAFE_HOME, CAFE_PRODUCTS, SAMPLE_PHOTO_NOTE, SAMPLE_SRCS, type SamplePic } from '@/tools/sitemaker/cafe-sample';
 import { SAMPLE_PHOTO_CREDITS } from '@/tools/sitemaker/cafe-credits';
 
 const img = (p: SamplePic) => ({ src: p.lqip, w: p.w, h: p.h, alt: '' });
@@ -42,5 +43,15 @@ describe('café sample', () => {
   it('every product photo has a credit line', () => {
     expect(SAMPLE_PHOTO_CREDITS).toHaveLength(17);
     expect(SAMPLE_PHOTO_CREDITS.every(c => c.source.startsWith('https://commons.wikimedia.org/wiki/File:'))).toBe(true);
+  });
+  it('an export that still holds sample photos says so in its notices; one without them does not', () => {
+    for (const p of [CAFE_HOME, ...CAFE_PRODUCTS.map(x => x.pic)]) SAMPLE_SRCS.add(p.lqip);
+    const withPics = build(designs(site(true), { photos: [img(CAFE_HOME)], logo: null }), 0);
+    expect(hasSamplePhotos(withPics)).toBe(true);
+    expect(siteNotices(withPics, [], 'fonts/ folder').some(n => n.includes(SAMPLE_PHOTO_NOTE))).toBe(true);
+    const own = { src: 'data:image/webp;base64,AAAA', w: 800, h: 600, alt: '' };
+    const without = build(designs(site(false), { photos: [own], logo: null }), 0);
+    expect(hasSamplePhotos(without)).toBe(false);
+    expect(siteNotices(without, [], 'fonts/ folder').some(n => n.includes(SAMPLE_PHOTO_NOTE))).toBe(false);
   });
 });

@@ -1,9 +1,9 @@
 // Credits for the Website maker's café sample photos (/samples/cafe/). All CC0 1.0 on their Wikimedia Commons file pages
 // (checked 2026-12-21); CC0 needs no credit, so this is a courtesy list. Resized, cropped and re-encoded as WebP.
 export const SAMPLE_PHOTO_CREDITS: { photo: string; title: string; author: string; source: string }[] = [
-  { photo: "Espresso", title: "Close-up of espresso machine with two brown coffee cups.jpg", author: "Chevanon Photography (via Pexels)", source: "https://commons.wikimedia.org/wiki/File:Close-up_of_espresso_machine_with_two_brown_coffee_cups.jpg" },
+  { photo: "Espresso", title: "Valley - September 2024 Sarah Stierch 05.jpg", author: "Sarah Stierch (Missvain)", source: "https://commons.wikimedia.org/wiki/File:Valley_-_September_2024_Sarah_Stierch_05.jpg" },
   { photo: "Long black", title: "Espresso Coffee 01.jpg", author: "Jubair1985", source: "https://commons.wikimedia.org/wiki/File:Espresso_Coffee_01.jpg" },
-  { photo: "Flat white", title: "Latte art 3.jpg", author: "Kim Sanso (via Pixabay)", source: "https://commons.wikimedia.org/wiki/File:Latte_art_3.jpg" },
+  { photo: "Flat white", title: "Cortado - LOAM 2023-08-22.jpg", author: "Andy Li (Onthewings)", source: "https://commons.wikimedia.org/wiki/File:Cortado_-_LOAM_2023-08-22.jpg" },
   { photo: "Home photo and Café latte", title: "Cappuccino, cookies, flowers in glass.jpg", author: "Deepak-nsk", source: "https://commons.wikimedia.org/wiki/File:Cappuccino%2C_cookies%2C_flowers_in_glass.jpg" },
   { photo: "Spiced chai latte", title: "Hot chocolate - Green Kitchen 2023-12-01.jpg", author: "Andy Li (Onthewings)", source: "https://commons.wikimedia.org/wiki/File:Hot_chocolate_-_Green_Kitchen_2023-12-01.jpg" },
   { photo: "Iced matcha latte", title: "Matcha Latte in Kadıköy.jpg", author: "İsnaaa", source: "https://commons.wikimedia.org/wiki/File:Matcha_Latte_in_Kad%C4%B1k%C3%B6y.jpg" },
@@ -17,5 +17,5 @@ export const SAMPLE_PHOTO_CREDITS: { photo: string; title: string; author: strin
   { photo: "Avocado toast", title: "Avocado toast with pickled onion and greens - Massachusetts.jpg", author: "Daderot", source: "https://commons.wikimedia.org/wiki/File:Avocado_toast_with_pickled_onion_and_greens_-_Massachusetts.jpg" },
   { photo: "Shakshuka", title: "Shakshuka - Black Mocha 2025-03-13.jpg", author: "Andy Li (Onthewings)", source: "https://commons.wikimedia.org/wiki/File:Shakshuka_-_Black_Mocha_2025-03-13.jpg" },
   { photo: "Yogurt and berry pot", title: "Granola and yogurt - Bubbles + Brunch 2018 - Sarah Stierch 02.jpg", author: "Missvain (Sarah Stierch)", source: "https://commons.wikimedia.org/wiki/File:Granola_and_yogurt_-_Bubbles_%2B_Brunch_2018_-_Sarah_Stierch_02.jpg" },
-  { photo: "House espresso beans", title: "Coffee beans and white mug.jpg", author: "Jessica Lewis (via Pexels)", source: "https://commons.wikimedia.org/wiki/File:Coffee_beans_and_white_mug.jpg" },
+  { photo: "House espresso beans", title: "Roasted arabica coffee beans Minca.jpg", author: "Roger Burger", source: "https://commons.wikimedia.org/wiki/File:Roasted_arabica_coffee_beans_Minca.jpg" },
 ];

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Footer from '@/components/Footer';
 import licenses from '@/.generated/licenses.json';
 import { SAMPLE_PHOTO_CREDITS } from '@/tools/sitemaker/cafe-credits';
+import { SAMPLE_PHOTO_NOTE } from '@/tools/sitemaker/cafe-sample';
 
 export const metadata: Metadata = {
   title: 'Open-source licences',
@@ -28,7 +29,8 @@ export default function Licenses() {
         <li>ATS and resume checker: the idea of weighting keywords, requirement coverage, sections, bullet quality and job title follows the open-source Resume Matcher (Apache-2.0). No code was copied; the scorer is written here.</li>
       </ul></div>
       <h2 id="sample-photos">Sample café photos</h2>
-      <p>The Website maker's café sample uses these photos from Wikimedia Commons. Each is CC0 1.0 (public domain) on Wikimedia Commons, under the file name below, so no credit is required; we list them anyway. They were resized, cropped and saved as WebP.</p>
+      <p>The Website maker's café sample uses these photos. Each is CC0 1.0 (public domain) on Wikimedia Commons, under the file name below, so no credit is required; we list them anyway. They were resized, cropped and saved as WebP.</p>
+      <p>{SAMPLE_PHOTO_NOTE}</p>
       <div className="prose ovx" tabIndex={0} role="region" aria-label="Sample photo credits"><table>
         <thead><tr><th>Shown as</th><th>Commons file</th><th>Author</th></tr></thead>
         <tbody>{SAMPLE_PHOTO_CREDITS.map(c => <tr key={c.title}><td>{c.photo}</td><td>{c.title}</td><td>{c.author}</td></tr>)}</tbody>

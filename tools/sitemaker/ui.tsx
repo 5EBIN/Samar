@@ -23,7 +23,7 @@ import { STILL } from '@/engines/sitegen/motion';
 import { PAGE_HREF, toDom } from '@/engines/sitegen/vdom';
 import { build, designs } from './tool';
 import { IMG_TYPES, readPicture } from './images';
-import { CAFE_BRIEF, CAFE_EXTRAS, CAFE_HOME, CAFE_PRODUCTS, type SamplePic } from './cafe-sample';
+import { CAFE_BRIEF, CAFE_EXTRAS, CAFE_HOME, CAFE_PRODUCTS, SAMPLE_PHOTO_NOTE, SAMPLE_SRCS, type SamplePic } from './cafe-sample';
 import { armSlots, readSlotPicture, SLOT_CSS, slotFileError, slotName, SLOT_TYPES, type SlotHooks } from '../slots';
 
 const DESK = 1280;
@@ -46,7 +46,7 @@ const CONTACT_KEYS = ['phone', 'email', 'address'] as const;
 const isSample = (o: Options) => { const s = sampleOf(o.type as TypeId); return [...SAMPLE_KEYS, ...CONTACT_KEYS].every(k => o[k] === s[k]); };
 /** A sample picture: its placeholder until the file has been fetched, then the file itself. */
 const pic = (p: SamplePic, got: ReadonlyMap<string, Img>): Img => got.get(p.file) ?? { src: p.lqip, w: p.w, h: p.h, alt: '' };
-const SAMPLE_SRCS = new Set([CAFE_HOME, ...CAFE_PRODUCTS.map(x => x.pic)].map(p => p.lqip));
+for (const p of [CAFE_HOME, ...CAFE_PRODUCTS.map(x => x.pic)]) SAMPLE_SRCS.add(p.lqip);
 /** The sample's menu or services as product rows, so a new visitor sees the editor filled. */
 const rowsFrom = (o: Options, next: () => number, got: ReadonlyMap<string, Img> = new Map()): Row[] => (o.type === 'cafe'
   ? CAFE_PRODUCTS.map(x => ({ key: next(), name: x.name, price: x.price, note: x.note, img: pic(x.pic, got), tag: x.tag, order: '' }))
@@ -180,7 +180,7 @@ export default function WebsiteMaker({ name }: { name: string }) {
   };
   const sample = isSample(opts);
   /** A photo that came with the sample (its placeholder or the fetched file). */
-  const isSamplePic = (x: Img) => SAMPLE_SRCS.has(x.src) || [...got.current.values()].some(g => g.src === x.src);
+  const isSamplePic = (x: Img) => SAMPLE_SRCS.has(x.src);
   // The café sample's photos load once the tool has opened, home photo first; each replaces its placeholder only where
   // the placeholder is still in use, so a picture the user changed stays theirs.
   useEffect(() => {
@@ -190,7 +190,7 @@ export default function WebsiteMaker({ name }: { name: string }) {
         const img = await fetchPic(p);
         if (!live) return;
         if (!img) continue;
-        got.current.set(p.file, img);
+        got.current.set(p.file, img); SAMPLE_SRCS.add(img.src);
         setPhotos(ps => ps.map(x => (x.src === p.lqip ? img : x)));
         setRows(rs => rs.map(r => (r.img?.src === p.lqip ? { ...r, img } : r)));
       }
@@ -350,7 +350,7 @@ export default function WebsiteMaker({ name }: { name: string }) {
       <div className="work ugw">
         <div className="card stack ug2">
           <div><label htmlFor="smty">Business type</label><select id="smty" className="field" value={form.type} onChange={e => pickType(e.target.value as TypeId)}>{TYPE_IDS.map(x => <option key={x} value={x}>{TYPE_NAMES[x]}</option>)}</select></div>
-          {sample ? <div className="spread ugsam"><p className="note m0">Sample ({TYPE_NAMES[opts.type]}): {opts.name} and its products are made up. Replace them with your own.{opts.type === 'cafe' ? <> The photos are public domain (CC0); <a href="/licenses#sample-photos">see the credits</a>.</> : null}</p><button className="btn sm" onClick={() => { const e = { ...EMPTY, type: form.type, goal: form.goal }; setRows([]); setExtras([]); setPhotos(ps => ps.filter(x => !isSamplePic(x))); setForm(e); setOpts(e); setSel(0); setMsg(null); }}>Clear sample</button></div> : null}
+          {sample ? <div className="spread ugsam"><p className="note m0">Sample ({TYPE_NAMES[opts.type]}): {opts.name} and its products are made up. Replace them with your own.{opts.type === 'cafe' ? <> {SAMPLE_PHOTO_NOTE} <a href="/licenses#sample-photos">Photo credits</a>.</> : null}</p><button className="btn sm" onClick={() => { const e = { ...EMPTY, type: form.type, goal: form.goal }; setRows([]); setExtras([]); setPhotos(ps => ps.filter(x => !isSamplePic(x))); setForm(e); setOpts(e); setSel(0); setMsg(null); }}>Clear sample</button></div> : null}
           <div className="note m0">Every field is optional. A field you leave empty adds nothing to the site.</div>
           <div><label htmlFor="smn">Business name</label><input id="smn" className="field" maxLength={300} value={form.name} onChange={e => setF('name', e.target.value)} /></div>
           <div><label htmlFor="smt">Headline</label><input id="smt" className="field" maxLength={300} value={form.tag} onChange={e => setF('tag', e.target.value)} /></div>

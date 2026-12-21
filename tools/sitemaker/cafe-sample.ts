@@ -6,6 +6,10 @@
 import type { PageKind, TextType } from '@/engines/sitegen/route';
 
 export type SamplePic = { file: string; w: number; h: number; lqip: string };
+/** Shown with the sample, on the licences page and in an export's NOTICE.txt while sample photos are in it. */
+export const SAMPLE_PHOTO_NOTE = 'Sample photos are from Wikimedia Commons (CC0, public domain). Replace them with your own before you publish.';
+/** Every src a sample photo has had in this tab (placeholders and fetched files), so an export can tell it carries one. */
+export const SAMPLE_SRCS = new Set<string>();
 export const CAFE_BRIEF = {
   name: "Samar",
   tag: "Slow coffee, warm bakes and a table by the window",
@@ -24,9 +28,9 @@ export const CAFE_BRIEF = {
 } as const;
 export const CAFE_HOME: SamplePic = { file: 'home.webp', w: 800, h: 669, lqip: "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACQAQCdASoQAA0AA4BaJQAARu3f4gAA/q1o9W8hM76fUKIvgEmYl3nn+fwvFP3jtygCiY4+nULt2bm4MNLLz8XsH+VlIlHzEiuehJw+AcsLiuO9RkecHAAA" };
 export const CAFE_PRODUCTS: { name: string; price: string; note: string; tag: string; pic: SamplePic }[] = [
-  { name: "Espresso", price: "AED 12", note: "A double shot of the house blend: dark chocolate and red fruit.", tag: "Coffee", pic: { file: 'espresso.webp', w: 480, h: 321, lqip: "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoQAAsAA4BaJZQCdAEVUvX7ftQAAP7vVNcmW771XA0tpcF0bLkns1KtVpoBrbHUV4emwwm999wHsOfOQcKJeP8feacJE9EVSpZkSKwA" } },
+  { name: "Espresso", price: "AED 12", note: "A double shot of the house blend: dark chocolate and red fruit.", tag: "Coffee", pic: { file: 'espresso.webp', w: 480, h: 321, lqip: "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADwAQCdASoQAAsABUB8JbACdLoAAPQ/hGAA/SDMpuwhx2d3OwzslK4z72mPYFxH68h+50MXhe3HCiI/SbXt+F+ipMh5XSs5bO1XBDFwhzwAAA==" } },
   { name: "Long black", price: "AED 14", note: "Hot water topped with a double shot, crema on top.", tag: "Coffee", pic: { file: 'long-black.webp', w: 480, h: 320, lqip: "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADQAQCdASoQAAsAA4BaJZwAAlxG5gNCgAD+8eCoOIrTGCwhJV+UiYI7WhwZlmVts/wvv5dTKa5u7Pf4AAA=" } },
-  { name: "Flat white", price: "AED 17", note: "Double shot with silky steamed milk.", tag: "Coffee", pic: { file: 'flat-white.webp', w: 480, h: 329, lqip: "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAAAwAgCdASoQAAsAA4BaJagCdAYtVOMe3Da6AAD+SaTwztF3VRL+/8uRbo72MxtWRLvyLu3/YK9O9oJqNBTKlc/0KwT5rTwX7yS0XSHm2gKSqy2loCoRmU31QyfsKIVMEDAAAA==" } },
+  { name: "Flat white", price: "AED 17", note: "Double shot with silky steamed milk.", tag: "Coffee", pic: { file: 'flat-white.webp', w: 480, h: 329, lqip: "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoQAAsABUB8JQBOgBh0ihpOAAD+xyG8nYzbTnWOb2TSQZ3yweWXCoeKOCmzBqDmSNAAHevQS7b5E61JgDLXMAAA" } },
   { name: "Café latte", price: "AED 18", note: "Mild and milky, served with a small butter cookie.", tag: "Coffee", pic: { file: 'cafe-latte.webp', w: 480, h: 401, lqip: "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAACQAQCdASoQAA0AA4BaJQAARu3f4gAA/q1o9W8hM76fUKIvgEmYl3nn+fwvFP3jtygCiY4+nULt2bm4MNLLz8XsH+VlIlHzEiuehJw+AcsLiuO9RkecHAAA" } },
   { name: "Spiced chai latte", price: "AED 18", note: "House chai syrup, steamed milk and a dusting of cinnamon.", tag: "Coffee", pic: { file: 'spiced-chai-latte.webp', w: 360, h: 480, lqip: "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAAAwAgCdASoMABAAA4BaJbACdAYwdbTpnd9aYAD9v3SkDtDtKaFIEtNkO0jhGisFEocn4MaKrogIqJX4xVr674o8EgFGrbY7uj2/gDikFBTNlvyNABzitUtpoIb2ie9BWU5nboAA" } },
   { name: "Iced matcha latte", price: "AED 22", note: "Stone-ground matcha over ice with your choice of milk.", tag: "Cold drinks", pic: { file: 'iced-matcha-latte.webp', w: 360, h: 480, lqip: "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAABwAgCdASoMABAAA4BaJZACdAYtplHWh62iJCoAAP7PeqHjGCiea/ydBNQmUSSdr3UQOFd6+grZfGhj+IJrbTW9pk4DfKEFy5HtkobNZU3a+HEMsZiumbztFN3899yLwlqT8BCsAAA=" } },
@@ -40,7 +44,7 @@ export const CAFE_PRODUCTS: { name: string; price: string; note: string; tag: st
   { name: "Avocado toast", price: "AED 38", note: "Sourdough, smashed avocado, rocket and pickled red onion.", tag: "Breakfast", pic: { file: 'avocado-toast.webp', w: 472, h: 480, lqip: "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAACwAgCdASoQABAAA4BaJbACdLoAEJaZdnofZq85cgAA/mqIYpJadOUVyQwF+cOM3ET//OKfMmkgaMLdaF5qJK/F6Gc1Gvbx0NDGCpbFkqa3trEO+RiwVaB26kIRyJZju2pr36jix2+pp6AbUrBqqU6sRO3jBp55WlcT/7VTQwKe4ahvIAA=" } },
   { name: "Shakshuka", price: "AED 42", note: "Eggs baked in pepper and tomato sauce, with feta and toasted sourdough.", tag: "Breakfast", pic: { file: 'shakshuka.webp', w: 480, h: 324, lqip: "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAABQAgCdASoQAAsAA4BaJbACdAYr7LCr9q9SP4AA/bUQ5VXWTlVzCsXRXZ9iDUXCO8HeWfZBk959ORQmW9NxLuj0AmzCIAND/BZjKsZhNmX5IFGYZkJq2vfkVvLOnPLZxlEZs1+49p2UQAAA" } },
   { name: "Yogurt and berry pot", price: "AED 21", note: "Thick yogurt, blueberries, raspberries and blackberries.", tag: "Breakfast", pic: { file: 'yogurt-and-berry-pot.webp', w: 480, h: 360, lqip: "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQAgCdASoQAAwAA4BaJQBOgNNhzMqmwalwAP6rmlkBe4tL93kwUhdemoNs75zt0xzrTQg9lPTDqMh9v7uN+Qt5fFIyPzFoJohCCW7b/R0Zu1Nu7U5jEkqZWEIek9iqsu3W+YU+/DaxZNoQyuAAAA==" } },
-  { name: "House espresso beans, 250 g", price: "AED 55", note: "Roasted here every Tuesday. We grind them for you on request.", tag: "Take home", pic: { file: 'house-espresso-beans-250-g.webp', w: 480, h: 320, lqip: "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQAQCdASoQAAsAA4BaJYwCdAD0Ofhk2AD+sedqr3g/e1qO0bNPN7Idlx3jBK1AU6Hv1EujEdQumAaHlbZqh9bFhE2GMKlL1g9xVPT5O20wKsAA" } },
+  { name: "House espresso beans, 250 g", price: "AED 55", note: "Roasted here every Tuesday. We grind them for you on request.", tag: "Take home", pic: { file: 'house-espresso-beans-250-g.webp', w: 480, h: 320, lqip: "data:image/webp;base64,UklGRkgAAABXRUJQVlA4IDwAAADwAQCdASoQAAsABUB8JYwCdAD7IyegbwAA/jqxbutD5QPCQBx3ykip59ovQBdkipu8qQnBO5INDbTd6AA=" } },
 ];
 export const CAFE_EXTRAS: { head: string; text: string; page: PageKind; type: TextType }[] = [
   { head: "Our story", text: "Samar opened in 2019 in an old ship chandler's shop on Lantern Row. We roast our own beans every Tuesday in a small drum roaster behind the counter. Everything in the pastry case is baked here, starting at 6 am.", page: "about", type: "story" },
