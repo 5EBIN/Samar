@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { alternatesFor } from '@/lib/site';
-import JsonLd from '@/components/JsonLd';
-import { homeDescription, homeTitle, organizationLd, social, websiteLd } from '@/lib/seo';
+import { homeDescription, homeTitle, social } from '@/lib/seo';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
 import { FeatureCard, GuideCard, ToolCard } from '@/components/Cards';
@@ -51,7 +50,6 @@ export default function Home() {
         </div>
       </section>
       <Footer />
-      <JsonLd data={[websiteLd(), organizationLd()]} />
     </div>
   );
 }

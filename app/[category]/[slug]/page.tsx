@@ -1,6 +1,5 @@
 import { alternatesFor } from '@/lib/site';
-import JsonLd from '@/components/JsonLd';
-import { breadcrumbLd, social, webAppLd } from '@/lib/seo';
+import { social } from '@/lib/seo';
 // One static page per tool, generated from manifest/tools.json. Every tool renders its own React UI.
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -40,7 +39,6 @@ export default async function ToolPage({ params }: Params) {
             <div className="cards gcards">{gs.map(g => <GuideCard key={g.slug} g={g} href={`/guides/${g.slug}`} />)}</div></section>
         ) : null}
         <Footer />
-        <JsonLd data={[webAppLd(t), breadcrumbLd([{ name: 'Tools', path: '/' }, { name: t.name, path: t.route }])]} />
       </div>
     </>
   );

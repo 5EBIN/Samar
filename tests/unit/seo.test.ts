@@ -36,7 +36,7 @@ describe('JSON-LD', () => {
     for (const i of b.itemListElement) { expect(i['@type']).toBe('ListItem'); expect(i.name).toBeTruthy(); expect(i.item).toMatch(/^https?:\/\//); }
   });
   it('has no FAQPage or HowTo markup anywhere in the app', () => {
-    const src = ['lib/seo.ts', 'components/JsonLd.tsx'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+    const src = fs.readFileSync(path.join(ROOT, 'lib/seo.ts'), 'utf8');
     expect(src).not.toMatch(/['"](?:FAQPage|HowTo)['"]/);
   });
 });

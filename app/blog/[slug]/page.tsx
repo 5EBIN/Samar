@@ -1,6 +1,5 @@
 import { alternatesFor } from '@/lib/site';
-import JsonLd from '@/components/JsonLd';
-import { breadcrumbLd, social } from '@/lib/seo';
+import { social } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Article from '@/components/Article';
@@ -18,10 +17,5 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function PostPage({ params }: Params) {
   const p = postBySlug((await params).slug);
   if (!p) notFound();
-  return (
-    <>
-      <Article doc={p} kind="post" />
-      <JsonLd data={breadcrumbLd([{ name: 'Tools', path: '/' }, { name: 'Blog', path: '/blog' }, { name: p.title, path: `/blog/${p.slug}` }])} />
-    </>
-  );
+  return <Article doc={p} kind="post" />;
 }
