@@ -17,7 +17,7 @@ export function social(path: string, title: string, description: string): Pick<M
 export const TOOL_SEO: Record<string, { title: string; description: string }> = {
   sitemaker: {
     title: 'Free cafe website builder for small businesses | Samar',
-    description: 'Add your menu, hours and address and get a finished café or shop website as HTML files. Free, no sign-up. Host it anywhere, on your own domain.',
+    description: 'Add your menu, hours and address and get your café or shop website as HTML or a React or Vue code zip. Free, no sign-up. Host it on your own domain.',
   },
 };
 
