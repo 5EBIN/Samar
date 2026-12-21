@@ -548,6 +548,7 @@ Rules: pin exact model revision, sha256-verify, self-host; ship MIT notice on /l
 
 ## 21. Open source, README and defensive publication (decided 2026-12-11)
 
+- **2026-12-21 (Sebin): Samar's own code moved from Apache-2.0 to AGPL-3.0-only, with a section 7 permission that exports are not covered (they are the user's, CC0). D9 still governs third-party code: permissive only.**
 - **Localkit is open source (Apache-2.0, for its patent grant and retaliation clause). Orchide stays closed.** Separate repo; nothing from Orchide's codebase is copied in.
 - **README = `LOCALKIT_README.md`** (sent with this handoff). Use it as the repo README. Its **"Technical disclosure"** section is the defensive publication: generator grammar, hard rules, energy formula, MMR pick, OKLCH steps, container-query output, chunking, BM25 parameters, binary search + RRF, static-embedding runtime, ATS weights. Keep it accurate to the code; update it whenever a method changes.
 - **Dating:** fill `[DATE OF FIRST PUBLIC COMMIT]`, snapshot the README on the Internet Archive, and post the same disclosure to Technical Disclosure Commons. Do this **before** public launch.

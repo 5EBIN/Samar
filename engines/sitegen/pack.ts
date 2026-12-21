@@ -129,7 +129,8 @@ export const OUTPUT_LICENCE = `This website was made with Samar's Website maker.
 
 The pages, styles and code that the Website maker generated are dedicated to the public domain under
 CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/). You may use, change and share them
-for any purpose, without asking and without credit.
+for any purpose, without asking and without credit. Samar's own source code is under the GNU AGPL-3.0;
+as an additional permission under its section 7, that licence does not cover the files Samar generates for you.
 
 Your own text, photos and logos stay yours. You need the rights to anything you add.
 `;

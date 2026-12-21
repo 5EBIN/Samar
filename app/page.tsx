@@ -46,7 +46,7 @@ export default function Home() {
         <div className="card">
           <h2 className="m0" id="why-free">Why Samar is free</h2>
           <p className="sub">I made Samar as a personal project with one rule: your files should never leave your device. Every tool runs in your browser, so there is no per-file server bill, and nothing to make up by selling your data.</p>
-          <p className="sub">Hosting today is free, though that depends on third-party providers and could change. If the hosted site ever goes away or changes, the code is open source under Apache-2.0 on GitHub—anyone can run their own copy. If a tool saves you time, the best thanks is to share it with someone who needs it.</p>
+          <p className="sub">Hosting today is free, though that depends on third-party providers and could change. If the hosted site ever goes away or changes, the code is open source under AGPL-3.0 on GitHub—anyone can run their own copy. If a tool saves you time, the best thanks is to share it with someone who needs it.</p>
           <p className="sub">Sebin</p>
         </div>
       </section>
