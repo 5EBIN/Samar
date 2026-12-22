@@ -181,20 +181,20 @@ export default function WebsiteMaker({ name }: { name: string }) {
   const sample = isSample(opts);
   /** A photo that came with the sample (its placeholder or the fetched file). */
   const isSamplePic = (x: Img) => SAMPLE_SRCS.has(x.src);
-  // The café sample's photos load once the tool has opened, home photo first; each replaces its placeholder only where
-  // the placeholder is still in use, so a picture the user changed stays theirs.
+  // The café sample's photos load once the tool has opened, all at once, and replace their placeholders in one update
+  // (Sebin, 12-22: one update per photo redrew the six designs 18 times and the preview jumped). Each replaces its
+  // placeholder only where the placeholder is still in use, so a picture the user changed stays theirs.
   useEffect(() => {
     let live = true;
-    void (async () => {
-      for (const p of [CAFE_HOME, ...CAFE_PRODUCTS.map(x => x.pic)]) {
-        const img = await fetchPic(p);
-        if (!live) return;
-        if (!img) continue;
-        got.current.set(p.file, img); SAMPLE_SRCS.add(img.src);
-        setPhotos(ps => ps.map(x => (x.src === p.lqip ? img : x)));
-        setRows(rs => rs.map(r => (r.img?.src === p.lqip ? { ...r, img } : r)));
-      }
-    })();
+    const pics = [CAFE_HOME, ...CAFE_PRODUCTS.map(x => x.pic)];
+    void Promise.all(pics.map(fetchPic)).then(imgs => {
+      if (!live) return;
+      const by = new Map<string, Img>();
+      imgs.forEach((img, i) => { if (img) { const p = pics[i]!; got.current.set(p.file, img); SAMPLE_SRCS.add(img.src); by.set(p.lqip, img); } });
+      if (!by.size) return;
+      setPhotos(ps => ps.map(x => by.get(x.src) ?? x));
+      setRows(rs => rs.map(r => { const img = r.img && by.get(r.img.src); return img ? { ...r, img } : r; }));
+    });
     return () => { live = false; };
   }, []);
 
