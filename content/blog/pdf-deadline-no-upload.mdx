@@ -7,20 +7,26 @@ type: "Product"
 pillar: "Product"
 tool: "pdfcompress"
 published: "2026-12-18"
-updated: "2026-12-18"
+updated: "2026-12-23"
 mins: 3
 related: ["pdf-compression-benchmark", "introducing-localkit"]
 ---
-<div class="answer"><b>Quick answer</b><p>Up against a deadline and stuck waiting for your PDF to upload and come back? Samar works on it right in your browser, so there's no upload and no wait. Open the PDF tool you need, drop the file in, and save the result straight to your device.</p></div>
+<div class="answer"><b>Quick answer</b><p>When a form portal rejects your PDF for size, compress it in the browser tab you already have open. In my tests, a 12-page English scan of 4.5 MB came down to 1.35 MB on Balanced in about 6 seconds, with all 12 pages kept. Check the result once, then send it.</p></div>
 
-## Where the waiting comes from
+## A real example
 
-<p>Most online PDF tools send your file to a server. You wait for it to upload, the server does the work, and then you wait again to download the result. On a slow connection or with a big scan, the upload is often the longest part. Samar's PDF tools skip that trip: the work happens on your own device, in the tab you have open.</p>
-
-## What you can do in this tab
-
-<ul><li><b><a href="/pdf/compress-pdf">Compress a PDF</a>:</b> shrink a scan so it fits a portal's size limit.</li><li><b><a href="/pdf/merge-pdf">Merge PDFs</a>:</b> put several files into one, in the order you choose.</li><li><b><a href="/pdf/split-or-extract-pages">Split a PDF</a>:</b> take out only the pages you need to send.</li><li><b><a href="/pdf/organize-pdf-pages">Organize pages</a>:</b> delete, move or rotate pages before you submit.</li><li><b><a href="/pdf/images-to-pdf">Images to PDF</a>:</b> turn phone photos of a form into one PDF.</li><li><b><a href="/pdf/sign-pdf">Sign a PDF</a>:</b> draw or type your signature and place it on the page.</li><li><b><a href="/pdf/redact-pdf">Redact a PDF</a>:</b> remove private details before you share it.</li><li><b><a href="/pdf/ocr-image-or-scan-to-text">OCR</a>:</b> get text you can copy from a scan.</li></ul>
+<p>I build and test Samar on my own, so here is one file from my test set rather than a story. A 12-page English scan, 4.54 MB, went through <a href="/pdf/compress-pdf">Compress PDF</a> in Chromium on 15 December 2026:</p>
+<div class="scroll"><table><thead><tr><th>Mode</th><th>Result</th><th>Time</th></tr></thead><tbody><tr><td>Lossless</td><td>barely smaller</td><td>under a second</td></tr><tr><td>Balanced (150 dpi)</td><td>1.35 MB (70% smaller)</td><td>5.9 s</td></tr><tr><td>Strong (100 dpi)</td><td>0.81 MB (82% smaller)</td><td>2.9 s</td></tr></tbody></table></div>
+<p>All 12 pages came through, and the test browser made no requests to other sites during the run. If a portal's limit is 2 MB, Balanced is enough; if it is 1 MB, Strong is.</p>
 
 ## A few tips when time is short
 
-<ul><li><b>Check the limit first:</b> look up the size limit of the place you are sending to, then compress until the file fits.</li><li><b>Open the result:</b> before you submit, open the saved PDF once to check the pages and the order.</li><li><b>Big files:</b> your own device does the work, so a very large scan takes longer on an older phone than on a laptop.</li></ul>
+<ul><li><b>Check the limit first:</b> look up the size limit of the place you are sending to, then pick the mildest mode that fits.</li><li><b>Open the result:</b> before you submit, open the saved PDF once to check the pages and the order.</li><li><b>Keep the original:</b> smaller images cannot be turned back into the full-size ones.</li></ul>
+
+## What it can't do
+
+<p>A scan is a picture of a page, so it has no text you can select, and compressing it doesn't add any. If the portal needs searchable text, run <a href="/pdf/ocr-image-or-scan-to-text">OCR</a> first. And your own device does the work, so a large scan takes longer on an older phone than the times above.</p>
+
+## The other PDF tools
+
+<p>Samar is a one-person project, and every tool runs in your tab: <a href="/pdf/merge-pdf">merge</a>, <a href="/pdf/split-or-extract-pages">split</a>, <a href="/pdf/organize-pdf-pages">reorder or rotate pages</a>, <a href="/pdf/images-to-pdf">images to PDF</a>, <a href="/pdf/sign-pdf">sign</a> and <a href="/pdf/redact-pdf">redact</a>.</p>

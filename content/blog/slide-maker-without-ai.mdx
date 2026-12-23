@@ -7,22 +7,24 @@ type: "Product"
 pillar: "Product"
 tool: "slides"
 published: "2026-12-18"
-updated: "2026-12-18"
+updated: "2026-12-23"
 mins: 3
 related: ["make-slides-from-outline", "introducing-localkit"]
 ---
-<div class="answer"><b>Quick answer</b><p>The <a href="/design/slide-maker">Slide maker</a> turns an outline into a deck in your browser. Fixed rules decide each slide's type and layout from what you wrote, so the same outline and look always give the same slides, nothing is uploaded, and nothing is invented. You download PowerPoint or PDF.</p></div>
+<div class="answer"><b>Quick answer</b><p>The <a href="/design/slide-maker">Slide maker</a> turns an outline into a deck in your browser. Fixed rules decide each slide's type and layout from what you wrote, so the same outline and look always give the same slides. You download PowerPoint or PDF.</p></div>
+
+## A real example
+
+<p>I ran the outline that the Slide maker opens with: 36 lines of Markdown for a made-up clinic. It became 8 slides: a title, a bullet list, a quote, a big number, steps, a comparison table, a bar chart and a picture slide. Building it took 29 ms in my test run, and building it a second time gave exactly the same layout, down to every position.</p>
 
 ## Why rules
 
-<p>A deck is often confidential: sales numbers, plans, a talk you have not given yet. Keeping it on your device means there is no upload to trust. Rules also make the result predictable. A numbered list always becomes steps, a table with <code>chart: bar</code> always becomes a bar chart, and a quote always becomes a quote slide. If a slide comes out as the wrong type, you change it from a list and it stays changed.</p>
+<p>Rules make the result predictable. A numbered list always becomes steps, a table with <code>chart: bar</code> always becomes a bar chart, and a quote always becomes a quote slide. If a slide comes out as the wrong type, you change it from a list and it stays changed. And a deck often holds things you have not shared yet, so it helps that nothing leaves your device.</p>
 
+## What it can't do
 
-## What it does for you
+<p>It doesn't write or improve your text. A thin outline gives thin slides, and the rules only place what you wrote. If you want help with the words, <b>Write it with AI</b> gives you a prompt to paste into an AI chat yourself; you paste the answer back as an outline, and the same rules lay it out.</p>
 
-<ul><li><b>Layout:</b> titles, lists, quotes, big numbers, comparisons, charts and picture slides, sized so text fits.</li><li><b>Looks:</b> several looks and a brand colour, with lightness adjusted so text stays readable.</li><li><b>Plain text:</b> paste a report and it turns headings and paragraphs into slides.</li><li><b>Your edits:</b> drag text, boxes, tables and charts, or move them with the arrow keys; downloads keep the new places.</li><li><b>Downloads:</b> PowerPoint with the fonts included, or PDF.</li></ul>
+## Where it fits in Samar
 
-
-## Where AI fits
-
-<p>If you want help writing, <b>Write it with AI</b> gives you a prompt to paste into an AI chat yourself, along with your source material. You paste the answer back as an outline. The page never sends anything, and the layout is still done by the same rules.</p>
+<p>Samar is a one-person project: free browser tools that work on your files without uploading them. The Slide maker is one of them, with looks, a brand colour, editing by drag or arrow keys, and PowerPoint downloads with the fonts included.</p>

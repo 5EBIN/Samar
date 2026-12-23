@@ -21,7 +21,7 @@ export default function Article({ doc, kind }: Props) {
           <h1 className="mt6">{doc.title}</h1>
           <p className="gmeta mt12m">
             {isLegal ? `Effective ${fmtDate(doc.updated)} · Version ${(doc as Legal).version}`
-              : `By the Samar team · ${kind === 'post' ? 'Published' : 'Tested'} ${fmtDate(doc.updated)} · ${g.mins} min read`}
+              : `By ${kind === 'post' ? 'Sebin Shaiju' : 'the Samar team'} · ${kind === 'post' ? 'Published' : 'Tested'} ${fmtDate(doc.updated)} · ${g.mins} min read`}
           </p>
           {!isLegal ? (
             <div className="trycard">

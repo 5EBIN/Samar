@@ -7,22 +7,24 @@ type: "Product"
 pillar: "Product"
 tool: "home"
 published: "2026-12-11"
-updated: "2026-12-11"
+updated: "2026-12-23"
 mins: 3
 related: ["local-vs-upload-tools","pdf-compression-benchmark"]
 ---
-<div class="answer"><b>Quick answer</b><p>Samar is a free set of {{toolCount}} PDF, image, data, design, AI and developer tools that process files on your own device. There is no upload step, no sign-up and no daily limit. The release includes a prompt library and an ATS resume checker, two things we could not find done this way anywhere else.</p></div>
+<div class="answer"><b>Quick answer</b><p>Samar is a free set of {{toolCount}} PDF, image, data, design, AI and developer tools that process files on your own device. I build it on my own. There is no upload step, no sign-up and no daily limit.</p></div>
 
-## Why local
+## A real example
 
-<p>Most online converters work by uploading your file to a server. That is fine for a meme, less fine for a passport scan, a payslip or a resume. Browsers can now run serious code through WebAssembly, so the server step is no longer needed for everyday jobs.</p>
+<p>The claim that files stay on your device is something I test, not something I assume. On 15 December 2026, my test run put 20 PDFs through Compress PDF in all three modes, 60 runs in all, and recorded every network request the page made. Requests to other sites: 0. You can check the same thing yourself: open your browser's DevTools, go to Network, use any tool and look for a request that carries your file.</p>
 
+## What is in it
 
-## What is in the first release
+<div class="scroll"><table><thead><tr><th>Area</th><th>Tools</th></tr></thead><tbody><tr><td>PDF</td><td>Merge, split, organize pages, compress, secure redaction, images to PDF, sign, PDF to text, OCR</td></tr><tr><td>Images</td><td>Compress, compress to KB, convert, resize and crop, blur and redact, remove EXIF, background remover</td></tr><tr><td>Files</td><td>ZIP create and extract, encrypt a file or text</td></tr><tr><td>AI and prompts</td><td>Prompt library, token counter, PII redactor, prompt linter, schema to prompt, cost calculator</td></tr><tr><td>Career</td><td>ATS and resume checker</td></tr><tr><td>Data</td><td>CSV cleaner, Excel ↔ CSV, JSON ↔ CSV, join, split, merge, anonymise</td></tr><tr><td>Design</td><td>Website maker, landing page generator, slide maker, portfolio PDF maker, sketch to clean line art and SVG, sun path and climate</td></tr><tr><td>Developer</td><td>JSON, JSON to TypeScript, diff, regex, decoders, timestamps, Markdown, word counter, passwords, QR</td></tr></tbody></table></div>
 
-<div class="scroll"><table><thead><tr><th>Area</th><th>Tools</th></tr></thead><tbody><tr><td>PDF</td><td>Merge, split, organize pages, compress, secure redaction, images to PDF, sign, PDF to text, OCR</td></tr><tr><td>Images</td><td>Compress, compress to KB, convert, resize and crop, blur and redact, remove EXIF</td></tr><tr><td>Files</td><td>ZIP create and extract, encrypt a file or text</td></tr><tr><td>AI and prompts</td><td>Prompt library, token counter, PII redactor, prompt linter, schema to prompt, cost calculator</td></tr><tr><td>Career</td><td>ATS and resume checker</td></tr><tr><td>Data</td><td>CSV cleaner, Excel ↔ CSV, JSON ↔ CSV, join, split, merge, anonymise</td></tr><tr><td>Design</td><td>Portfolio PDF maker, sketch to clean line art and SVG, sun path and climate</td></tr><tr><td>Developer</td><td>JSON, JSON to TypeScript, diff, regex, decoders, timestamps, Markdown, word counter, passwords, QR</td></tr></tbody></table></div>
+## What it can't do
 
+<p>Your own device does all the work, so a slow phone is slower than a laptop, and closing the tab mid-task loses the work, because nothing is kept on a server. Some tools need a model that downloads once the first time you use them (a few MB to about 30 MB). Speech to text is built but switched off until it passes my browser tests.</p>
 
-## What comes next
+## Why I made it
 
-<p>A background remover and speech to text need models that download once and then run on your device. They come next, followed by Arabic and Hindi versions and a public board where you can vote for the next tool.</p>
+<p>Samar is a one-person project with one rule: your files should never leave your device. The <a href="/#why-free">note on the home page</a> says why it is free.</p>
