@@ -42,7 +42,9 @@ const urlsIn = cssUrl => {
 const FONT = /\.(woff2?|ttf|otf)$/i, IMG = /\.(png|jpe?g|webp|avif|gif|svg|ico)$/i;
 
 const routes = {};
-const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (!['_next', 'vendor', 'models', '_inline'].includes(e.name)) walk(p); } else if (e.name.endsWith('.html')) measure(p); } };
+// Search Console's site-verification file (Sebin, 2026-12-28) is a one-line text file named .html, not a page.
+const SITE_PROOF = /^google[0-9a-f]{16}\.html$/;
+const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (!['_next', 'vendor', 'models', '_inline'].includes(e.name)) walk(p); } else if (e.name.endsWith('.html') && !SITE_PROOF.test(e.name)) measure(p); } };
 function measure(p) {
   const html = fs.readFileSync(p, 'utf8');
   const route = '/' + path.relative(out, p).replace(/\\/g, '/').replace(/(^|\/)index\.html$/, '').replace(/\.html$/, '');
