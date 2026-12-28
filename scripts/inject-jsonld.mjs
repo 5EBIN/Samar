@@ -4,10 +4,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { inject, plan } from '../lib/jsonld.mjs';
+import { siteUrl as resolveSiteUrl } from '../lib/site-url.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const out = path.resolve(process.argv[2] ?? 'out');
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:4173').replace(/\/$/, '');
+const siteUrl = resolveSiteUrl();
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest/tools.json'), 'utf8'));
 const content = JSON.parse(fs.readFileSync(path.join(root, '.generated/content.json'), 'utf8'));
 const pages = plan(siteUrl, { tools: manifest.tools, guides: content.guides, posts: content.posts });

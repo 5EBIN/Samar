@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { siteUrl } from '../lib/site-url.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const out = path.resolve(process.argv[2] || path.join(root, 'out'));
@@ -37,7 +38,7 @@ const JS_URL = [
 // Lower-case url( only, so JavaScript's new URL("https://a") is not read as CSS.
 const CSS_URL = new RegExp(String.raw`(?:url\(\s*["']?|@import\s+["'])` + ABS.replace('[a-z0-9.-]', '[A-Za-z0-9.-]'), 'g');
 export function siteHost() {
-  try { return new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:4173').host; } catch { return 'localhost:4173'; }
+  return new URL(siteUrl()).host;
 }
 /** Hosts other than the site's own that a served file would fetch from or link to. */
 export function foreignHosts(r, text, own = siteHost()) {
