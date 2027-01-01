@@ -8,7 +8,7 @@ import SwRegister from '@/components/SwRegister';
 import UpdateBanner from '@/components/UpdateBanner';
 import { categories, guides, posts, tools } from '@/lib/registry';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
-import { homeDescription, homeTitle, social } from '@/lib/seo';
+import { ICONS, homeDescription, homeTitle, social } from '@/lib/seo';
 import assets from '@/lib/vendor-assets.json';
 
 export const metadata: Metadata = {
@@ -16,10 +16,9 @@ export const metadata: Metadata = {
   title: { default: homeTitle(tools.length), template: `%s | ${SITE_NAME}` },
   description: homeDescription(tools.length),
   ...social('/', homeTitle(tools.length), homeDescription(tools.length)),
-  // Sebin's logo (2026-12-21): one linked favicon.ico holding 16, 32 and 48 px (48 is what search results need).
-  // Browsers fetch every linked icon size, so the PNGs (48-512) are only in the app manifest, and iOS finds
-  // /apple-touch-icon.png by its fixed name without a link.
-  icons: { icon: [{ url: '/favicon.ico', sizes: '16x16 32x32 48x48' }] },
+  // Sebin's logo (2026-12-21): favicon.ico (16, 32, 48 px) plus the 96 px PNG (2027-01-01), so search results get an
+  // icon larger than 48 px. The other PNGs are only in the app manifest, and iOS finds /apple-touch-icon.png by name.
+  icons: { icon: ICONS },
   manifest: '/manifest.webmanifest',
   referrer: 'no-referrer',
 };

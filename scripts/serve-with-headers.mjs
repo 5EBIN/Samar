@@ -63,6 +63,12 @@ export function resolveFile(dir, pathname) {
   return null;
 }
 
+/** The vercel.json redirect for a path (exact sources only, as the file uses), or null. */
+export function redirectFor(config, pathname) {
+  const r = (config.redirects ?? []).find(x => sourceToRegExp(x.source).test(pathname));
+  return r ? { status: r.permanent === false ? 307 : 308, location: r.destination } : null;
+}
+
 /** @param {string} dir @param {any} config @param {string | null} [testPages] */
 export function createServer(dir, config, testPages = null) {
   return http.createServer((req, res) => {
@@ -78,6 +84,8 @@ export function createServer(dir, config, testPages = null) {
       }
     }
     const testFile = testPages && url.pathname.startsWith('/tests/') ? resolveFile(testPages, url.pathname.slice('/tests'.length)) : null;
+    const redirect = redirectFor(config, url.pathname); // vercel.json "redirects", e.g. /index -> / (2027-01-01)
+    if (redirect) { res.writeHead(redirect.status, { Location: redirect.location }); return res.end(); }
     if (url.pathname.endsWith('.html') && url.pathname !== '/404.html') { // cleanUrls: /x.html -> /x
       res.writeHead(308, { Location: url.pathname.replace(/(?:index)?\.html$/, '') || '/' }); return res.end();
     }

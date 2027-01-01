@@ -6,6 +6,9 @@
   "outputDirectory": "out",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/index", "destination": "/", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

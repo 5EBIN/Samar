@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import path from 'node:path';
-import { headersFor, resolveFile, sourceToRegExp } from '../../scripts/serve-with-headers.mjs';
+import { headersFor, redirectFor, resolveFile, sourceToRegExp } from '../../scripts/serve-with-headers.mjs';
 import { readJson, ROOT } from '../helpers';
 
 const config = readJson<{ headers: { source: string; headers: { key: string; value: string }[] }[] }>('vercel.json');
@@ -9,6 +9,12 @@ describe('serve-with-headers', () => {
   it('turns vercel.json sources into anchored patterns', () => {
     expect(sourceToRegExp('/(.*)').test('/pdf/compress-pdf')).toBe(true);
     expect(sourceToRegExp('/sw.js').test('/swajs')).toBe(false);
+  });
+  it('redirects /index to / with a 308, so no copy of the home page is served (SEO check 2027-01-01)', () => {
+    expect(redirectFor(config, '/index')).toEqual({ status: 308, location: '/' });
+    expect(redirectFor(config, '/')).toBeNull();
+    expect(redirectFor(config, '/indexes')).toBeNull();
+    expect(redirectFor(config, '/guides/index')).toBeNull();
   });
   it('applies the security headers to every path', () => {
     for (const p of ['/', '/pdf/compress-pdf', '/vendor/fflate/0.8.3/index.js', '/sw.js'])

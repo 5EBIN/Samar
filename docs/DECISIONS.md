@@ -1173,3 +1173,9 @@ The Samar logo mark is an inline SVG in the shared header, which put this route 
 - **robots.txt:** no longer disallows /vendor/ and /_inline/. Pages load their scripts from both, and a blocked script stops a crawler from rendering the page as visitors see it.
 - **Checked and already right:** no canonical in the root layout (each page sets its own), `trailingSlash: false` in next.config and vercel.json, no middleware, no redirects() or noindex outside /offline and /settings (both left out of the sitemap), real 404 for unknown paths, one h1 and a unique title and description on every sitemap page, valid JSON-LD on 112 pages, favicon and og.png served.
 - **Proof (local static server with vercel.json headers, build with no NEXT_PUBLIC_SITE_URL):** 117 of 117 sitemap URLs return 200 with a canonical and og:url equal to their own sitemap URL. The live site cannot be reached from this environment, so redirect chains for http://, www and trailing slashes are for Sebin to run.
+
+## 2027-01-01: /index redirect and a PNG favicon link (Sebin, "Fix both" after the live SEO check)
+
+- **/index:** the live site served a 200 copy of the home page at /index (its canonical already pointed to /). vercel.json now redirects /index to / with a 308, and `scripts/serve-with-headers.mjs` applies vercel.json `redirects` so local tests see the same.
+- **Icon:** pages linked only /favicon.ico (16, 32, 48 px). Google's favicon guide recommends an icon larger than 48x48 and lists PNG and ICO, not SVG. Pages now also link /icon-96.png (`ICONS` in lib/seo.ts). The 96 px file (5,552 bytes) was chosen over 192 px (11,438 bytes) because byte-budget counts every linked icon as an image on every route.
+- **Byte budget:** every route's images limit went from 6,144 to 11,854 bytes (favicon.ico 5,224 + icon-96.png 5,552, + 10%), a small raise under Sebin's "raise it yourself" rule.

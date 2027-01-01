@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROOT } from '../helpers';
-import { OG_IMAGE, social } from '@/lib/seo';
+import { ICONS, OG_IMAGE, social } from '@/lib/seo';
 import { builders, inject, plan } from '../../lib/jsonld.mjs';
 import { guides, posts, tools } from '@/lib/registry';
 
@@ -83,5 +83,12 @@ describe('Open Graph and icons', () => {
     const ico = fs.readFileSync(path.join(ROOT, 'public/favicon.ico'));
     expect([...ico.subarray(0, 4)]).toEqual([0, 0, 1, 0]);
     expect(ico.readUInt16LE(4)).toBe(3);
+  });
+  it('links a square PNG or ICO icon larger than 48 px, and no SVG (Google favicon guide; SEO check 2027-01-01)', () => {
+    expect(ICONS.some(i => i.url.endsWith('.svg'))).toBe(false);
+    expect(ICONS[0]).toEqual({ url: '/favicon.ico', sizes: '16x16 32x32 48x48' });
+    const big = ICONS.filter(i => i.type === 'image/png').map(i => ({ ...png(i.url.slice(1)), sizes: i.sizes }));
+    expect(big.length).toBeGreaterThan(0);
+    for (const b of big) { expect(b.sig).toBe('PNG'); expect(b.w).toBe(b.h); expect(b.w).toBeGreaterThan(48); expect(b.sizes).toBe(`${b.w}x${b.h}`); }
   });
 });
